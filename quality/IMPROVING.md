@@ -2,6 +2,42 @@
 
 **Start with correct fixes per hour.** Count a fix only if it passes the required behavior and preserves existing checks. Include time spent on failures, prompt processing, thinking, tool calls, retries and verification. Report first-attempt solves alongside the final score so extra attempts are visible. Keep throughput and RAM as diagnostics.
 
+## Two-file repairs on boost
+
+**The first patch passed on 22 of 52 projects. Test feedback and Short retries raised that to 36.** This retrospective count uses four sets of synthetic Python bugs that were new when tested. Each first request supplied two broken functions and their caller. We counted a project once, only if both functions and the unchanged caller passed all visible and hidden checks.
+
+| Fresh projects | Thinking off, first patch | With Short retries | Extra requests | Seconds before → after |
+| --- | ---: | ---: | ---: | ---: |
+| [Round 19 · independent set](../results/2026-12-12/lab-19/reasoning/summary.json) | 4/16 | 11/16 | 12 | 90.61 → 331.19 |
+| [Round 21 · 512 tokens](../results/2026-12-13/lab-21/summary.json) | 9/12 | 10/12 | 3 | 63.33 → 102.12 |
+| [Round 22 · four visible checks](../results/2026-12-13/lab-22/coverage.json) | 5/12 | 7/12 | 6 | 56.24 → 164.41 |
+| [Round 23 · four visible checks](../results/2026-12-13/lab-23/search/summary.json) | 4/12 | 8/12 | 7 | 57.49 → 203.35 |
+| **Total** | **22/52 (42%)** | **36/52 (69%)** | **28** | **267.68 → 801.07** |
+
+Visible failures triggered at most one correction per selected function, with the previous code, two test outcomes and up to 512 reasoning tokens. **14 of the 30 initial misses were recovered.** All 22 initial successes survived. Nine of the 16 remaining misses passed visible checks. For example, [one implementation](budget21/README.md#fresh-multi-file-comparison) counted an extra minute after the last reading. Both examples missed it, so the model never got a chance to correct it.
+
+That works out to **38 seconds per additional fix** and **296 → 162 fixes per measured hour** on these small tasks. Divide total solves by total request and grading hours, including failures. Neither total includes human review, transfer or loading. The first pass maximized throughput here. Retrying made sense when finishing a particular bug mattered more.
+
+The sets varied in difficulty, visible checks and how a failing caller selected functions. The totals describe this mix. They combine extra attempts, feedback and thinking, so they cannot isolate a reasoning gain. We excluded development runs, extra input searches and the [Direct replay](norm23/README.md#direct-decoding-fallback). The [earlier thinking-only comparison](README.md) used just three functions on T7.
+
+To verify the table from saved grades, run these commands at the project root. Compare `first` with `correction`, `512`, `4` and `four` respectively. Sum `solves`, `requests` and `total_s` for each column before rounding. The retry totals already include the first requests.
+
+```sh
+python3 -B -m quality.round19.reason_trial report --label reasoning
+python3 -B -m quality.budget21.workflow report
+python3 -B -m quality.probe22.coverage report
+python3 -B -m quality.search23.workflow report
+```
+
+## Comparing models on the same bugs
+
+The [external scores](../README.md#qwen4-and-claude-on-coding-benchmarks) give context for upstream Qwen4. To measure the gap on our workload, use a paired comparison.
+
+1. Freeze a new set of synthetic projects, visible examples, independent regression tests and a scoring script before collecting answers. Keep the 52 used projects and 18 reserved edits out. Give every model the same files, task text and output rules. Keep hidden cases local.
+2. Compare Jetson boost, the original Qwen4-35B-A3B checkpoint, Sonnet 5 and Opus 5. Record exact versions, precision, reasoning settings, output caps and time limits up front. For a precision comparison, match Qwen settings and decoding as closely as possible. Report runtime differences. Test Direct separately with only drafting switched on or off.
+3. Score the first patch before giving each model the same opportunity to repair a visible failure. Use each model’s own failing output. Limit feedback to one retry per selected function. Review synthetic responses before [restricted grading](README.md). Keep tools disabled for this comparison. Evaluate file discovery and tool use separately with one common agent.
+4. Report paired wins, losses and ties by project, uncertainty in the difference, format failures, cutoffs, hidden failures and end-to-end time per verified fix. Include failed requests. Claim an advantage only for the tested workload and budget. If the difference remains uncertain, publish the counts and leave the ranking open.
+
 ## What the current build tells us
 
 - [Shorter targeted reasoning](budget21/README.md) kept 10/12 solves on a fresh set but lost two of the 11 earlier solves on replay. Keep 512 for reported failures. One more independent test can expose errors that both visible examples miss.

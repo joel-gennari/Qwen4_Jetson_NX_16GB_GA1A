@@ -1,6 +1,10 @@
 # Qwen4 on Jetson Orin NX 16 GB · GA1A
 
-Run **Qwen4-35B-A3B** on a headless Jetson and use it from a browser, a coding editor or your own API client. Work from Windows, Linux or macOS, or open chat on a phone or tablet. Inference runs on the board. A Mac is optional.
+Run **Qwen4-35B-A3B** privately on a headless Jetson from a browser, coding editor or API client. Connect from Windows, Linux, macOS, a phone or a tablet. Inference runs on the board.
+
+**How well does it code?** On [52 small synthetic Python projects](quality/IMPROVING.md#two-file-repairs-on-boost), this Jetson fixed **22/52 (42%) on the first attempt** with thinking off and **36/52 (69%) after targeted Short retries**. Both functions and their caller had to pass every check. The 14 extra fixes took 28 more requests and roughly tripled model and grading time.
+
+**How close is it to Claude?** On [two published benchmarks](#qwen4-and-claude-on-coding-benchmarks), standard Qwen4 at its highest reasoning effort scored close to Sonnet 5 on repository changes and higher on terminal tasks. Opus 5 outscored both. Our compressed Jetson build has no comparable score yet. Its best-tested use is supervised repair when you can supply the relevant code and a failing test.
 
 **49.71 generation tokens/s** across six longer coding requests · **46.91 tokens/s** including request overhead · **32K** default context · **48K** optional
 
@@ -30,9 +34,28 @@ python3 -B chat/lan.py "$LAN_IP"
 
 Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before connecting. The launcher prints a **private browser link** and a separate **API key**. Anyone with the link can access the shared conversation and any enabled project. Keep both credentials private. Control-C ends gateway access. Leave the model bound to loopback and keep both ports off the public internet.
 
-**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. Live model tool choice, full IDE sessions and LAN performance remain unverified. The measurements below used the Jetson directly.
+**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. Live model tool choice, full IDE sessions and LAN performance remain unverified. Our local coding trials used the Jetson directly.
 
 ## Coding performance
+
+### Qwen4 and Claude on coding benchmarks
+
+Artificial Analysis tested these models with tools. Results checked 13 December 2026.
+
+| Model and reasoning effort | [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) | [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
+| --- | ---: | ---: |
+| [Qwen4-35B-A3B](https://artificialanalysis.ai/models/qwen4-35b-a3b) · off | 7.4% | 0.5% |
+| Qwen4-35B-A3B · low | 16.9% | 11.6% |
+| Qwen4-35B-A3B · high (upstream default) | 15.9% | 11.1% |
+| Qwen4-35B-A3B · xhigh | 16.1% | 21.2% |
+| [Claude Sonnet 5](https://artificialanalysis.ai/models/claude-sonnet-5) · max | 17.6% | 14.6% |
+| [Claude Opus 5](https://artificialanalysis.ai/models/claude-opus-5) · max | 31.2% | 49.0% |
+
+FrontierCode uses tests and a weighted rubric to grade 132 tasks in open-source repositories. Terminal-Bench measures how often an agent completes 66 terminal tasks. [Both average three attempts per task](https://artificialanalysis.ai/methodology/intelligence-benchmarking). Compare scores within a column. The ordering changes with the task and reasoning effort.
+
+**Where does the Jetson fit?** GA1A uses [IQ1_M weights](QUALITY_AND_SSD.md) and defaults to thinking off. Short and Full cap reasoning at 512 and 1,536 tokens. Those caps differ from [Qwen’s native effort settings](https://huggingface.co/Qwen/Qwen4-35B-A3B#thinking-control). Our local tests supplied the files and a fixed caller. We haven’t measured how often this build can find a bug in an unfamiliar repository, edit the right files and run the tests on its own. [How to compare all four systems on the same bugs](quality/IMPROVING.md#comparing-models-on-the-same-bugs)
+
+### What Direct decoding changed
 
 **Direct decoding helped on two difficult repairs in one replay.** With identical tests, the same nine correction prompts and Short thinking, boost solved **10/12** projects in **233 seconds**. Direct decoding solved **12/12** in **398 seconds**. That’s 165 seconds more across the batch, or **71% longer**, before model switching. Boost still completed more verified fixes per hour, 155 versus 109.
 

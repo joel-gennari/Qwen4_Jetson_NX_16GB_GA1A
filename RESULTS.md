@@ -1,5 +1,7 @@
 # Results guide · 2026-12-13
 
+**Coding accuracy on boost** rose from **22/52 first patches to 36/52 with Short corrections** across [four sets of synthetic two-file Python repairs](quality/IMPROVING.md#two-file-repairs-on-boost). Model and grading time rose from 268 to 801 seconds. The [comparison with Claude](README.md#qwen4-and-claude-on-coding-benchmarks) covers upstream Qwen4. The Jetson has no matched score on those benchmarks.
+
 **The promoted 32K build generated 49.71 tokens/s across six longer coding requests, up 14.6% from 43.38 on T7.** The [paired comparison](results/2026-12-12/lab-16/confirmation/compare/summary.json) gave 51.37 on the original trio and 47.83 on the newer trio. Including request overhead, the combined rate was 46.91 tokens/s. These are isolated measurements of the deployed configuration. The [live verification](results/2026-12-12/lab-16/live/live.jsonl) checks outputs and routes.
 
 The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed both existing failures but lost a JSON solve. [Revised guidance](jetson/contracts16/README.md) passed the [confirmation criteria](jetson/round16/README.md). Compare to [the historical live T7 run](results/2026-12-12/lab-07/summary.tsv) only on like workloads. The longer answers changed with depth.
