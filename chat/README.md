@@ -97,7 +97,7 @@ Choose **Decision** for standing project rules and **Verified fix** for a soluti
 
 ### Test repair
 
-Choose **Test repair** beside Thinking when you already have reviewed test results. Paste the intended behavior and failing function in the question box. Include outcomes like these in the new field.
+Use **Chat** for general debugging. Hover over, tap or focus the **?** beside the dropdown for a sample test report. Choose **Test repair** when you have a failing function and know the expected result. Paste the intended behavior and failing function in the question box. Include outcomes like these in the new field.
 
 ```text
 PASS pages(0) expected 1

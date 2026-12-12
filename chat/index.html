@@ -43,11 +43,24 @@
         <textarea id="outcomes" rows="2" autocomplete="off" spellcheck="false" placeholder="FAIL pages(4) expected 2, got 1&#10;PASS pages(0) expected 1"></textarea>
       </div>
       <div class="actions">
-        <label class="sr" for="repair">Response mode</label>
-        <select id="repair" autocomplete="off" aria-describedby="hint">
-          <option value="chat">Chat</option>
-          <option value="tests">Test repair</option>
-        </select>
+        <div class="repair-control">
+          <label class="sr" for="repair">Response mode</label>
+          <select id="repair" autocomplete="off" aria-describedby="hint">
+            <option value="chat">Chat</option>
+            <option value="tests">Test repair</option>
+          </select>
+          <span class="help">
+            <button id="repair-about" type="button" aria-label="About Chat and Test repair" aria-describedby="repair-tip" aria-controls="repair-tip" aria-expanded="false">?</button>
+            <span id="repair-tip" role="tooltip" hidden>
+              <strong>Chat or Test repair?</strong>
+              <span>Use <b>Chat</b> for questions, coding and debugging.</span>
+              <span>Choose <b>Test repair</b> when a test fails and you know the expected result. Paste the function, explain the rule and add your results.</span>
+              <code>FAIL pages(4) expected 2, got 1<br>PASS pages(0) expected 1</code>
+              <span>Test repair pairs the first failure with a pass or another failure. It asks Qwen4 for just the corrected function, then returns to Chat.</span>
+              <span>Try <b>Short · 512</b> thinking. Neither mode runs tests, so check the fix yourself.</span>
+            </span>
+          </span>
+        </div>
         <label class="sr" for="mode">Project search</label>
         <select name="mode" id="mode"><option value="focus">Focused · 10 KB</option><option value="related">Related words · 10 KB</option><option value="wide">Wider · 46 KB</option><option value="off">No new files</option></select>
         <label class="sr" for="think">Thinking</label>
@@ -59,7 +72,7 @@
         </select>
         <div class="direct-control">
           <button id="direct-switch" type="button" role="switch" aria-checked="false" aria-describedby="direct-result direct-delay" disabled>Direct decoding</button>
-          <span id="direct-help">
+          <span class="help">
             <button id="direct-about" type="button" aria-label="About Direct decoding" aria-describedby="direct-result direct-delay" aria-controls="direct-tip" aria-expanded="false">?</button>
             <span id="direct-tip" role="tooltip" hidden>
               <strong>One reply without a draft model</strong>

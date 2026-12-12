@@ -75,6 +75,20 @@ let browser;
     const done=()=>lab.getByRole('button',{name:'Done',exact:true}).click();
     const enabled=id=>lab.getAttribute('#'+id,'aria-checked').then(v=>v==='true');
     await lab.goto(url);
+    const repairAbout=lab.getByRole('button',{name:'About Chat and Test repair'});
+    const repairTip=lab.locator('#repair-tip');
+    await lab.fill('#ask','Keep this draft.');
+    const beforeHelp=requests.length;
+    await repairAbout.tap();
+    check(await repairTip.isVisible()&&await repairAbout.getAttribute('aria-expanded')==='true'&&
+      await repairTip.evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        return box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight&&
+          el.scrollWidth<=el.clientWidth&&el.innerText.includes('FAIL pages(4)')&&el.innerText.includes('PASS pages(0)');
+      }),'Missing or clipped mobile repair help');
+    await lab.tap('.brand');
+    check(await repairTip.isHidden()&&await lab.inputValue('#repair')==='chat'&&
+      await lab.inputValue('#ask')==='Keep this draft.'&&requests.length===beforeHelp,'Help changed the draft or sent a request');
     await lab.tap('#direct-about');
     check(await lab.isDisabled('#direct-switch')&&await lab.isVisible('#direct-setup'),'Missing lab launch help');
     await lab.tap('.brand');
@@ -146,6 +160,15 @@ let browser;
     check(requests.at(-1).lab==='k16_alpha'&&requests.at(-1).think==='short','Calibrated send');
     check(!await lab.isVisible('#options-summary')&&await lab.inputValue('#think')==='short','One-turn reset');
     await lab.setViewportSize({width:1150,height:760});
+    await repairAbout.hover();
+    check(await repairTip.isVisible(),'Missing repair hover help');
+    await lab.hover('.brand');
+    check(await repairTip.isHidden(),'Repair hover help remained open');
+    await lab.focus('#repair');
+    await lab.keyboard.press('Tab');
+    check(await repairTip.isVisible(),'Missing keyboard repair help');
+    await lab.keyboard.press('Escape');
+    check(await repairTip.isHidden()&&await repairAbout.getAttribute('aria-expanded')==='false','Escape did not dismiss repair help');
     await lab.fill('#ask','Check this repair.');
     await lab.click('#direct-switch');
     await lab.click('#preview');

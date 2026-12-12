@@ -321,3 +321,8 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 
 - Added a one-reply switch beside Thinking, synchronized with Options. Hover, focus and tap reveal the measured tradeoff. [Coding performance](README.md#coding-performance) separates the three-task thinking comparison, 12 initial answers and nine matched correction requests. The matched replay took 397.70 versus 232.56 seconds. Model switching and review are extra.
 - Verified 356 tests across 41 suites and all five mock browser configurations, including loopback HTTPS. Initial UI checks targeted an element behind the tooltip and then matched both switches. Corrected the checks to dismiss outside the tooltip and target the Options dialog directly. No new inference runs or Jetson changes.
+
+## 13 December 2026 · Chat and Test repair help
+
+- Added a question mark beside the response mode dropdown with a failing and passing example, the one-reply behavior and a reminder to verify the fix. The [chat UI](chat/index.html) shares hover, focus and tap handling with Direct decoding. No model or Jetson changes.
+- The first 320 px layout clipped the mode name and wrapped the example. Adjusted the control widths and example spacing, then checked portrait, landscape and desktop layouts. All 31 chat tests and five [mock browser checks](chat/check_browser.cjs) passed, including both loopback HTTPS configurations.
