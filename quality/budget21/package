@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# From the source root. Prepare a new private directory for the live client.
+set -euo pipefail
+umask 077
+stage=$1
+out=$2
+[[ $stage == first || $stage == next ]]
+mkdir "$out"
+for f in quality/effort/trial.py quality/repair18/run.py quality/round19/{run,thinking}.py quality/budget21/run.py; do
+    mkdir -p "$out/$(dirname "$f")"
+    cp "$f" "$out/$f"
+done
+if [[ $stage == first ]]; then
+    cp quality/round19/live "$out/live"
+else
+    sed 's/quality.round19.run/quality.budget21.run/' quality/round19/live >"$out/live"
+fi
+cp "$3" "$out/requests.jsonl"
+(cd "$out" && shasum -a 256 live requests.jsonl quality/*/*.py >frozen.sha256)

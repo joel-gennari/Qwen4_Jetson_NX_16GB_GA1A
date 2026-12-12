@@ -1,0 +1,9 @@
+{"name": "battery_service", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "press_pickup", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "polymer_cost", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "dial_reward", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "quest_store", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "scan_rack", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "lecture_unlock", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "match_payout", "checks": 30, "extra": ["pass", "pass", "pass"]}
+{"name": "tag_groups", "checks": 30, "extra": ["pass", "pass", "pass"]}

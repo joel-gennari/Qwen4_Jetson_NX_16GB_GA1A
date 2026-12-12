@@ -6,6 +6,8 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Is 256 enough for failed functions? | [12 fresh projects](results/2026-12-13/lab-21/summary.json) gave 9/12 initially, 9 with Off and 10 with either reasoning budget. The [secondary replay](results/2026-12-13/lab-21/history.json) lost two projects at 256, so keep 512. |
+| Can looping save reasoning on repairs? | [Three paired corrections](results/2026-12-13/lab-21/depth.json) passed at both depths. Three passes reduced estimated non-answer tokens 15% while requests and grading took 58% longer. Keep boost. |
 | Does repeating internal layers help? | [12 first-pass functions](quality/loop20/README.md) with thinking and drafting disabled. One, two and three passes solved 8, 7 and 7 in 128, 170 and 221 seconds. No promotion. |
 | Can chat switch budgets on a reported bug? | [Live boost check](results/2026-12-13/lab-20/chat.jsonl) confirmed Off → Short → Off. The [probe](chat/check_failure.py) checks an actual reasoning signal, without scoring answer quality. |
 | What if a failing module gets a reasoning budget? | [Independent Short comparison](quality/round19/README.md#independent-short-result) increased complete projects from 4 to 11 of 16. All 11 survived extra checks. Total time rose 91 → 331 s. Fewer complete projects per measured hour. |

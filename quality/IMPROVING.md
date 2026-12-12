@@ -4,6 +4,7 @@
 
 ## What the current build tells us
 
+- [Shorter targeted reasoning](budget21/README.md) kept 10/12 solves on a fresh set but lost two of the 11 earlier solves on replay. Keep 512 for reported failures. One more independent test can expose errors that both visible examples miss.
 - [Layer looping](loop20/README.md) with v2.2 on this board reduced first-pass solves from 8 to 7 out of 12 at both extra depths. It also increased time. Keep one pass. The [published repair results](loop20/paired.md) leave open a different question about reducing thinking tokens.
 - [Short on failed modules](round19/README.md#independent-short-result) improved 4 → 11 complete projects out of 16 in a new synthetic trial. It cost 34 seconds per additional solve and decreased throughput. Use the correction helper only when recovering the specific failure is worth the wait.
 - [Round 19](round19/README.md) found a repeated accuracy gain by allowing a full Python function after two visible failures. Keep a strict attempt limit. Multi-file gains varied with output parsing, the worker subset and test coverage. In particular, an unchanged greedy retry returned identical answers on all 12 repeated joint requests in the first two sets.

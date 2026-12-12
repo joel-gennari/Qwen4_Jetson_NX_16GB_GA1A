@@ -1,0 +1,113 @@
+{
+  "first": {
+    "solves": 9,
+    "requests": 12,
+    "cutoffs": 0,
+    "tokens": 1960,
+    "false_passes": [
+      "inspection_period"
+    ],
+    "component_status": {
+      "wrong": 4,
+      "format": 2,
+      "incomplete": 1,
+      "pass": 29
+    },
+    "request_s": 62.2598,
+    "grading_s": 1.07416,
+    "total_s": 63.334,
+    "median_s": 5.3985,
+    "solves_hour": 511.57,
+    "gained": [],
+    "lost": [],
+    "visible_failures": 2,
+    "stage_tokens_s": 46.66,
+    "seconds_per_extra": null
+  },
+  "0": {
+    "solves": 9,
+    "requests": 15,
+    "cutoffs": 0,
+    "tokens": 2198,
+    "false_passes": [
+      "tab_view",
+      "timer_log",
+      "inspection_period"
+    ],
+    "component_status": {
+      "wrong": 5,
+      "pass": 31,
+      "format": 2,
+      "incomplete": 1
+    },
+    "request_s": 72.9874,
+    "grading_s": 1.23359,
+    "total_s": 74.221,
+    "median_s": 5.5627,
+    "solves_hour": 436.53,
+    "gained": [],
+    "lost": [],
+    "visible_failures": 0,
+    "stage_tokens_s": 39.22,
+    "seconds_per_extra": null
+  },
+  "256": {
+    "solves": 10,
+    "requests": 15,
+    "cutoffs": 0,
+    "tokens": 2940,
+    "false_passes": [
+      "tab_view",
+      "inspection_period"
+    ],
+    "component_status": {
+      "wrong": 5,
+      "format": 2,
+      "incomplete": 1,
+      "pass": 31
+    },
+    "request_s": 92.6458,
+    "grading_s": 1.22129,
+    "total_s": 93.8671,
+    "median_s": 5.5627,
+    "solves_hour": 383.52,
+    "gained": [
+      "timer_log"
+    ],
+    "lost": [],
+    "visible_failures": 0,
+    "stage_tokens_s": 38.03,
+    "seconds_per_extra": 30.53
+  },
+  "512": {
+    "solves": 10,
+    "requests": 15,
+    "cutoffs": 0,
+    "tokens": 3209,
+    "false_passes": [
+      "tab_view",
+      "inspection_period"
+    ],
+    "component_status": {
+      "wrong": 4,
+      "pass": 32,
+      "format": 2,
+      "incomplete": 1
+    },
+    "request_s": 100.9002,
+    "grading_s": 1.22189,
+    "total_s": 102.1221,
+    "median_s": 5.5627,
+    "solves_hour": 352.52,
+    "gained": [
+      "timer_log"
+    ],
+    "lost": [],
+    "visible_failures": 0,
+    "stage_tokens_s": 36.72,
+    "seconds_per_extra": 38.79
+  },
+  "lost_vs_512": [],
+  "gained_vs_512": [],
+  "qualifies": true
+}

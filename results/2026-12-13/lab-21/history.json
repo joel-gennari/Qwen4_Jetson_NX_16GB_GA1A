@@ -1,0 +1,98 @@
+{
+  "first": {
+    "solves": 4,
+    "requests": 16,
+    "cutoffs": 0,
+    "tokens": 2944,
+    "false_passes": [
+      "team_alias"
+    ],
+    "flagged": [
+      "till_undo",
+      "press_pickup",
+      "incident_digest",
+      "polymer_cost",
+      "escaped_labels",
+      "signal_readout",
+      "bath_cycle",
+      "viewer_capacity",
+      "scan_rack",
+      "lecture_unlock",
+      "match_payout"
+    ],
+    "component_status": {
+      "pass": 25,
+      "wrong": 23
+    },
+    "request_s": 88.9656,
+    "grading_s": 1.64541,
+    "total_s": 90.611,
+    "median_s": 5.4789,
+    "solves_hour": 158.92
+  },
+  "512": {
+    "solves": 11,
+    "requests": 28,
+    "cutoffs": 0,
+    "tokens": 10396,
+    "false_passes": [
+      "signal_readout",
+      "team_alias"
+    ],
+    "flagged": [
+      "till_undo",
+      "escaped_labels",
+      "bath_cycle"
+    ],
+    "component_status": {
+      "pass": 33,
+      "wrong": 27
+    },
+    "request_s": 328.8988,
+    "grading_s": 2.28853,
+    "total_s": 331.1873,
+    "median_s": 25.0127,
+    "solves_hour": 119.57,
+    "seconds_per_extra": 34.37,
+    "retry_tokens_s": 34.04
+  },
+  "256": {
+    "solves": 9,
+    "requests": 28,
+    "cutoffs": 0,
+    "tokens": 7403,
+    "false_passes": [
+      "team_alias"
+    ],
+    "flagged": [
+      "till_undo",
+      "incident_digest",
+      "escaped_labels",
+      "signal_readout",
+      "bath_cycle",
+      "viewer_capacity"
+    ],
+    "component_status": {
+      "pass": 30,
+      "wrong": 30
+    },
+    "request_s": 241.061,
+    "grading_s": 2.40184,
+    "total_s": 243.4628,
+    "median_s": 17.0345,
+    "solves_hour": 133.08,
+    "seconds_per_extra": 30.57,
+    "retry_tokens_s": 34.04
+  },
+  "extra_failures": [],
+  "lost_vs_512": [
+    "incident_digest",
+    "viewer_capacity"
+  ],
+  "gained_vs_512": [],
+  "estimated_fallback": {
+    "extra_calls": 7,
+    "solves": 11,
+    "seconds": 390.828
+  }
+}

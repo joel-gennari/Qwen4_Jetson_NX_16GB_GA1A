@@ -12,6 +12,8 @@ Both looped runs missed the even-length palindrome. Two passes also lost the she
 
 The result rules out promoting this configuration on this screen. It leaves open whether repeating layers could save reasoning tokens on failed functions when thinking is enabled. Use new cases and account for the loss of drafting and any model reloads before considering that tradeoff.
 
+See [which layers and experts repeat](placement.md) and the [follow-up with thinking enabled](../budget21/README.md).
+
 ## What changed inside Qwen4
 
 The [v2.2 adapter](https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B) adds learned connections between passes over layers 12 through 27 of the 40-layer model. The weights in those layers are shared. Each pass gets separate attention and recurrent state. With two passes the model traverses 56 blocks per token. With three it traverses 72. Only the final result reaches the output head. It generates one answer, with no feedback from tests. No local training or edits to the base weights are involved. The [smaller 16–23 adapter](https://huggingface.co/halofx/Qwen4-35B-A3B-Looping-Adapter) uses a different bridge and exit gate. It was outside this comparison.

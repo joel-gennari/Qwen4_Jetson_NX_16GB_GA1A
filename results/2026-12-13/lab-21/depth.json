@@ -1,0 +1,32 @@
+{
+  "1": {
+    "solved": [
+      "view_count",
+      "elapsed_ticks",
+      "round_even"
+    ],
+    "tokens": 1456,
+    "answer_tokens": 231,
+    "estimated_other": 1225,
+    "cutoffs": 0,
+    "tokens_s": 15.87,
+    "requests_and_grading_s": 98.826,
+    "load_s": 56,
+    "fixes_hour_with_load": 69.76
+  },
+  "3": {
+    "solved": [
+      "view_count",
+      "elapsed_ticks",
+      "round_even"
+    ],
+    "tokens": 1292,
+    "answer_tokens": 249,
+    "estimated_other": 1043,
+    "cutoffs": 0,
+    "tokens_s": 8.92,
+    "requests_and_grading_s": 156.506,
+    "load_s": 57,
+    "fixes_hour_with_load": 50.58
+  }
+}
