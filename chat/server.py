@@ -1,4 +1,4 @@
-"""Single-project chat. Keep source on the Mac until Send. No third-party services."""
+"""Single-user chat. Project retrieval runs on the helper host. No third-party services."""
 import argparse
 import hashlib
 import json
@@ -47,7 +47,8 @@ class Chat:
         self.proposals=[]
 
     def state(self):
-        return dict(name=self.root.name,auto_trial=self.auto_trial,notes=memory.list_notes(self.root),
+        return dict(name=self.root.name if self.root else 'Chat',project=self.root is not None,
+                    auto_trial=self.auto_trial,notes=memory.list_notes(self.root) if self.root else [],
                     turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
 
     def plan(self,question,mode,think=False):
@@ -57,7 +58,7 @@ class Chat:
             raise ValueError('Automatic thinking is experimental. Select a manual budget.')
         selected=thinking.select(question,think)
         sizes={'focus':(10000,4),'wide':(46000,8),'related':(10000,4),'off':(0,0)}
-        if mode not in sizes: raise ValueError('Choose a search size.')
+        if mode not in sizes or (self.root is None and mode!='off'): raise ValueError('Choose a search size.')
         budget,limit=sizes[mode]
         result=retrieve(self.root,question,budget,limit,expand=mode=='related') if budget else {'selection':[]}
         files=[]
@@ -65,7 +66,7 @@ class Chat:
             text=render_bundle(self.root,dict(selection=[row]))
             key=hashlib.sha256(text.encode()).hexdigest()
             files.append(dict(row,key=key,text=text,reused=key==self.source.get(row['path'])))
-        notes=memory.recent(self.root,question)
+        notes=memory.recent(self.root,question) if self.root else ''
         # Pack only new excerpts into the next user turn. Keep prior turns byte-stable.
         body='\n'.join(f['text'] for f in files if not f['reused'])
         msg='\n\n'.join(x for x in [body,notes,question] if x)
@@ -80,7 +81,7 @@ class Chat:
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
         emit(dict(context=meta))
-        candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)])
+        candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)]) if self.root else []
         messages=[*self.history,dict(role='user',content=msg)]
         # Count with the deployed tokenizer before generation. Reserve template overhead
         # and the reply allowance. Never silently discard conversation turns.
@@ -128,6 +129,8 @@ class Chat:
 
     def action(self,data,emit):
         op=data.get('op')
+        if self.root is None and op in ('save','forget','dismiss'):
+            raise ValueError('No project is open.')
         if op=='send':
             return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False))
         if op=='preview':
@@ -175,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (self.path!='/api' or self.headers.get('Host')!=self.server.host or
-            self.headers.get('Origin')!='http://'+self.server.host or
+            self.headers.get('Origin')!=self.server.origin or
             not secrets.compare_digest(self.headers.get('X-Session','').encode(),self.server.key.encode())):
             return self.send_error(403)
         size=self.headers.get('Content-Length','')
@@ -202,6 +205,7 @@ def serve(root):
     http.chat=Chat(root)
     http.key=secrets.token_urlsafe(32)
     http.host=f'127.0.0.1:{http.server_port}'
+    http.origin='http://'+http.host
     return http
 
 if __name__=='__main__':

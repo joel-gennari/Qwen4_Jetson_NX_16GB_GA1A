@@ -7,20 +7,20 @@
 <link rel="stylesheet" href="/app.css">
 <script defer src="/app.js"></script>
 </head>
-<body>
+<body class="plain">
 <header>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg> Qwen4</div>
-  <strong id="project">Project chat</strong>
+  <strong id="project">Chat</strong>
   <button id="reset" type="button">＋ New chat</button>
 </header>
 <div class="layout">
  <main>
   <div id="thread" tabindex="0" aria-label="Messages">
     <div id="intro">
-      <small>PROJECT CHAT</small>
+      <small id="label">QWEN4 ON JETSON</small>
       <h1>Ask about your code.</h1>
-      <p>Describe a feature, bug or symbol. Qwen searches this checkout on your Mac. Send shares the question, selected code and recalled notes with your Jetson.</p>
-      <p>Preview first to check for sensitive content. Your files stay read-only.</p>
+      <p id="guide">Describe a bug, paste a function or ask for a regression test.</p>
+      <p id="privacy">Connecting to chat…</p>
     </div>
     <div id="messages"></div>
   </div>
@@ -42,7 +42,7 @@
         <button id="send" class="primary" type="submit">Send ↑</button>
       </div>
     </form>
-    <footer>Enter to send · Shift + Enter for a new line · Only saved notes persist</footer>
+    <footer>Enter to send · Shift + Enter for a new line</footer>
   </div>
  </main>
  <aside>
@@ -53,7 +53,7 @@
   </section>
   <section>
     <h2>Project memory</h2>
-    <p>Save decisions and conventions for future chats. Notes are stored locally in plain text.</p>
+    <p>Save decisions and conventions for future chats. Notes are stored in plain text on the host running Project Chat.</p>
     <div id="proposals" hidden>
       <h3>Suggested from your message</h3>
       <p>Nothing saved yet. Review each rule before adding it.</p>

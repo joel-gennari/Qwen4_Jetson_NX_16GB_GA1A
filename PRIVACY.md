@@ -5,10 +5,12 @@ This standalone repository starts with new Git history and a generic snapshot id
 | Material | Location and boundary |
 | --- | --- |
 | Project registration and optional SSH socket setting | Private files under ~/.config/qwen4, outside Git |
-| Search indexes, vocabulary and approved notes | ~/.local/share/qwen4 on the Mac. Paths, word postings and notes can be sensitive. The application does not encrypt them. |
+| Search indexes, vocabulary and approved notes | `~/.local/share/qwen4` on the helper host (Mac by default, optionally the Jetson). Paths, word postings and notes can be sensitive. The application does not encrypt them. |
 | Original diagnostic logs and software archives | Outside this repository. Do not publish these backups. |
-| Preview and workload benchmark | Read the chosen checkout on the Mac. No model submission. Inspect source excerpts before sending. |
-| Send | Submits selected code, question, conversation and recalled notes over SSH to your Jetson. Protect device logs and backups separately. |
+| Preview and workload benchmark | Read the checkout on the helper host. LAN Preview sends the question to that host and returns excerpts and notes to the browser. No model submission. Inspect source excerpts before sending. |
+| Send | Submits selected code, question, conversation and recalled notes to your Jetson over loopback or an SSH tunnel. Protect device logs and backups separately. |
+| [LAN access](chat/LAN.md) | Anyone with the browser link can use the shared chat and any enabled project. The API key permits separate model requests. Protect both, the terminal, browser storage and the private CA keys. No credentials belong in Git. |
+| Editor and API clients | Each client chooses what to transmit, store or run. Review permissions, telemetry and remote providers before using private code. |
 | Benchmark answers | Synthetic programming problems and public inputs. Treat generated code as untrusted. Use the dedicated restricted grader only for reviewed test functions. |
 
 ## Before sharing

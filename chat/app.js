@@ -1,7 +1,7 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const key = location.hash.slice(1) || sessionStorage.getItem('key');
-sessionStorage.setItem('key',key);
+if(key)sessionStorage.setItem('key',key);
 history.replaceState(null,'','/');
 const ask=byId('ask'), thread=byId('thread');
 const controls=document.querySelectorAll('button,select,textarea,input');
@@ -36,7 +36,7 @@ function sources(ctx,preview) {
     const additions=ctx.files.filter(f=>!f.reused).map(f=>f.text).join('\n');
     const effort='Thinking · '+ctx.effort+(ctx.budget?' (up to '+ctx.budget.toLocaleString()+' tokens)':'')+'\n\n';
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
-    inspect('Local preview',effort+prior+[additions,ctx.notes,ask.value].filter(Boolean).join('\n\n'));
+    inspect('Context preview',effort+prior+[additions,ctx.notes,ask.value].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -86,10 +86,14 @@ async function run(data) {
   busy=true;
   for(const item of controls)item.disabled=true;
   let article,body,answer='',completed=false,effort='off';
-  status(data.op==='send'||data.op==='preview'?'Searching on this Mac…':'Connecting…');
+  status(data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
     const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data)});
-    if(!response.ok)throw Error('Session unavailable. Relaunch Project Chat.');
+    if(response.status===403){
+      sessionStorage.removeItem('key');
+      throw Error('Open the full private link from the launcher.');
+    }
+    if(!response.ok)throw Error('Chat unavailable. Check the connection.');
     const reader=response.body.getReader();
     const decoder=new TextDecoder();
     let buffer='';
@@ -104,6 +108,17 @@ async function run(data) {
         if(row.error)throw Error(row.error);
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
+          if(data.op==='state'){
+            if(row.project){
+              document.body.classList.remove('plain');
+              byId('label').textContent='PROJECT CHAT';
+              byId('guide').textContent='Describe a bug or name a symbol. Preview shows the code and notes selected on the project host.';
+              byId('privacy').textContent='Check for sensitive details before sending to the model. Source files stay read-only.';
+            }else{
+              byId('mode').value='off';
+              byId('privacy').textContent='No repository or saved notes are connected. New chat clears this shared conversation.';
+            }
+          }
           if(row.auto_trial && !byId('think').querySelector('option[value="auto"]')){
             byId('think').add(new Option('Auto · Trial','auto'));
           }
@@ -133,13 +148,13 @@ async function run(data) {
             byId('kind').value='note';
             reviewing=null;
           }
-          status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on this Mac':'');
+          status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
         }
         if(row.context) {
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
           sources(row.context,data.op==='preview');
-          status(data.op==='preview'?'Preview only · Nothing sent':'Checking context on the Jetson…');
+          status(data.op==='preview'?'Preview only · Model not called':'Checking context on the Jetson…');
         }
         if(row.tokens) {
           previewDigest=null;
@@ -188,4 +203,8 @@ ask.onkeydown=e=>{
     e.preventDefault();byId('question').requestSubmit();
   }
 };
-run({op:'state'});
+if(key)run({op:'state'});
+else {
+  byId('privacy').textContent='Open the full private link from the launcher to start chatting.';
+  for(const item of controls)item.disabled=true;
+}

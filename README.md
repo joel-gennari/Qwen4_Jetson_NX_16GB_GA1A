@@ -1,10 +1,39 @@
-# Qwen4 on Jetson Orin NX 16 GB
+# Qwen4 on Jetson · A private coding assistant for your editor
 
-Run **Qwen4-35B-A3B** as a private coding assistant on a single Jetson. Your Mac searches the repository and remembers decisions you approve. You can inspect the selected code before sending it over SSH. The Jetson streams the answer back without a cloud inference service.
+Connect **Qwen4-35B-A3B** to the coding tools you already use. A single Jetson Orin NX 16 GB runs the model on your local network. Work in your editor on Windows, Linux or macOS, build your own coding agent, or open a chat on your phone or iPad. No Mac or cloud inference service is required.
 
 **45.03 tokens/s sustained coding** · **59.63 tokens/s editing** · **32K everyday context** · **48K optional context**
 
-[Get started](SETUP.md) · [Project Chat](chat/README.md) · [Measurements](RESULTS.md) · [Build and recovery](snapshots/2026-12-12-boost/README.md) · [Roadmap](ROADMAP.md)
+[Browser and API](chat/LAN.md) · [Setup](SETUP.md) · [Project Chat](chat/README.md) · [Measurements](RESULTS.md) · [Build and recovery](snapshots/2026-12-12-boost/README.md) · [Roadmap](ROADMAP.md)
+
+## Connect your coding tools
+
+Ask your editor to trace a failing test, find the callers of a changed function or propose a patch. Your coding client picks the files to send and controls which edits and commands you approve. The Jetson streams the answer back.
+
+Start the [optional LAN gateway](chat/LAN.md) once per session. Connect any coding client that supports a custom endpoint and one of these APIs.
+
+| Use it from | Connection |
+| --- | --- |
+| VS Code with Continue, or a custom coding harness | Choose OpenAI Chat Completions. Use `https://<host>:8443/v1`, the API key and model `qwen4`. |
+| A terminal agent using OpenAI Responses | Use the same base URL, key and model. See the [Codex provider example](chat/LAN.md#editor-and-terminal-examples). |
+| A client using Anthropic Messages | Use `https://<host>:8443` without `/v1`. See the [Claude Code settings](chat/LAN.md#editor-and-terminal-examples). |
+| A phone, tablet or desktop browser | Trust the local certificate once, then open the private link. No account or password prompt. Paste code or enable [Project Chat](chat/LAN.md#optional-project-search-and-memory) for a checkout on the host. |
+
+For a single computer, you can also [connect over SSH](SETUP.md#one-computer-over-ssh). The Mac launchers automate this.
+
+**What’s verified?** Local tests covered HTTPS, streaming, browser chat and API routing with a mock model. Full IDE sessions and tool calls still need testing. The speed measurements below used the original Jetson setup. One inference slot serves all clients, so concurrent requests can queue.
+
+## How well does it fix bugs?
+
+A search box sends two requests. The older one finishes last and overwrites the newer result. In a [JavaScript repair test](quality/repairs/tasks.py), Qwen with Full thinking chose the patch that ignored stale completions and kept the last good result when the current request failed. It also solved Python pagination with tied timestamps and C++ time bucketing before the Unix epoch. It missed duplicate webhook deliveries after retries.
+
+| [12 repairs across Python, C++ and JavaScript](quality/repairs/README.md) | Off | Short | Full |
+| --- | ---: | ---: | ---: |
+| Passed every check | 0 | 3 | **6** |
+| Wrong reply format | 10 | 4 | 3 |
+| Total time for 12 requests, first pass | 70 s | 182 s | 317 s |
+
+The model chose three edits from supplied alternatives for each problem. Both passes produced the same scores. Ten Off answers missed the three-letter format, so these results tell us little about how well Off writes code from scratch. The automatic selector saved about 30% of the wait but lost two Full solutions.
 
 ## What fits in 16 GB
 
@@ -16,7 +45,7 @@ For many questions, choosing the right files matters more than fitting the whole
 
 ## When thinking earns the wait
 
-An inventory system needs to reject an order without changing stock if even one item is unavailable. With thinking off, Qwen deducted stock before it knew whether the order could be filled. With thinking on, it checked every item first. The difference showed up in the tests.
+In a separate [Python test](quality/README.md), Qwen wrote three functions from scratch. One had to resolve simultaneous moves. The first answer checked for a two-step move even though each move could only cover one step. With thinking enabled, it compared the destinations directly and passed all ten movement checks.
 
 | Paired coding test | Thinking off | Thinking on |
 | --- | ---: | ---: |
@@ -28,11 +57,9 @@ An inventory system needs to reject an order without changing stock if even one 
 | Checks passed with two extra imports allowed | 19 of 38 | **38 of 38** |
 | Additional checks on those same answers, imports allowed | 114 of 360 | **360 of 360** |
 
-Speed includes reasoning tokens. Thinking roughly tripled the number of tokens generated per answer. The [paired measurements](quality/README.md) cover stock reservations, pathfinding and simultaneous movement. Each mode produced one answer per problem. The extra checks exercise more inputs on the same six answers.
+Speed includes reasoning tokens. Thinking roughly tripled the number of tokens generated per answer. Each mode produced one answer per problem. The extra checks exercise more inputs on the same six answers.
 
 Start with **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
-
-In a separate [12-task repair test](quality/repairs/README.md) across Python, C++ and JavaScript, Full solved six, Short three and Off zero in both passes. Ten Off replies missed the required three-letter format. The experimental automatic selector saved about 30% of the wait but lost two Full solutions, so the choice stays manual by default.
 
 ## How fast is it in everyday use?
 
@@ -44,7 +71,7 @@ The separate [speed suite](results/2026-12-12/lab-07/summary.tsv) used thinking 
 | Short coding | 43.28 | **44.67** | Median of six requests, two reached the output limit |
 | Editing | 60.28 | **59.63** | Median of two edits that reuse much of the input |
 
-Including prompt processing and request overhead, sustained coding reached **43.07 tokens/s**. Editing slipped slightly in the latest build. All 11 timing answers matched the previous build, including a known order-ID mistake.
+Including prompt processing and request overhead, sustained coding reached **43.07 tokens/s**. Editing slipped slightly in the latest build. All 11 timing answers matched the previous build, including a known validation bug.
 
 ### Orin NX Super and the speed target
 
@@ -66,15 +93,14 @@ We haven't established the board's maximum speed. **50 sustained coding tokens/s
 
 We kept fixed-depth drafting after an [adaptive version](jetson/round7/README.md) slowed down and changed two answers. The [lab journal](JOURNAL.md) records unsuccessful trials alongside the improvements.
 
-## Try it on an installed system
+## Where does the project data live?
 
-You need a Mac, a matching Jetson runtime and a key-based SSH alias named `jetson`. This repository includes source, experiments and measurements. Obtain model weights and build the runtime separately using [Setup](SETUP.md). A clean installation on a second board is still unverified.
+The Jetson keeps the model and can reuse the beginning of a recent prompt in memory. That cache can disappear when another request takes the slot. Neither chat nor notes train the model.
 
-1. Open [Project-Chat.command](Project-Chat.command) and choose a Git checkout. Use [Qwen4.command](Qwen4.command) for plain chat without project access.
-2. Ask a question such as “Where does the order ID get validated?” Choose **Preview** to check excerpts and recalled notes locally.
-3. Choose **Send** to share the selected context and conversation with your Jetson. Project Chat can suggest changes to code. It has no file-writing or command tools.
-4. Save a decision or a fix you have verified with **Save note**. Start a new chat to reuse approved notes. The local store is unencrypted.
+**Project Chat** builds a [search index](index/README.md) and stores [notes you explicitly save](memory/README.md) under `~/.local/share/qwen4` on the machine running the helper. The Mac launcher keeps both on the Mac. Run the [gateway with a checkout on the Jetson](chat/LAN.md) to keep both there. These files are unencrypted. The browser receives the excerpts and notes it displays.
 
-The OpenAI-compatible endpoint is `http://127.0.0.1:8094/v1` through the SSH tunnel, with model ID `qwen4`. Keep it on loopback. Closing the browser leaves the server available. Run `./Qwen4.command stop` to stop it and close the tunnel.
+Try “Why can an old request overwrite a newer result? Show a regression test.” Choose **Preview** to inspect the selection before **Send** calls the model. Use **Save note** for a decision or a verified fix. The helper can suggest code changes but has no file-writing or command tools. Direct API calls bypass this helper and its project memory.
+
+This repository includes source, experiments and measurements. [Setup](SETUP.md) covers the separate runtime build and model weights. A clean installation on a second board is still unverified.
 
 [Privacy and sharing](PRIVACY.md) · [Earlier benchmarks](BENCHMARKS.md) · [Pinned runtime](snapshots/2026-12-12-boost/upstream) · [Rebuild instructions](CODING_RUNBOOK.md)

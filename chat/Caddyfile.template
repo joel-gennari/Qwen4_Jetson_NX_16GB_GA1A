@@ -1,0 +1,59 @@
+{
+	admin off
+	grace_period 3s
+	log {
+		exclude http.log.error
+		level ERROR
+	}
+	persist_config off
+	auto_https disable_redirects
+	skip_install_trust
+	default_sni ${ip}
+}
+
+(model) {
+	respond @unauthorized 401
+	reverse_proxy 127.0.0.1:${model_port} {
+		header_up Host {upstream_hostport}
+		header_up -Authorization
+		header_up -X-Api-Key
+		header_up -Cookie
+		header_up -X-Session
+	}
+}
+
+${origin} {
+	bind ${ip}
+	tls internal
+	@outside not remote_ip private_ranges
+	@unauthorized expression `{http.request.header.Authorization} != "Bearer ${api_key}" && {http.request.header.X-Api-Key} != "${api_key}"`
+	@models {
+		method GET
+		path /v1/models
+	}
+	@inference {
+		method POST
+		path /v1/chat/completions /v1/responses /v1/messages /v1/messages/count_tokens /v1/responses/input_tokens /v1/chat/completions/input_tokens
+	}
+	@browser path / /app.css /app.js /api
+	@invalidSession {
+		path /api
+		not header X-Session ${browser_key}
+	}
+	route {
+		respond @outside 403
+		route @models {
+			import model
+		}
+		route @inference {
+			import model
+		}
+		respond @invalidSession 403
+		reverse_proxy @browser 127.0.0.1:${chat_port} {
+			header_up -Authorization
+			header_up -X-Api-Key
+			header_up -Cookie
+		}
+		respond 404
+	}
+}

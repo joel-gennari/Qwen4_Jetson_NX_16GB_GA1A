@@ -1,4 +1,8 @@
-# Project Chat on the Mac
+# Project Chat
+
+Use the [LAN launcher](LAN.md) with `--project` for browser access from other devices. The instructions below describe the original Mac launcher. With LAN access the helper can run on the Jetson itself. Search, Preview and saved notes live on the helper host. Preview sends your question to the helper and displays its selected content on your device. Send calls the model.
+
+## On the Mac
 
 1. Open [Project-Chat.command](../Project-Chat.command) and choose the Git checkout. A subfolder selects its enclosing repository. Leave the Terminal window open. From the checkout you can also run `./Project-Chat.command "/path/to/repo"`.
 2. Ask a question. Include a function name, error text or distinctive term when possible. **Preview** runs search locally and shows the selected excerpts and notes. Check for sensitive material before sending. If a preview changes before Send, preview again.
@@ -20,7 +24,7 @@ Start with 32K for everyday work. To deliberately load a long project, close the
 
 ## What carries across conversations
 
-The Mac reuses the index across sessions, refreshing changed tracked files as you ask questions. The Jetson can reuse the beginning of a recent request while that slot remains available. Neither mechanism is a record of what you approved in earlier chats. Use saved notes for decisions such as “Order IDs must be unique.” The model weights never change.
+The Mac reuses the index across sessions, refreshing changed tracked files as you ask questions. The Jetson can reuse the beginning of a recent request while that slot remains available. Neither mechanism is a record of what you approved in earlier chats. Use saved notes for decisions such as “Only the latest request may update the UI.” The model weights never change.
 
 After a successful reply, up to two **suggested notes** can appear below Project memory. They come from the latest user message using local English rules. No file excerpt or model answer is used as a source. Choose Review to put a suggestion in the editor, correct it as needed and select **Save note**. Dismiss drops the proposal. A new reply replaces pending suggestions. New chat and Forget clear them. A session reload can recover pending proposals while the helper runs. Filters can miss sensitive content. Check what you save.
 

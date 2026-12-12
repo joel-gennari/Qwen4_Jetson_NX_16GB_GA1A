@@ -27,7 +27,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 | Task | Read or use |
 | --- | --- |
-| Chat, routing, thinking | [Chat guide](chat/README.md), [Mac server](chat/server.py), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
+| Chat, routing, thinking | [Chat guide](chat/README.md), [chat helper](chat/server.py), [optional LAN gateway](chat/LAN.md), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
 | Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
 | GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md) before optimizing another operator. |
 | New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
@@ -44,7 +44,7 @@ do
 done
 ```
 
-- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server.
+- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server. For gateway changes put Caddy on PATH and also run `node chat/check_browser.cjs --lan --plain` and `node chat/check_browser.cjs --lan --trial`. Use loopback fixtures. Keep live LAN access opt-in.
 - For real workloads, use `python3 -B projects.py list` to discover private aliases and `python3 -B projects.py bench ALIAS` for local search and sizing. [Projects.command](Projects.command) opens registered projects. Preview locally. Keep checkout names, mappings, prompts, excerpts, indexes and notes outside Git. Use synthetic prompts for inference tests. Never submit private source to remote services for testing. Report only aggregate real-project measurements.
 - Treat generated code as untrusted. Never execute timing-suite answers. Use the [restricted Mac grader](quality/README.md) only for reviewed synthetic functions. Freeze test cases before comparing modes. Check the reasoning signal without saving reasoning. Report solved tasks, failed constraints, cutoffs and latency separately.
 

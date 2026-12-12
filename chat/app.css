@@ -70,3 +70,6 @@ dialog::backdrop{background:#10281f66}
   button,select{min-height:48px}
   textarea,#note{font-size:16px}
 }
+.plain aside,.plain #mode{display:none}
+.plain .layout{grid-template-columns:minmax(0,1fr)}
+.plain #think{margin-right:auto}

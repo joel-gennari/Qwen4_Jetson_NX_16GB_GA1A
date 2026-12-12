@@ -1,18 +1,30 @@
 // Run in chat with Playwright available. Only a temporary synthetic project is used.
 const {chromium}=require('playwright');
+const plain=process.argv.includes('--plain');
+const lan=process.argv.includes('--lan');
+if(lan && process.argv.includes('--live'))throw Error('Use the loopback HTTPS check with mocks only.');
 const live=process.argv.includes('--live');
 const trial=process.argv.includes('--trial');
 const child=require('child_process').spawn('python3',['-B','-u','-c',`
-import tempfile,os,pathlib,server,test_server
+import tempfile,os,pathlib,server,test_server,socket,lan
 with tempfile.TemporaryDirectory() as td:
     home=pathlib.Path(td).resolve()
     os.environ['HOME']=str(home)
     os.environ['QWEN4_EXPERIMENTAL_AUTO']='${trial?'1':'0'}'
-    root=test_server.fixture(home)
+    root=${plain?'None':'test_server.fixture(home)'}
     ${live?'':'server.post=test_server.mock_model; server.capacity=lambda:32768'}
     with server.serve(root) as http:
-        print('http://'+http.host+'/#'+http.key,flush=True)
-        try: http.serve_forever()
+        try:
+            if ${lan?'True':'False'}:
+                with socket.socket() as sock:
+                    sock.bind(('127.0.0.1',0))
+                    port=sock.getsockname()[1]
+                with lan.gateway(http,'127.0.0.1',port) as (proxy,_,__):
+                    print(http.origin+'/#'+http.key,flush=True)
+                    proxy.wait()
+            else:
+                print(http.origin+'/#'+http.key,flush=True)
+                http.serve_forever()
         except KeyboardInterrupt: pass
 `],{cwd:__dirname,stdio:['ignore','pipe','inherit']});
 let browser;
@@ -22,7 +34,8 @@ let browser;
     child.once('exit',()=>reject(Error('Fixture closed')));
   });
   browser=await chromium.launch({headless:true,channel:'chrome'});
-  const page=await browser.newPage({viewport:{width:1150,height:760}});
+  // The disposable CA is verified in test_lan.py. Never install it in the browser.
+  const page=await browser.newPage({ignoreHTTPSErrors:lan,viewport:{width:1150,height:760}});
   page.setDefaultTimeout(9000);
   page.on('dialog',d=>d.accept());
   const check=(ok,label)=>{if(!ok)throw Error(label);};
@@ -34,6 +47,21 @@ let browser;
     return page.textContent('.answer');
   };
   await page.goto(url);
+  if(plain){
+    await page.locator('#privacy').filter({hasText:'No repository'}).waitFor();
+    check(!page.url().includes('#'),'Link still visible');
+    check(!await page.isVisible('aside')&&!await page.isVisible('#mode'),'Project controls visible');
+    await page.setViewportSize({width:375,height:740});
+    await page.fill('#ask','What is 100 minus 17? Reply with just the number.');
+    check((await send()).includes('83'),'Unexpected calculation');
+    await page.reload();
+    await page.locator('.answer').waitFor();
+    await page.click('#reset');
+    await page.waitForSelector('#intro');
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile overflow');
+    console.log('Plain chat, reload and mobile reset passed.');
+    return;
+  }
   await page.getByText('Demo Warehouse').waitFor();
   check(await page.inputValue('#think')==='off','Thinking default');
   check(await page.locator('#think option[value="auto"]').count()===(trial?1:0),'Trial visibility');
@@ -100,5 +128,5 @@ let browser;
   await page.click('.note button');
   await page.waitForSelector('.note',{state:'detached'});
   console.log('Preview, suggestion, reload, review, edited save, new chat, mobile and forget passed.', live?'Live recall passed.':'Mock responses.');
-})().catch(e=>{console.error(e.message.split('http:')[0]);process.exitCode=1})
+})().catch(e=>{console.error(e.message.split(/https?:/)[0]);process.exitCode=1})
   .finally(async()=>{child.kill('SIGINT');if(browser)await browser.close()});

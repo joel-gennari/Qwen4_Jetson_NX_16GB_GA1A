@@ -1,5 +1,20 @@
 # Running the standalone project
 
+## Choose how to connect
+
+Start with a working Jetson runtime. To open a private link on a phone or tablet and connect an editor or terminal to the same device, follow the [HTTPS browser and API guide](chat/LAN.md). The gateway is optional. Keep the model bound to loopback in every setup.
+
+## One computer over SSH
+
+With OpenSSH on Windows, Linux or macOS, replace `jetson` with your configured SSH alias. Run the following in separate terminals if needed. Leave the second command running. It binds only on your computer.
+
+```sh
+ssh jetson '~/qwen4/qwen4 start'
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8094:127.0.0.1:8094 jetson
+```
+
+Open `http://127.0.0.1:8094/` for the runtime's own web UI or use `http://127.0.0.1:8094/v1` with model `qwen4`. This tunnel gives local programs access to the whole server without a separate API key. Use a trusted machine. Control-C closes the tunnel. The model stays available on the board. To stop an idle runtime, use `ssh jetson '~/qwen4/qwen4 stop'`.
+
 ## On a Mac with an installed Jetson
 
 Use a key-authenticated SSH alias named `jetson` in your own SSH configuration. The loopback-only server lives in `~/qwen4` on that account. Use port 8094 for chat and reserve 18094 for isolated tests. Keep the server private.
