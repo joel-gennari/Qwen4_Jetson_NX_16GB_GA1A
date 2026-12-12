@@ -1,0 +1,172 @@
+{
+  "automatic": {
+    "requests": 4,
+    "solves": 2,
+    "status": {
+      "wrong": 2,
+      "pass": 2
+    },
+    "missed": [
+      "delay_refund",
+      "spare_keys_shelf"
+    ],
+    "tokens": 2256,
+    "generation_s": 64.44825,
+    "tokens_s": 35.0,
+    "proposed": 3531,
+    "accepted": 1547,
+    "request_s": 71.2515,
+    "request_grade_s": 71.6582,
+    "median_request_s": 19.4384,
+    "solves_hour": 100.48,
+    "gained": [],
+    "lost": [],
+    "median_first_s": 16.8033,
+    "trimmed": 0,
+    "before": {
+      "rounds": 624,
+      "proposed": 3059,
+      "accepted": 1291
+    },
+    "after": {
+      "rounds": 63,
+      "proposed": 472,
+      "accepted": 256
+    }
+  },
+  "answer": {
+    "requests": 4,
+    "solves": 1,
+    "status": {
+      "wrong": 3,
+      "pass": 1
+    },
+    "missed": [
+      "delay_refund",
+      "slow_lane",
+      "spare_keys_shelf"
+    ],
+    "tokens": 2236,
+    "generation_s": 75.19837,
+    "tokens_s": 29.73,
+    "proposed": 3059,
+    "accepted": 1291,
+    "request_s": 81.5404,
+    "request_grade_s": 81.9396,
+    "median_request_s": 20.9436,
+    "solves_hour": 43.93,
+    "gained": [],
+    "lost": [
+      "slow_lane"
+    ],
+    "median_first_s": 16.7671,
+    "trimmed": 0,
+    "before": {
+      "rounds": 624,
+      "proposed": 3059,
+      "accepted": 1291
+    },
+    "after": {
+      "rounds": 0,
+      "proposed": 0,
+      "accepted": 0
+    },
+    "matching_automatic": [
+      "delay_refund",
+      "basins",
+      "spare_keys_shelf"
+    ],
+    "matching_direct": [],
+    "advance": false
+  },
+  "reasoning": {
+    "requests": 4,
+    "solves": 1,
+    "status": {
+      "pass": 1,
+      "wrong": 3
+    },
+    "missed": [
+      "basins",
+      "slow_lane",
+      "spare_keys_shelf"
+    ],
+    "tokens": 2402,
+    "generation_s": 139.36353,
+    "tokens_s": 17.24,
+    "proposed": 711,
+    "accepted": 264,
+    "request_s": 145.7053,
+    "request_grade_s": 146.1251,
+    "median_request_s": 35.3256,
+    "solves_hour": 24.64,
+    "gained": [
+      "delay_refund"
+    ],
+    "lost": [
+      "basins",
+      "slow_lane"
+    ],
+    "median_first_s": 33.6812,
+    "trimmed": 0,
+    "before": {
+      "rounds": 0,
+      "proposed": 0,
+      "accepted": 0
+    },
+    "after": {
+      "rounds": 79,
+      "proposed": 711,
+      "accepted": 264
+    },
+    "matching_automatic": [],
+    "matching_direct": [
+      "delay_refund",
+      "basins",
+      "slow_lane",
+      "spare_keys_shelf"
+    ],
+    "advance": false
+  },
+  "direct": {
+    "requests": 4,
+    "solves": 1,
+    "status": {
+      "pass": 1,
+      "wrong": 3
+    },
+    "missed": [
+      "basins",
+      "slow_lane",
+      "spare_keys_shelf"
+    ],
+    "tokens": 2402,
+    "generation_s": 149.98063,
+    "tokens_s": 16.02,
+    "proposed": 0,
+    "accepted": 0,
+    "request_s": 156.3657,
+    "request_grade_s": 156.7473,
+    "median_request_s": 37.1037,
+    "solves_hour": 22.97,
+    "gained": [
+      "delay_refund"
+    ],
+    "lost": [
+      "basins",
+      "slow_lane"
+    ],
+    "median_first_s": 33.6291,
+    "trimmed": 0,
+    "before": {
+      "rounds": 0,
+      "proposed": 0,
+      "accepted": 0
+    },
+    "after": {
+      "rounds": 0,
+      "proposed": 0,
+      "accepted": 0
+    }
+  }
+}

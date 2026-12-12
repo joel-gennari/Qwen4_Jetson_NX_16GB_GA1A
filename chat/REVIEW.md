@@ -19,3 +19,9 @@ Inspect dispatch, rows.jsonl, exit and guard.csv. Check the original server proc
 ## Observed on 13 December 2026
 
 Both [initial check](../results/2026-12-13/lab-27/helper.jsonl) and [follow-up](../results/2026-12-13/lab-27/helper_short.jsonl) returned the four correct first answers and made one, two, two and one generation calls. On the extra example, the quick review failed to correct the deliberately wrong answer twice. The follow-up confirmed it agreed with the wrong value. Short produced the correct replacement on that example. Neither this tiny sample nor agreement guarantees correctness. Peak temperatures were 48.34 and 48.69 °C. Available memory stayed at or above 1,870 and 1,878 MiB respectively. Both client guards exited successfully. The original service retained its process, profile and libraries.
+
+### Last-answer action
+
+Repeat the guarded procedure in a fresh directory with [check_last.py](check_last.py) as client.py. Require one initial call, one single-message Short review on demand with an unchanged answer, and rejection of a duplicate action without a third model call. Keep follow-up history unchanged. This is a dispatch check only.
+
+[Live result](../results/2026-12-13/lab-28-fallback/helper.jsonl) on 13 December 2026. The separate Short review took 3.18 seconds, kept the original answer and rejected a duplicate. There were exactly two calls. The guard exited successfully, with 48.31 °C peak and 2,335 MiB minimum available. Verified unchanged boost and healthy service.

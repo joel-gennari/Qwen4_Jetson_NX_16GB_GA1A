@@ -69,6 +69,10 @@ In [12 new two-file Python repairs](quality/review27/README.md), each candidate 
 
 The quick review recovered one truncated answer. With 512 reasoning tokens the reviewer corrected three logic errors and a formatting problem, keeping all five initial solves. On [30 earlier tasks](quality/review27/README.md#earlier-repairs) it improved 17 to 21 but broke one correct answer. On six matched tasks one Short first attempt and a Short review each solved five, taking 87 and 101 seconds respectively. These are small trials on single-line edits. The [chat settings](chat/README.md#check-answer) allow longer replies. Both review switches default off.
 
+**Want to check only a failed reply?** Leave both review switches off. After you test the answer, choose **Options → Review last answer · Short** before sending another question. The model gets the original problem and answer again. Your unsent draft stays in the browser. Use Test repair to supply a new failure report instead.
+
+[Replaying the measured requests](quality/fallback28/README.md) only for the six visibly unsuccessful answers would have kept 9/12 solves in 139 seconds. On the earlier set that rule reached 20/30 vs 21/30 when reviewing every answer. These estimates exclude your checking time. Some errors pass the displayed examples.
+
 ### What Direct decoding changed
 
 **Leave drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.
@@ -87,6 +91,8 @@ These rates include model requests and automated grading. They exclude human rev
 **Why did the answers change?** We [replayed just the two earlier misses](quality/direct25/README.md#separating-the-draft-model-from-the-batch-size). Turning proposals off at 32K fixed the queue simulation. The second answer still miscounted shared IDs. Removing the draft model gave identical replies. Reducing the physical prompt batch from 1,024 tokens to 128 then reproduced the correct 4K answer exactly, still at 32K. One example is insufficient to recommend smaller batches across the board.
 
 **Does a shorter draft help?** On [eight repairs chosen to investigate disagreements](quality/accuracy26/README.md), Direct and one-token drafts each solved six. Drafts of two, three and four tokens solved four, five and four respectively. Turning edit lookup off left all 32 answers unchanged. A one-token limit on the loaded server recovered the same six solves, but on six **new** repairs it tied ordinary drafting at 5/6 and took 17.3 vs 15.2 seconds. We kept the usual four-token setting.
+
+**Should Direct run only while thinking or only while writing the answer?** [Four selected Short repairs](quality/selective28/README.md) took 72 seconds with ordinary drafting, 82 with Direct only on the final answer, 146 with Direct only during reasoning and 157 with Direct throughout. Ordinary drafting solved two and the other modes solved one each. Both partial modes lost a correct repair. They remain experimental code outside chat.
 
 ### First attempts and repairs on the same 12 projects
 

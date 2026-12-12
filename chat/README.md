@@ -85,7 +85,9 @@ Select Direct decoding, Looping or More experts. Turning one on clears the other
 
 ## Check answer
 
-Open **Options → Check answer** for one reply. It works on ordinary chat as well as the two optional runtimes. Use it when the current question includes the whole problem. **Preview** identifies the extra request. It sends nothing to the model until you press **Send**.
+**Decide after seeing the answer.** Leave Check answer off, test the reply, then choose **Options → Review last answer · Short**. This button appears only for the most recent unchecked answer and makes one new request with a 512-token reasoning budget. You can use it once before sending another question. A stale tab cannot review a different turn. Your draft and any unsent test results stay out of the request. Use Test repair if you want to send evidence. [Measured tradeoffs](../quality/fallback28/README.md)
+
+**Decide before sending.** Open **Options → Check answer** for one reply. It works on ordinary chat as well as the two optional runtimes. Use it when the current question includes the whole problem. **Preview** identifies the extra request. It sends nothing to the model until you press **Send**.
 
 After the original answer finishes, the [reviewer](answer_check.py) asks the same model to look for an edge case and either repeat the answer or return a correction. It sends the latest question, this turn’s new excerpts and notes, and the first answer. It omits earlier turns, previously reused excerpts and hidden reasoning. The review uses ordinary drafting and disables prompt reuse. By default the review has Thinking off with a 2,048-token limit. **Think while checking** adds a 512-token reasoning budget inside a 2,560-token limit. This leaves the main Thinking selection unchanged. [Synthetic tests](../quality/review27/README.md) used shorter total limits of 128 and 1,536 respectively. [Live check](REVIEW.md). With the 4K lab it waits for normal service to return. A review can evict the cached prefix for a follow-up.
 

@@ -8,6 +8,8 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Does Direct for only one phase help? | [Four selected Short repairs](quality/selective28/README.md) gave 2 solves in 72 s on automatic. Direct answer, Direct reasoning and full Direct each solved one, in 82/146/157 s. No phase controls in chat. |
+| Can the review wait? | [Offline replay](quality/fallback28/README.md) chose 6 reviews on 12 tasks and retained 9/12 in an estimated 139 vs 227 s. The same rule lost one net solve on the earlier 30 vs reviewing all. Check manually before another question. |
 | Can a fresh review help? | [12 new repairs](quality/review27/README.md) gave 5 initial solves, 6 with a quick review and 9 with Short review. Time rose 29 → 63 → 227 s. One initial success regressed on the earlier 30. Keep originals visible and both controls off by default. |
 | Can greedy drafting change correctness? | [Startup depths 1–4](quality/accuracy26/README.md) solved 6/4/5/4 of eight selected repairs vs Direct 6. Depth one changed two answers without losing a solve. Enabling edit lookup changed none of the 32 corresponding answers. |
 | Does the Direct gain transfer to 32K? | [Same process](quality/direct25/README.md) recovered one of two historical gains. On fresh one-line repairs it gained two with Off (17/30 → 19/30) and lost two with Short (5/6 → 3/6). Drafting won for verified fixes per hour in both comparisons. |

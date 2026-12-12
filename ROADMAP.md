@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 27
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 28
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -61,6 +61,8 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · Compare draft depths · diagnostic.** [Eight selected repairs](quality/accuracy26/README.md) scored 6 with Direct and 6/4/5/4 at startup widths 1–4. All 32 edits matched the corresponding no-lookup answer. Removing the presence penalty still changed three answers, with one Direct cutoff. A preflight stopped before depth two and passed on retry. Leave the Short lookup test open.
 - [x] **13 December · Limit each reply to single-token proposals · defer.** [The cap](quality/accuracy26/CAP.md) matched every startup depth-one answer on the replay. Six new repairs tied at 5/6 in 15.18 → 17.30 seconds. Revisit only on stronger evidence.
 - [x] **13 December · Check the answer with a separate request · keep opt-in.** [Development](quality/review27/README.md) moved 17 → 18/21 with Off/Short review, including one Short regression. Fresh 5 → 6/9 of 12, 29 → 63/227 seconds. Quick review gained a cutoff only. Show alternatives separately.
+- [x] **13 December · Switch decoding at the end of reasoning · reject.** After correcting the build path, [16 requests](quality/selective28/README.md) gave automatic 2/4 in 72 s, Direct answer 1 in 82, Direct reasoning 1 in 146 and fully Direct 1 in 157. Both hybrids lost solves. Keep automatic drafting and investigate numerical divergence on identical prefixes before revisiting.
+- [x] **13 December · Defer costly retries · keep manual.** [Replaying visible failures](quality/fallback28/README.md) with Direct reached 18/30 vs 19 always. Selective Short reviews reached 20 vs 21 on 30 and retained 9/12 in 139 vs 227 s on the later set. Offer a manual last-reply check. Confirm savings including human time on unseen work.
 - [ ] **Compare the same reasoning budget on larger patches.** Short on the first attempt and on a second request tied at 5/6 but solved different problems. Freeze unseen multi-function tasks and compare verified fixes/hour including review.
 - [ ] **Test prompt batching with the draft model present.** Repeat 128 versus 1,024 with proposals off and on. Include fresh repairs, prefill latency, grading time and memory before any change.
 - [ ] **Confirm Direct decoding independently on full functions.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.

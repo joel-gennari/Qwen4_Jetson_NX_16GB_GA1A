@@ -1,0 +1,260 @@
+{
+  "off30": {
+    "ordinary": {
+      "solved": 17,
+      "gained": [],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 30,
+      "selected": [],
+      "request_grade_s": 67.2,
+      "solves_hour": 910.66
+    },
+    "direct_first": {
+      "solved": 19,
+      "gained": [
+        "plateau",
+        "unique_frames"
+      ],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 30,
+      "selected": [
+        "alternate",
+        "at_risk",
+        "badges",
+        "balance",
+        "basins",
+        "batches",
+        "cooldown",
+        "diverge",
+        "drift",
+        "empty_bins",
+        "fleet",
+        "frame",
+        "jumps",
+        "outages",
+        "overbooked",
+        "overlap",
+        "pair_limit",
+        "plateau",
+        "recall",
+        "recon",
+        "redline",
+        "relay",
+        "reserve",
+        "slow_lane",
+        "stoppage",
+        "tie_break",
+        "toll",
+        "top_band",
+        "unique_frames",
+        "warmup"
+      ],
+      "request_grade_s": 100.52,
+      "solves_hour": 680.46
+    },
+    "direct_retry": {
+      "solved": 18,
+      "gained": [
+        "plateau"
+      ],
+      "lost": [],
+      "missed_available_fixes": [
+        "unique_frames"
+      ],
+      "calls": 38,
+      "selected": [
+        "badges",
+        "cooldown",
+        "frame",
+        "jumps",
+        "plateau",
+        "reserve",
+        "tie_break",
+        "top_band"
+      ],
+      "request_grade_s": 94.52,
+      "solves_hour": 685.57
+    },
+    "all_short_reviews": {
+      "solved": 21,
+      "gained": [
+        "badges",
+        "balance",
+        "recall",
+        "tie_break",
+        "top_band"
+      ],
+      "lost": [
+        "diverge"
+      ],
+      "missed_available_fixes": [],
+      "calls": 60,
+      "selected": [
+        "alternate",
+        "at_risk",
+        "badges",
+        "balance",
+        "basins",
+        "batches",
+        "cooldown",
+        "diverge",
+        "drift",
+        "empty_bins",
+        "fleet",
+        "frame",
+        "jumps",
+        "outages",
+        "overbooked",
+        "overlap",
+        "pair_limit",
+        "plateau",
+        "recall",
+        "recon",
+        "redline",
+        "relay",
+        "reserve",
+        "slow_lane",
+        "stoppage",
+        "tie_break",
+        "toll",
+        "top_band",
+        "unique_frames",
+        "warmup"
+      ],
+      "request_grade_s": 481.21,
+      "solves_hour": 157.1
+    },
+    "selective_short_reviews": {
+      "solved": 20,
+      "gained": [
+        "badges",
+        "tie_break",
+        "top_band"
+      ],
+      "lost": [],
+      "missed_available_fixes": [
+        "balance",
+        "recall"
+      ],
+      "calls": 38,
+      "selected": [
+        "badges",
+        "cooldown",
+        "frame",
+        "jumps",
+        "plateau",
+        "reserve",
+        "tie_break",
+        "top_band"
+      ],
+      "request_grade_s": 198.36,
+      "solves_hour": 362.97
+    }
+  },
+  "short6": {
+    "ordinary": {
+      "solved": 5,
+      "gained": [],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 6,
+      "selected": [],
+      "request_grade_s": 87.2,
+      "solves_hour": 206.42
+    },
+    "direct_first": {
+      "solved": 3,
+      "gained": [],
+      "lost": [
+        "basins",
+        "slow_lane"
+      ],
+      "missed_available_fixes": [],
+      "calls": 6,
+      "selected": [
+        "basins",
+        "drift",
+        "outages",
+        "relay",
+        "slow_lane",
+        "tie_break"
+      ],
+      "request_grade_s": 206.39,
+      "solves_hour": 52.33
+    },
+    "direct_retry": {
+      "solved": 5,
+      "gained": [],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 6,
+      "selected": [],
+      "request_grade_s": 87.2,
+      "solves_hour": 206.42
+    }
+  },
+  "off12": {
+    "ordinary": {
+      "solved": 5,
+      "gained": [],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 12,
+      "selected": [],
+      "request_grade_s": 29.27,
+      "solves_hour": 614.89
+    },
+    "all_short_reviews": {
+      "solved": 9,
+      "gained": [
+        "bouquets",
+        "busy_days",
+        "invoices",
+        "jump_back"
+      ],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 24,
+      "selected": [
+        "anchors",
+        "bouquets",
+        "busy_days",
+        "drift_fee",
+        "invoices",
+        "jump_back",
+        "local_min",
+        "renewals",
+        "reversal",
+        "settled",
+        "skyline",
+        "split_cost"
+      ],
+      "request_grade_s": 226.67,
+      "solves_hour": 142.94
+    },
+    "selective_short_reviews": {
+      "solved": 9,
+      "gained": [
+        "bouquets",
+        "busy_days",
+        "invoices",
+        "jump_back"
+      ],
+      "lost": [],
+      "missed_available_fixes": [],
+      "calls": 18,
+      "selected": [
+        "anchors",
+        "bouquets",
+        "busy_days",
+        "invoices",
+        "jump_back",
+        "renewals"
+      ],
+      "request_grade_s": 138.67,
+      "solves_hour": 233.65
+    }
+  }
+}

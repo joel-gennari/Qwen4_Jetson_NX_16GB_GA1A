@@ -135,6 +135,21 @@
   <h3>Local checks</h3>
   <p>Compare two sets of integer results before asking for a repair. Runs entirely in this tab.</p>
   <button id="small-inputs" type="button" aria-haspopup="dialog" aria-controls="probe-panel">Small inputs</button>
+  <div id="last-check" hidden>
+    <h3>Last reply</h3>
+    <p>Found a problem? Request one Short review of the last answer. This adds time and keeps your draft intact.</p>
+    <div class="switch-row">
+      <button type="button" id="review-last">Review last answer · Short</button>
+      <span class="help">
+        <button type="button" aria-label="About Review last answer" aria-describedby="last-results" aria-controls="last-results" aria-expanded="false">?</button>
+        <span id="last-results" role="tooltip" hidden>
+          <strong>Review after checking the first reply</strong>
+          <span>Uses the original question and answer with 512 reasoning tokens. No new test results or draft text are sent.</span>
+          <span>Reviewing only visible failures would have saved 88 seconds across 12 repairs. This can miss hidden bugs. Run your own tests.</span>
+        </span>
+      </span>
+    </div>
+  </div>
   <h3>Second opinion · Next reply only</h3>
   <div class="switches">
     <div class="switch-row">

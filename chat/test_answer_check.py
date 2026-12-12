@@ -121,6 +121,34 @@ class SecondOpinion(unittest.TestCase):
         self.assertEqual(result['review']['suggestion'],'return 83')
         self.assertEqual(self.chat.history[-1]['content'],'return')
 
+    def test_later_review(self):
+        first=self.send(verify=False)
+        self.assertEqual(len(self.calls),1)
+        self.assertTrue(first['review_id'])
+        self.assertEqual(self.chat.state()['review_id'],first['review_id'])
+        job=dict(op='review',review_id=first['review_id'])
+        for bad in (dict(job,review_id='old'),dict(job,draft='unrelated')):
+            with self.assertRaises(ValueError):
+                self.chat.action(bad,self.events.append)
+        self.chat.action(job,self.events.append)
+        self.assertEqual(self.events[-1]['reviewed']['suggestion'],'84')
+        self.assertEqual(self.calls[1]['reasoning_budget_tokens'],512)
+        self.assertEqual(self.calls[1]['messages'],[dict(role='user',content=answer_check.prompt(self.job['question'],'83'))])
+        self.assertEqual(self.chat.history[-1]['content'],'83')
+        self.assertIsNone(self.chat.state()['review_id'])
+        with self.assertRaises(ValueError):
+            self.chat.action(job,self.events.append)
+        self.assertEqual(len(self.calls),2)
+
+    def test_superseded_review(self):
+        key=self.send(verify=False)['review_id']
+        self.send(verify=False)
+        job=dict(op='review',review_id=key)
+        with self.assertRaises(ValueError):
+            self.chat.action(job,self.events.append)
+        self.send(op='reset')
+        self.assertIsNone(self.chat.state()['review_id'])
+
     def test_direct_does_not_carry_over(self):
         from unittest.mock import Mock
         self.chat.session = Mock()

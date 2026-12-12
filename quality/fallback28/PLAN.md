@@ -1,0 +1,7 @@
+# Selective retries · offline analysis
+
+This is an exploratory replay after seeing the scores. Can we spend less than always reviewing or always decoding directly, yet keep the same solves? Use all [30 Off pairs](../direct25/README.md), the six Short pairs separately and [12 later Off first answers](../review27/README.md). The latter have paired reviews only. Compare one original, always Direct if available, Direct as a retry only, and Short review always or only on a visible failure where measured.
+
+Freeze the rule to a format rejection, output limit or either of the two originally displayed examples failing. Ignore all hidden and caller results until after selection. In the conditional arms charge every first attempt and grade, plus every selected second attempt and grade, even when unsuccessful. Keep the original if there is no retry. Score the second answer as returned if tried, without choosing between patches using hidden cases. Never select on the basis of which arm historically solved a task. Report losses, missed fixes, number of requests and execution time.
+
+A win over the relevant always-on control requires at least as many verified solves in less model and grading time with no lost original solve. No new model calls or changes to chat. These timings are sums of isolated historical measurements. No transition, operator or scheduling costs. An actual conditional deployment would need new prospective validation. Rollback requires no runtime change.

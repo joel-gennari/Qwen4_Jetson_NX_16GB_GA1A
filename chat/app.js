@@ -58,6 +58,16 @@ function setLab(value){
   displayLab();
 }
 byId('options').onclick=()=>byId('response-options').showModal();
+let reviewId=null;
+function pendingReview(id){
+  reviewId=id||null;
+  byId('last-check').hidden=!reviewId;
+}
+byId('review-last').onclick=()=>{
+  if(!reviewId||busy)return;
+  byId('response-options').close();
+  run({op:'review',review_id:reviewId});
+};
 let activeHelp=null;
 function fitHelp(){
   if(!activeHelp)return;
@@ -230,6 +240,7 @@ async function run({draft,repair:repairing,...data}) {
           labAvailable=resident||row.lab_available===true;
           if(!labAvailable)setLab('off');
           if(data.op==='state'){
+            pendingReview(row.review_id);
             byId('power').hidden=!row.power_status;
             if(row.project){
               document.body.classList.remove('plain');
@@ -264,6 +275,7 @@ async function run({draft,repair:repairing,...data}) {
           }
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
+            pendingReview(null);
             verify=false;
             setLab('off');
             outcomes.value='';
@@ -313,8 +325,17 @@ async function run({draft,repair:repairing,...data}) {
         }
         if(row.restoring)status('Answer received · Restoring normal chat…');
         if(row.checking)status('Checking the answer in a separate request…');
+        if(row.reviewed){
+          completed=true;
+          pendingReview(null);
+          const last=byId('messages').lastElementChild;
+          showReview(last,row.reviewed);
+          last.lastElementChild.scrollIntoView({block:'nearest'});
+          status('Short review · '+(row.reviewed.elapsed||0)+' s · See the last reply');
+        }
         if(row.done){
           completed=true;
+          pendingReview(row.review_id);
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           showReview(article,row.review);
           if(stick&&row.review)article.lastElementChild.scrollIntoView({block:'nearest'});
@@ -336,6 +357,7 @@ async function run({draft,repair:repairing,...data}) {
         }
       }
     }
+    if(data.op==='review'&&!completed)throw Error('Review interrupted. Reload to check the last reply.');
     if(data.op==='send'&&!completed)throw Error('Reply interrupted. Check the Jetson connection.');
   } catch(error) {
     if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=draft;}

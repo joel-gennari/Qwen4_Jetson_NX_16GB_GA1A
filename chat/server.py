@@ -57,6 +57,7 @@ class Chat:
         self.lab_available=session is None and experiments.available()
         self.history=[]
         self.reviews={}
+        self.pending_review=None
         self.lock=threading.Lock()
         self.source={}
         self.transcript=[]
@@ -67,6 +68,7 @@ class Chat:
                     power_status=self.power_reader is not None,lab_available=self.lab_available,resident=self.session is not None,
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
+                    review_id=self.pending_review[0] if self.pending_review else None,
                     turns=len(self.history)//2,transcript=self.transcript,reviews=self.reviews,proposals=self.proposals)
 
     def plan(self,question,mode,think=False,lab='off',verify=False):
@@ -191,6 +193,8 @@ class Chat:
                 emit(dict(checking=True))
             result=answer_check.review(msg,answer,stop,post,capacity,short=verify=='short')
             self.reviews[len(self.transcript)]=result
+        self.pending_review=(secrets.token_hex(16),stop) if (
+            not verify and stop in ('stop','length') and answer.strip()) else None
         self.history=messages+[dict(role='assistant',content=answer)]
         self.transcript.append([question,answer])
         self.source.update({f['path']: f['key'] for f in meta['files']})
@@ -199,7 +203,8 @@ class Chat:
         stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
                     capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
                     first_final_s=first,total_s=round(end-begun,3))
-        emit(dict(done=stop,lab=lab,review=result,thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
+        emit(dict(done=stop,lab=lab,review=result,review_id=self.pending_review[0] if self.pending_review else None,
+                  thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
 
     def action(self,data,emit):
@@ -210,6 +215,19 @@ class Chat:
             return emit(dict(power=self.power_reader()))
         if self.root is None and op in ('save','forget','dismiss'):
             raise ValueError('No project is open.')
+        if op=='review':
+            if (set(data)!={'op','review_id'} or not self.pending_review or
+                    data['review_id']!=self.pending_review[0]):
+                raise ValueError('This reply is no longer available to check. Reload the chat.')
+            if self.session is not None and self.session.poll() is not None:
+                raise RuntimeError('The resident session ended. Restart the helper.')
+            emit(dict(checking=True))
+            request,answer=self.history[-2:]
+            result=answer_check.review(request['content'],answer['content'],self.pending_review[1],
+                                       post,capacity,short=True)
+            self.pending_review=None
+            self.reviews[len(self.transcript)-1]=result
+            return emit(dict(reviewed=result))
         if op=='send':
             return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False),data.get('lab','off'),data.get('verify',False))
         if op=='preview':
@@ -220,6 +238,7 @@ class Chat:
         elif op=='reset':
             self.history=[]
             self.source={}
+            self.pending_review=None
             self.reviews.clear()
             self.transcript=[]
             self.proposals=[]
@@ -230,6 +249,7 @@ class Chat:
             memory.forget(self.root,data['id'])
             self.history=[]
             self.source={}
+            self.pending_review=None
             self.reviews.clear()
             self.transcript=[]
             self.proposals=[]

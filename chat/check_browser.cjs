@@ -61,12 +61,12 @@ let browser;
       const state={name:'Experiment fixture',project:false,lab_available:available,resident,notes:[],turns:0};
       const context={lab:job.lab,verify:job.verify,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
-      const events=job.op==='send'||job.op==='preview'?[{context}]:[state];
+      const events=job.op==='review'?[{checking:true},{reviewed:{status:'same',short:true,elapsed:2}}]:job.op==='send'||job.op==='preview'?[{context}]:[state];
       if(job.op==='send'){
         events.push({tokens:12,capacity:4096},{delta:'Example reply'});
         if(job.verify)events.push({checking:true});
         const review=job.verify?{status:'different',suggestion:'Try <b>this</b>',elapsed:2}:null;
-        if(!interrupt)events.push({done:'stop',lab:job.lab,elapsed:1,thought:job.think==='short',review});
+        if(!interrupt)events.push({done:'stop',review_id:job.verify?null:'sample-id',lab:job.lab,elapsed:1,thought:job.think==='short',review});
       }
       await route.fulfill({contentType:'application/x-ndjson',body:events.map(x=>JSON.stringify(x)+'\n').join('')});
     });
@@ -265,6 +265,17 @@ let browser;
     await lab.click('#send');
     await lab.locator('#status').filter({hasText:'tokens reused'}).waitFor();
     check(requests.at(-1).lab==='off','New chat retained trial');
+    await lab.fill('#ask','Draft survives the last check.');
+    await openOptions();
+    await lab.tap('[aria-controls=last-results]');
+    check(await lab.isVisible('#last-results'),'Last reply help');
+    await lab.keyboard.press('Escape');
+    await lab.click('#review-last');
+    await lab.locator('#status').filter({hasText:'Short review'}).waitFor();
+    check(requests.at(-1).op==='review'&&requests.at(-1).review_id==='sample-id'&&
+      Object.keys(requests.at(-1)).length===2&&await lab.isHidden('#last-check')&&
+      await lab.inputValue('#ask')==='Draft survives the last check.'&&
+      (await lab.textContent('#messages')).includes('repeated'),'Last review contents or state');
     resident=true;
     available=false;
     await lab.reload();
