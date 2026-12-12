@@ -34,7 +34,7 @@ Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before 
 
 ## How well does it fix bugs?
 
-**On 16 new two-module Python projects, targeted Short retries raised the score from 4 to 11 complete fixes.** Give each visibly failing function one fresh request containing its previous implementation and two test outcomes. Keep working functions and retest the caller. This cost 331 seconds across the set versus 91 seconds for the first pass. Two answers still passed the examples but failed hidden cases. These are synthetic projects. [Try the opt-in correction helper](quality/round19/README.md#correct-a-specific-failure) · [See the tradeoffs](quality/round19/README.md#independent-short-result)
+**On 16 new two-module Python projects, targeted Short retries raised the score from 4 to 11 complete fixes.** Give each visibly failing function one fresh request containing its previous implementation and two test outcomes. Keep working functions and retest the caller. The benchmark harness selected 12 extra requests across 11 projects based on visible checks. Model time rose from 89 to 329 seconds and grading from 1.65 to 2.29 seconds, for totals of 91 and 331 seconds. Human review was outside the timer. Two answers still passed the examples but failed hidden cases. These are synthetic projects. [Try the opt-in correction helper](quality/round19/README.md#correct-a-specific-failure) · [See the tradeoffs](quality/round19/README.md#independent-short-result)
 
 **On 16 more complex Python bugs, a full-function retry raised the score from 5/16 to 11/16** compared with the one-line workflow below. It took 119 seconds instead of 74 across the set. The extra room let Qwen track state in loops, including whether a comma appears inside a quoted field. All 11 fixes passed three extra checks each. [Try the full-function helper](quality/round19/README.md#try-one-full-function).
 
@@ -64,6 +64,8 @@ If you know the symbol, use its exact spelling in your question. When two lines 
 
 ## When thinking earns the wait
 
+**Repeating internal layers slowed direct coding on this Jetson.** On [12 new Python functions](quality/loop20/README.md), one pass solved 8 in 128 seconds. Two passes solved 7 in 170 seconds and three solved 7 in 221 seconds. Thinking and speculative drafting were off for all three configurations. The loop adapter stays experimental. These timings describe the isolated comparison, separate from normal boost.
+
 In a separate [Python test](quality/README.md), Qwen wrote three functions from scratch. One had to resolve simultaneous moves. The first answer checked for a two-step move even though each move could only cover one step. With thinking enabled, it compared the destinations directly and passed all ten movement checks.
 
 | Paired coding test | Thinking off | Thinking on |
@@ -77,6 +79,8 @@ In a separate [Python test](quality/README.md), Qwen wrote three functions from 
 | Additional checks on those same answers, imports allowed | 114 of 360 | **360 of 360** |
 
 Speed includes reasoning tokens. Thinking roughly tripled the number of tokens generated per answer. Each mode produced one answer per problem. The extra checks exercise more inputs on the same six answers.
+
+In [Project Chat](chat/README.md#thinking), select **On failure** to keep the first answer fast. When a test fails, paste the failure or start your follow-up with `Bug:` and include the expected and actual results. That message gets Short. Ordinary follow-ups go back to Off. Chat sends one request per turn. It cannot run tests or edit your files. Editor and API clients choose their own settings.
 
 Start with **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
 
@@ -119,11 +123,11 @@ The [round 16 comparison](jetson/round16/README.md) changed drafting depth, CUDA
 | Change | What it does |
 | --- | --- |
 | [Model and storage](QUALITY_AND_SSD.md) | IQ1_M main weights and a memory-mapped IQ4_NL lookup table leave room for the drafter and conversation cache in shared memory. |
-| [Four draft proposals](jetson/profile.boost) | Q8 DFlash2 proposes up to **four** tokens on boost. A shortlist reduces draft work. The main model verifies with the full vocabulary. T7 and wide retain three proposals. |
+| [Speculative decoding](jetson/profile.boost) | Q8 DFlash2 proposes up to **four** tokens on boost. A shortlist reduces draft work. The main model verifies with the full vocabulary. T7 and wide retain three proposals. |
 | [Five-position verification](jetson/five12/README.md) | Specialized SM87 CUDA kernels process the extra position. [Smaller IQ1_M selectors](dot-experiment/iq13/README.md) cut one five-position operation by 30.07% in isolation. |
 | [Expert reuse](dot-experiment/group15/README.md) | About [40% of selections repeated](dot-experiment/reuse13/README.md) in the measured batches. The fused kernel and [IQ2_XS down projection](dot-experiment/down14/README.md) share work when tokens select the same expert. |
 | [Output guidance](jetson/contracts16/README.md) | Brief reminders for certain first-turn requests with thinking Off fixed the calendar array and per-event quota response in the development suite. Tool prompts and follow-ups bypass them. |
-| [Edit routing](jetson/router/ROUTING.md) | An eight-token match can propose up to 48 tokens of unchanged source for verification. New code uses the ordinary drafting path. |
+| [Prompt lookup decoding](jetson/router/ROUTING.md) | On edits, an eight-token match can propose up to 48 tokens of unchanged source for verification. [Two edits](BENCHMARKS.md#coding-round-2--2026-12-12) took 14.70 s with lookup versus 18.77 s without. New code stays on DFlash2. |
 | [Sampling](jetson/tune/SAMPLER.md) and [prompt caching](results/2026-12-12/lab-06/t6/long.jsonl) | Compact greedy sampling reduces CPU work when eligible. Larger prompt batches and late checkpoints helped with long inputs and changed suffixes. |
 | [Search](index/README.md) and [memory](memory/README.md) | Exact declaration matches help bring the right lines into view. Scoped notes recall approved fixes on the helper host. Direct editor clients manage their own context. |
 

@@ -41,6 +41,10 @@ The tuned profile keeps the model, draft file, automatic routing and context unc
 
 **Open chat normally.** One server chooses how to draft each reply. “Create a function to update records” uses the new-code path. “Refactor this function” enables prompt lookup. Include the source in the conversation so there is something to reuse. The model still checks proposed tokens. No second model load, classification request or system prompt is required.
 
+Boost combines two forms of [speculative decoding](https://proceedings.mlr.press/v202/leviathan23a.html). The Q8 DFlash2 drafter proposes up to four tokens. For edits, [prompt lookup decoding](https://github.com/apoorvumang/prompt-lookup-decoding) can reuse longer spans already in context. Both rely on the target model to check proposals. They can save time even when an answer contains a bug. Only tests or review can catch that bug.
+
+In Project Chat, the [On failure](chat/README.md#thinking) budget and the edit route are independent. For example, after a first answer, write “Bug: Fix the empty-list case. Expected 0, got None.” and include the function. The failure signal selects Short when that mode is enabled. “Fix” makes the request eligible for prompt lookup. A prompt with little reusable code may see no benefit.
+
 The [English action lists](jetson/router/ROUTING.md) are compiled into a private copy of the server library. The rule looks at the latest user turn, skipping fenced and inline code. Ambiguous prompts can take the less efficient route. This only changes speculative decoding. Sending a message does not give Qwen4 filesystem access. See the [test plan](ROUTING_TEST.md) and [build instructions](CODING_RUNBOOK.md#automatic-routing).
 
 [Pre-tuning live checks](results/2026-12-12/auto-03/comparison.tsv) chose the intended path for all eight benchmark requests. New code reached a median **34.87 tokens/s**, and the two edits reached **54.75 and 55.45**. Every answer matched the corresponding fixed profile, including the two cutoffs. [Seven follow-ups](results/2026-12-12/auto-03/turns.jsonl) also routed as expected. One server process handled all 15 requests.

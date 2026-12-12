@@ -183,7 +183,8 @@ async function run(data) {
         if(row.done){
           completed=true;
           const speed=row.rate?row.rate.toFixed(1)+' tokens/s · ':'';
-          const selection=data.think==='auto'?'Auto → '+effort+' · ':'';
+          const selection=data.think==='auto'?'Auto → '+effort+' · ':
+            data.think==='failure'?'On failure → '+effort+' · ':'';
           const label=selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
           status(label+speed+row.elapsed+' s · '+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
         }
@@ -200,6 +201,12 @@ async function run(data) {
   }
 }
 const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
+const defaultHint=byId('hint').textContent;
+byId('think').onchange=()=>{
+  byId('hint').textContent=byId('think').value==='failure'
+    ? 'Starts fast. Paste a failing test or start a follow-up with “Bug:” for Short. Chat cannot run tests.'
+    : defaultHint;
+};
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};
 byId('kind').onchange=()=>{byId('scope-box').hidden=byId('kind').value!=='fix';};

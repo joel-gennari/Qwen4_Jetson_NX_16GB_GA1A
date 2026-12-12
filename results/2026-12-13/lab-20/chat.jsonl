@@ -1,0 +1,3 @@
+{"effort": "off", "budget": 0, "observed": false, "finish": "stop", "elapsed": 1.1}
+{"effort": "short", "budget": 512, "observed": true, "finish": "stop", "elapsed": 10.77}
+{"effort": "off", "budget": 0, "observed": false, "finish": "stop", "elapsed": 1.47}

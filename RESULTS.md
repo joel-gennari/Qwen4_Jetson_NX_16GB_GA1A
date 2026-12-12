@@ -1,4 +1,4 @@
-# Results guide · 2026-12-12
+# Results guide · 2026-12-13
 
 **The promoted 32K build generated 49.71 tokens/s across six longer coding requests, up 14.6% from 43.38 on T7.** The [paired comparison](results/2026-12-12/lab-16/confirmation/compare/summary.json) gave 51.37 on the original trio and 47.83 on the newer trio. Including request overhead, the combined rate was 46.91 tokens/s. These are isolated measurements of the deployed configuration. The [live verification](results/2026-12-12/lab-16/live/live.jsonl) checks outputs and routes.
 
@@ -6,6 +6,8 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Does repeating internal layers help? | [12 first-pass functions](quality/loop20/README.md) with thinking and drafting disabled. One, two and three passes solved 8, 7 and 7 in 128, 170 and 221 seconds. No promotion. |
+| Can chat switch budgets on a reported bug? | [Live boost check](results/2026-12-13/lab-20/chat.jsonl) confirmed Off → Short → Off. The [probe](chat/check_failure.py) checks an actual reasoning signal, without scoring answer quality. |
 | What if a failing module gets a reasoning budget? | [Independent Short comparison](quality/round19/README.md#independent-short-result) increased complete projects from 4 to 11 of 16. All 11 survived extra checks. Total time rose 91 → 331 s. Fewer complete projects per measured hour. |
 | Can a longer retry help? | [Independent logic trial](results/2026-12-12/lab-19/logic_check/summary.json) improved 5/16 → 11/16 after the one-line workflow. Time 74 → 119 s. The first answer alone solved four in 42 s. |
 | Does a retry fix two modules together? | [Project replication](results/2026-12-12/lab-19/projects_check/summary.json) gave 5/12 → 8/12. One gain was packaging and one avoided a blocked method. [Harder projects](results/2026-12-12/lab-19/projects_hard/summary.json) stayed at 8. [Seeded GA1A regressions](results/2026-12-12/lab-19/projects_history/layout.json) stayed at 1/3 allowing two blocks. |

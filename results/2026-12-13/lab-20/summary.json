@@ -1,0 +1,71 @@
+{
+  "1": {
+    "solves": 8,
+    "gained": [],
+    "lost": [],
+    "outcomes": {
+      "pass": 8,
+      "unsupported": 1,
+      "wrong": 3
+    },
+    "false_passes": [],
+    "passed_checks": 68,
+    "cutoffs": 0,
+    "tokens": 1736,
+    "tokens_s": 16.41,
+    "requests_s": 127.786,
+    "grading_s": 0.341,
+    "total_s": 128.127,
+    "solves_hour": 224.78,
+    "peak_C": 46.75,
+    "min_MiB": 4153
+  },
+  "2": {
+    "solves": 7,
+    "gained": [
+      "last_chair"
+    ],
+    "lost": [
+      "mirror_word",
+      "shelf_cost"
+    ],
+    "outcomes": {
+      "pass": 7,
+      "wrong": 5
+    },
+    "false_passes": [],
+    "passed_checks": 68,
+    "cutoffs": 0,
+    "tokens": 1655,
+    "tokens_s": 11.85,
+    "requests_s": 169.273,
+    "grading_s": 0.328,
+    "total_s": 169.6,
+    "solves_hour": 148.58,
+    "peak_C": 46.687,
+    "min_MiB": 3984
+  },
+  "3": {
+    "solves": 7,
+    "gained": [],
+    "lost": [
+      "mirror_word"
+    ],
+    "outcomes": {
+      "pass": 7,
+      "wrong": 4,
+      "unsupported": 1
+    },
+    "false_passes": [],
+    "passed_checks": 66,
+    "cutoffs": 0,
+    "tokens": 1672,
+    "tokens_s": 9.13,
+    "requests_s": 220.583,
+    "grading_s": 0.326,
+    "total_s": 220.909,
+    "solves_hour": 114.07,
+    "peak_C": 46.937,
+    "min_MiB": 3831
+  }
+}

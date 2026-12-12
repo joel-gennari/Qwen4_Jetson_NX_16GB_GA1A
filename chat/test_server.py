@@ -44,6 +44,35 @@ class TestChat(unittest.TestCase):
     def act(self,op,**args):
         self.chat.action(dict(op=op,**args),self.rows.append)
         return self.rows[-1]
+
+    @patch.object(server,'post',side_effect=mock_model)
+    def test_reported_failure_budget(self,post):
+        def send(text, expected):
+            job=dict(question=text, mode='off', think='failure')
+            before=post.call_count
+            preview=self.act('preview',**job)['context']
+            self.assertEqual(preview['budget'],expected)
+            self.act('send',preview=preview['digest'],**job)
+            self.assertEqual(post.call_count-before,2)  # tokenize and one generation
+            data=post.call_args.args[1]
+            self.assertEqual(data['chat_template_kwargs']['enable_thinking'],bool(expected))
+            self.assertEqual(data.get('reasoning_budget_tokens',0),expected)
+        send('Bug: create a regression test',0)
+        send('Write a new function that raises AssertionError',0)
+        send('Fix the parser.\nFAILED test_parser.py::test_blank - AssertionError',512)
+        send('Document the function',0)
+        send('Write a test for a failed build.\n0 failed, 2 passed',0)
+        send('The tests are failing on empty input.',512)
+        send('=== 1 failed, 3 passed in 0.5s ===',512)
+        send('Bug: input zero still returns 2',512)
+        self.act('reset')
+        send('It still fails',0)
+        for text in ['It still fails', 'This doesn’t work', 'AssertionError: 4 != 5',
+                     'Traceback (most recent call last):', '--- FAIL: TestCount (0.01s)']:
+            self.assertEqual(server.reported_failure.select(text,followup=True),'short')
+            self.assertEqual(self.chat.plan(text,'off','off')[1]['effort'],'off')
+            self.assertEqual(self.chat.plan(text,'off','full')[1]['effort'],'full')
+
     @patch.object(server,'post',side_effect=mock_model)
     def test_preview_send_reuse_and_memory(self,post):
         self.act('save',text='Warehouse label is Sea Cliff.')

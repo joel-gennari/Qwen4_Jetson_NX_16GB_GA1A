@@ -36,6 +36,7 @@
         <label class="sr" for="think">Thinking</label>
         <select name="think" id="think" autocomplete="off">
           <option value="off">Think · Off</option>
+          <option value="failure">On failure</option>
           <option value="short">Short · 512</option>
           <option value="full">Full · 1,536</option>
         </select>
@@ -43,7 +44,7 @@
         <button id="send" class="primary" type="submit">Send ↑</button>
       </div>
     </form>
-    <footer>Enter to send · Shift + Enter for a new line</footer>
+    <footer id="hint" aria-live="polite">Enter to send · Shift + Enter for a new line</footer>
   </div>
  </main>
  <aside>

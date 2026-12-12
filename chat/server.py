@@ -20,6 +20,7 @@ from retrieval import retrieve
 from semantic import clear_cache
 import project_memory as memory
 import thinking
+import reported_failure
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -65,7 +66,10 @@ class Chat:
         if think=='low' and not self.low_trial:
             raise ValueError('Native Low is experimental. Select a manual budget.')
         # Native effort is independent of the cap. Leave the frozen selector intact.
-        selected=thinking.select(question,'full' if think=='low' else think)
+        if think=='failure':
+            selected=reported_failure.select(question,followup=bool(self.history))
+        else:
+            selected=thinking.select(question,'full' if think=='low' else think)
         sizes={'focus':(10000,4),'wide':(46000,8),'related':(10000,4),'off':(0,0)}
         if mode not in sizes or (self.root is None and mode!='off'): raise ValueError('Choose a search size.')
         budget,limit=sizes[mode]

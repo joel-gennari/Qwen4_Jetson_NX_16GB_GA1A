@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 · Orin NX 16 GB · single user · through round 19
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 20
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -34,6 +34,12 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **12 December · Check Off feedback on 16 unseen projects · reject.** [10 → 11](results/2026-12-12/lab-19/feedback/summary.json) recovered the save queue but missed the two-project requirement. Reuse the exact five eligible retry prompts with Short.
 - [x] **12 December · Use Short on failed functions only · candidate.** [10 → 12](results/2026-12-12/lab-19/short_dev/summary.json) fixed fault counting and passenger distribution, losing the Off correction to the save queue. Time increased from 84 to 186 s. Compare against a fresh first pass before recommending.
 - [x] **12 December · Replicate Short corrections · keep optional.** [16 independent projects](results/2026-12-12/lab-19/reasoning/summary.json) improved 4 → 11, no lost solves, all 33 extra checks passed. Measured time 91 → 331 s, 34 s per extra project, 25% lower throughput. Keep manual selection.
+- [x] **13 December · Select Short from reported failures · keep optional.** [Project Chat](chat/README.md#thinking) uses Off first and Short on recognized failure reports. Unit and browser checks cover the budget and override behavior. No automatic execution. Compare actual user reports on new tasks before claiming a quality gain.
+- [x] **13 December · Recheck speculative decoding · keep routing.** [Two earlier edits](BENCHMARKS.md#coding-round-2--2026-12-12) took 22% less time with prompt lookup. Always-on lookup slowed new code. All [16 initial](results/2026-12-12/lab-19/reasoning/first.jsonl) and [12 Short](results/2026-12-12/lab-19/reasoning/next.jsonl) requests used the edit route. Accepted lookup spans were not recorded.
+- [ ] **Measure lookup on Short corrections.** At boost depth four, alternate at least three matched pairs with the [route override](CODING_RUNBOOK.md#automatic-routing) on fresh high- and low-overlap edits. Measure accepted spans, wall time, correct fixes, regressions, cutoffs and memory. Keep reasoning budgets fixed.
+- [x] **13 December · Recheck published layer looping · uncertain.** [Paired analysis](quality/loop20/paired.md) found 13 gains and seven losses on 175 coding problems. Shorter reasoning on HumanEvalFix motivates a separate test with thinking enabled.
+- [x] **13 December · Loop layers 12–27 · reject for direct coding.** First launch stopped on an incorrect layer-count check. The [complete rerun](quality/loop20/README.md) solved 8/12, 7/12 and 7/12 for one, two and three passes in 128, 170 and 221 seconds. Retain boost.
+- [ ] **Check reasoning compression separately.** If testing recurrent depth again, use fresh failed functions with identical Short budgets. Count all tokens, loss of drafting, reload time, regressions and verified fixes. Require retention of one-pass solves and higher solves per hour before replication.
 - [ ] **Reduce the cost of a correction.** Compare Off, 256 and 512 reasoning tokens on identical visible failures in new projects. Track developer review time separately. Retain all Short solves, avoid extra cutoffs and reduce time per additional complete project.
 - [ ] **Compare a full function as the first answer.** Use unseen, equally complex problems and match the same tool list in both prompt and worker. Compare correctness and total time against conditional escalation, including cutoffs and cases where examples miss a bug.
 - [ ] **Check repair quality on unseen bugs.** Freeze new projects, visible examples and independent tests before generation. Compare the model with uniform selection among test-passing patches and with unconstrained first attempts. Rotate option order. Report stable solves, false agreements, failed checks and elapsed time. Keep the 18 reserved edits untouched.

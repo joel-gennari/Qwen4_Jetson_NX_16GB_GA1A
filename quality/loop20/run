@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Run from the runtime root, inside the guarded isolation procedure below.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+if [[ $1 == arm ]]; then
+    p=$2
+    n=$3
+    prefix=$4
+    export LD_LIBRARY_PATH="$PWD/$d:$PWD/dot-experiment/group15/full:$PWD/tune/compact:$PWD/router/r6"
+    export GGML_CUDA_GRAPH_CHUNK_SIZE=512
+    ./serve IQ1_M 0 4096 18094 --temp 0 --chat-template-file contracts16/contract.jinja \
+        --shard "$d/adapter.gguf" --override-kv "qwen4exp.loop.count=int:$p" >"$prefix.log" 2>&1 &
+    pid=$!
+    cleanup(){
+        kill -TERM "$pid" 2>/dev/null || true
+        wait "$pid" || true
+    }
+    trap cleanup EXIT
+    trap 'exit 130' TERM INT
+    for _ in {1..120}; do
+        kill -0 "$pid" || { tail -12 "$prefix.log"; exit 1; }
+        if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+            for lib in "$d/libllama.so.1" dot-experiment/group15/full/libggml-cuda.so.1 tune/compact/libllama-common.so.1 router/r6/libllama-server-impl.so; do
+                grep -Fq "$(realpath "$lib")" "/proc/$pid/maps"
+            done
+            if (( p > 1 )); then
+                grep -F "qwen4exp loop: $p passes over layers [12, 28), LoopCD omega 0.000, $((40+16*(p-1))) cache slots" "$prefix.log"
+            else
+                ! grep -Fq 'passes over layers' "$prefix.log" || exit 1
+            fi
+            python3 -B "$d/trial.py" "$prefix" "$n" "$p" >"$prefix.jsonl"
+            [[ $(grep -c 'qwen4_route=coding' "$prefix.log") == 4 ]]
+            exit 0
+        fi
+        sleep 1
+    done
+    exit 1
+fi
+sha256sum -c "$d/pinned.sha256"
+source round12/isolate
+for pair in 01 02 03 12 13 11 23 21 22; do
+    sha256sum --quiet -c boost.sha256
+    sha256sum --quiet -c "$d/pinned.sha256"
+    echo "Starting $pair"
+    python3 -B tune/monitor.py "$out/$pair.csv" bash "$0" arm "${pair:1}" "${pair:0:1}" "$out/$pair"
+    echo 0 >"$out/$pair.exit"
+done

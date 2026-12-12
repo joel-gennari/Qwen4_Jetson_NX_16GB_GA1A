@@ -83,6 +83,14 @@ let browser;
   }
   await page.getByText('Demo Warehouse').waitFor();
   check(await page.inputValue('#think')==='off','Thinking default');
+  await page.selectOption('#think','failure');
+  check((await page.textContent('#hint')).includes('Bug:'),'Missing failure hint');
+  await page.fill('#ask','Bug: first turn should stay fast.');
+  await page.click('#preview');
+  await page.waitForSelector('#inspect[open]');
+  check((await page.textContent('#source')).includes('Thinking · off'),'First turn budget');
+  await page.click('#inspect button');
+  await page.selectOption('#think','off');
   check(await page.locator('#think option[value="auto"]').count()===(trial?1:0),'Trial visibility');
   check(await page.locator('#think option[value="low"]').count()===(trial?1:0),'Low visibility');
   if(trial){
@@ -133,6 +141,13 @@ let browser;
     check((await page.textContent('#status')).includes('Thinking used'),'No thinking signal');
   }
   await page.setViewportSize({width:375,height:740});
+  await page.selectOption('#think','failure');
+  await page.fill('#ask','Bug: expected 17 and got 83.');
+  await page.click('#preview');
+  await page.waitForSelector('#inspect[open]');
+  check((await page.textContent('#source')).includes('Thinking · short'),'Follow-up budget');
+  await page.click('#inspect button');
+  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Failure mode overflow');
   await page.selectOption('#think','short');
   await page.fill('#ask','Review this change.');
   await page.click('#preview');
