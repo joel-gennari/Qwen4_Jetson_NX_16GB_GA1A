@@ -4,14 +4,20 @@ set -euo pipefail
 d=$(dirname "$0")
 if [[ ${2:-} != capture ]]; then
     [[ $1 =~ ^[a-z0-9_-]+$ ]]
+    [[ ${2:-kernel} =~ ^(kernel|combined|stack)$ ]]
     source "$d/isolate"
-    python3 -B tune/monitor.py "$out/trace.csv" bash "$0" "$out" capture
+    python3 -B tune/monitor.py "$out/trace.csv" bash "$0" "$out" capture "${2:-kernel}"
     exit
 fi
 out=$1
 [[ $out =~ ^[a-z0-9_-]+$ && -s $out/profile.before && ! -e $out/server.log ]]
 if pgrep -x llama-server; then exit 1; fi
-gpu=dot-experiment/five12/five
+case "${3:-kernel}" in
+    kernel) gpu=dot-experiment/five12/five ;;
+    combined) gpu=dot-experiment/verify13/combined ;;
+    stack) gpu=dot-experiment/iq13/full ;;
+    *) exit 1 ;;
+esac
 (cd "$gpu" && sha256sum -c qualification.txt)
 export QWEN4_MIXED=1 QWEN4_BUILD=shortlist GGML_CUDA_GRAPH_CHUNK_SIZE=512
 export LD_LIBRARY_PATH="$PWD/$gpu:$PWD/tune/compact:$PWD/router/r6"
@@ -44,6 +50,24 @@ python3 -B tune/profile_summary.py "$out/cuda.sqlite" >"$out/operators.tsv"
 python3 -B - "$out/cuda.sqlite" "$gpu/mmvq.cu" <<'PY'
 from pathlib import Path
 import sqlite3, sys
+variant = Path(sys.argv[2]).parent.name
+if variant in ('combined','full'):
+    with sqlite3.connect(Path(sys.argv[1]).resolve().as_uri()+'?mode=ro', uri=True) as db:
+        launches = dict(db.execute('''
+            SELECT s.value, count(*) FROM CUPTI_ACTIVITY_KIND_KERNEL k
+            JOIN StringIds s ON k.shortName=s.id
+            WHERE k.blockX=32 AND k.blockY=4 AND
+                ((s.value IN ('clustered2048','iq1_gate') AND k.gridX=64 AND k.gridY=8 AND k.gridZ=5)
+                OR (s.value='stripe2048' AND k.gridX=15520))
+            GROUP BY s.value
+        '''))
+    expected = {'clustered2048', 'stripe2048'}
+    if variant == 'full':
+        expected.add('iq1_gate')
+    if set(launches) != expected:
+        raise ValueError('Missing combined dispatch')
+    print('Combined dispatch', launches)
+    sys.exit(0)
 src = Path(sys.argv[2]).read_text()
 expected = {'fused2048_five': src.count('fused2048_five<true>'),
             't7_down_five': sum(line.count('type == GGML_TYPE_IQ2_') for line in src.splitlines()

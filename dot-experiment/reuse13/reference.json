@@ -1,0 +1,44 @@
+{
+  "stock": {
+    "sha256": "925397ebd8cfff271149e2949a275a96f0c8e5a5cca682cc58957c375b1d5983",
+    "prompt_n": 116,
+    "predicted_n": 821,
+    "draft_n": 792,
+    "draft_n_accepted": 622
+  },
+  "calendar": {
+    "sha256": "9f98d59c9eb9baed598a96b96b9b96240209b07030dbd220e1e4254593a7edca",
+    "prompt_n": 116,
+    "predicted_n": 955,
+    "draft_n": 1000,
+    "draft_n_accepted": 704
+  },
+  "tiles": {
+    "sha256": "cbefd791897c9551c4bf9ca2138692c46da26c1d2f7c27b48e8b36822295167f",
+    "prompt_n": 107,
+    "predicted_n": 1071,
+    "draft_n": 1048,
+    "draft_n_accepted": 808
+  },
+  "runsort": {
+    "sha256": "b5690473a2037a21e3c2276330d1ace6ccc0396fc500382f452451fdd9779e67",
+    "prompt_n": 104,
+    "predicted_n": 812,
+    "draft_n": 892,
+    "draft_n_accepted": 588
+  },
+  "sphere": {
+    "sha256": "246e1ab6bb130daa8b41fb3985bc7bc9dd410cd9e39c8539ccfc5f884e18f89d",
+    "prompt_n": 114,
+    "predicted_n": 1210,
+    "draft_n": 1268,
+    "draft_n_accepted": 892
+  },
+  "quota": {
+    "sha256": "cc5e44d504b17bef610f33275e6fa6afbcd667dd1f9880f7cbf9d3bbfc269152",
+    "prompt_n": 111,
+    "predicted_n": 1185,
+    "draft_n": 1388,
+    "draft_n_accepted": 837
+  }
+}

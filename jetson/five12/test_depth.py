@@ -1,11 +1,14 @@
 import hashlib
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from analyze import summarize
-from trial import ORDER, cases, settings
+from trial import ORDER, cases, settings, trial
 
 
 def fixture(out, mode):
@@ -47,6 +50,59 @@ class DepthFour(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     summarize(out)
 
+    def test_invalid_counters(self):
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path)
+            fixture(out,'combined')
+            path = out/'2.jsonl'
+            raw = path.read_text()
+            for replacement in ['"draft_n": 40', '"draft_n_accepted": 30',
+                                '"draft_n": 120, "draft_n_accepted": 101',
+                                '"draft_n": 40.5, "draft_n_accepted": 30',
+                                '"draft_n": 0, "draft_n_accepted": 0']:
+                path.write_text(raw.replace('"draft_n": 40, "draft_n_accepted": 30', replacement, 1))
+                with self.assertRaisesRegex(ValueError,'Invalid row'):
+                    summarize(out)
+
+    def test_combined(self):
+        self.assertEqual(settings('combined','A'), ('five12/five',None))
+        self.assertEqual(settings('combined','B'), ('verify13/combined',None))
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path)
+            fixture(out,'combined')
+            result = summarize(out)
+            self.assertTrue(result['meets_screen'])
+            self.assertFalse(result['changed_proposals'])
+            self.assertEqual(result['changed_cases'],[])
+            # In the middle pair the candidate runs first.
+            candidate = out/'2.jsonl'
+            raw = candidate.read_text()
+            for before, after in [('"draft_n": 40','"draft_n": 42'),
+                                  ('"draft_n_accepted": 30','"draft_n_accepted": 27'),
+                                  ('"correct": true','"correct": false'),
+                                  ('"finish": "stop"','"finish": "length"')]:
+                candidate.write_text(raw.replace(before,after,1))
+                with self.assertRaisesRegex(ValueError,'CUDA parity failure'):
+                    summarize(out)
+            candidate.write_text(raw.replace('verify13/combined','five12/five'))
+            with self.assertRaisesRegex(ValueError,'Invalid row'):
+                summarize(out)
+            candidate.write_text(raw)
+            (out/'2.csv').write_text('max_C,available_MiB\n49,1849\n')
+            self.assertFalse(summarize(out)['meets_screen'])
+
+    def test_stack(self):
+        self.assertEqual(settings('stack','A'), ('five12/five',None))
+        self.assertEqual(settings('stack','B'), ('iq13/full',None))
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path)
+            fixture(out,'stack')
+            self.assertTrue(summarize(out)['meets_screen'])
+            record = out/'5.jsonl'
+            record.write_text(record.read_text().replace('"correct": true','"correct": false',1))
+            with self.assertRaisesRegex(ValueError,'CUDA parity failure'):
+                summarize(out)
+
     def test_confidence(self):
         with tempfile.TemporaryDirectory() as path:
             out = Path(path)
@@ -59,3 +115,27 @@ class DepthFour(unittest.TestCase):
             (out/'5.csv').write_text('max_C,available_MiB\n75,2400\n')
             with self.assertRaises(ValueError):
                 summarize(out)
+
+    def test_combined_stops_on_first_mismatch_in_reverse_pair(self):
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path)
+            fixture(out,'combined')
+            log = out/'3.server.log'
+            log.touch()
+            row = json.loads((out/'2.jsonl').read_text().splitlines()[0])
+
+            def generate(port,task,repeat):
+                log.write_text('qwen4_route=coding\n')
+                return dict(row, answer='def different(): pass')
+
+            def run(output,index,**kw):
+                self.assertEqual(kw['depth'],4)
+                self.assertIsNone(kw['min_prob'])
+                self.assertEqual(kw['libraries'],{'A':'five12/five'})
+                kw['measure'](log,ORDER[index][1])
+
+            with patch('bench.generate',side_effect=generate) as request, \
+                    patch('compare.trial',side_effect=run), contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ValueError,'CUDA parity failure on tiles'):
+                    trial(out,3)
+                request.assert_called_once()

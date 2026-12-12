@@ -58,14 +58,14 @@ def benchmark(log, keys):
 
 
 def trial(output, index, *, schedule=SCHEDULE, libraries=LIBS, measure=benchmark,
-          depth=3, min_prob=None):
+          depth=3, min_prob=None, common=None):
     os.chdir(ROOT)
     sys.path.insert(0, str(ROOT))
     arm, keys = schedule[index]
     gpu = ROOT/'dot-experiment'/libraries[arm]
     if libraries[arm] != LIBS['A']:
         subprocess.run(['sha256sum','--quiet','-c','qualification.txt'],cwd=gpu,check=True)
-    paths = [gpu/'candidate.so', ROOT/'tune/compact/libllama-common.so.1',
+    paths = [gpu/'candidate.so', (common or ROOT/'tune/compact')/'libllama-common.so.1',
              ROOT/'router/r6/libllama-server-impl.so', ROOT/'coding-build/shortlist/libllama.so.1']
     env = dict(os.environ, QWEN4_MIXED='1', QWEN4_BUILD='shortlist', GGML_CUDA_GRAPH_CHUNK_SIZE='512',
                LD_LIBRARY_PATH=':'.join(str(x.parent) for x in paths[:3]))

@@ -14,12 +14,19 @@ from pairs import ORDER, PAIRS, diagnostic, extra
 
 DEFAULT = 'round11/t11'
 FIVE = 'five12/five'
+COMBINED = 'verify13/combined'
+STACK = 'iq13/full'
+EXACT = ('kernel', 'combined', 'stack')
 CUTOFF = 0.35
 
 
 def settings(mode, arm):
     if mode == 'kernel':
         return (DEFAULT if arm == 'A' else FIVE), None
+    if mode == 'combined':
+        return (FIVE if arm == 'A' else COMBINED), None
+    if mode == 'stack':
+        return (FIVE if arm == 'A' else STACK), None
     if mode == 'confidence':
         return FIVE, (None if arm == 'A' else CUTOFF)
     raise ValueError('Unknown trial mode')
@@ -45,7 +52,7 @@ def trial(out, index):
     arm, pair = ORDER[index]
     gpu, cutoff = settings(mode, arm)
     paired = {}
-    if mode == 'kernel' and index%2:
+    if mode in EXACT and index%2:
         rows = (out/f'{index-1}.jsonl').read_text().splitlines()
         paired = {r['case']: signature(r) for r in map(json.loads, rows)}
 
@@ -69,7 +76,7 @@ def trial(out, index):
                 row['syntax'] = syntax(answer)
             row['diagnostic'] = diagnostic(row, answer)
             print(json.dumps(row),flush=True)
-            if mode == 'kernel' and index%2 and signature(row) != paired[row['case']]:
+            if mode in EXACT and index%2 and signature(row) != paired[row['case']]:
                 raise ValueError('CUDA parity failure on '+row['case'])
 
     compare.trial(out, index, schedule=ORDER, libraries={arm:gpu}, measure=measure,

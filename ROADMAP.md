@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 · Orin NX 16 GB · single user · through round 12
+Updated 12 December 2026 · Orin NX 16 GB · single user · through round 13
 
 **Target — 50 sustained coding tokens/s on fresh work.** The last [live T7 run](results/2026-12-12/lab-07/summary.tsv) delivered **45.03 sustained coding tokens/s** over 2,808 generated tokens, **43.07** including request overhead. Reaching **50** on the same output requires cutting generation from about 62.36 to 56.16 seconds. The six short coding requests had a median of 44.67. The two copy-heavy edits had a median of 59.63. Track all three separately.
 
@@ -23,8 +23,7 @@ Updated 12 December 2026 · Orin NX 16 GB · single user · through round 12
 
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
-- [ ] **Test four draft proposals with five-position CUDA kernels.** Verify [dispatch](jetson/five12/README.md) and pair against the depth-four fallback. Check original and independent long requests, short code, edits, syntax, JSON checks and RAM. Compare to depth three separately. Require functional checks before any default change.
-- [ ] **Diagnose the quota and calendar misses.** Collect only [failure categories](jetson/round12/pairs.py) on the next run. Distinguish parsing, missing functions and malformed JSON from valid wrong answers. Preserve the original grades.
+- [ ] **Grade depth three against four on fresh functions.** Freeze independent, reviewed cases using the [restricted grader](quality/README.md). Check exact signatures, behavior and time to correct completion. Separate missing functions, invalid JSON, wrong values and cutoffs. Require all prior solves retained, no added format failures and improved wall time before considering a default change.
 - [ ] **Locate the wait on fresh 20K and 28K inputs.** Split tokenization, mapped table reads, page faults and GPU prompt work. Separate first load, warm model with new input, changed suffix and continuation. Aim for ≥10% lower time to first correct answer at both sizes, passing all [four controls](ROUND7.md). Test prefetching only needed rows if I/O dominates. Otherwise profile the busiest prompt kernel.
 - [ ] **Resolve offer ranking.** Review valid alternatives for [py_offer](quality/edits_more/README.md), freeze a new development grader and rerun both orders. Preserve prior scores. Require all pairs scored, every High match retained and ≥20% less total wait each pass without new format errors or cutoffs.
 - [ ] **Improve conceptual search.** Freeze fresh file and line labels locally. Reserve one excerpt for a caller or definition only when exact hits leave room. Beat both top-four and required-line coverage at 10,000 bytes with no exact-match losses. Time cold and warm search and grade synthetic answers.
@@ -47,6 +46,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Reject deeper defaults.** [Four and five proposals with cutoff on five](results/2026-12-12/coding-02/summary.tsv) slowed code. [T6 depth four](results/2026-12-12/lab-06/summary.tsv) improved short speed but matched only 3/8 replies. [Adaptive three/four](results/2026-12-12/lab-07/summary.tsv) fell from 44.51 to 43.31 on isolated short code and changed two answers.
 - [x] **Keep automatic edit lookup.** [Eight-token matches](BENCHMARKS.md) with up to 24 then 48 proposals cut two edits from 18.77 to 15.07 then 14.70 s. Always-on lookup slowed new code, even with stricter matching. [Routing](results/2026-12-12/auto-03/comparison.tsv) preserved 8/8 fixed outputs, with seven further turn checks. This routes edits independently of thinking mode.
 - [x] **Reject unsafe attention shortcut and forced brevity.** [Round two](JOURNAL.md#2026-12-12--coding-round-2) recorded an illegal CUDA access when skipping block ranking. No speed score. Concise prompts cut 43.12 to 24.09 s but produced incorrect edge cases.
+- [x] **Reject copying the target presence penalty to draft scores.** [Shadow comparison](jetson/shadow13/README.md) identified 28 recoverable choices at the risk of losing 63 accepted tokens on the original tasks, and 46 at the risk of losing 69 on the newer tasks. Both trios failed the screen. No model choices were changed.
 
 ### CUDA and host work
 
@@ -57,11 +57,15 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Keep T7.** [Packed selectors](dot-experiment/round7/README.md) saved 9.4–13.9% on three kernels with 958,464 outputs matching. Retained T6 for IQ2_XXS down. [Live sustained](results/2026-12-12/lab-07/summary.tsv) rose 43.69 → 45.03, edits slipped 60.28 → 59.63. All 11 replies matched, including two short cutoffs and a stock validation bug.
 - [x] **Reject separate Q4_K scratch space.** [Barrier removal](jetson/round8/README.md) matched every float but saved at most 0.212%, below 1%.
 - [x] **Candidate only.** [Shared selectors](dot-experiment/round11/README.md) cut fused time 4.83–7.65%. [Replay](dot-experiment/replay/README.md) slowed with adjacent columns but saved 7.43–9.41% with five-block launch bounds. [Matched isolated runs](jetson/round11/TRIAL.md) gave T7 44.97, shared 45.83, combined 46.04 sustained. All 33 replies matched. One run per long task per arm. Defer replay at only +0.45% over shared.
-
 - [x] **Defer shared selectors for deployment.** [Three alternating pairs](results/2026-12-12/lab-12/model/summary.json) improved original coding 45.06 → 45.81 and fresh coding 41.73 → 42.50. All 18 pairs matched. Both passed three edits and 2/3 JSON questions, but only 2/3 fresh function checks. The speed threshold passed and the overall screen failed.
 - [x] **Reject grouped IQ2 down across all sizes.** [Two positions](results/2026-12-12/lab-12/down12/probe.txt) saved about 10% with grouped warps but three and four slowed. Staged tables cost more. Retain T7 until a separately tested shape qualifies.
 - [x] **Reject general Q4_K stripe staging.** [Four variants](results/2026-12-12/lab-12/verify12/probe.txt) matched T5. Best large projection saving 4.63%, only 0.45% at 65,536 rows. None met 1% on every shape.
 - [x] **Candidate for depth four.** [Five-position kernels](results/2026-12-12/lab-12/five12/probe.txt) matched 368,640 outputs. Fused IQ2_XXS, IQ2_XS down and IQ2_S down saved 19.75%, 12.94% and 8.10% in isolation.
+- [x] **Keep depth three.** [Matched depth four](jetson/five12/README.md) with five-position kernels improved original 44.51 → 47.30 and newer 40.26 → 42.80. The 18 pairs matched, including malformed calendar JSON and no top-level synchronous function on quota. Changing depth altered 11/18 replies. Longer answers took more time on both trios. Hold the confidence trial.
+- [x] **Defer two-position down grouping.** [Repeated comparisons](dot-experiment/down13/README.md) saved another 3.15% and 1.48% over eight warps at two positions. No qualifying improvement at three or four.
+- [x] **Qualify two kernels for a combined test.** At four and five positions [fused adjacent rows](dot-experiment/fused13/README.md) saved 2.49% and 4.94% and [large Q4_K](dot-experiment/verify13/README.md) saved 4.56% and 4.86% in isolation. Retain the old layout on smaller projections.
+- [x] **Qualify smaller IQ1_M selectors.** [8 KiB lookup table](dot-experiment/iq13/README.md) saved 30.07% at five positions and 22.86% at four on replay. The generic operation accounted for 7.35% of the earlier trace. Require a separate matched coding result for any overall claim.
+- [x] **Measure expert reuse.** [63,880 layer observations](dot-experiment/reuse13/README.md) averaged 23.92 and 23.98 distinct experts per 40 selections. About 40% of selections repeated within a layer. Repeated selections do not imply equivalent memory savings.
 
 ### Context, memory and clients
 
@@ -83,7 +87,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 ### Reversible profiling and implementation
 
 - [ ] **Measure draft acceptance by position.** Split new code, low-overlap edits, prose and multilingual cases. Measure verified tokens per step and draft cost. Compare full projection with shortlist, then native MTP one on prose. Only revisit depth or confidence with a new hypothesis and separate quality checks.
-- [ ] **Reduce GPU verification time.** Compare smaller warp groups by format and position count on fresh trials. Check repeated and skipped routes, padded strides and bitwise parity. Measure register pressure and each shape before a full model test. Separately check for repeated activation conversions.
+- [ ] **Reduce GPU verification time.** Profile remaining generic paths by tensor type before writing another specialization. Check repeated and skipped routes, padded strides and bitwise parity. Measure register pressure and each shape before a full model test. Separately check for repeated activation conversions.
 - [ ] **Time host preparation.** Instrument draft assembly, selector readback and target setup around the [two 32 KiB uploads](jetson/round11/README.md) on coding and thinking. Gaps totaled 3.12% in one trace. Only change transfers or synchronization if they cause measurable stalls.
 - [ ] **Benchmark edit lookup.** If supported by the pinned router, compare ngram-mod with ngram-simple at fixed depth three. Require faster wall time on high and low overlap edits with equivalent output and no new-code regression.
 - [ ] **Measure chat overhead.** Compare exact token counting with local estimates and exact boundary checks. Require identical fit decisions on Unicode, multi-turn, near-limit and profile changes. Keep exact counting if any underestimate can escape.

@@ -1,0 +1,240 @@
+{
+  "mode": "kernel",
+  "arms": {
+    "A": {
+      "peak_C": 48.531,
+      "min_MiB": 2193,
+      "coding": {
+        "tokens": 1907,
+        "generation_s": 45.6901,
+        "wall_s": 50.611,
+        "tps": 41.7377,
+        "wall_tps": 37.6796,
+        "proposed": 2043,
+        "accepted": 1388,
+        "acceptance": 0.6794,
+        "first_s": 0.8203
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.9143,
+        "wall_s": 12.3593,
+        "tps": 60.5767,
+        "wall_tps": 43.6918,
+        "proposed": 648,
+        "accepted": 504,
+        "acceptance": 0.7778,
+        "first_s": 1.7214
+      },
+      "sustained": {
+        "tokens": 3102,
+        "generation_s": 69.6974,
+        "wall_s": 73.3705,
+        "tps": 44.5067,
+        "wall_tps": 42.2786,
+        "proposed": 3108,
+        "accepted": 2322,
+        "acceptance": 0.7471,
+        "first_s": 1.2249
+      },
+      "fresh": {
+        "tokens": 2952,
+        "generation_s": 73.3252,
+        "wall_s": 76.1633,
+        "tps": 40.259,
+        "wall_tps": 38.7588,
+        "proposed": 3280,
+        "accepted": 2129,
+        "acceptance": 0.6491,
+        "first_s": 0.946
+      },
+      "stock": {
+        "tokens": 821,
+        "generation_s": 17.7443,
+        "wall_s": 18.7138,
+        "tps": 46.2682,
+        "wall_tps": 43.8714
+      },
+      "tiles": {
+        "tokens": 1071,
+        "generation_s": 23.5197,
+        "wall_s": 24.8593,
+        "tps": 45.5363,
+        "wall_tps": 43.0825
+      },
+      "sphere": {
+        "tokens": 1210,
+        "generation_s": 28.4334,
+        "wall_s": 29.7974,
+        "tps": 42.5556,
+        "wall_tps": 40.6076
+      },
+      "calendar": {
+        "tokens": 955,
+        "generation_s": 22.4213,
+        "wall_s": 23.39,
+        "tps": 42.5935,
+        "wall_tps": 40.8294
+      },
+      "runsort": {
+        "tokens": 812,
+        "generation_s": 19.8415,
+        "wall_s": 20.7543,
+        "tps": 40.9243,
+        "wall_tps": 39.1244
+      },
+      "quota": {
+        "tokens": 1185,
+        "generation_s": 31.0624,
+        "wall_s": 32.019,
+        "tps": 38.149,
+        "wall_tps": 37.0093
+      },
+      "cutoffs": [
+        "groups",
+        "bisect"
+      ],
+      "matched_edits": [
+        "cart",
+        "events",
+        "rename_key"
+      ],
+      "solves": [
+        "check_runsort",
+        "check_quota"
+      ],
+      "invalid_syntax": [
+        "quota",
+        "bisect"
+      ]
+    },
+    "B": {
+      "peak_C": 48.656,
+      "min_MiB": 2185,
+      "coding": {
+        "tokens": 1907,
+        "generation_s": 42.847,
+        "wall_s": 47.71,
+        "tps": 44.5072,
+        "wall_tps": 39.9707,
+        "proposed": 2043,
+        "accepted": 1388,
+        "acceptance": 0.6794,
+        "first_s": 0.8106
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.8479,
+        "wall_s": 12.2696,
+        "tps": 61.0315,
+        "wall_tps": 44.0112,
+        "proposed": 648,
+        "accepted": 504,
+        "acceptance": 0.7778,
+        "first_s": 1.7094
+      },
+      "sustained": {
+        "tokens": 3102,
+        "generation_s": 65.5763,
+        "wall_s": 69.2729,
+        "tps": 47.3037,
+        "wall_tps": 44.7794,
+        "proposed": 3108,
+        "accepted": 2322,
+        "acceptance": 0.7471,
+        "first_s": 1.2324
+      },
+      "fresh": {
+        "tokens": 2952,
+        "generation_s": 68.9728,
+        "wall_s": 71.8149,
+        "tps": 42.7995,
+        "wall_tps": 41.1057,
+        "proposed": 3280,
+        "accepted": 2129,
+        "acceptance": 0.6491,
+        "first_s": 0.9472
+      },
+      "stock": {
+        "tokens": 821,
+        "generation_s": 16.65,
+        "wall_s": 17.6094,
+        "tps": 49.3093,
+        "wall_tps": 46.6228
+      },
+      "tiles": {
+        "tokens": 1071,
+        "generation_s": 22.1777,
+        "wall_s": 23.5399,
+        "tps": 48.2918,
+        "wall_tps": 45.4972
+      },
+      "sphere": {
+        "tokens": 1210,
+        "generation_s": 26.7486,
+        "wall_s": 28.1236,
+        "tps": 45.236,
+        "wall_tps": 43.0244
+      },
+      "calendar": {
+        "tokens": 955,
+        "generation_s": 21.0875,
+        "wall_s": 22.0458,
+        "tps": 45.2876,
+        "wall_tps": 43.3189
+      },
+      "runsort": {
+        "tokens": 812,
+        "generation_s": 18.7061,
+        "wall_s": 19.6317,
+        "tps": 43.4084,
+        "wall_tps": 41.3617
+      },
+      "quota": {
+        "tokens": 1185,
+        "generation_s": 29.1792,
+        "wall_s": 30.1374,
+        "tps": 40.6111,
+        "wall_tps": 39.3199
+      },
+      "cutoffs": [
+        "groups",
+        "bisect"
+      ],
+      "matched_edits": [
+        "cart",
+        "events",
+        "rename_key"
+      ],
+      "solves": [
+        "check_runsort",
+        "check_quota"
+      ],
+      "invalid_syntax": [
+        "quota",
+        "bisect"
+      ]
+    }
+  },
+  "control": {
+    "control": "A",
+    "arm": "B",
+    "generation_pct": {
+      "sustained": 6.2844,
+      "coding": 6.6354,
+      "edits": 0.7509
+    },
+    "sustained_wall_pct": 5.9152,
+    "faster_cases": 3,
+    "meets_screen": true
+  },
+  "fresh_gain_pct": {
+    "tps": 6.3104,
+    "wall_tps": 6.055
+  },
+  "fresh_wins": 3,
+  "changed_proposals": false,
+  "changed_cases": [],
+  "meets_screen": false,
+  "both_long_rates_at_50": false
+}

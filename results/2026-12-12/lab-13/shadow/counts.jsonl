@@ -1,0 +1,6 @@
+{"case": "stock", "rounds": 198, "proposed": 792, "checked": 674, "recovered": 6, "lost": 4, "neither": 2, "lost_prefix": 8, "invalid": 0, "accepted": 622}
+{"case": "calendar", "rounds": 250, "proposed": 1000, "checked": 792, "recovered": 13, "lost": 13, "neither": 2, "lost_prefix": 32, "invalid": 0, "accepted": 704}
+{"case": "tiles", "rounds": 262, "proposed": 1048, "checked": 892, "recovered": 8, "lost": 7, "neither": 7, "lost_prefix": 13, "invalid": 0, "accepted": 808}
+{"case": "runsort", "rounds": 223, "proposed": 892, "checked": 696, "recovered": 8, "lost": 5, "neither": 6, "lost_prefix": 10, "invalid": 0, "accepted": 588}
+{"case": "sphere", "rounds": 317, "proposed": 1268, "checked": 1003, "recovered": 14, "lost": 19, "neither": 7, "lost_prefix": 42, "invalid": 0, "accepted": 892}
+{"case": "quota", "rounds": 347, "proposed": 1388, "checked": 1015, "recovered": 25, "lost": 15, "neither": 18, "lost_prefix": 27, "invalid": 0, "accepted": 837}

@@ -2,16 +2,25 @@
 # The current compare.py, pairs.py and isolate must be copied beside this file.
 set -euo pipefail
 mode=${2:-kernel}
-[[ $mode =~ ^(kernel|confidence)$ ]]
+[[ $mode =~ ^(kernel|combined|stack|confidence)$ ]]
 d=$(dirname "$0")
 python3 -B "$d/trial.py" --preflight
 (cd dot-experiment/five12/five && sha256sum -c qualification.txt)
+backends=(dot-experiment/round11/t11 dot-experiment/five12/five)
+if [[ $mode == combined || $mode == stack ]]; then
+    (cd dot-experiment/verify13/combined && sha256sum -c qualification.txt)
+    backends+=(dot-experiment/verify13/combined)
+fi
+if [[ $mode == stack ]]; then
+    (cd dot-experiment/iq13/full && sha256sum -c qualification.txt)
+    backends+=(dot-experiment/iq13/full)
+fi
 source "$d/isolate"
 echo "$mode" >"$out/mode"
 for i in {0..5}; do
     sha256sum --quiet -c boost.sha256
     echo 'c88fa6ded1c122464a54466256d04aefb374377e51e147a18eb91e21926a67b5  coding-build/shortlist/libllama.so.1' | sha256sum --quiet -c -
-    for gpu in dot-experiment/round11/t11 dot-experiment/five12/five; do
+    for gpu in "${backends[@]}"; do
         (cd "$gpu" && sha256sum --quiet -c qualification.txt)
     done
     python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$d/trial.py" "$out" "$i" >"$out/$i.jsonl"

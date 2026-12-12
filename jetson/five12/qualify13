@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Stack the two independently qualified changes and verify dispatch.
+set -euo pipefail
+d=$(dirname "$0")
+for part in fused13 verify13; do
+    gpu=dot-experiment/$part
+    [[ $(cat "$gpu/probe.exit") == 0 && $(cat "$gpu/build.exit") == 0 ]]
+    python3 -B "$gpu/score.py" "$gpu/probe.txt"
+done
+[[ ! -e dot-experiment/fused13/t13 && ! -e dot-experiment/verify13/combined ]]
+(cd dot-experiment/five12/five && sha256sum -c qualification.txt)
+source "$d/isolate"
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+for part in fused13 verify13; do
+    gpu=dot-experiment/$part
+    target=t13
+    if [[ $part == verify13 ]]; then target=combined; fi
+    python3 -B tune/monitor.py "$out/$part.csv" nice -n 18 python3 -B "$gpu/link.py" "$gpu/probe.txt" >"$out/$part.log" 2>&1
+    (cd "$gpu/$target" && sha256sum -c qualification.txt)
+    echo 0 >"$out/$part.exit"
+done
+python3 -B tune/monitor.py "$out/trace.csv" bash "$d/trace" "$out" capture combined
+echo 0 >"$out/trace.exit"

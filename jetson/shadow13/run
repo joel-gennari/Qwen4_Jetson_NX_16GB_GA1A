@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Copy current compare.py, pairs.py and isolate beside this file.
+set -euo pipefail
+d=$(dirname "$0")
+test ! -e "$d/lib"
+python3 -B "$d/client.py" --preflight
+(cd dot-experiment/five12/five && sha256sum -c qualification.txt)
+source "$d/isolate"
+python3 -B tune/monitor.py "$out/build.csv" nice -n 18 python3 -B "$d/patch.py" >"$out/build.txt"
+grep -Fx Ready "$out/build.txt"
+(cd "$d/lib" && sha256sum -c qualification.txt)
+echo 0 >"$out/build.exit"
+python3 -B tune/monitor.py "$out/model.csv" python3 -B "$d/client.py" "$out" >"$out/counts.jsonl"
+echo 0 >"$out/model.exit"

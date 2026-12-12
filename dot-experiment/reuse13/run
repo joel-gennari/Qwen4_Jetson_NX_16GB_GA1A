@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runtime root. Current compare.py, pairs.py and isolate live beside client.py.
+set -euo pipefail
+d=$(dirname "$0")
+gpu=dot-experiment/reuse13
+test ! -e "$gpu/instrumented"
+command -v stdbuf >/dev/null
+python3 -B "$d/client.py" --preflight
+(cd dot-experiment/five12/five && sha256sum -c qualification.txt)
+source "$d/isolate"
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+python3 -B tune/monitor.py "$out/build.csv" nice -n 18 python3 -B "$gpu/build.py" >"$out/backend.sha256"
+(cd "$gpu/instrumented" && sha256sum -c qualification.txt)
+echo 0 >"$out/build.exit"
+python3 -B tune/monitor.py "$out/smoke.csv" python3 -B "$d/client.py" --smoke >"$out/smoke.txt"
+echo 0 >"$out/smoke.exit"
+python3 -B tune/monitor.py "$out/model.csv" stdbuf -o0 python3 -B "$d/client.py" --model >"$out/counts.jsonl"
+echo 0 >"$out/model.exit"

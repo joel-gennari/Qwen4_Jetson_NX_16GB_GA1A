@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Include only the repeated IQ1_M winner on top of the two verified round 13 paths.
+set -euo pipefail
+d=$(dirname "$0")
+gpu=dot-experiment/iq13
+[[ $(cat "$gpu/probe.exit") == 0 && $(cat "$gpu/build.exit") == 0 && ! -e $gpu/full ]]
+python3 -B "$gpu/score.py" "$gpu/probe.txt"
+(cd dot-experiment/fused13/t13 && sha256sum -c qualification.txt)
+(cd dot-experiment/verify13/combined && sha256sum -c qualification.txt)
+source "$d/isolate"
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+python3 -B tune/monitor.py "$out/link.csv" nice -n 18 python3 -B "$gpu/link.py" "$gpu/probe.txt" >"$out/link.log" 2>&1
+(cd "$gpu/full" && sha256sum -c qualification.txt)
+echo 0 >"$out/link.exit"
+python3 -B tune/monitor.py "$out/trace.csv" bash "$d/trace" "$out" capture stack
+echo 0 >"$out/trace.exit"

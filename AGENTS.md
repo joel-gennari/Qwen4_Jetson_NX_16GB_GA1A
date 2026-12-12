@@ -29,7 +29,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 | --- | --- |
 | Chat, routing, thinking | [Chat guide](chat/README.md), [chat helper](chat/server.py), [optional LAN gateway](chat/LAN.md), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
 | Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
-| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md) and [round eleven comparison](jetson/round11/TRIAL.md) before optimizing another operator. |
+| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md), [shared selector trial](jetson/round12/README.md), [depth-four trials](jetson/five12/README.md) and [draft diagnostic](jetson/shadow13/README.md) before optimizing another operator. |
 | New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
 | Rollback | [Verified snapshot and recovery steps](snapshots/2026-12-12-boost/README.md). The device copy shares the SSD. Recovery boot and a clean second-board installation remain untested. |
 
@@ -38,7 +38,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done
