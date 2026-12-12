@@ -14,7 +14,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - Aim for **50 sustained generation tokens/s** while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
 - Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
-- Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately.
+- Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately. Check the [native effort and sampling plan](ROADMAP.md#first-experiments--low-effort) before changing reasoning caps.
 
 ## Known working baseline · 2026-12-12
 

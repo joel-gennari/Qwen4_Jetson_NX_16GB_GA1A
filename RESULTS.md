@@ -11,6 +11,7 @@
 | Does search help? | [Three retrieved files](results/2026-12-12/lab-06/search.jsonl) answered a synthetic inventory question in 1.94 seconds, versus 87.46 for the whole 28K input. Mixed semantic search lost a hit on [fresh queries](chat/UNSEEN.md). |
 | Does thinking help? | [Quality report](quality/README.md). Three complete solutions with thinking, zero without. Even with two forbidden dependencies supplied, the ordinary answers passed 19/38 versus 38/38. Pooled generation fell from 45.11 to 37.06 tokens/s including reasoning. Mean latency rose from 16.2 to 57.2 seconds. The 360 stress cases test those same six answers. |
 | Which reasoning budget worked best? | [Repair trial](quality/repairs/README.md). Full solved 6/12, Short 3/12 and Off 0/12 in both passes. Ten Off replies failed the format check. Automatic selection retained 4/6 Full solves. |
+| Would retrying invalid Off replies help? | [Retrospective replay](ROADMAP.md#what-to-skip-for-now). Off plus Full on format failures would solve 5/12 and take longer than Full alone in both passes, assuming no cache benefit. |
 | Can the Q4_K kernel skip a barrier? | [T7 trace and standalone GPU probe](jetson/round8/README.md). All output bits matched. The best median reduction was 0.212%, below the 1% criterion. Retained T7. |
 | What was rejected? | [Journal](JOURNAL.md), [hardware](HARDWARE.md), [power](POWER.md) and [bare-metal review](BARE_METAL.md). |
 
