@@ -96,6 +96,21 @@ let browser;
     await openOptions();
     check(await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#direct')&&await lab.isDisabled('#loop')&&
       await lab.isDisabled('#experts')&&await lab.isDisabled('#calibrate'),'Unsupported switches active');
+    const options=lab.locator('#response-options');
+    const results=[['direct','12/12'],['loop','5/12'],['experts','8/12'],['calibrate','6/12']];
+    for(const [id,score] of results){
+      const help=options.locator('[aria-controls="'+id+'-results"]');
+      await help.tap();
+      const result=options.locator('#'+id+'-results');
+      check(await result.isVisible()&&(await result.textContent()).includes(score)&&
+        await result.evaluate(el=>{
+          const box=el.getBoundingClientRect(), panel=el.closest('dialog').getBoundingClientRect();
+          return box.top>=panel.top&&box.bottom<=panel.bottom&&el.scrollWidth<=el.clientWidth;
+        }),'Missing or clipped results for '+id);
+      await lab.keyboard.press('Escape');
+      check(await result.isHidden()&&await options.isVisible()&&!await enabled(id),'Help changed '+id+' or closed Options');
+    }
+    check(requests.length===beforeHelp&&await lab.inputValue('#ask')==='Keep this draft.','Results changed the draft or sent a request');
     await lab.keyboard.press('Escape');
     available=true;
     await lab.reload();
@@ -119,6 +134,11 @@ let browser;
     await openOptions();
     check(!await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#calibrate'),'Calibration dependency');
     check(!await enabled('loop')&&!await enabled('experts')&&!await enabled('calibrate'),'Lab default');
+    await options.getByRole('button',{name:'Direct decoding results'}).hover();
+    await options.getByRole('button',{name:'Looping results'}).hover();
+    check(await lab.isHidden('#direct-results')&&await lab.isVisible('#loop-results')&&await enabled('direct'),
+      'Hovering another result changed the selection or blocked help');
+    await lab.keyboard.press('Escape');
     await lab.locator('#response-options').getByRole('switch',{name:'Direct decoding'}).click();
     check(!await enabled('direct-switch')&&await lab.isHidden('#direct-cost'),'Shortcut stayed active');
     await lab.click('#direct');

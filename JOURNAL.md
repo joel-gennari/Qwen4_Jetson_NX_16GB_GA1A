@@ -331,3 +331,8 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 
 - Gave both help buttons rounded square backgrounds and grouped Direct decoding with its orange help button. The switch stays gray when off and turns dark orange when on. [Styles only](chat/app.css). No changes to switch behavior or the Jetson.
 - The first layout wrapped Send at 1280 px in Project Chat. Adjusted spacing and the layout breakpoint, then checked plain and project layouts from 320 to 1440 px. All 31 chat tests and five mock browser configurations passed.
+
+## 13 December 2026 · Composer and experiment help
+
+- Grouped Chat with its help button in green and inset the three dropdown arrows. Added a separate question mark for each experimental switch, with [looping results](quality/probe22/README.md#eight-layer-placement) and [expert and Direct decoding comparisons](quality/norm23/README.md). These summarize past tests. No new inference or runtime changes.
+- An initial mobile hover check found that a result covered another help button. Shifted the panel left and verified all four buttons work when the switches are disabled. Escape dismisses the result first. The isolated UI changes passed 31 chat tests and five mock browser configurations, including loopback HTTPS. The project browser check also passed with concurrent local edits.

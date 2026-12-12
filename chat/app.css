@@ -62,23 +62,27 @@ footer{font-size:12px;text-align:center;margin-top:10px}
 #response-options strong{color:#192f29}
 #lab-unavailable{color:#80501e;background:#fff5df;border-radius:8px;padding:9px 12px}
 .switches{margin:14px 0 10px}
-.switches button{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 12px;width:100%;text-align:left;font-weight:400;color:var(--muted)}
+.switches [role=switch]{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 12px;width:100%;text-align:left;font-weight:400;color:var(--muted)}
 .switches strong{display:block;font-weight:620;font-size:14px;margin-bottom:2px}
-.switches button+button{margin-top:6px}
-.switches button:disabled{cursor:not-allowed;background:#f6f8f6;opacity:1;border-color:var(--line)}
-.switches button:disabled strong{color:var(--muted)}
-.switches button[aria-checked=true]{background:#edf5ee;border-color:var(--green)}
-.switches button::after{content:"";flex:none;width:38px;height:22px;border-radius:20px;background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px) #74847c}
-.switches button:disabled::after{opacity:.45}
-.switches button[aria-checked=true]::after{background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px) var(--green)}
+.switch-row{position:relative;display:flex;gap:8px;align-items:center}
+.switch-row+.switch-row{margin-top:6px}
+.switch-row .help button{align-self:center;aspect-ratio:1}
+.switch-row [role=tooltip]{right:32px;width:min(345px,100% - 32px)}
+#response-options [role=tooltip] strong{color:white}
+.switches [role=switch]:disabled{cursor:not-allowed;background:#f6f8f6;opacity:1;border-color:var(--line)}
+.switches [role=switch]:disabled strong{color:var(--muted)}
+.switches [role=switch][aria-checked=true]{background:#edf5ee;border-color:var(--green)}
+.switches [role=switch]::after{content:"";flex:none;width:38px;height:22px;border-radius:20px;background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px) #74847c}
+.switches [role=switch]:disabled::after{opacity:.45}
+.switches [role=switch][aria-checked=true]::after{background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px) var(--green)}
 @media(forced-colors:active){
-  .switches button::after{content:"Off";text-align:center}
-  .switches button[aria-checked=true]::after{content:"On"}
+  .switches [role=switch]::after{content:"Off";text-align:center}
+  .switches [role=switch][aria-checked=true]::after{content:"On"}
 }
 @media(max-width:600px){
   #response-options{padding:14px}
   #response-options h3{margin-top:12px}
-  .switches button{padding:10px;gap:10px}
+  .switches [role=switch]{padding:10px;gap:10px}
 }
 aside{border-left:1px solid var(--line);background:#f3f6f1;padding:30px 23px}
 h2{font-size:16px;font-weight:620}
@@ -119,7 +123,8 @@ dialog::backdrop{background:#10281f66}
 .plain #think{margin-right:0}
 #evidence{margin-top:8px;font-size:13px}
 #outcomes{margin-top:4px}
-#repair{margin-right:0}
+#repair{margin-right:0;color:var(--green);border-color:transparent;background-color:transparent}
+#repair:hover{background-color:#205c480d}
 #small-inputs{margin-top:8px}
 #probe-panel{max-width:510px;max-height:94dvh;font-size:14px}
 #probe-panel p{margin:10px 0}
@@ -131,9 +136,20 @@ dialog::backdrop{background:#10281f66}
 #comparison:empty{display:none}
 
 #question .actions{position:relative}
-.repair-control,.direct-control{display:flex;align-items:center}
-.repair-control{position:relative;min-width:0;gap:2px}
-.direct-control{--orange:#b34408;--edge:#eda66b;background:#ffedd9;border-radius:8px;box-shadow:inset 0 0 0 1px var(--edge);justify-self:start}
+@media (forced-colors:none){
+  #question select{
+    appearance:none;
+    padding-right:27px;
+    background-image:linear-gradient(45deg,transparent 36%,currentColor 37% 63%,transparent 64%),
+                     linear-gradient(-45deg,transparent 36%,currentColor 37% 63%,transparent 64%);
+    background-position:right 14px center,right 9px center;
+    background-size:5px 6px;
+    background-repeat:no-repeat;
+  }
+}
+.repair-control,.direct-control{display:flex;align-items:center;border-radius:8px;box-shadow:inset 0 0 0 1px var(--edge)}
+.repair-control{position:relative;min-width:0;--edge:#a5c7b5;background:#edf5ee}
+.direct-control{--orange:#b34408;--edge:#eda66b;background:#ffedd9;justify-self:start}
 .direct-control:has([aria-checked=true]){--edge:var(--orange);background:#ffdbb1}
 .plain .direct-control{margin-right:auto}
 #direct-switch{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:6px 8px;color:#803004;background:transparent;border-color:transparent}
@@ -142,9 +158,9 @@ dialog::backdrop{background:#10281f66}
 #direct-switch::before{content:"";width:30px;height:18px;border-radius:10px;background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px) #74847c}
 #direct-switch[aria-checked=true]::before{background:radial-gradient(circle at 21px 50%,white 6px,transparent 7px) var(--orange)}
 .help{display:flex;align-self:stretch;align-items:center}
-.help button{flex:none;padding:0;width:34px;height:34px;font:bold 16px/1 system-ui;color:var(--green);background:#edf5ee}
-.help button:hover,.help button[aria-expanded=true]{background:#d9eade}
-#direct-about{align-self:stretch;height:auto;color:var(--orange);border-color:var(--edge);background:#ffdbb1}
+.help button{flex:none;align-self:stretch;padding:0;width:34px;font:bold 16px/1 system-ui;border-color:var(--edge);color:var(--green);background:#d9eade}
+.help button:hover,.help button[aria-expanded=true]{background:#c3dfcc}
+#direct-about{color:var(--orange);background:#ffdbb1}
 #direct-about:hover,#direct-about[aria-expanded=true]{background:#ffc78c;color:#803004}
 .help [role=tooltip]{position:absolute;z-index:2;bottom:100%;overflow:auto;overscroll-behavior:contain;border-radius:12px;padding:14px 16px;background:#172d27;color:white;font-size:13px;line-height:1.5;box-shadow:0 5px 20px #10281f30}
 .help [role=tooltip].below{bottom:auto;top:100%}
@@ -171,11 +187,12 @@ dialog::backdrop{background:#10281f66}
 }
 @container (max-width:300px){
   #question .actions{grid-template-columns:minmax(144px,1fr) minmax(0,1fr)}
-  #repair,#think{padding-inline:5px}
+  #repair,#think{padding-left:5px}
   #repair-tip{padding:12px}
   #repair-tip code{padding-inline:6px;font-size:11px}
 }
 @media(forced-colors:active){
+  #repair{border-color:ButtonText}
   #direct-switch::before{content:"Off"}
   #direct-switch[aria-checked=true]::before{content:"On"}
 }

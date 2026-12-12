@@ -46,7 +46,8 @@ function fitHelp(){
   if(!activeHelp)return;
   const tip=activeHelp.querySelector('[role=tooltip]');
   const box=tip.offsetParent.getBoundingClientRect();
-  const above=box.top, below=innerHeight-box.bottom;
+  const bounds=activeHelp.closest('dialog')?.getBoundingClientRect();
+  const above=box.top-(bounds?.top??0), below=(bounds?.bottom??innerHeight)-box.bottom;
   tip.classList.toggle('below',below>above);
   tip.style.maxHeight=Math.max(0,Math.max(above,below)-8)+'px';
 }
@@ -74,7 +75,12 @@ for(const help of document.querySelectorAll('.help')){
   about.onblur=()=>{if(activeHelp===help)closeHelp();};
 }
 document.addEventListener('pointerdown',e=>{if(!activeHelp?.contains(e.target))closeHelp();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&activeHelp){
+    e.preventDefault();
+    closeHelp();
+  }
+});
 byId('direct-switch').onclick=byId('direct').onclick=()=>setLab(lab==='direct'?'off':'direct');
 byId('loop').onclick=()=>setLab(lab==='loop'?'off':'loop');
 byId('experts').onclick=()=>setLab(lab==='k16'||lab==='k16_alpha'?'off':'k16');

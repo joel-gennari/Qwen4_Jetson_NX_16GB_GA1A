@@ -139,26 +139,66 @@
   <p id="lab-unavailable">Model switches are unavailable. On a configured Mac, launch with ./Qwen4.command --lab.</p>
   <p>Choose one model mode. Each turns off speculative drafting.</p>
   <div class="switches">
-    <button id="direct" type="button" role="switch" aria-checked="false" aria-labelledby="direct-label" aria-describedby="direct-info" disabled>
-      <span><strong id="direct-label">Direct decoding</strong>
-        <span id="direct-info">Use eight experts and one pass in the 4K session. Try this slower path for a stubborn repair.</span>
+    <div class="switch-row">
+      <button id="direct" type="button" role="switch" aria-checked="false" aria-labelledby="direct-label" aria-describedby="direct-info" disabled>
+        <span><strong id="direct-label">Direct decoding</strong>
+          <span id="direct-info">Use eight experts and one pass in the 4K session. Try this slower path for a stubborn repair.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="Direct decoding results" aria-describedby="direct-results" aria-controls="direct-results" aria-expanded="false">?</button>
+        <span id="direct-results" role="tooltip" hidden>
+          <strong>Try it for a stubborn bug</strong>
+          <span>In a 4K replay with Short thinking, Direct decoding solved 12/12 projects compared with 10/12 on boost. The batch took 71% longer before loading time.</span>
+          <span>Leave it off for faster replies. We still need to check the gain on new projects.</span>
+        </span>
       </span>
-    </button>
-    <button id="loop" type="button" role="switch" aria-checked="false" aria-labelledby="loop-label" aria-describedby="loop-info" disabled>
-      <span><strong id="loop-label">Looping</strong>
-        <span id="loop-info">Run layers 16–23 three times for extra processing on each token.</span>
+    </div>
+    <div class="switch-row">
+      <button id="loop" type="button" role="switch" aria-checked="false" aria-labelledby="loop-label" aria-describedby="loop-info" disabled>
+        <span><strong id="loop-label">Looping</strong>
+          <span id="loop-info">Run layers 16–23 three times for extra processing on each token.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="Looping results" aria-describedby="loop-results" aria-controls="loop-results" aria-expanded="false">?</button>
+        <span id="loop-results" role="tooltip" hidden>
+          <strong>One extra solve, more time</strong>
+          <span>Repeating eight layers solved 5/12 Python tasks compared with 4/12 in one pass. Coding and grading took 47 seconds instead of 32.</span>
+          <span>Leave it off for everyday work. Try it if you want to compare another answer and can wait.</span>
+        </span>
       </span>
-    </button>
-    <button id="experts" type="button" role="switch" aria-checked="false" aria-labelledby="experts-label" aria-describedby="experts-info" disabled>
-      <span><strong id="experts-label">More experts</strong>
-        <span id="experts-info">Route each token to 16 experts instead of 8. Slower in our coding tests.</span>
+    </div>
+    <div class="switch-row">
+      <button id="experts" type="button" role="switch" aria-checked="false" aria-labelledby="experts-label" aria-describedby="experts-info" disabled>
+        <span><strong id="experts-label">More experts</strong>
+          <span id="experts-info">Route each token to 16 experts instead of 8.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="More experts results" aria-describedby="experts-results" aria-controls="experts-results" aria-expanded="false">?</button>
+        <span id="experts-results" role="tooltip" hidden>
+          <strong>Twice the experts, same score</strong>
+          <span>Both settings solved 8/12 coding tasks. Coding and grading took 36 seconds with 16 experts and 27 seconds with 8.</span>
+          <span>Keep it off for speed. Turn it on to compare how a different set of experts handles the same problem.</span>
+        </span>
       </span>
-    </button>
-    <button id="calibrate" type="button" role="switch" aria-checked="false" aria-labelledby="calibrate-label" aria-describedby="calibrate-info" disabled>
-      <span><strong id="calibrate-label">Token calibration</strong>
-        <span id="calibrate-info">Scale the 16 expert weights using the top 8 as a reference. This lost two solves on our 12-task check.</span>
+    </div>
+    <div class="switch-row">
+      <button id="calibrate" type="button" role="switch" aria-checked="false" aria-labelledby="calibrate-label" aria-describedby="calibrate-info" disabled>
+        <span><strong id="calibrate-label">Token calibration</strong>
+          <span id="calibrate-info">Adjust the weights of all 16 experts using the top 8 as a reference.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="Token calibration results" aria-describedby="calibrate-results" aria-controls="calibrate-results" aria-expanded="false">?</button>
+        <span id="calibrate-results" role="tooltip" hidden>
+          <strong>Fewer tasks passed</strong>
+          <span>With 16 experts, adjusting their weights reduced the score from 8/12 to 6/12. One answer was wrong and another failed the format check.</span>
+          <span>Leave it off unless you’re comparing weighting methods. Turn on More experts first.</span>
+        </span>
       </span>
-    </button>
+    </div>
   </div>
   <p id="lab-cost">Requires an idle Jetson. Each trial pauses chat for a 4K session without a draft model. Allow about 20 seconds to load and 30 to restore chat, plus generation.</p>
   <h3>In the message bar</h3>

@@ -62,7 +62,9 @@ Paste the expected and actual arrays in the same order, using safe JSON integers
 
 Use the **Direct decoding** switch beside Thinking for the next reply. Hover over, focus or tap **?** to see the [coding performance comparison](../README.md#coding-performance) and time cost. It stays in sync with the switch in **Options**. You can use it with Thinking off, Short or Full. The measured 12/12 result used Short on nine reviewed repairs, with the original first attempts on boost.
 
-Choose **Options** above the message box for the other experiments. Experimental switches start off. They require the [private experimental runtime](../quality/norm23/README.md) and `QWEN4_EXPERIMENTAL_LAB=1` on the chat host. On macOS, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a project to enable these controls for one session. On the Jetson, prefix your existing chat launcher with `QWEN4_EXPERIMENTAL_LAB=1`. Only enable this on a trusted single-user setup. Anyone with access to that chat can request a trial. Ordinary chat, [Thinking](#thinking) and [Test repair](#test-repair) work without the experimental runtime.
+Choose **Options** above the message box for the other experiments. Hover over, focus or tap the **?** beside any switch to see the measured tradeoffs and when to use it. Help works even when the switch is disabled. Press Escape to dismiss the explanation.
+
+Experimental switches start off. They require the [private experimental runtime](../quality/norm23/README.md) and `QWEN4_EXPERIMENTAL_LAB=1` on the chat host. On macOS, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a project to enable these controls for one session. On the Jetson, prefix your existing chat launcher with `QWEN4_EXPERIMENTAL_LAB=1`. Only enable this on a trusted single-user setup. Anyone with access to that chat can request a trial. Ordinary chat, [Thinking](#thinking) and [Test repair](#test-repair) work without the experimental runtime.
 
 | Control | What changes | When it resets |
 | --- | --- | --- |
