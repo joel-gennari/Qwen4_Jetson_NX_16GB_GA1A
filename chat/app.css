@@ -60,6 +60,13 @@ dialog::backdrop{background:#10281f66}
 .proposal+.proposal{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .proposal button{padding:5px 10px}
 
-.think{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
-.think input{margin:0;width:17px;height:17px;accent-color:var(--green)}
-@media(max-width:510px){#question .actions{flex-wrap:wrap}#question select{width:100%}#question .think{margin-right:auto}}
+#think{margin-right:0}
+#question .actions,#remember .actions{flex-wrap:wrap}
+#kind-help{margin-top:10px}
+.note-type{display:block;color:var(--green);font-size:13px}
+@media(max-width:600px){
+  #mode{width:100%}
+  #think{margin-right:auto}
+  button,select{min-height:48px}
+  textarea,#note{font-size:16px}
+}

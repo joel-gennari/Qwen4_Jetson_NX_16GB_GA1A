@@ -34,8 +34,9 @@ function sources(ctx,preview) {
   }
   if(preview) {
     const additions=ctx.files.filter(f=>!f.reused).map(f=>f.text).join('\n');
+    const effort='Thinking · '+ctx.effort+(ctx.budget?' (up to '+ctx.budget.toLocaleString()+' tokens)':'')+'\n\n';
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
-    inspect('Local preview',prior+[additions,ctx.notes,ask.value].filter(Boolean).join('\n\n'));
+    inspect('Local preview',effort+prior+[additions,ctx.notes,ask.value].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -67,6 +68,7 @@ function notes(rows) {
   byId('notes').replaceChildren();
   for(const row of rows) {
     const div=element('div',row.text,'note');
+    if(row.kind)div.prepend(element('strong',row.kind==='fix'?'Verified fix':'Decision','note-type'));
     const b=element('button','Forget');
     b.type='button';
     b.onclick=()=>{ if(confirm('Forget this note and clear the open conversation?')) run({op:'forget',id:row.id}); };
@@ -83,7 +85,7 @@ async function run(data) {
   if(busy)return;
   busy=true;
   for(const item of controls)item.disabled=true;
-  let article,body,answer='',completed=false;
+  let article,body,answer='',completed=false,effort='off';
   status(data.op==='send'||data.op==='preview'?'Searching on this Mac…':'Connecting…');
   try {
     const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -102,6 +104,9 @@ async function run(data) {
         if(row.error)throw Error(row.error);
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
+          if(row.auto_trial && !byId('think').querySelector('option[value="auto"]')){
+            byId('think').add(new Option('Auto · Trial','auto'));
+          }
           byId('project').textContent=row.name;
           document.title=row.name+' · Qwen4';
           notes(row.notes);
@@ -125,12 +130,14 @@ async function run(data) {
           if(data.op==='save' || data.op==='reset' || data.op==='forget' ||
              (data.op==='dismiss' && reviewing===data.text)) {
             if(data.op==='save'||byId('note').value===reviewing)byId('note').value='';
+            byId('kind').value='note';
             reviewing=null;
           }
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on this Mac':'');
         }
         if(row.context) {
           if(data.op==='preview')previewDigest=row.context.digest;
+          effort=row.context.effort;
           sources(row.context,data.op==='preview');
           status(data.op==='preview'?'Preview only · Nothing sent':'Checking context on the Jetson…');
         }
@@ -155,7 +162,8 @@ async function run(data) {
         if(row.done){
           completed=true;
           const speed=row.rate?row.rate.toFixed(1)+' tokens/s · ':'';
-          const label=row.thought?'Thinking used · ':data.think?'Thinking unconfirmed · ':'';
+          const selection=data.think==='auto'?'Auto → '+effort+' · ':'';
+          const label=selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
           status(label+speed+row.elapsed+' s · '+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
         }
       }
@@ -170,10 +178,10 @@ async function run(data) {
     if(!byId('inspect').open)ask.focus({preventScroll:true});
   }
 }
-const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').checked,preview:previewDigest});
+const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};
-byId('remember').onsubmit=e=>{e.preventDefault();run({op:'save',text:byId('note').value,original:reviewing});};
+byId('remember').onsubmit=e=>{e.preventDefault();run({op:'save',kind:byId('kind').value,text:byId('note').value,original:reviewing});};
 byId('reset').onclick=()=>run({op:'reset'});
 ask.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229) {

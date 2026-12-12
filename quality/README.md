@@ -1,5 +1,7 @@
 # Thinking comparison · 2026-12-12
 
+See the [three-language repair study](repairs/README.md) for the later budget comparison.
+
 Before the paired run, two agents wrote three synthetic problems and 38 checks. Neither the examples nor expected results go to Qwen. Primary outcome is the number of fully solved tasks, with passing cases per task, mutation errors, wall time and generated tokens reported separately. A case is not a separate model trial. Do not treat a higher token count as better code.
 
 - [Allocation](inventory.py) tests stock reservation, expiry, atomic failure, stable priority and validation.
@@ -7,6 +9,15 @@ Before the paired run, two agents wrote three synthetic problems and 38 checks. 
 - Use the same 32K T7 profile and greedy seed 1 for both conditions. Alternate order between tasks. Disable prompt cache. Each call has a total ceiling of 3,072 generated tokens. Thinking on requests up to 1,536 reasoning tokens within that ceiling. Check the separate reasoning field rather than trusting the request flag. Do not save reasoning. Include cutoffs and errors.
 - Only the synthetic functions in this suite are for execution. Grade plain Python or a single Python fence. Reject imports, unsupported methods and top-level statements. Execute each candidate separately on the Mac using sandbox-exec, isolated Python, a minimal builtin set, no network or filesystem writes, no child processes, two CPU seconds and a four-second wall timeout. Each case gets fresh arguments and checks for mutation. Treat a sandbox or grading failure separately from an incorrect algorithm. No project files are inputs. This is a dedicated test harness for short synthetic functions, not a general executor for arbitrary code.
 - With an idle local server run `python -B quality/compare.py --probe`, check modes, then `python -B quality/compare.py` on the Jetson under the monitor. On the Mac run `python3 -B quality/test_grade.py`, review the final functions and run `python3 -B quality/score.py PATH_TO_ANSWERS`. This is a small exploratory comparison, one response per task per condition.
+
+### Generation rate versus time to answer
+
+| Mode | Total generated tokens | Generation tokens/s | Tokens/s including request time | Mean wait |
+| --- | ---: | ---: | ---: | ---: |
+| Off | 1,989 | 45.11 | 40.86 | 16.2 s |
+| On | 6,196 | 37.06 | 36.08 | 57.2 s |
+
+Run `python3 -B quality/rates.py` to reproduce this table. The [calculator](rates.py) divides total tokens by summed generation time, reconstructing each duration from its token count and the recorded rate rounded to three decimal places. Counts include reasoning tokens. The final answers alone have no separately measured rate. Each paired prompt used the same 3,072-token ceiling. The [45.03 sustained result](../results/2026-12-12/lab-07/summary.tsv) comes from a separate timing suite.
 
 ### Interpreting imports
 

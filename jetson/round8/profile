@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Run from ~/qwen4 under tune/monitor.py with chat stopped. No deployment.
+set -euo pipefail
+umask 077
+out=${1:?fresh directory}
+[[ $out =~ ^[a-z0-9_-]+$ ]]
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+if pgrep -x llama-server >/dev/null || ss -lntH 'sport = :18094' | grep -q .; then exit 1; fi
+cmp profile profile.boost
+sha256sum -c boost.sha256
+export QWEN4_MIXED=1 QWEN4_BUILD=shortlist GGML_CUDA_GRAPH_CHUNK_SIZE=512
+export LD_LIBRARY_PATH="$PWD/dot-experiment/round7/t7:$PWD/tune/compact:$PWD/router/r6"
+nsys profile --sample=none --cpuctxsw=none --trace=cuda --cuda-graph-trace=node \
+    --delay="${DELAY:-27}" --duration=3 --kill=sigterm --export=sqlite --output="$out/cuda" \
+    ./serve IQ1_M 0 32768 18094 -b 1024 -ub 1024 --temp 0 \
+    --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 \
+    -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 \
+    --spec-draft-n-max 3 >"$out/server.log" 2>&1 &
+pid=$!
+trap 'kill -TERM "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
+for _ in {1..75}; do
+    kill -0 "$pid" || exit 1
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        server=$(pgrep -x llama-server)
+        for lib in dot-experiment/round7/t7 tune/compact router/r6 coding-build/shortlist; do
+            grep -Fq "$PWD/$lib/" "/proc/$server/maps"
+            echo "Verified $lib"
+        done
+        # The profiler deliberately terminates the request mid-generation.
+        python3 -B -c 'from bench import generate; generate(18094, ("trace", "Create a Python inventory allocation library with type hints, atomic order reservations, expiry, validation and ten unittest cases. Show all code.", 1536, None), 0)' >"$out/client.log" 2>&1 || true
+        break
+    fi
+    sleep 1
+done
+wait "$pid" || true
+trap - EXIT
+grep -q 'n_ctx_slot = 32768' "$out/server.log"
+test -s "$out/cuda.sqlite"
+python3 -B tune/profile_summary.py "$out/cuda.sqlite" >"$out/operators.tsv"
+test "$(wc -l <"$out/operators.tsv")" -gt 1

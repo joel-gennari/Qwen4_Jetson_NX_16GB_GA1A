@@ -9,7 +9,9 @@
 | What improved throughput? | [GPU and CPU experiments](results/2026-12-12/tune-04/), [32K](results/2026-12-12/context-05/), [T6](results/2026-12-12/lab-06/) and [T7](results/2026-12-12/lab-07/summary.tsv). Adaptive drafting regressed. Short editing slipped from 60.28 to 59.63 tokens/s. |
 | Can longer inputs work? | [Capacity and speed](ROUND7.md). 44,006 source tokens fit in 48K, but the initial answer took 165 seconds. |
 | Does search help? | [Three retrieved files](results/2026-12-12/lab-06/search.jsonl) answered a synthetic inventory question in 1.94 seconds, versus 87.46 for the whole 28K input. Mixed semantic search lost a hit on [fresh queries](chat/UNSEEN.md). |
-| Does thinking help? | [Quality report](quality/README.md). Three complete solutions with thinking, zero without. Even with two forbidden dependencies supplied, the ordinary answers passed 19/38 versus 38/38. Mean latency rose from 16.2 to 57.2 seconds. The 360 stress cases test those same six answers. |
+| Does thinking help? | [Quality report](quality/README.md). Three complete solutions with thinking, zero without. Even with two forbidden dependencies supplied, the ordinary answers passed 19/38 versus 38/38. Pooled generation fell from 45.11 to 37.06 tokens/s including reasoning. Mean latency rose from 16.2 to 57.2 seconds. The 360 stress cases test those same six answers. |
+| Which reasoning budget worked best? | [Repair trial](quality/repairs/README.md). Full solved 6/12, Short 3/12 and Off 0/12 in both passes. Ten Off replies failed the format check. Automatic selection retained 4/6 Full solves. |
+| Can the Q4_K kernel skip a barrier? | [T7 trace and standalone GPU probe](jetson/round8/README.md). All output bits matched. The best median reduction was 0.212%, below the 1% criterion. Retained T7. |
 | What was rejected? | [Journal](JOURNAL.md), [hardware](HARDWARE.md), [power](POWER.md) and [bare-metal review](BARE_METAL.md). |
 
 ## Standalone workload check
@@ -24,4 +26,4 @@ A local-only smoke test used three existing Git roots. The registry and actual c
 
 The middle checkout changed since the earlier 644-file measurement. This run refreshed 19 entries there. Only local query sizing was tested. No private code was sent to the model or put into the benchmark fixtures.
 
-All 609 historical files in [results](results/) are accounted for by the [digest list](snapshots/2026-12-12-boost/results.sha256). Search diagnostics and device microbenchmarks also live alongside their implementations in [index](index/) and [dot-experiment](dot-experiment/).
+The 609 original files in [results](results/) are accounted for by the [digest list](snapshots/2026-12-12-boost/results.sha256). Search diagnostics and device microbenchmarks also live alongside their implementations in [index](index/) and [dot-experiment](dot-experiment/).

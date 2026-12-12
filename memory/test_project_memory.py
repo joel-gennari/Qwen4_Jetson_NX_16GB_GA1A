@@ -85,6 +85,23 @@ class ProjectMemoryTests(unittest.TestCase):
         self.assertLess(result.index('Reserve'), result.index('currency'))
         self.assertNotIn('QUERYSENTINEL', next(self.store.iterdir()).read_text())
 
+    def test_decision_ties_and_matching_fixes(self):
+        self.cli('remember','--kind','decision',note='Prefer cents.')
+        memory.remember(self.a,'Recent note')
+        memory.remember(self.a,'Reset LeaseTimer before retry.','fix')
+        text = memory.recent(self.a,'Unrelated')
+        self.assertLess(text.index('Decision'),text.index('Recent'))
+        self.assertNotIn('LeaseTimer',text)
+        text = memory.recent(self.a,'lease_timer')
+        self.assertLess(text.index('Verified fix'),text.index('Decision'))
+        self.assertEqual(memory.recent(self.b,'lease_timer'),'')
+        self.assertLessEqual(len(memory.recent(self.a,'lease_timer',150).encode()),150)
+        memory.remember(self.a,'Recent note','decision')
+        self.assertEqual(len(memory.list_notes(self.a)),3)
+        self.assertEqual(memory.list_notes(self.a)[0]['kind'],'decision')
+        with self.assertRaises(ValueError):
+            memory.remember(self.a,'Bad','unknown')
+
     def test_complete_fences_and_byte_limit(self):
         memory.remember(self.a, '~~~~~ edit or create 🚀')
         result = memory.recent(self.a, '')

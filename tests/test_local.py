@@ -33,3 +33,21 @@ class LocalTests(unittest.TestCase):
                           ('notes',b'ghp_'+b'X'*24),('record',b'/Us'+b'ers/localuser/project')]:
             self.assertTrue(list(findings(path,data)))
         self.assertFalse(list(findings('score.csv',b'decode,45.03')))
+
+    def test_audit_checks_removed_files_and_authors(self):
+        from tools import audit
+        with tempfile.TemporaryDirectory() as tmp, patch.object(audit,'ROOT',Path(tmp)):
+            def git(*args):
+                subprocess.run(['git','-C',tmp,*args],check=True,capture_output=True)
+            git('init','-q')
+            git('config','user.name','Test')
+            git('config','user.email','test'+'@'+'demo.test')
+            git('config','commit.gpgsign','false')
+            (Path(tmp)/'removed').write_text('/Us'+'ers/synthetic/example')
+            git('add','removed')
+            git('commit','-qm','First')
+            git('rm','removed')
+            git('commit','-qm','Delete fixture')
+            self.assertEqual(audit.staged(),{})
+            issues={k for name,raw in audit.history() for k in audit.findings(name,raw)}
+            self.assertTrue({'personal path','email'}<=issues)

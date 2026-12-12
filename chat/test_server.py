@@ -141,6 +141,47 @@ class TestChat(unittest.TestCase):
         self.assertNotIn('private-fixture',str(self.rows)+str(self.chat.history))
         self.assertEqual(self.chat.history[-1]['content'],'83')
 
+    @patch.object(server,'post',side_effect=mock_model)
+    def test_thinking_modes(self,post):
+        with patch.dict(os.environ, QWEN4_EXPERIMENTAL_AUTO='0'):
+            self.chat=server.Chat(self.root)
+            with self.assertRaises(ValueError):
+                self.act('send',think='auto',**self.q)
+            post.assert_not_called()
+        with patch.dict(os.environ, QWEN4_EXPERIMENTAL_AUTO='1'):
+            self.chat=server.Chat(self.root)
+            self.assertTrue(self.act('state')['auto_trial'])
+        for mode, text, expected in [
+            ('auto','Rename a variable','off'),
+            ('auto','Review this code','short'),
+            ('auto','Diagnose a deadlock','full'),
+            ('auto','What is `deadlock`?','off'),
+            ('auto','Show a title. ```debug this race```','off'),
+            ('auto','word '*35,'short'), ('auto','word '*100,'full'),
+            ('full','Hello','full'), ('off','Diagnose a deadlock','off'),
+            ('short','Debug this','short'), (False,'Debug this','off')
+        ]:
+            q=dict(question=text,mode='off',think=mode)
+            preview=self.act('preview',**q)['context']
+            self.assertEqual(preview['effort'],expected)
+            self.act('send',**q)
+            payload=post.call_args.args[1]
+            self.assertEqual(payload['chat_template_kwargs']['enable_thinking'],expected!='off')
+            self.assertEqual(payload['max_tokens'],2048 if expected=='off' else 3072)
+            self.assertEqual(payload.get('reasoning_budget_tokens'),{'off':None,'short':512,'full':1536}[expected])
+        post.reset_mock()
+        for bad in [1,{},'deep',None]:
+            with self.assertRaises(ValueError):
+                self.act('send',think=bad,**self.q)
+        post.assert_not_called()
+
+    def test_explicit_fix_recall(self):
+        self.act('save',kind='fix',text='Retry reserve only after clearing the lease.')
+        self.act('reset')
+        self.assertEqual(self.act('state')['notes'][0]['kind'],'fix')
+        self.assertIn('Verified fix',self.act('preview',**self.q)['context']['notes'])
+        self.assertFalse(self.act('preview',mode='off',question='Show labels')['context']['notes'])
+
     def test_loopback(self):
         with server.serve(self.root) as http:
             thread=threading.Thread(target=http.serve_forever,daemon=True)

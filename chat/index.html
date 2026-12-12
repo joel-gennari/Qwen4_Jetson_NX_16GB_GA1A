@@ -32,7 +32,12 @@
       <div class="actions">
         <label class="sr" for="mode">Project search</label>
         <select name="mode" id="mode"><option value="focus">Focused · 10 KB</option><option value="related">Related words · 10 KB</option><option value="wide">Wider · 46 KB</option><option value="off">No new files</option></select>
-        <label class="think"><input type="checkbox" name="think" id="think"> Think</label>
+        <label class="sr" for="think">Thinking</label>
+        <select name="think" id="think" autocomplete="off">
+          <option value="off">Think · Off</option>
+          <option value="short">Short · 512</option>
+          <option value="full">Full · 1,536</option>
+        </select>
         <button id="preview" type="button">Preview</button>
         <button id="send" class="primary" type="submit">Send ↑</button>
       </div>
@@ -57,7 +62,16 @@
     <form id="remember" action="/api" method="post" aria-label="Save project note">
       <label for="note" class="sr">Project note</label>
       <textarea id="note" name="note" autocomplete="off" rows="2" maxlength="512" required placeholder="A rule or decision to remember…"></textarea>
-      <button type="submit">Save note</button>
+      <div class="actions">
+        <label class="sr" for="kind">Note type</label>
+        <select name="kind" id="kind" aria-describedby="kind-help">
+          <option value="note">Note</option>
+          <option value="decision">Decision</option>
+          <option value="fix">Verified fix</option>
+        </select>
+        <button type="submit">Save note</button>
+      </div>
+      <p id="kind-help">Decisions take priority on ties. Include a symbol or symptom in a verified fix so it appears on matching questions.</p>
     </form>
     <div id="notes"></div>
   </section>

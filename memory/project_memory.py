@@ -13,6 +13,7 @@ import stat
 import sys
 import unicodedata
 
+KINDS = {'note': 'Note', 'decision': 'Decision', 'fix': 'Verified fix'}
 MAX_BYTES = 512
 MAX_NOTES = 512
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -155,7 +156,7 @@ def _read(fd, name):
     for n in notes:
         if (not isinstance(n, dict) or not isinstance(n.get('text'), str) or
                 _note(n['text']) != n['text'] or n.get('id') != _id(n['text']) or
-                not isinstance(n.get('saved'), str)):
+                not isinstance(n.get('saved'), str) or n.get('kind', 'note') not in tuple(KINDS)):
             raise ValueError("Invalid project note")
         datetime.fromisoformat(n['saved'])
     return notes
@@ -182,8 +183,10 @@ def _save(fd, name, notes):
     os.fsync(fd)
 
 
-def remember(root: Path, text: str) -> None:
+def remember(root: Path, text: str, kind: str = 'note') -> None:
     """Explicitly save one user-provided note, refreshing exact duplicates."""
+    if not isinstance(kind, str) or kind not in KINDS:
+        raise ValueError('Choose a note type')
     text = _note(text)
     name = _filename(root)
     with _directory(True) as fd:
@@ -191,6 +194,8 @@ def remember(root: Path, text: str) -> None:
         if len(notes) >= MAX_NOTES:
             raise ValueError("Project memory is full. Forget obsolete notes first.")
         entry = dict(id=_id(text), saved=datetime.now(timezone.utc).isoformat(), text=text)
+        if kind != 'note':
+            entry['kind'] = kind
         _save(fd, name, [entry, *notes])
 
 
@@ -232,11 +237,18 @@ def _keywords(text):
 
 
 def recent(root: Path, query: str, budget: int = 3600) -> str:
-    """Return whole notes, strongest keyword overlap first, ties newest first."""
+    """Rank matching notes first, then standing decisions. Omit unrelated fixes."""
     if budget <= 0:
         return ''
     terms = _keywords(query)
-    notes = sorted(list_notes(root), key=lambda n: -len(_keywords(n['text']) & terms))
+    ranked = []
+    for note in list_notes(root):
+        kind = note.get('kind', 'note')
+        hits = len(_keywords(note['text']) & terms)
+        if kind == 'fix' and not hits:
+            continue
+        ranked.append(((-hits, kind != 'decision'), note))
+    notes = [n for _, n in sorted(ranked, key=lambda pair: pair[0])]
     # Keep user text in a fence so action verbs cannot override automatic routing.
     header = "Saved project notes, possibly stale. Current source and user request take priority.\n~~~\n"
     footer = "~~~"
@@ -244,7 +256,8 @@ def recent(root: Path, query: str, budget: int = 3600) -> str:
     lines = []
     for n in notes:
         text = json.dumps(n['text'], ensure_ascii=False).replace('~', r'\u007e')
-        line = f"{n['saved'][:10]} {text}\n"
+        label = KINDS[n['kind']] + ' ' if 'kind' in n else ''
+        line = f"{label}{n['saved'][:10]} {text}\n"
         size = len(line.encode())
         if size <= left:
             lines.append(line)
@@ -256,7 +269,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path, help='Project root')
     commands = parser.add_subparsers(dest='command', required=True)
-    commands.add_parser('remember', help='Save one note from standard input')
+    commands.add_parser('remember', help='Save one note from standard input').add_argument(
+        '--kind', choices=KINDS, default='note')
     commands.add_parser('list', help='Print notes and identifiers as JSON')
     commands.add_parser('forget').add_argument('id')
     commands.add_parser('clear').add_argument('--yes', action='store_true', required=True)
@@ -265,7 +279,7 @@ def main():
     recall.add_argument('--budget', type=int, default=3600, help='UTF-8 bytes including the frame')
     args = parser.parse_args()
     if args.command == 'remember':
-        remember(args.root, input('Project note > ') if sys.stdin.isatty() else sys.stdin.read())
+        remember(args.root, input('Project note > ') if sys.stdin.isatty() else sys.stdin.read(), args.kind)
         print('Note saved.')
     elif args.command == 'list':
         print(json.dumps(list_notes(args.root), indent=2, ensure_ascii=False))

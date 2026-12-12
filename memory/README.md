@@ -1,6 +1,6 @@
 # Private project memory on the Mac
 
-Save short decisions, constraints and terminology that you want to carry into a new conversation. Each project has its own set of notes. The module records only notes you explicitly save, their identifiers and UTC timestamps. It never monitors chat, reads source files or sends requests. The ordinary browser chat has no direct access to local memory. Notes reach a model only if you include them in a prompt, manually or through the project helper.
+Save short decisions, constraints and terminology that you want to carry into a new conversation. Each project has its own set of notes. The module records only notes you explicitly save, their optional type, identifiers and UTC timestamps. It never monitors chat, reads source files or sends requests. The ordinary browser chat has no direct access to local memory. Notes reach a model only if you include them in a prompt, manually or through the project helper.
 
 ## Suggested project notes
 
@@ -26,15 +26,19 @@ python3 -B memory/project_memory.py "$PROJECT" forget FULL_NOTE_ID
 python3 -B memory/project_memory.py "$PROJECT" clear --yes
 ```
 
+## Approved decisions and fixes
+
+Use the type menu before saving or run `python3 -B memory/project_memory.py "$PROJECT" remember --kind decision` for an architectural rule. Use `--kind fix` for a solution you have tested. Include a symptom or identifier, for example “LeaseTimer must reset after the retry completes.” The tool relies on your review. It does not infer success from a model reply. Saving the same text again updates its type and date.
+
 ## Integration
 
-Add this directory to Python's import path. Call `project_memory.remember(root, text)` only for a deliberate save. A note can be up to 512 UTF-8 bytes after whitespace normalization. Saving an exact duplicate refreshes its date and position. The limit is 512 notes per project. Remove obsolete entries to make room. Keep passwords, API keys, customer records, private source and precise multiline code out of notes. Manual saves do not screen for secrets.
+Add this directory to Python's import path. Call `project_memory.remember(root, text, kind='note')` only for a deliberate save. A note can be up to 512 UTF-8 bytes after whitespace normalization. Saving an exact duplicate refreshes its date and position. The limit is 512 notes per project. Remove obsolete entries to make room. Keep passwords, API keys, customer records, private source and precise multiline code out of notes. Manual saves do not screen for secrets.
 
 Call `project_memory.suggest(question, existing=())` with the raw user message only. Exclude model output, files and prior turns. Supply existing note strings to suppress duplicates. It returns up to two suggestions in input order, each at most 240 characters and 512 UTF-8 bytes. The function performs no storage or network operations.
 
-Call `project_memory.recent(root, query, budget=3600)` for a complete prompt block or the empty string. The byte allowance includes the heading and fences. The module counts distinct keyword matches, including parts of camelCase and snake_case identifiers. Newer notes break ties. Other recent notes fill unused space even if there are no keywords in common. Oversized notes are skipped whole. Nothing records the query. Pass the value **after unchanged source and before the question**, separated by newlines. Its own fences keep action words out of the English automatic router. Treat remembered text as fallible context. Check it against current code before relying on it.
+Call `project_memory.recent(root, query, budget=3600)` for a complete prompt block or the empty string. The byte allowance includes the heading and fences. The module counts distinct keyword matches, including parts of camelCase and snake_case identifiers. Decisions win ties, followed by recency. Ordinary notes and decisions can fill unused space without a keyword match. Verified fixes require at least one shared keyword. Existing untyped notes remain ordinary notes. Oversized notes are skipped whole. Nothing records the query. Pass the value **after unchanged source and before the question**, separated by newlines. Its own fences keep action words out of the English automatic router. Treat remembered text as fallible context. Check it against current code before relying on it.
 
-`list_notes(root)` returns records with `id`, `text` and `saved`. `forget(root, note_id)` returns whether the ID existed and `clear(root)` returns the number removed.
+`list_notes(root)` returns records with `id`, `text` and `saved`, plus optional `kind` for decisions and fixes. `forget(root, note_id)` returns whether the ID existed and `clear(root)` returns the number removed.
 
 ## Storage and checks
 

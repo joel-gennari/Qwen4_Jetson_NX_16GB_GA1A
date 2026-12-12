@@ -28,13 +28,19 @@ After a successful reply, up to two **suggested notes** can appear below Project
 
 The Mac stores a [search index](../index/README.md) and [explicit notes](../memory/README.md) outside Git in `~/.local/share/qwen4`. Both are private to the account and unencrypted. Keep secrets out. The index refreshes on search and covers eligible tracked working files, including local edits. Untracked and excluded files are skipped. Note recall favors keyword matches and recency within 3,600 bytes. A saved note holds up to 512 UTF-8 bytes. Only save information you want to send back to this Jetson.
 
-Use Git, Python 3 with SQLite 3.43+ and FTS5, the configured jetson SSH alias and a modern browser. The local web app binds to a random loopback port with an ephemeral session key. Avoid sharing its launch URL. On the Mac, run `python3 -B -m unittest discover -s chat` for isolated checks. Run `python3 -B chat/compare.py` for a synthetic 742-file search. Add `--live` with the tunnel open on an idle server to measure replies. The fixture uses a temporary home and no real project data.
+Use Git, Python 3 with SQLite 3.43+ and FTS5, the configured jetson SSH alias and a modern browser. The local web app binds to a random loopback port with an ephemeral session key. Avoid sharing its launch URL. On the Mac, run `python3 -B -m unittest discover -s chat` for isolated checks. Run `python3 -B chat/compare.py` for a synthetic 742-file search. Add `--trial` to test automatic budget preview. Add `--live` with the tunnel open on an idle server to measure replies. The fixture uses a temporary home and no real project data.
 
 
 ### Browser verification
 
-With Playwright and Chrome available, run `node chat/check_browser.cjs` for a temporary synthetic checkout. Add `--live` to test the actual tunnel, arithmetic response and cross-conversation note recall. No real project or memory store is involved.
+With Playwright and Chrome available, run `node chat/check_browser.cjs` for a temporary synthetic checkout. Add `--trial` to test automatic budget preview. Add `--live` to test the actual tunnel, arithmetic response and cross-conversation note recall. No real project or memory store is involved.
 
 ## Thinking
 
-Thinking starts off. Tick **Think** before Send to request extra reasoning on the Jetson. It stays selected in this tab until you untick it or reload. The request reserves 3,072 generated tokens and asks the server for up to 1,536 reasoning tokens within that budget. The UI reports whether the stream included reasoning. It keeps the final answer in this conversation and discards the separate reasoning field. More time can help with constraints and edge cases. Check the [actual comparison](../quality/README.md) and test generated code before using it.
+**Off** is the default. Choose **Short** for up to 512 reasoning tokens or **Full** for 1,536. Both use a total allowance of 3,072 tokens including the answer. Off reserves 2,048. Your choice stays in this tab until you change it or reload. Preview shows the selected budget locally. After Send the status indicates whether the server streamed a reasoning field. Only the final answer enters the conversation. Check the [paired coding results](../quality/README.md) before choosing a setting.
+
+The [experimental selector](thinking.py) uses English action words and length in the latest question. It ignores fenced code and inline backticks. Debugging, architecture and interacting constraints can trigger Full. Routine implementation can trigger Short. Simple questions generally get Off. It does not inspect files, notes or earlier turns. The [repair trial](../quality/repairs/README.md) found missed solutions. To evaluate it explicitly, launch `QWEN4_EXPERIMENTAL_AUTO=1 ./Project-Chat.command` and select **Auto · Trial**. Preview the choice or override it before Send. A normal launch hides this option.
+
+## Saving decisions and fixes
+
+Choose **Decision** for standing project rules and **Verified fix** for a solution you have tested. Include the relevant symbol or symptom in the fix. Decisions win ties between equally relevant notes. A fix needs a keyword match to be recalled in a new turn. Earlier conversation context still carries forward. Only **Save note** persists the text. The labels describe your assessment. The helper never runs a fix or automatically saves a reply.

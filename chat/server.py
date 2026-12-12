@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import secrets
@@ -18,6 +19,7 @@ from scope import render_bundle
 from retrieval import retrieve
 from semantic import clear_cache
 import project_memory as memory
+import thinking
 
 JETSON='http://127.0.0.1:8094/'
 local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -37,6 +39,7 @@ def capacity():
 class Chat:
     def __init__(self,root):
         self.root=root
+        self.auto_trial=os.environ.get("QWEN4_EXPERIMENTAL_AUTO")=="1"
         self.history=[]
         self.lock=threading.Lock()
         self.source={}
@@ -44,12 +47,15 @@ class Chat:
         self.proposals=[]
 
     def state(self):
-        return dict(name=self.root.name,notes=memory.list_notes(self.root),
+        return dict(name=self.root.name,auto_trial=self.auto_trial,notes=memory.list_notes(self.root),
                     turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
 
-    def plan(self,question,mode):
+    def plan(self,question,mode,think=False):
         if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
             raise ValueError('Enter a question under 16 KiB.')
+        if think=='auto' and not self.auto_trial:
+            raise ValueError('Automatic thinking is experimental. Select a manual budget.')
+        selected=thinking.select(question,think)
         sizes={'focus':(10000,4),'wide':(46000,8),'related':(10000,4),'off':(0,0)}
         if mode not in sizes: raise ValueError('Choose a search size.')
         budget,limit=sizes[mode]
@@ -63,13 +69,14 @@ class Chat:
         # Pack only new excerpts into the next user turn. Keep prior turns byte-stable.
         body='\n'.join(f['text'] for f in files if not f['reused'])
         msg='\n\n'.join(x for x in [body,notes,question] if x)
-        meta=dict(files=files,indexed=result.get('indexed_files'),seconds=result.get('seconds'),
+        meta=dict(effort=selected,budget=thinking.BUDGETS[selected],files=files,
+                  indexed=result.get('indexed_files'),seconds=result.get('seconds'),
                   semantic=result.get('semantic'),related=result.get('semantic_added',0),
                   notes=notes,bytes=len(msg.encode()),digest=hashlib.sha256(msg.encode()).hexdigest())
         return msg,meta
 
     def ask(self,question,mode,emit,preview=None,think=False):
-        msg,meta=self.plan(question,mode)
+        msg,meta=self.plan(question,mode,think)
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
         emit(dict(context=meta))
@@ -80,7 +87,7 @@ class Chat:
         with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
             total=len(json.load(response)['tokens'])+64*len(messages)+128
         limit=capacity()
-        cap=3072 if think else 2048
+        cap=3072 if meta['budget'] else 2048
         if total>limit-cap:
             raise ValueError('Context full. Start a new chat or switch to focused search.')
         emit(dict(tokens=total,capacity=limit))
@@ -90,8 +97,9 @@ class Chat:
         stop=None
         payload=dict(model='qwen4',messages=messages,cache_prompt=True,
                      max_tokens=cap,temperature=0,stream=True,seed=1)
-        if think:
-            payload.update(chat_template_kwargs={'enable_thinking':True},reasoning_budget_tokens=1536)
+        payload['chat_template_kwargs']={'enable_thinking':bool(meta['budget'])}
+        if meta['budget']:
+            payload['reasoning_budget_tokens']=meta['budget']
         observed=False
         with post('v1/chat/completions',payload) as stream:
             for raw in stream:
@@ -121,9 +129,9 @@ class Chat:
     def action(self,data,emit):
         op=data.get('op')
         if op=='send':
-            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think') is True)
+            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False))
         if op=='preview':
-            return emit(dict(context=self.plan(data['question'],data['mode'])[1]))
+            return emit(dict(context=self.plan(data['question'],data['mode'],data.get('think',False))[1]))
         if op in ('reset','forget'): clear_cache()
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]
@@ -133,7 +141,7 @@ class Chat:
             self.transcript=[]
             self.proposals=[]
         elif op=='save':
-            memory.remember(self.root,data['text'])
+            memory.remember(self.root,data['text'],data.get('kind','note'))
             self.proposals=[s for s in self.proposals if s!=data['text'] and s!=data.get('original')]
         elif op=='forget':
             memory.forget(self.root,data['id'])

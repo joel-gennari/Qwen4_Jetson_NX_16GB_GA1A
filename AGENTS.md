@@ -14,7 +14,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - Aim for **50 sustained generation tokens/s** while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
 - Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
-- Test when thinking earns its extra latency. Next compare off, short and 1,536-token budgets on 12 fresh Python, C++ and JavaScript problems. Keep the manual override. The [three-task pilot](quality/README.md) alone cannot justify automatic switching.
+- Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately.
 
 ## Known working baseline · 2026-12-12
 
@@ -29,7 +29,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 | --- | --- |
 | Chat, routing, thinking | [Chat guide](chat/README.md), [Mac server](chat/server.py), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
 | Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
-| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. |
+| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md) before optimizing another operator. |
 | New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
 | Rollback | [Verified snapshot and recovery steps](snapshots/2026-12-12-boost/README.md). The device copy shares the SSD. Recovery boot and a clean second-board installation remain untested. |
 
@@ -60,4 +60,4 @@ done
 
 Preserve [historical results](results/) and [snapshot hashes](snapshots/2026-12-12-boost/results.sha256). Append dated experiment decisions, settings, evidence paths and failures to [JOURNAL.md](JOURNAL.md). Update [RESULTS.md](RESULTS.md), [ROADMAP.md](ROADMAP.md) and this guide when the baseline, priorities or instructions change.
 
-Stage only intended files. Review `git diff --cached`, run `git diff --cached --check` and `python3 -B tools/audit.py`, then commit locally on `main`. The [audit](tools/audit.py) checks staged content. Inspect it manually too. Exclude raw logs, credentials, binaries, weights and private backups. Do not add a remote, push or publish unless explicitly requested. Follow the [release checklist](PRIVACY.md) before distribution.
+Stage only intended files. Review `git diff --cached`, run `git diff --cached --check` and `python3 -B tools/audit.py`, then commit locally on `main`. The [audit](tools/audit.py) checks staged content. Add `--history` before sharing to include all commits reachable from HEAD. Inspect it manually too. Exclude raw logs, credentials, binaries, weights and private backups. Do not add a remote, push or publish unless explicitly requested. Follow the [release checklist](PRIVACY.md) before distribution.

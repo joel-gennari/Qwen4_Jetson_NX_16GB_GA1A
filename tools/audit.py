@@ -1,5 +1,6 @@
 """Local release check. Print file and category only, never the matched text."""
 from pathlib import Path
+import argparse
 import hashlib
 import ipaddress
 import os
@@ -26,6 +27,7 @@ def findings(path,raw):
         yield 'binary'
         return
     if '\0' in text: yield 'binary'
+    text=path+'\n'+text
     for label,rule in RULES.items():
         if re.search(rule,text): yield label
     if any(not x.endswith(('.invalid','@example.org','@example.com')) for x in EMAIL.findall(text)):
@@ -39,31 +41,62 @@ def findings(path,raw):
     # Optional local names stay outside the repository.
     private=Path.home()/'.config/qwen4/exclude-terms'
     if private.exists():
-        haystack=(path+'\n'+text).casefold()
+        haystack=text.casefold()
         if any(s.strip().casefold() in haystack for s in private.read_text().splitlines() if s.strip()):
             yield 'local exclusion'
 
-def staged():
-    result={}
-    listing=sp.check_output(['git','ls-files','--stage','-z'],cwd=ROOT)
+def objects(listing, seen):
     with sp.Popen(['git','cat-file','--batch'],stdin=sp.PIPE,stdout=sp.PIPE,cwd=ROOT) as git:
         for record in listing.split(b'\0'):
             if not record: continue
             meta,name=record.split(b'\t',1)
             mode,oid,stage=meta.split()
-            if mode not in (b'100644',b'100755') or stage!=b'0': raise ValueError('Link, submodule or unresolved path')
+            if mode not in (b'100644',b'100755') or stage!=b'0':
+                raise ValueError('Link, submodule or unresolved path')
+            if (name,oid) in seen:
+                continue
+            seen.add((name,oid))
             git.stdin.write(oid+b'\n')
             git.stdin.flush()
-            size=int(git.stdout.readline().split()[2])
-            if size>12*1024*1024: raise ValueError('Unexpected large object')
-            result[name.decode()]=git.stdout.read(size)
+            actual,kind,size=git.stdout.readline().split()
+            if actual!=oid or kind!=b'blob' or int(size)>12*1024*1024:
+                raise ValueError('Unexpected object')
+            raw=git.stdout.read(int(size))
             if git.stdout.read(1)!=b'\n': raise ValueError('Incomplete object')
+            yield name.decode(),raw
         git.stdin.close()
-    return result
+
+
+def staged():
+    listing=sp.check_output(['git','ls-files','--stage','-z'],cwd=ROOT)
+    return dict(objects(listing,set()))
+
+
+def history():
+    """Scan just the commits reachable from the branch being shared, including deletions."""
+    commits=sp.check_output(['git','rev-list','HEAD'],cwd=ROOT).decode().splitlines()
+    seen=set()
+    for commit in commits:
+        raw=sp.check_output(['git','cat-file','commit',commit],cwd=ROOT)
+        label='commit '+commit[:10]
+        yield label,raw
+        listing=sp.check_output(['git','ls-tree','-rz','--full-tree',
+            '--format=%(objectmode) %(objectname) 0%x09%(path)',commit],cwd=ROOT)
+        yield from objects(listing,seen)
+
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--history',action='store_true',help='Also inspect all ancestors of HEAD')
+    args=parser.parse_args()
     files=staged()
     errors=[(p,kind) for p,raw in files.items() for kind in set(findings(p,raw))]
+    if args.history:
+        count=0
+        for p,raw in history():
+            count+=1
+            errors.extend((p,kind) for kind in set(findings(p,raw)))
+        print(f'Checked {count} historical file versions and commit records.')
     for p,kind in errors: print(p,kind)
     lines=files[MANIFEST].decode().splitlines()
     for line in lines:

@@ -1,0 +1,33 @@
+{"phase": "first", "mode": "0", "solved": 0, "missed": 4, "unscored": 53, "invalid": 10, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 1.428, "wall_s": 69.93, "tokens": 1715}
+{"phase": "first", "mode": "512", "solved": 3, "missed": 14, "unscored": 22, "invalid": 4, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 15.58, "wall_s": 182.471, "tokens": 5502}
+{"phase": "first", "mode": "1536", "solved": 6, "missed": 5, "unscored": 16, "invalid": 3, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 26.464, "wall_s": 316.946, "tokens": 9735}
+{"phase": "first", "mode": "manual", "solved": 4, "missed": 6, "unscored": 26, "invalid": 5, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 26.568, "wall_s": 275.241, "tokens": 8274}
+{"phase": "first", "mode": "auto", "solved": 4, "missed": 15, "unscored": 11, "invalid": 2, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 19.302, "wall_s": 220.997, "tokens": 6798, "lost": ["cpp_window", "py_rle"], "saving_pct": 30.27, "qualified": false}
+{"phase": "first", "task": "js_price", "budget": 512, "failed_cases": [1, 5]}
+{"phase": "first", "task": "js_price", "budget": 1536, "failed_cases": [1, 5]}
+{"phase": "first", "task": "py_retry", "budget": 512, "failed_cases": [2, 4]}
+{"phase": "first", "task": "py_retry", "budget": 1536, "failed_cases": [2, 4]}
+{"phase": "first", "task": "py_rle", "budget": 0, "failed_cases": [2, 3, 4]}
+{"phase": "first", "task": "py_rle", "budget": 512, "failed_cases": [2, 3, 4]}
+{"phase": "first", "task": "py_weight", "budget": 1536, "failed_cases": [5]}
+{"phase": "first", "task": "py_weight", "budget": 0, "failed_cases": [5]}
+{"phase": "first", "task": "cpp_window", "budget": 512, "failed_cases": [2, 3, 4, 6]}
+{"phase": "first", "task": "js_lru", "budget": 512, "failed_cases": [1, 2, 4]}
+{"phase": "repeat", "mode": "0", "solved": 0, "missed": 4, "unscored": 53, "invalid": 10, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 1.405, "wall_s": 69.067, "tokens": 1715}
+{"phase": "repeat", "mode": "512", "solved": 3, "missed": 14, "unscored": 22, "invalid": 4, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 15.435, "wall_s": 181.002, "tokens": 5502}
+{"phase": "repeat", "mode": "1536", "solved": 6, "missed": 5, "unscored": 16, "invalid": 3, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 26.238, "wall_s": 313.976, "tokens": 9735}
+{"phase": "repeat", "mode": "manual", "solved": 4, "missed": 6, "unscored": 26, "invalid": 5, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 26.314, "wall_s": 272.399, "tokens": 8274}
+{"phase": "repeat", "mode": "auto", "solved": 4, "missed": 15, "unscored": 11, "invalid": 2, "cutoffs": 0, "mismatches": 0, "first_valid_mean_s": 19.12, "wall_s": 219.098, "tokens": 6798, "lost": ["cpp_window", "py_rle"], "saving_pct": 30.22, "qualified": false}
+{"phase": "repeat", "task": "js_price", "budget": 1536, "failed_cases": [1, 5]}
+{"phase": "repeat", "task": "js_price", "budget": 512, "failed_cases": [1, 5]}
+{"phase": "repeat", "task": "py_retry", "budget": 1536, "failed_cases": [2, 4]}
+{"phase": "repeat", "task": "py_retry", "budget": 512, "failed_cases": [2, 4]}
+{"phase": "repeat", "task": "py_rle", "budget": 512, "failed_cases": [2, 3, 4]}
+{"phase": "repeat", "task": "py_rle", "budget": 0, "failed_cases": [2, 3, 4]}
+{"phase": "repeat", "task": "py_weight", "budget": 0, "failed_cases": [5]}
+{"phase": "repeat", "task": "py_weight", "budget": 1536, "failed_cases": [5]}
+{"phase": "repeat", "task": "cpp_window", "budget": 512, "failed_cases": [2, 3, 4, 6]}
+{"phase": "repeat", "task": "js_lru", "budget": 512, "failed_cases": [1, 2, 4]}
+{"budget": 0, "same_valid_patch": 2}
+{"budget": 512, "same_valid_patch": 8}
+{"budget": 1536, "same_valid_patch": 9}
