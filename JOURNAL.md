@@ -326,3 +326,8 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 
 - Added a question mark beside the response mode dropdown with a failing and passing example, the one-reply behavior and a reminder to verify the fix. The [chat UI](chat/index.html) shares hover, focus and tap handling with Direct decoding. No model or Jetson changes.
 - The first 320 px layout clipped the mode name and wrapped the example. Adjusted the control widths and example spacing, then checked portrait, landscape and desktop layouts. All 31 chat tests and five [mock browser checks](chat/check_browser.cjs) passed, including both loopback HTTPS configurations.
+
+## 13 December 2026 · Direct decoding controls
+
+- Gave both help buttons rounded square backgrounds and grouped Direct decoding with its orange help button. The switch stays gray when off and turns dark orange when on. [Styles only](chat/app.css). No changes to switch behavior or the Jetson.
+- The first layout wrapped Send at 1280 px in Project Chat. Adjusted spacing and the layout breakpoint, then checked plain and project layouts from 320 to 1440 px. All 31 chat tests and five mock browser configurations passed.
