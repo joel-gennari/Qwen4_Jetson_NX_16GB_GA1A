@@ -1,0 +1,86 @@
+{
+  "8": {
+    "solved": 5,
+    "gained": [],
+    "lost": [],
+    "status": {
+      "wrong": 3,
+      "format": 3,
+      "pass": 5,
+      "unsupported": 1
+    },
+    "checked": 81,
+    "tokens": 384,
+    "total_s": 30.49,
+    "solves_hour": 590.35
+  },
+  "16": {
+    "solved": 4,
+    "gained": [],
+    "lost": [
+      "common_bundles"
+    ],
+    "status": {
+      "wrong": 5,
+      "unsupported": 2,
+      "format": 1,
+      "pass": 4
+    },
+    "checked": 83,
+    "tokens": 337,
+    "total_s": 37.711,
+    "solves_hour": 381.85
+  },
+  "16a": {
+    "solved": 4,
+    "gained": [],
+    "lost": [
+      "folded_index"
+    ],
+    "status": {
+      "wrong": 4,
+      "unsupported": 2,
+      "format": 2,
+      "pass": 4
+    },
+    "checked": 68,
+    "tokens": 315,
+    "total_s": 35.805,
+    "solves_hour": 402.18
+  },
+  "4": {
+    "solved": 4,
+    "gained": [],
+    "lost": [
+      "folded_index"
+    ],
+    "status": {
+      "wrong": 5,
+      "format": 2,
+      "pass": 4,
+      "unsupported": 1
+    },
+    "checked": 60,
+    "tokens": 393,
+    "total_s": 24.989,
+    "solves_hour": 576.26
+  },
+  "4a": {
+    "solved": 3,
+    "gained": [],
+    "lost": [
+      "closing_gain",
+      "folded_index"
+    ],
+    "status": {
+      "wrong": 4,
+      "unsupported": 2,
+      "format": 3,
+      "pass": 3
+    },
+    "checked": 49,
+    "tokens": 368,
+    "total_s": 23.801,
+    "solves_hour": 453.76
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "8": {
+    "solved": 8,
+    "gained": [],
+    "lost": [],
+    "status": {
+      "wrong": 4,
+      "pass": 8
+    },
+    "checked": 115,
+    "tokens": 323,
+    "total_s": 26.629,
+    "solves_hour": 1081.51
+  },
+  "16": {
+    "solved": 8,
+    "gained": [],
+    "lost": [],
+    "status": {
+      "wrong": 4,
+      "pass": 8
+    },
+    "checked": 109,
+    "tokens": 316,
+    "total_s": 35.985,
+    "solves_hour": 800.34
+  },
+  "16a": {
+    "solved": 6,
+    "gained": [],
+    "lost": [
+      "second_mark",
+      "separated_pairs"
+    ],
+    "status": {
+      "wrong": 5,
+      "pass": 6,
+      "format": 1
+    },
+    "checked": 102,
+    "tokens": 297,
+    "total_s": 34.397,
+    "solves_hour": 627.96
+  }
+}

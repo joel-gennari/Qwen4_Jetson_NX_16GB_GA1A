@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "direct",
+    "elapsed_s": 49.06,
+    "correct": true,
+    "thinking": false,
+    "cached": 0,
+    "peak_C": 46.375,
+    "min_MiB": 4394,
+    "restored": true
+  },
+  {
+    "mode": "loop",
+    "elapsed_s": 49.82,
+    "correct": true,
+    "thinking": false,
+    "cached": 0,
+    "peak_C": 45.937,
+    "min_MiB": 4361,
+    "restored": true
+  },
+  {
+    "mode": "k16",
+    "elapsed_s": 48.9,
+    "correct": true,
+    "thinking": false,
+    "cached": 0,
+    "peak_C": 45.718,
+    "min_MiB": 4453,
+    "restored": true
+  },
+  {
+    "mode": "k16_alpha",
+    "elapsed_s": 51.16,
+    "correct": true,
+    "thinking": true,
+    "cached": 0,
+    "peak_C": 45.437,
+    "min_MiB": 4294,
+    "restored": true
+  }
+]

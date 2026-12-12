@@ -26,7 +26,15 @@
     <div id="messages"></div>
   </div>
   <div class="compose">
-    <div id="status" role="status"></div>
+    <div class="bar composer-bar">
+      <div id="status" role="status"></div>
+      <button id="options" type="button" aria-haspopup="dialog" aria-controls="response-options">
+        <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/>
+        </svg>
+        <span>Options</span><span id="options-summary" hidden></span>
+      </button>
+    </div>
     <form id="question" action="/api" method="post" aria-label="Ask Qwen">
       <label for="ask" class="sr">Question</label>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
@@ -93,6 +101,68 @@
   </section>
  </aside>
 </div>
+<dialog id="response-options" aria-labelledby="options-title">
+  <div class="bar">
+    <h2 id="options-title">Response options</h2>
+    <form method="dialog"><button class="primary" type="submit">Done</button></form>
+  </div>
+  <h3>Local checks</h3>
+  <p>Compare two sets of integer results before asking for a repair. Runs entirely in this tab.</p>
+  <button id="small-inputs" type="button" aria-haspopup="dialog" aria-controls="probe-panel">Small inputs</button>
+  <h3>Experimental · Next reply only</h3>
+  <p id="lab-unavailable">Model switches are unavailable. On a configured Mac, launch with ./Qwen4.command --lab.</p>
+  <p>Choose one model mode. Each turns off speculative drafting.</p>
+  <div class="switches">
+    <button id="direct" type="button" role="switch" aria-checked="false" aria-labelledby="direct-label" aria-describedby="direct-info" disabled>
+      <span><strong id="direct-label">Direct decoding</strong>
+        <span id="direct-info">Use eight experts and one pass in the 4K session. Try this slower path for a stubborn repair.</span>
+      </span>
+    </button>
+    <button id="loop" type="button" role="switch" aria-checked="false" aria-labelledby="loop-label" aria-describedby="loop-info" disabled>
+      <span><strong id="loop-label">Looping</strong>
+        <span id="loop-info">Run layers 16–23 three times for extra processing on each token.</span>
+      </span>
+    </button>
+    <button id="experts" type="button" role="switch" aria-checked="false" aria-labelledby="experts-label" aria-describedby="experts-info" disabled>
+      <span><strong id="experts-label">More experts</strong>
+        <span id="experts-info">Route each token to 16 experts instead of 8. Slower in our coding tests.</span>
+      </span>
+    </button>
+    <button id="calibrate" type="button" role="switch" aria-checked="false" aria-labelledby="calibrate-label" aria-describedby="calibrate-info" disabled>
+      <span><strong id="calibrate-label">Token calibration</strong>
+        <span id="calibrate-info">Scale the 16 expert weights using the top 8 as a reference. This lost two solves on our 12-task check.</span>
+      </span>
+    </button>
+  </div>
+  <p id="lab-cost">Requires an idle Jetson. Each trial pauses chat for a 4K session without a draft model. Allow about 20 seconds to load and 30 to restore chat, plus generation.</p>
+  <h3>In the message bar</h3>
+  <p><strong>Thinking</strong> allows extra reasoning before the answer. Short and Full take longer. On failure uses Short for follow-up bug reports.</p>
+  <p><strong>Test repair</strong> pairs one failure with another result you supply. Run the tests yourself and preview the pair.</p>
+</dialog>
+<dialog id="probe-panel" aria-labelledby="probe-title">
+  <div class="bar">
+    <h2 id="probe-title">Small inputs</h2>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </div>
+  <p>Copy the inputs into your own test harness. Compare the function with a trusted reference. This page never runs your code.</p>
+  <label for="probe-kind">Input set</label>
+  <select id="probe-kind" autocomplete="off">
+    <option value="ints">41 integers · 0 to 40</option>
+    <option value="lists">120 lists · −1 to 1</option>
+    <option value="wider">155 lists · −2 to 2</option>
+  </select>
+  <textarea id="probe-values" aria-label="Inputs as JSON" rows="3" readonly></textarea>
+  <p>Paste one JSON array per field in input order. Use whole numbers only.</p>
+  <label for="expected">Expected results</label>
+  <textarea id="expected" rows="2" maxlength="4096" autocomplete="off" spellcheck="false"></textarea>
+  <label for="actual">Actual results</label>
+  <textarea id="actual" rows="2" maxlength="4096" autocomplete="off" spellcheck="false"></textarea>
+  <div class="actions">
+    <button id="compare" type="button">Compare</button>
+    <button id="use-pair" class="primary" type="button" hidden>Use in Test repair</button>
+  </div>
+  <pre id="comparison" role="status"></pre>
+</dialog>
 <dialog id="power-panel" aria-labelledby="power-title">
   <div class="bar"><h2 id="power-title">Jetson power</h2><form method="dialog"><button type="submit">Close</button></form></div>
   <small>READ ONLY</small>

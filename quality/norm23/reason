@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+if [[ $1 == arm ]]; then
+    export LD_LIBRARY_PATH="$PWD/lab23:$PWD/dot-experiment/group15/full:$PWD/tune/compact:$PWD/router/r6"
+    export GGML_CUDA_GRAPH_CHUNK_SIZE=512 QWEN4_TOPK="$2" PROBE_START=0
+    prefix=$3
+    started=$SECONDS
+    ./serve IQ1_M 0 4096 18094 --temp 0 --no-warmup --chat-template-file contracts16/contract.jinja >"$prefix.log" 2>&1 &
+    pid=$!
+    cleanup(){
+        kill -TERM "$pid" 2>/dev/null || true
+        wait "$pid" || true
+    }
+    trap cleanup EXIT
+    trap 'exit 130' TERM INT
+    for _ in {1..120}; do
+        kill -0 "$pid" || exit 1
+        if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+            for lib in lab23/libllama.so.1 dot-experiment/group15/full/libggml-cuda.so.1 tune/compact/libllama-common.so.1 router/r6/libllama-server-impl.so; do
+                grep -Fq "$(realpath "$lib")" "/proc/$pid/maps"
+            done
+            echo "$((SECONDS-started))" >"$prefix.load"
+            python3 -B "$d/reason.py" "$prefix" "$2" >"$prefix.jsonl"
+            exit 0
+        fi
+        sleep 1
+    done
+    exit 1
+fi
+sha256sum --quiet -c "$d/manifest" lab23/manifest
+source round12/isolate
+for mode in 8 16 16a; do
+    sha256sum --quiet -c boost.sha256 "$d/manifest" lab23/manifest
+    echo "Starting $mode"
+    python3 -B tune/monitor.py "$out/$mode.csv" bash "$0" arm "$mode" "$out/$mode"
+    echo 0 >"$out/$mode.exit"
+done

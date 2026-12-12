@@ -1,0 +1,33 @@
+{
+  "8": {
+    "solved": [
+      "delay_refund",
+      "spare_keys_shelf",
+      "walls_overflow"
+    ],
+    "tokens": 1900,
+    "cutoffs": 0,
+    "request_grade_s": 127.936,
+    "load_s": 18
+  },
+  "16": {
+    "solved": [
+      "delay_refund",
+      "spare_keys_shelf",
+      "walls_overflow"
+    ],
+    "tokens": 1872,
+    "cutoffs": 0,
+    "request_grade_s": 175.578,
+    "load_s": 19
+  },
+  "16a": {
+    "solved": [
+      "walls_overflow"
+    ],
+    "tokens": 1877,
+    "cutoffs": 0,
+    "request_grade_s": 176.74,
+    "load_s": 19
+  }
+}

@@ -5,6 +5,10 @@ const lan=process.argv.includes('--lan');
 if(lan && process.argv.includes('--live'))throw Error('Use the loopback HTTPS check with mocks only.');
 const live=process.argv.includes('--live');
 const trial=process.argv.includes('--trial');
+const experiment=process.argv.find(a=>a.startsWith('--lab='))?.slice(6);
+if(experiment!==undefined&&(!live||!plain||!['direct','loop','k16','k16_alpha'].includes(experiment))){
+  throw Error('Experimental smoke checks require --live --plain and a single supported --lab= mode.');
+}
 const child=require('child_process').spawn('python3',['-B','-u','-c',`
 import tempfile,os,pathlib,server,test_server,socket,lan
 with tempfile.TemporaryDirectory() as td:
@@ -12,6 +16,7 @@ with tempfile.TemporaryDirectory() as td:
     os.environ['HOME']=str(home)
     os.environ['QWEN4_EXPERIMENTAL_LOW']='${trial?'1':'0'}'
     os.environ['QWEN4_EXPERIMENTAL_AUTO']='${trial?'1':'0'}'
+    os.environ['QWEN4_EXPERIMENTAL_LAB']='${experiment?'1':'0'}'
     root=${plain?'None':'test_server.fixture(home)'}
     ${live?'':'server.post=test_server.mock_model; server.capacity=lambda:32768'}
     def power_status():
@@ -43,10 +48,135 @@ let browser;
   page.setDefaultTimeout(9000);
   page.on('dialog',d=>d.accept());
   const check=(ok,label)=>{if(!ok)throw Error(label);};
+  if(!live){
+    // Never switch the actual model during browser tests. Use a separate synthetic tab.
+    const lab=await browser.newPage({ignoreHTTPSErrors:lan});
+    lab.setDefaultTimeout(6000);
+    await lab.setViewportSize({width:320,height:660});
+    const requests=[];
+    let available=false, interrupt=false;
+    await lab.route('**/api',async route=>{
+      const job=route.request().postDataJSON();
+      requests.push(job);
+      const state={name:'Experiment fixture',project:false,lab_available:available,notes:[],turns:0};
+      const context={lab:job.lab,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
+        files:[],bytes:40,notes:''};
+      const events=job.op==='send'||job.op==='preview'?[{context}]:[state];
+      if(job.op==='send'){
+        events.push({tokens:12,capacity:4096},{delta:'Example reply'});
+        if(!interrupt)events.push({done:'stop',lab:job.lab,elapsed:1,thought:job.think==='short'});
+      }
+      await route.fulfill({contentType:'application/x-ndjson',body:events.map(x=>JSON.stringify(x)+'\n').join('')});
+    });
+    const openOptions=async()=>{
+      await lab.click('#options');
+      await lab.waitForSelector('#response-options[open]');
+    };
+    const done=()=>lab.getByRole('button',{name:'Done',exact:true}).click();
+    const enabled=id=>lab.getAttribute('#'+id,'aria-checked').then(v=>v==='true');
+    await lab.goto(url);
+    await openOptions();
+    check(await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#direct')&&await lab.isDisabled('#loop')&&
+      await lab.isDisabled('#experts')&&await lab.isDisabled('#calibrate'),'Unsupported switches active');
+    await lab.keyboard.press('Escape');
+    available=true;
+    await lab.reload();
+    await lab.fill('#ask','Review this function.');
+    await lab.selectOption('#think','short');
+    await openOptions();
+    check(!await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#calibrate'),'Calibration dependency');
+    check(!await enabled('loop')&&!await enabled('experts')&&!await enabled('calibrate'),'Lab default');
+    await lab.getByRole('switch',{name:'Direct decoding'}).click();
+    check(await enabled('direct')&&!await enabled('loop')&&!await enabled('experts'),'Direct absent');
+    await lab.getByRole('switch',{name:'Looping'}).click();
+    check(!await enabled('direct'),'Direct not cleared');
+    check(await enabled('loop')&&!await enabled('experts'),'Looping absent');
+    await done();
+    await lab.click('#preview');
+    await lab.waitForSelector('#inspect[open]');
+    const preview=await lab.textContent('#source');
+    check(preview.includes('Looping')&&preview.includes('512')&&preview.includes('4K')&&
+      requests.at(-1).lab==='loop'&&requests.at(-1).op==='preview','Loop preview');
+    await lab.click('#inspect button');
+    await openOptions();
+    await lab.getByRole('switch',{name:'More experts'}).click();
+    check(!await enabled('loop')&&await enabled('experts')&&!await enabled('calibrate'),'Mutual exclusion');
+    await done();
+    await lab.click('#preview');
+    await lab.waitForSelector('#inspect[open]');
+    check(requests.at(-1).lab==='k16','Plain 16 preview');
+    await lab.click('#inspect button');
+    await openOptions();
+    await lab.getByRole('switch',{name:'Token calibration'}).click();
+    check(await enabled('experts')&&await enabled('calibrate'),'Missing calibration');
+    check(await lab.locator('#response-options').evaluate(el=>el.scrollWidth<=el.clientWidth),'Options overflow');
+    await done();
+    check(await lab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile summary overflow');
+    check(!requests.some(job=>job.op==='send'),'Preview generated a request');
+    interrupt=true;
+    await lab.click('#send');
+    await lab.locator('#status').filter({hasText:'interrupted'}).waitFor();
+    check(requests.at(-1).preview==='test','Trial change discarded the reviewed preview');
+    check((await lab.inputValue('#ask'))==='Review this function.'&&
+      requests.filter(job=>job.op==='send').length===1,'Interrupted request retried or lost draft');
+    interrupt=false;
+    await lab.click('#send');
+    await lab.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    check(requests.at(-1).lab==='k16_alpha'&&requests.at(-1).think==='short','Calibrated send');
+    check(!await lab.isVisible('#options-summary')&&await lab.inputValue('#think')==='short','One-turn reset');
+    await lab.setViewportSize({width:1150,height:760});
+    await openOptions();
+    check(await lab.isDisabled('#calibrate')&&!await enabled('experts'),'Stale calibration');
+    await lab.click('#experts');
+    await lab.click('#calibrate');
+    await lab.click('#loop');
+    check(!await enabled('experts')&&!await enabled('calibrate')&&await lab.isDisabled('#calibrate'),
+      'Looping retained expert settings');
+    await done();
+    await lab.click('#reset');
+    await lab.waitForSelector('#options-summary',{state:'hidden'});
+    const before=requests.length;
+    await openOptions();
+    await lab.click('#small-inputs');
+    const ints=JSON.parse(await lab.inputValue('#probe-values'));
+    check(ints.length===41&&ints.every((x,i)=>x===i),'Integer probes');
+    await lab.fill('#expected',JSON.stringify(ints));
+    await lab.fill('#actual','[1,2]');
+    await lab.click('#compare');
+    check(await lab.isHidden('#use-pair'),'Accepted truncated outputs');
+    await lab.fill('#actual',JSON.stringify(ints));
+    await lab.click('#compare');
+    check((await lab.textContent('#comparison')).includes('All 41')&&await lab.isHidden('#use-pair'),'False mismatch');
+    await lab.selectOption('#probe-kind','wider');
+    const wider=JSON.parse(await lab.inputValue('#probe-values'));
+    check(wider.length===155&&new Set(wider.map(x=>JSON.stringify(x))).size===155&&
+      wider.every(x=>x.length>=1&&x.length<=3&&x.every(n=>[-2,-1,0,1,2].includes(n)))&&
+      wider.some(x=>JSON.stringify(x)==='[1,2]'),'Mixed magnitudes');
+    await lab.selectOption('#probe-kind','lists');
+    const lists=JSON.parse(await lab.inputValue('#probe-values'));
+    check(lists.length===120&&new Set(lists.map(x=>JSON.stringify(x))).size===120&&
+      lists.every(x=>x.length>=1&&x.length<=4&&x.every(n=>[-1,0,1].includes(n))),'List probes');
+    check(!await lab.inputValue('#expected'),'Stale results');
+    const values=lists.map(xs=>xs.length);
+    await lab.fill('#expected',JSON.stringify(values));
+    values[1]=9;
+    await lab.fill('#actual',JSON.stringify(values));
+    await lab.click('#compare');
+    check(await lab.locator('#probe-panel').evaluate(el=>el.scrollWidth<=el.clientWidth),'Probe overflow');
+    await lab.click('#use-pair');
+    check((await lab.inputValue('#outcomes'))==='FAIL input [0] expected 1, got 9\nPASS input [-1] expected 1'&&
+      (await lab.inputValue('#repair'))==='tests'&&requests.length===before,'Local test review');
+    await lab.selectOption('#repair','chat');
+    await lab.fill('#ask','Regular request');
+    await lab.click('#send');
+    await lab.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    check(requests.at(-1).lab==='off','New chat retained trial');
+    await lab.close();
+  }
   const send=async()=>{
     await page.click('#send');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('tokens reused')||
-      document.querySelector('.error'),null,{timeout:120000});
+      document.querySelector('.error'),null,{timeout:experiment?780000:120000});
     check(!await page.locator('.error').count(),'Reply failed');
     return page.textContent('.answer');
   };
@@ -71,6 +201,28 @@ let browser;
     check(!page.url().includes('#'),'Link still visible');
     check(!await page.isVisible('aside')&&!await page.isVisible('#mode'),'Project controls visible');
     await page.setViewportSize({width:375,height:740});
+    if(experiment){
+      await page.fill('#ask','What integer does Python print for print(sum([37, 46]))? Reply with just the integer.');
+      const think=experiment==='k16_alpha';
+      if(think)await page.selectOption('#think','short');
+      await page.click('#options');
+      const selected=experiment.startsWith('k16')?'#experts':'#'+experiment;
+      check(await page.isEnabled(selected),'Lab unavailable');
+      await page.click(selected);
+      if(think)await page.click('#calibrate');
+      await page.click('#response-options form button');
+      const label=await page.textContent('#options-summary');
+      await page.click('#preview');
+      await page.waitForSelector('#inspect[open]');
+      check(label&&(await page.textContent('#source')).includes(label),'Preview omitted selection');
+      await page.click('#inspect button');
+      const answer=await send();
+      const result=await page.textContent('#status');
+      check(result.includes(label)&&result.includes('Thinking used')===think,'Incorrect mode or reasoning');
+      check(!await page.isVisible('#options-summary')&&answer.trim()==='83','Wrong reply or stale selection');
+      console.log('Live chat passed.',result);
+      return;
+    }
     await page.fill('#ask','What is 100 minus 17? Reply with just the number.');
     check((await send()).includes('83'),'Unexpected calculation');
     await page.reload();

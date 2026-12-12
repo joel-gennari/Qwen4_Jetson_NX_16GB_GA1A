@@ -1,0 +1,13 @@
+{
+  "projects": 5,
+  "checks": 575,
+  "calls": 1,
+  "gained": [
+    "burst_charge_bills"
+  ],
+  "lost": [],
+  "solves": 10,
+  "extra_s": 10.403,
+  "total_s": 232.564,
+  "fixes_hour": 154.8
+}

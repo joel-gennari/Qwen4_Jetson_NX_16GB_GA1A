@@ -1,0 +1,13 @@
+{
+  "solved": 12,
+  "gained": [
+    "delay_refund",
+    "spare_keys_shelf"
+  ],
+  "lost": [],
+  "calls": 9,
+  "cutoffs": 0,
+  "modules_passed": 9,
+  "request_grade_s": 397.702,
+  "fixes_hour": 108.62
+}

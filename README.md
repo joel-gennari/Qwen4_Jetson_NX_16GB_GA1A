@@ -32,6 +32,24 @@ Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before 
 
 **What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. Live model tool choice, full IDE sessions and LAN performance remain unverified. The measurements below used the Jetson directly.
 
+## Choose how much work to spend on an answer
+
+Start with **Thinking off** and ordinary boost. For code that passes the examples, try **Options → Small inputs**. If you find a failure, send the reviewed pair with **Test repair** and **Short**. On [12 new two-file projects](quality/search23/README.md), the extra checks found one of two missed bugs. One additional request raised the total from 8 to 9 complete repairs. The batch took 222 seconds instead of 203, excluding review time. An [exploratory follow-up](quality/search23/README.md#exploratory-wider-values) using two distinct positive values exposed the remaining hidden error and raised the score to 10/12 in 233 seconds. We designed that search after inspecting the miss.
+
+These controls are in the [GA1A browser helper](chat/README.md#response-options). On a Mac with the experimental runtime installed, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a repository. For a trusted single-user gateway on the Jetson, use `QWEN4_EXPERIMENTAL_LAB=1 python3 -B chat/lan.py "$LAN_IP"` from the updated source checkout. Ordinary launches keep the model switches disabled. The stock llama.cpp page and editor API are unchanged.
+
+| Control | What it does | Cost and evidence |
+| --- | --- | --- |
+| Thinking | Off answers directly. Short allows 512 reasoning tokens and Full allows 1,536. On failure selects Short for recognized follow-up failures. | Independent of the other options. [Longer reasoning can help with interacting rules](#when-thinking-earns-the-wait). |
+| Small inputs | Generates integer or short-list inputs in the tab. Compares expected and actual integer results you paste. | No model call. Use your own trusted reference and test harness. |
+| Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One request when you press Send. Verify the returned code and caller yourself. |
+| Direct decoding | Uses one pass and eight experts without the draft model in an isolated session. | [Exploratory replay](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 vs 10/12 in 398 vs 233 seconds before switching costs. Previously tested prompts. |
+| Looping | Runs layers 16–23 three times with fitted gates. | [5/12 vs 4/12](quality/probe22/README.md#eight-layer-placement) on an earlier screen. Fewer fixes per hour. |
+| More experts | Routes each token to 16 experts per layer instead of 8. | [8/12 vs 8/12](quality/norm23/README.md) on fresh confirmation, about 35% longer. |
+| Token calibration | With More experts, uses the top eight probability sum to scale all 16 routed weights. | [6/12](quality/norm23/README.md) on the same tasks. Leave off for everyday use. |
+
+**The last four switches are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. Each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
+
 ## How well does it fix bugs?
 
 **When the examples pass, check boundary inputs.** On [12 two-file bugs](quality/probe22/README.md), two and four checks per function both led to 7 complete repairs. A follow-up search of small inputs found three missed bugs. Sending the failures back raised the total to 9 in 218 seconds versus 164 seconds. This was an exploratory follow-up. [Test repair](chat/README.md#test-repair) lets you paste reviewed outcomes and preview the selected pair. Chat cannot run your tests.

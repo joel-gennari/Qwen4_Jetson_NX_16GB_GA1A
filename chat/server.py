@@ -21,6 +21,7 @@ from semantic import clear_cache
 import project_memory as memory
 import thinking
 import reported_failure
+import lab as experiments
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -45,6 +46,7 @@ class Chat:
         self.power_lock=threading.Lock()
         self.auto_trial=os.environ.get("QWEN4_EXPERIMENTAL_AUTO")=="1"
         self.low_trial=os.environ.get("QWEN4_EXPERIMENTAL_LOW")=="1"
+        self.lab_available=experiments.available()
         self.history=[]
         self.lock=threading.Lock()
         self.source={}
@@ -53,12 +55,14 @@ class Chat:
 
     def state(self):
         return dict(name=self.root.name if self.root else 'Chat',project=self.root is not None,
-                    power_status=self.power_reader is not None,
+                    power_status=self.power_reader is not None,lab_available=self.lab_available,
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
                     turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
 
-    def plan(self,question,mode,think=False):
+    def plan(self,question,mode,think=False,lab='off'):
+        if lab!='off' and (not self.lab_available or lab not in experiments.MODES):
+            raise ValueError('This experimental mode is unavailable. Check the private runtime or choose ordinary chat.')
         if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
             raise ValueError('Enter a question under 16 KiB.')
         if think=='auto' and not self.auto_trial:
@@ -87,11 +91,14 @@ class Chat:
                   indexed=result.get('indexed_files'),seconds=result.get('seconds'),
                   semantic=result.get('semantic'),related=result.get('semantic_added',0),
                   notes=notes,bytes=len(msg.encode()),digest=hashlib.sha256(msg.encode()).hexdigest())
+        if lab!='off':
+            meta['lab']=lab
+            meta['digest']=hashlib.sha256((lab+'\0'+msg).encode()).hexdigest()
         return msg,meta
 
-    def ask(self,question,mode,emit,preview=None,think=False):
+    def ask(self,question,mode,emit,preview=None,think=False,lab='off'):
         begun=time.monotonic()
-        msg,meta=self.plan(question,mode,think)
+        msg,meta=self.plan(question,mode,think,lab)
         planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
@@ -104,10 +111,12 @@ class Chat:
         with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
             total=len(json.load(response)['tokens'])+64*len(messages)+128
         counted=time.monotonic()
-        limit=capacity()
+        limit=capacity() if lab=='off' else 4096
         checked=time.monotonic()
         cap=3072 if meta['budget'] else 2048
         if total>limit-cap:
+            if lab!='off':
+                raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
         emit(dict(tokens=total,capacity=limit))
         start=time.monotonic()
@@ -123,10 +132,14 @@ class Chat:
             payload['reasoning_effort']='low'
         observed=False
         first=None
-        with post('v1/chat/completions',payload) as stream:
+        request=(post('v1/chat/completions',payload) if lab=='off' else experiments.completion(lab,payload))
+        with request as stream:
             for raw in stream:
                 if not raw.startswith(b'data: '): continue
-                if raw.strip()==b'data: [DONE]': break
+                if raw.strip()==b'data: [DONE]':
+                    if lab!='off':
+                        emit(dict(restoring=True))
+                    break
                 data=json.loads(raw[6:])
                 if data.get('error'): raise RuntimeError('Generation failed. Check the Jetson connection.')
                 timings=data.get('timings') or timings
@@ -151,7 +164,7 @@ class Chat:
         stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
                     capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
                     first_final_s=first,total_s=round(end-begun,3))
-        emit(dict(done=stop,thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
+        emit(dict(done=stop,lab=lab,thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
 
     def action(self,data,emit):
@@ -163,9 +176,9 @@ class Chat:
         if self.root is None and op in ('save','forget','dismiss'):
             raise ValueError('No project is open.')
         if op=='send':
-            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False))
+            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False),data.get('lab','off'))
         if op=='preview':
-            return emit(dict(context=self.plan(data['question'],data['mode'],data.get('think',False))[1]))
+            return emit(dict(context=self.plan(data['question'],data['mode'],data.get('think',False),data.get('lab','off'))[1]))
         if op in ('reset','forget'): clear_cache()
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]
@@ -243,11 +256,13 @@ def serve(root, *, power_reader=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('root',type=Path)
+    parser.add_argument('root',type=Path,nargs='?')
     args=parser.parse_args()
-    root=Path(subprocess.check_output(['git','-C',str(args.root),'rev-parse','--show-toplevel'],text=True).strip()).resolve()
+    root=None
+    if args.root is not None:
+        root=Path(subprocess.check_output(['git','-C',str(args.root),'rev-parse','--show-toplevel'],text=True).strip()).resolve()
     with serve(root,power_reader=lambda: power.read(remote=True)) as http:
-        print('Project chat is open on this Mac. Press Control-C here to close it.')
+        print('Chat is open on this Mac. Press Control-C here to close it.')
         subprocess.run(['open','http://'+http.host+'/#'+http.key],check=True)
         try: http.serve_forever()
         except KeyboardInterrupt: pass

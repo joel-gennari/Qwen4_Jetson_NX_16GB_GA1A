@@ -26,6 +26,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - [Round 22](quality/probe22/README.md) keeps broader coverage supervised. [Test repair](chat/README.md#test-repair) selects two reviewed outcomes in the browser, one request only. Preserve the independent Thinking selector. Keep the native placement, tracing and expert-only builds isolated. All Round 22 tasks are used.
 
+- [Round 23](quality/norm23/README.md) keeps the private lab opt-in. Preserve idle checks, one guarded turn and restoration. Never combine looping and expert expansion. [Small inputs](quality/search23/README.md) compares user-supplied integer results locally. Do not execute chat answers. Both coding banks and the 12 new projects are used.
+
 ## Known working baseline · 2026-12-12
 
 - **Device** — Jetson Orin NX 16 GB shared RAM, SM87, JetPack 6.2.2, L4T R36.5.0, CUDA 12.6, NVMe. Verified **MAXN** with a 918 MHz GPU ceiling. MAXN_SUPER requires a different flash configuration. Use `./Qwen4.command --power-status` for a read-only check. Matching GPU masks alone do not qualify a live power switch. See [hardware](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal risks](BARE_METAL.md).
@@ -50,13 +52,13 @@ Read the [promotion comparison](jetson/round16/README.md) and [independent check
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17 quality/repair18 quality/round19 quality/loop20 quality/budget21 quality/probe22
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17 quality/repair18 quality/round19 quality/loop20 quality/budget21 quality/probe22 quality/norm23 quality/search23
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done
 ```
 
-- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server. For gateway changes put Caddy on PATH and also run `node chat/check_browser.cjs --lan --plain` and `node chat/check_browser.cjs --lan --trial`. Use loopback fixtures. For Cline checks run `python3 -B chat/check_cline.py` with Caddy and Cline CLI 2.14.0. Keep live LAN access opt-in.
+- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server. The [lab argument](quality/norm23/README.md#browser-checks) runs a real one-turn switch and pauses normal access. For gateway changes put Caddy on PATH and also run `node chat/check_browser.cjs --lan --plain` and `node chat/check_browser.cjs --lan --trial`. Use loopback fixtures. For Cline checks run `python3 -B chat/check_cline.py` with Caddy and Cline CLI 2.14.0. Keep live LAN access opt-in.
 - For real workloads, use `python3 -B projects.py list` to discover private aliases and `python3 -B projects.py bench ALIAS` for local search and sizing. [Projects.command](Projects.command) opens registered projects. Preview locally. Keep checkout names, mappings, prompts, excerpts, indexes and notes outside Git. Use synthetic prompts for inference tests. Never submit private source to remote services for testing. Report only aggregate real-project measurements.
 - Treat generated code as untrusted. Never execute timing-suite answers. Use the [restricted Mac grader](quality/README.md) only for reviewed synthetic functions. Freeze test cases before comparing modes. Check the reasoning signal without saving reasoning. Report solved tasks, failed constraints, cutoffs and latency separately.
 

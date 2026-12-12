@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+sha256sum --quiet -c "$d/manifest"
+source round12/isolate
+export LD_LIBRARY_PATH="$PWD/$d:$PWD/dot-experiment/group15/full:$PWD/llama.cpp/build/bin:/usr/local/cuda/lib64"
+export GGML_CUDA_GRAPH_CHUNK_SIZE=512 LLAMA_GRAPH_REUSE_DISABLE=1 PROBE_START=0 QWEN4_TOPK=16a
+for stage in ${STAGES:-trace code}; do
+    prefix="$out/$stage"
+    echo "Running $stage"
+    sha256sum --quiet -c "$d/manifest"
+    python3 -B tune/monitor.py "$prefix.csv" timeout 1000 python3 -B "$d/trial.py" "$d" "$prefix" "$stage" >"$prefix.jsonl" 2>"$prefix.log" || { tail -10 "$prefix.log"; exit 1; }
+    if [[ $stage == trace ]]; then
+        python3 -B "$d/weights.py" "$prefix" > "$out/calibration.json"
+    fi
+    echo 0 >"$prefix.exit"
+done

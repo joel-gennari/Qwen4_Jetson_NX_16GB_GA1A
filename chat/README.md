@@ -50,7 +50,30 @@ Use Git, Python 3.10+ with SQLite 3.43+ and FTS5, and a modern browser. Only a s
 
 ### Browser verification
 
-With Playwright and Chrome available, run `node chat/check_browser.cjs` for a temporary synthetic checkout. Add `--trial` to test automatic budget preview. Add `--live` to test the actual tunnel, arithmetic response and cross-conversation note recall. No real project or memory store is involved.
+With Playwright and Chrome available, run `node chat/check_browser.cjs` for a temporary synthetic checkout. The mock check uses a separate browser tab to exercise Response options with simulated available and unavailable runtimes. It never switches the physical board. Add `--trial` to test automatic budget preview. Add `--live` to test the actual tunnel, arithmetic response and cross-conversation note recall. No real project or memory store is involved.
+
+## Small inputs
+
+Open **Options → Small inputs** to look for counterexamples when the usual tests pass. Choose integers 0–40, all 120 lists of length 1–4 over −1 through 1, or all 155 lists of length 1–3 over −2 through 2. The wider range tests distinct positive and negative values, such as a run that gets larger. Use only a set that fits the function’s contract. Click the JSON inputs to select them and copy them to your own test harness. Obtain expected results from a trusted implementation or an independent calculation. Keep untrusted code isolated.
+
+Paste the expected and actual arrays in the same order, using safe JSON integers only. **Compare** works locally. If there’s a mismatch, review the first failure and first pass, or two failures when none pass. **Use in Test repair** places those two lines in the composer. Review the function, select a thinking budget and preview before sending. The arrays stay in this tab. New chat or a completed repair clears them. Matching on these inputs cannot establish correctness. [See the replication](../quality/search23/README.md).
+
+## Response options
+
+Choose **Options** above the message box. Experimental switches start off. They require the [private experimental runtime](../quality/norm23/README.md) and `QWEN4_EXPERIMENTAL_LAB=1` on the chat host. On macOS, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a project to enable these controls for one session. On the Jetson, prefix your existing chat launcher with `QWEN4_EXPERIMENTAL_LAB=1`. Only enable this on a trusted single-user setup. Anyone with access to that chat can request a trial. Ordinary chat, [Thinking](#thinking) and [Test repair](#test-repair) work without the experimental runtime.
+
+| Control | What changes | When it resets |
+| --- | --- | --- |
+| Thinking | Gives Qwen a reasoning budget before the reply. Larger budgets can take longer. | Change the selector or reload the tab. |
+| Test repair | Includes a reported failure and a second result you reviewed. Run and verify tests yourself. | After one completed reply or New chat. |
+| Direct decoding | Uses one pass and the usual eight experts in the isolated session. [A slower replay](../quality/norm23/README.md#direct-decoding-fallback) gained two complete projects. | After one completed reply or New chat. |
+| Looping | Runs layers 16–23 three times per token. Earlier [placement tests](../quality/probe22/README.md#eight-layer-placement) found an additional solve but fewer fixes per hour. | After one completed reply or New chat. |
+| More experts | Routes each token to 16 experts instead of 8. The extra work can slow generation. | After one completed reply or New chat. |
+| Token calibration | With More experts on, scales the routed weights by the ratio of the top 16 to top 8 probability sums for that token. The shared expert stays unchanged. [Implementation proposal](https://github.com/sgl-project/sglang/issues/57122) | With More experts. |
+
+Select Direct decoding, Looping or More experts. Turning one on clears the other two. Thinking stays independent. **Preview** shows your selection and context without starting the experiment. Keep the question short and consider **No new files** in a fresh conversation to fit the smaller window.
+
+**Send** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
 
 ## Thinking
 

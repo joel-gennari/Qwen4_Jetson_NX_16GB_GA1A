@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# From the Mac checkout. Install a verified private build once, outside all chat profiles.
+set -euo pipefail
+build=${1:?Jetson build directory name}
+[[ "$build" =~ ^lab-23-[a-z0-9-]+$ ]]
+ssh -o BatchMode=yes jetson "set -eu; cd ~/qwen4; umask 077; test ! -e lab23
+echo '322505b8fa269f201895d089cbfb1b33f121706899f70d0b57bc1fb7486f8617  $build/libllama.so.1' | sha256sum -c -
+mkdir lab23
+cp $build/libllama.so.1 lab23/"
+scp quality/norm23/{turn,one.py} jetson:qwen4/lab23/
+ssh jetson 'cd ~/qwen4 && umask 077 && sha256sum lab23/{turn,one.py,libllama.so.1} round12/isolate tune/monitor.py serve >lab23/manifest && bash lab23/turn check'

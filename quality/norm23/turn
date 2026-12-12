@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run on the Jetson only. The existing isolation trap restores boost on all child exits.
+set -euo pipefail
+umask 077
+cd "$HOME/qwen4"
+sha256sum --quiet -c lab23/manifest
+cmp profile profile.boost
+case "${1:-}" in
+    check) echo lab23; exit 0 ;;
+    direct)    PROBE_START=0 QWEN4_TOPK=8 ;;
+    loop)      PROBE_START=16 QWEN4_TOPK=8 ;;
+    k16)       PROBE_START=0 QWEN4_TOPK=16 ;;
+    k16_alpha) PROBE_START=0 QWEN4_TOPK=16a ;;
+    *) exit 2 ;;
+esac
+# Preserve stdin for the single JSON request. Do not log model text or save streams.
+trap '' HUP
+parent=$(mktemp -d runs/lab23.XXXXXXXX)
+exec 3>&1
+exec >"$parent/status" 2>&1
+set -- "$parent/run"
+source round12/isolate
+rc=0
+env LD_LIBRARY_PATH="$PWD/lab23:$PWD/dot-experiment/group15/full:$PWD/tune/compact:$PWD/router/r6" \
+    GGML_CUDA_GRAPH_CHUNK_SIZE=512 PROBE_CARRY=0.15 PROBE_BLEND=0.8 \
+    PROBE_START="$PROBE_START" QWEN4_TOPK="$QWEN4_TOPK" \
+    python3 -B tune/monitor.py "$out/guard.csv" timeout -k 10 540 python3 -B lab23/one.py >&3 3>&- 9>&- || rc=$?
+exec 3>&-
+exit "$rc"

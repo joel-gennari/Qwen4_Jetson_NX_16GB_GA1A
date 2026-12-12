@@ -1,0 +1,95 @@
+{
+  "first": {
+    "solves": 4,
+    "requests": 12,
+    "cutoffs": 0,
+    "tokens": 1880,
+    "false_passes": [
+      "burst_charge_bills",
+      "cart_steps_odometer"
+    ],
+    "flagged": [
+      "cropped_records",
+      "delay_refund",
+      "hot_span_duty",
+      "revisits_resets",
+      "spare_keys_shelf",
+      "walls_overflow"
+    ],
+    "component_status": {
+      "pass": 21,
+      "wrong": 15
+    },
+    "request_s": 56.4602,
+    "grading_s": 1.03286,
+    "total_s": 57.4931,
+    "median_s": 4.8552,
+    "solves_hour": 250.47,
+    "unnecessary_retries": 0
+  },
+  "four": {
+    "solves": 8,
+    "requests": 19,
+    "cutoffs": 0,
+    "tokens": 6169,
+    "false_passes": [
+      "burst_charge_bills",
+      "cart_steps_odometer"
+    ],
+    "flagged": [
+      "delay_refund",
+      "spare_keys_shelf"
+    ],
+    "component_status": {
+      "pass": 26,
+      "wrong": 17
+    },
+    "request_s": 201.9088,
+    "grading_s": 1.44354,
+    "total_s": 203.3523,
+    "median_s": 15.0815,
+    "solves_hour": 141.63,
+    "unnecessary_retries": 0
+  },
+  "search": {
+    "solves": 9,
+    "requests": 20,
+    "cutoffs": 0,
+    "tokens": 6771,
+    "false_passes": [
+      "burst_charge_bills"
+    ],
+    "flagged": [
+      "delay_refund",
+      "spare_keys_shelf"
+    ],
+    "component_status": {
+      "pass": 27,
+      "wrong": 17
+    },
+    "request_s": 220.2576,
+    "grading_s": 1.90321,
+    "total_s": 222.1608,
+    "median_s": 24.2742,
+    "solves_hour": 145.84,
+    "unnecessary_retries": 0
+  },
+  "screened": 6,
+  "checks": 942,
+  "missed_by_four": [
+    "burst_charge_bills",
+    "cart_steps_odometer"
+  ],
+  "caught_by_search": [
+    "cart_steps_odometer"
+  ],
+  "failed_retests": [],
+  "gained": [
+    "cart_steps_odometer"
+  ],
+  "lost": [],
+  "review_gaps_s": [
+    5.224,
+    6.291
+  ]
+}

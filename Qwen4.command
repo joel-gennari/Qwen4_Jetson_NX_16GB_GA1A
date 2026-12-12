@@ -27,8 +27,8 @@ case "${1:-}" in
     --auto)   ssh jetson '~/qwen4/qwen4 start auto' ;;
     --edits)  ssh jetson '~/qwen4/qwen4 start edits' ;;
     --coding) ssh jetson '~/qwen4/qwen4 start coding' ;;
-    --no-browser|'') ssh jetson '~/qwen4/qwen4 start' ;;
-    *) echo "Usage: Qwen4.command [--power-status|--boost|--t7|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|stop]" >&2; exit 2 ;;
+    --no-browser|--lab|'') ssh jetson '~/qwen4/qwen4 start' ;;
+    *) echo "Usage: Qwen4.command [--power-status|--boost|--t7|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|--lab|stop]" >&2; exit 2 ;;
 esac
 if ! ssh -S "$socket" -O check jetson 2>/dev/null; then
     ssh -fNM -S "$socket" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
@@ -36,6 +36,10 @@ if ! ssh -S "$socket" -O check jetson 2>/dev/null; then
 fi
 curl -fsS --max-time 10 "http://127.0.0.1:$port/health" >/dev/null
 echo "Qwen4 is available at http://127.0.0.1:$port/"
-if [[ "${1:-}" != --no-browser ]]; then
+if [[ "${1:-}" == --lab ]]; then
+    export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+    export QWEN4_EXPERIMENTAL_LAB=1
+    exec python3 -B "$(dirname "$0")/chat/server.py"
+elif [[ "${1:-}" != --no-browser ]]; then
     open "http://127.0.0.1:$port/"
 fi

@@ -20,6 +20,28 @@ function inspect(title,text) {
   byId('source').textContent=text;
   byId('inspect').showModal();
 }
+const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
+let lab='off', labAvailable=false;
+function displayLab(){
+  const expanded=lab==='k16'||lab==='k16_alpha';
+  for(const [id,active] of [['direct',lab==='direct'],['loop',lab==='loop'],['experts',expanded],['calibrate',lab==='k16_alpha']]){
+    const button=byId(id);
+    button.disabled=busy||!labAvailable||(id==='calibrate'&&!expanded);
+    button.setAttribute('aria-checked',String(active));
+  }
+  byId('lab-unavailable').hidden=labAvailable;
+  byId('options-summary').textContent=labLabels[lab];
+  byId('options-summary').hidden=lab==='off';
+}
+function setLab(value){
+  lab=value;
+  displayLab();
+}
+byId('options').onclick=()=>byId('response-options').showModal();
+byId('direct').onclick=()=>setLab(lab==='direct'?'off':'direct');
+byId('loop').onclick=()=>setLab(lab==='loop'?'off':'loop');
+byId('experts').onclick=()=>setLab(lab==='k16'||lab==='k16_alpha'?'off':'k16');
+byId('calibrate').onclick=()=>setLab(lab==='k16_alpha'?'k16':'k16_alpha');
 function sources(ctx,preview,question) {
   byId('files').replaceChildren();
   byId('count').textContent=ctx.files.length || '';
@@ -35,8 +57,9 @@ function sources(ctx,preview,question) {
   if(preview) {
     const additions=ctx.files.filter(f=>!f.reused).map(f=>f.text).join('\n');
     const effort='Thinking · '+ctx.effort+(ctx.budget?' (up to '+ctx.budget.toLocaleString()+' tokens)':'')+'\n\n';
+    const trial=labLabels[ctx.lab]?'Next reply · '+labLabels[ctx.lab]+'\n'+byId('lab-cost').textContent+'\n\n':'';
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
-    inspect('Context preview',effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
+    inspect('Context preview',trial+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -108,6 +131,8 @@ async function run({draft,repair:repairing,...data}) {
         if(row.error)throw Error(row.error);
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
+          labAvailable=row.lab_available===true;
+          if(!labAvailable)setLab('off');
           if(data.op==='state'){
             byId('power').hidden=!row.power_status;
             if(row.project){
@@ -142,7 +167,9 @@ async function run({draft,repair:repairing,...data}) {
           }
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
+            setLab('off');
             outcomes.value='';
+            resetProbes();
             repair.value='chat';
             updateMode();
             byId('messages').replaceChildren();byId('intro').hidden=false;
@@ -160,6 +187,7 @@ async function run({draft,repair:repairing,...data}) {
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
         }
         if(row.context) {
+          if((row.context.lab||'off')!==(data.lab||'off'))throw Error('Response options changed. Check the chat host and preview again.');
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
           sources(row.context,data.op==='preview',data.question);
@@ -167,7 +195,8 @@ async function run({draft,repair:repairing,...data}) {
         }
         if(row.tokens) {
           previewDigest=null;
-          status('Reading about '+row.tokens.toLocaleString()+' of '+row.capacity.toLocaleString()+' tokens…');
+          status(labLabels[data.lab]?'Preparing '+labLabels[data.lab]+' · Loading can take about 20 seconds…':
+            'Reading about '+row.tokens.toLocaleString()+' of '+row.capacity.toLocaleString()+' tokens…');
           byId('intro').hidden=true;
           article=element('article','');
           body=element('div','','answer');
@@ -180,36 +209,113 @@ async function run({draft,repair:repairing,...data}) {
         if(row.delta) {
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           answer+=row.delta;
-          render(body,answer);status('Generating…');
+          render(body,answer);
+          status(labLabels[data.lab]?'Generating · Normal chat takes about 30 seconds to restore afterward.':'Generating…');
           if(stick)thread.scrollTop=thread.scrollHeight;
         }
+        if(row.restoring)status('Answer received · Restoring normal chat…');
         if(row.done){
           completed=true;
+          setLab('off');
           if(repairing){
             outcomes.value='';
+            resetProbes();
             repair.value='chat';
             updateMode();
           }
           const speed=row.rate?row.rate.toFixed(1)+' tokens/s · ':'';
           const selection=data.think==='auto'?'Auto → '+effort+' · ':
             data.think==='failure'?'On failure → '+effort+' · ':'';
-          const label=selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
+          const used=labLabels[row.lab]?labLabels[row.lab]+' · ':'';
+          const label=used+selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
           status(label+speed+row.elapsed+' s · '+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
         }
       }
     }
-    if(data.op==='send'&&!completed)throw Error('Reply interrupted. Try again.');
+    if(data.op==='send'&&!completed)throw Error('Reply interrupted. Check the Jetson connection.');
   } catch(error) {
     if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=draft;}
     status(error.message,true);
   } finally {
     busy=false;
     for(const item of controls)item.disabled=false;
+    displayLab();
     if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
   }
 }
 const repair=byId('repair'), outcomes=byId('outcomes');
 const defaultHint=byId('hint').textContent, defaultPrompt=ask.placeholder;
+// Local comparisons never execute functions or send either output array.
+const probes=byId('probe-panel'), comparison=byId('comparison'), usePair=byId('use-pair');
+let inputs=[], pair='';
+function clearPair(){
+  comparison.textContent=pair='';
+  usePair.hidden=true;
+}
+function resetProbes(){
+  inputs=Array.from({length:41},(_,i)=>i);
+  const kind=byId('probe-kind').value;
+  if(kind!=='ints'){
+    const alphabet=kind==='wider'?[-2,-1,0,1,2]:[-1,0,1];
+    inputs=[];
+    let level=[[]];
+    for(let size=1;size<=(kind==='wider'?3:4);size++){
+      level=level.flatMap(xs=>alphabet.map(x=>[...xs,x]));
+      inputs.push(...level);
+    }
+  }
+  byId('probe-values').value=JSON.stringify(inputs);
+  byId('expected').value=byId('actual').value='';
+  clearPair();
+}
+byId('small-inputs').onclick=()=>{
+  if(!inputs.length)resetProbes();
+  probes.showModal();
+};
+byId('probe-values').onclick=e=>e.target.select();
+byId('probe-kind').onchange=resetProbes;
+byId('expected').oninput=byId('actual').oninput=clearPair;
+function integers(id){
+  const text=byId(id).value;
+  if(!/^\s*\[\s*-?\d+(?:\s*,\s*-?\d+)*\s*\]\s*$/.test(text))throw Error();
+  const values=JSON.parse(text);
+  if(!Array.isArray(values)||values.length!==inputs.length||!values.every(Number.isSafeInteger))throw Error();
+  return values;
+}
+byId('compare').onclick=()=>{
+  clearPair();
+  let expected,actual;
+  try{
+    expected=integers('expected');
+    actual=integers('actual');
+  }catch{
+    comparison.textContent='Each field needs a JSON array of '+inputs.length+' safe integers.';
+    return;
+  }
+  const failed=[],passed=[];
+  inputs.forEach((x,i)=>{
+    const label=' input '+JSON.stringify(x)+' expected '+expected[i];
+    if(expected[i]===actual[i])passed.push('PASS'+label);
+    else failed.push('FAIL'+label+', got '+actual[i]);
+  });
+  if(!failed.length){
+    comparison.textContent='All '+inputs.length+' match. Check other cases before retrying.';
+    return;
+  }
+  pair=[failed[0],passed[0]||failed[1]].join('\n');
+  comparison.textContent=failed.length+(failed.length===1?' mismatch':' mismatches')+' out of '+inputs.length+' · Review this pair\n'+pair;
+  usePair.hidden=false;
+};
+usePair.onclick=()=>{
+  if(!pair||(outcomes.value.trim()&&!confirm('Replace the existing test results with this pair?')))return;
+  outcomes.value=pair;
+  repair.value='tests';
+  previewDigest=null;
+  updateMode();
+  probes.close();
+  byId('response-options').close();
+  outcomes.focus();
+};
 function updateMode(){
   const active=repair.value==='tests';
   byId('evidence').hidden=!active;
@@ -238,7 +344,7 @@ function question(op){
     question=['Bug: Correct the function below using these reviewed test results.',question,failed,other,
       'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
   }
-  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
+  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,preview:previewDigest});
 }
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};

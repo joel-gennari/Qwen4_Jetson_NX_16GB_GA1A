@@ -1,0 +1,9 @@
+{"name": "valley_days_arrears", "stage": "first", "checks": 110}
+{"name": "revisits_resets", "stage": "merged", "checks": 110}
+{"name": "hot_span_duty", "stage": "merged", "checks": 110}
+{"name": "cropped_records", "stage": "merged", "checks": 110}
+{"name": "cart_steps_odometer", "stage": "merged", "checks": 110}
+{"name": "no_return_inspection", "stage": "first", "checks": 110}
+{"name": "walls_overflow", "stage": "merged", "checks": 110}
+{"name": "until_even_batch_cost", "stage": "first", "checks": 110}
+{"name": "neutral_coupons", "stage": "first", "checks": 110}
