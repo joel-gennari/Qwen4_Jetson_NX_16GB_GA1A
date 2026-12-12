@@ -1,0 +1,71 @@
+{
+  "plain": {
+    "solves": 10,
+    "gains": [],
+    "losses": [],
+    "requests": 16,
+    "final_status": {
+      "pass": 10,
+      "unsupported": 2,
+      "format": 1,
+      "wrong": 2,
+      "cutoff": 1
+    },
+    "false_pass": [
+      "minimum_topup",
+      "whole_dollars"
+    ],
+    "cutoffs": 1,
+    "request_s": 35.046,
+    "grade_s": 0.41981,
+    "tokens": 533,
+    "solves_per_request_hour": 1027.22,
+    "solves_per_hour_with_grading": 1015.06
+  },
+  "examples": {
+    "solves": 11,
+    "gains": [
+      "issue_code"
+    ],
+    "losses": [],
+    "requests": 16,
+    "final_status": {
+      "pass": 11,
+      "wrong": 3,
+      "unsupported": 2
+    },
+    "false_pass": [
+      "minimum_topup"
+    ],
+    "cutoffs": 0,
+    "request_s": 30.6396,
+    "grade_s": 0.45136,
+    "tokens": 400,
+    "solves_per_request_hour": 1292.45,
+    "solves_per_hour_with_grading": 1273.68
+  },
+  "retry": {
+    "solves": 11,
+    "gains": [
+      "issue_code"
+    ],
+    "losses": [],
+    "requests": 20,
+    "final_status": {
+      "pass": 11,
+      "unsupported": 2,
+      "wrong": 2,
+      "cutoff": 1
+    },
+    "false_pass": [
+      "minimum_topup",
+      "whole_dollars"
+    ],
+    "cutoffs": 1,
+    "request_s": 42.8373,
+    "grade_s": 0.53378,
+    "tokens": 641,
+    "solves_per_request_hour": 924.43,
+    "solves_per_hour_with_grading": 913.05
+  }
+}

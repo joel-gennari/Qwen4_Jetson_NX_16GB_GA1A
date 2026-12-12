@@ -1,0 +1,13 @@
+{
+  "first": {
+    "checked": 10,
+    "retained": 10,
+    "failed": []
+  },
+  "new": {
+    "checked": 4,
+    "retained": 4,
+    "failed": []
+  },
+  "total_after_retry": 14
+}

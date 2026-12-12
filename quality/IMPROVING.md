@@ -4,6 +4,7 @@
 
 ## What the current build tells us
 
+- [Round 18 open-ended repairs](repair18/README.md) improved 10/24 → 14/24 on unseen Python expressions. Test the first answer and try one fresh implementation on failure. The standalone rewrite solved 10/24 and lost four first-pass successes. Using the visible checks to decide when to retry mattered. Accuracy improved at a cost of about 31 extra seconds across the set. Keep independent tests and stop after one retry.
 - [Round 17 repair feedback](feedback17/README.md) recovered four solves on an existing 12-task menu. With the test supplied up front, exact replacement text gave four solves shared by all three orderings. A fifth unanimous choice was wrong. Require an independent check before accepting code.
 - [Round 17 array replication](arrays17/README.md) removed two formatting failures and corrected neither answer. The 24 development questions and 16 replication questions are now used. Keep them out of future independent sets.
 

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# From the Jetson runtime root, in a fresh run directory. Do not stop chat.
+set -euo pipefail
+umask 077
+out=$(dirname "$0")
+set -C
+trap 'echo $? >"$out/exit"' EXIT
+exec 9>>runs/lock
+flock -n 9
+cmp profile profile.boost
+cp profile "$out/profile.before"
+sha256sum -c boost.sha256
+(cd "$out" && sha256sum -c frozen.sha256)
+[[ $(pgrep -x llama-server) == "$(cat logs/server.pid)" ]]
+[[ -z $(ss -ntH state established 'sport = :8094') ]]
+curl -fsS --max-time 5 http://127.0.0.1:8094/health
+while read -r sum file; do
+    if [[ $file == *.so* ]]; then grep -Fq "$(readlink -f "$file")" "/proc/$(cat logs/server.pid)/maps"; fi
+done <boost.sha256
+export PYTHONPATH="$PWD/$out"
+python3 -B tune/monitor.py "$out/guard.csv" python3 -B -m quality.repair18.run "$@" >"$out/rows.jsonl"
+cmp profile "$out/profile.before"
+sha256sum --quiet -c boost.sha256

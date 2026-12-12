@@ -16,6 +16,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 - Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
 - Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately. Keep [native Low](quality/effort/README.md) opt-in. Neither Low nor zero penalty passed both development screens. Preserve the [held-out edits](quality/edits/README.md) for a predeclared comparison.
 
+- [Round 18](quality/repair18/README.md) supports one optional fresh rewrite after visible failure for short Python return expressions. Leave normal chat unchanged. All four task banks and the extra cases are used. Reserve fresh multi-file work for further validation. The prompt helper prints requests only.
+
 ## Known working baseline · 2026-12-12
 
 - **Device** — Jetson Orin NX 16 GB shared RAM, SM87, JetPack 6.2.2, L4T R36.5.0, CUDA 12.6, NVMe. Verified **MAXN** with a 918 MHz GPU ceiling. MAXN_SUPER requires a different flash configuration. Use `./Qwen4.command --power-status` for a read-only check. Matching GPU masks alone do not qualify a live power switch. See [hardware](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal risks](BARE_METAL.md).
@@ -40,7 +42,7 @@ Read the [promotion comparison](jetson/round16/README.md) and [independent check
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17 quality/repair18
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done

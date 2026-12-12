@@ -34,6 +34,8 @@ Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before 
 
 ## How well does it fix bugs?
 
+**On 24 unseen Python bugs, one targeted retry raised the score from 10 to 14 complete fixes.** When the first answer failed an example or the reply rules, we started a fresh request with two examples and left out the broken expression. We stopped the retry at the first newline. All ten original solves survived. Including grading, time rose from 62 to 93 seconds. Three answers passed the examples and still failed independent tests. This trial covers single return expressions. [Try the prompts or generate the API body](quality/repair18/README.md#try-the-two-prompts). Chat defaults and weights are unchanged.
+
 A search box sends two requests. The older one finishes last and overwrites the newer result. In a [JavaScript repair test](quality/repairs/tasks.py), Qwen with Full thinking chose the patch that ignored stale completions and kept the last good result when the current request failed. It also solved Python pagination with tied timestamps and C++ time bucketing before the Unix epoch. It missed duplicate webhook deliveries after retries.
 
 | [12 repairs across Python, C++ and JavaScript](quality/repairs/README.md) | Off | Short | Full |

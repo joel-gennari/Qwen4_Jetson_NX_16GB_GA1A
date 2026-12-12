@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 · Orin NX 16 GB · single user · through round 17
+Updated 12 December 2026 · Orin NX 16 GB · single user · through round 18
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -23,6 +23,11 @@ Updated 12 December 2026 · Orin NX 16 GB · single user · through round 17
 
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
+- [x] **12 December · Give two examples with the broken expression · reject.** [12 new Python bugs](results/2026-12-12/lab-18/development/summary.json) gave 10 solves in both arms and after a conditional retry. The restricted worker rejected a valid builtin. List available tools for both prompts and remove the broken expression on retry.
+- [x] **12 December · Rewrite on a public failure · reject.** [16 short tasks](results/2026-12-12/lab-18/confirmation/summary.json) gained a format solve. [24 multi-rule tasks](results/2026-12-12/lab-18/complexity/summary.json) gained four logic fixes and a cutoff. [Combined](results/2026-12-12/lab-18/rewrite.json) 20/40 → 25/40. Test a newline stop on the second request.
+- [x] **12 December · Stop the rewrite after one line · candidate.** [17 fresh retry calls](results/2026-12-12/lab-18/line/summary.json) kept all five gains without extra cutoffs. Including grading, 93.93 → 135.43 s. Four public passes still failed hidden cases. Verify the same policy on 24 independent tasks.
+- [x] **12 December · Replicate on independent Python bugs · keep as opt-in.** [24 fresh functions](results/2026-12-12/lab-18/replication/summary.json) gave 10 → 14 solves, three logic fixes and one cutoff recovery. No additional cutoffs. All 14 passed [extra checks](results/2026-12-12/lab-18/replication/extra.json). Time with grading 62.17 → 93.22 s, so fewer solves per hour. Use the [prompt helper](quality/repair18/README.md#try-the-two-prompts) only for this narrow task.
+- [ ] **Test one bounded rewrite on multi-file fixes.** Freeze new synthetic projects and regression tests. Compare a single patch, a second attempt with identical context and a fresh implementation guided by a failure. Count all tool calls, failed attempts and verification time. Require independent gains and measure correct fixes per hour. Keep generated code isolated and reviewed.
 - [ ] **Check repair quality on unseen bugs.** Freeze new projects, visible examples and independent tests before generation. Compare the model with uniform selection among test-passing patches and with unconstrained first attempts. Rotate option order. Report stable solves, false agreements, failed checks and elapsed time. Keep the 18 reserved edits untouched.
 - [ ] **Validate cold coding throughput on unseen tasks.** Freeze new coding requests before tuning, including low draft acceptance and repeated identifiers. Run matched T7 and reuse builds at their respective depths with cache disabled. Compare at least three alternating pairs, separate model load, prompt work and first text, and require 50 sustained generation tokens/s plus equal or better time to correct solutions. Repeat on independent tasks before claiming 50 on fresh work.
 - [ ] **Reduce the two short cutoffs.** Keep the existing limits as controls. Try the next larger limit separately. Score completed functions, assertions, time to a correct answer and memory. Do not count extra tokens alone as a gain.

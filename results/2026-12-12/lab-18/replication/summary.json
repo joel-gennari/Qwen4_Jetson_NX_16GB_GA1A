@@ -1,0 +1,106 @@
+{
+  "summary": {
+    "plain": {
+      "solves": 10,
+      "gains": [],
+      "losses": [],
+      "requests": 24,
+      "final_status": {
+        "pass": 10,
+        "wrong": 10,
+        "cutoff": 3,
+        "format": 1
+      },
+      "false_pass": [
+        "carry_sum",
+        "shortest_motif"
+      ],
+      "cutoffs": 3,
+      "request_s": 61.599,
+      "grade_s": 0.57336,
+      "tokens": 1164,
+      "solves_per_request_hour": 584.43,
+      "solves_per_hour_with_grading": 579.04
+    },
+    "examples": {
+      "solves": 10,
+      "gains": [
+        "coupon_total",
+        "invite_pairs",
+        "passed_count",
+        "tile_hits"
+      ],
+      "losses": [
+        "book_index",
+        "floor_signals",
+        "play_time",
+        "recycle_bins"
+      ],
+      "requests": 24,
+      "final_status": {
+        "pass": 10,
+        "unsupported": 2,
+        "format": 3,
+        "wrong": 9
+      },
+      "false_pass": [
+        "erasure_gap",
+        "floor_signals",
+        "shortest_motif"
+      ],
+      "cutoffs": 0,
+      "request_s": 60.0786,
+      "grade_s": 0.59216,
+      "tokens": 1102,
+      "solves_per_request_hour": 599.22,
+      "solves_per_hour_with_grading": 593.37
+    },
+    "retry": {
+      "solves": 14,
+      "gains": [
+        "coupon_total",
+        "invite_pairs",
+        "passed_count",
+        "tile_hits"
+      ],
+      "losses": [],
+      "requests": 36,
+      "final_status": {
+        "pass": 14,
+        "wrong": 7,
+        "cutoff": 2,
+        "format": 1
+      },
+      "false_pass": [
+        "carry_sum",
+        "erasure_gap",
+        "shortest_motif"
+      ],
+      "cutoffs": 3,
+      "request_s": 92.3394,
+      "grade_s": 0.88306,
+      "tokens": 1729,
+      "solves_per_request_hour": 545.81,
+      "solves_per_hour_with_grading": 540.64
+    }
+  },
+  "behavioral_candidates": [
+    "coupon_total",
+    "invite_pairs",
+    "tile_hits"
+  ],
+  "review_required": [
+    "fuel_depot",
+    "join_id",
+    "ribbon_cut",
+    "ridge_width",
+    "roster_order",
+    "snooze",
+    "switch_count"
+  ],
+  "median_seconds_including_grading": {
+    "plain": 2.2951,
+    "retry": 3.4362
+  },
+  "meets_numeric_gate": true
+}

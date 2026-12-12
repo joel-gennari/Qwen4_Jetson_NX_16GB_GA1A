@@ -6,6 +6,7 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can Qwen write a Python fix without a menu? | [Conditional rewrite](quality/repair18/README.md) improved 20/40 → 25/40 in development and 10/24 → 14/24 on independent tasks. The latter used 12 retries and 50% more measured time. Three logic errors and one cutoff recovered. All 14 solves passed [additional cases](results/2026-12-12/lab-18/replication/extra.json). |
 | Does valid JSON mean correct values? | [Array replication](quality/arrays17/README.md) gave 5/16 in each mode. Constraining Off to integer lists removed two format failures without correcting either calculation. |
 | Can test feedback help patch choice? | [12 repair tasks](quality/feedback17/README.md) improved 0 → 4 with one filtered retry. Direct filtered letters solved 6, 1 and 4 across orderings. Returning exact fragments solved 4, 8 and 6, with four shared solves. Development only. |
 | Can an editor use the gateway? | [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed two streamed turns and a file read with a scripted model on loopback HTTPS. Live agent correctness remains open. |

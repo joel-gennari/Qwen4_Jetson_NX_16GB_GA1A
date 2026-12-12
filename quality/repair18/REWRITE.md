@@ -1,0 +1,9 @@
+# One fresh implementation after a failed check
+
+The two example prompts tied in the first screen. The 16-task bank originally named confirmation was already frozen and unused. Use it as the first stratum of a new development comparison, together with all 24 multi-rule tasks in complexity. Evaluate the union once, with both strata shown separately. Require a further independent 24 tasks to replicate before recommending the method.
+
+Hypothesis — when a proposed patch fails a visible check, hiding the broken expression and giving the specification and two examples will help Qwen derive a solution from scratch. The control is one open-ended repair with the broken expression. Both prompts carry the same explicit subset of Python tools. No grammar, menu, answer feedback, hidden cases or tuning by task. Keep the Round 18 runtime, budget and guard. Alternate order within each bank, generating both candidates for measurement. Record example-based reimplementation on its own as a diagnostic.
+
+Primary outcome — retain the repair if both public checks pass. On failure allow one fresh implementation. Accept a replacement only if both public checks pass. Otherwise flag for review. No more retries. Count every scheduled call including failures. This is a replay of a policy, using measured request and grader times. Human review, initial load and network overhead between machines are excluded.
+
+Require at least two extra all-check solves including **two fixes to wrong executable behavior**, zero lost solves and no added cutoffs on both development and replication. Require at most twice the baseline time both with and without grading. Exclude exceptions, unsupported APIs, format, type-only grader quirks and cutoffs from the two behavioral wins. Count false public passes separately. Keep weights, chat defaults and server unchanged. Roll back by stopping the client and omitting the optional prompt.

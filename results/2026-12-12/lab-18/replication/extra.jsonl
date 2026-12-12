@@ -1,0 +1,14 @@
+{"name": "play_time", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "noisy_reads", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "dock_count", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "board_vote", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "passed_count", "arm": "examples", "extra": ["pass", "pass", "pass"]}
+{"name": "coupon_total", "arm": "examples", "extra": ["pass", "pass", "pass"]}
+{"name": "invite_pairs", "arm": "examples", "extra": ["pass", "pass", "pass"]}
+{"name": "match_prefix", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "recycle_bins", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "onset", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "book_index", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "floor_signals", "arm": "plain", "extra": ["pass", "pass", "pass"]}
+{"name": "tile_hits", "arm": "examples", "extra": ["pass", "pass", "pass"]}
+{"name": "right_margin", "arm": "plain", "extra": ["pass", "pass", "pass"]}

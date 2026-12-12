@@ -1,0 +1,53 @@
+{
+  "plain": {
+    "solves": 10,
+    "gains": [],
+    "losses": [],
+    "requests": 12,
+    "final_status": {
+      "pass": 10,
+      "wrong": 2
+    },
+    "false_pass": [],
+    "cutoffs": 0,
+    "request_s": 17.6839,
+    "grade_s": 0.34112,
+    "tokens": 218,
+    "solves_per_request_hour": 2035.75,
+    "solves_per_hour_with_grading": 1997.22
+  },
+  "examples": {
+    "solves": 10,
+    "gains": [],
+    "losses": [],
+    "requests": 12,
+    "final_status": {
+      "pass": 10,
+      "wrong": 2
+    },
+    "false_pass": [],
+    "cutoffs": 0,
+    "request_s": 19.7217,
+    "grade_s": 0.34088,
+    "tokens": 224,
+    "solves_per_request_hour": 1825.4,
+    "solves_per_hour_with_grading": 1794.39
+  },
+  "retry": {
+    "solves": 10,
+    "gains": [],
+    "losses": [],
+    "requests": 14,
+    "final_status": {
+      "pass": 10,
+      "wrong": 2
+    },
+    "false_pass": [],
+    "cutoffs": 0,
+    "request_s": 21.2858,
+    "grade_s": 0.39678,
+    "tokens": 260,
+    "solves_per_request_hour": 1691.27,
+    "solves_per_hour_with_grading": 1660.32
+  }
+}

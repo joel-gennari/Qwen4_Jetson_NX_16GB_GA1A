@@ -1,0 +1,117 @@
+{
+  "summary": {
+    "plain": {
+      "solves": 20,
+      "gains": [],
+      "losses": [],
+      "requests": 40,
+      "final_status": {
+        "format": 3,
+        "pass": 20,
+        "wrong": 11,
+        "unsupported": 3,
+        "cutoff": 3
+      },
+      "false_pass": [
+        "minimum_topup",
+        "shift_code",
+        "whole_dollars"
+      ],
+      "cutoffs": 3,
+      "request_s": 92.9556,
+      "grade_s": 0.97913,
+      "tokens": 1574,
+      "solves_per_request_hour": 774.56,
+      "solves_per_hour_with_grading": 766.49
+    },
+    "examples": {
+      "solves": 23,
+      "gains": [
+        "checksum",
+        "grid_route",
+        "issue_code",
+        "parse_mask",
+        "surge"
+      ],
+      "losses": [
+        "demand",
+        "lane_balance"
+      ],
+      "requests": 40,
+      "final_status": {
+        "wrong": 9,
+        "pass": 23,
+        "unsupported": 3,
+        "format": 4,
+        "cutoff": 1
+      },
+      "false_pass": [
+        "address_gap",
+        "demand",
+        "minimum_topup",
+        "shift_code"
+      ],
+      "cutoffs": 1,
+      "request_s": 91.4128,
+      "grade_s": 0.99629,
+      "tokens": 1494,
+      "solves_per_request_hour": 905.78,
+      "solves_per_hour_with_grading": 896.02
+    },
+    "retry": {
+      "solves": 25,
+      "gains": [
+        "checksum",
+        "grid_route",
+        "issue_code",
+        "parse_mask",
+        "surge"
+      ],
+      "losses": [],
+      "requests": 57,
+      "final_status": {
+        "wrong": 8,
+        "pass": 25,
+        "unsupported": 3,
+        "cutoff": 3,
+        "format": 1
+      },
+      "false_pass": [
+        "address_gap",
+        "minimum_topup",
+        "shift_code",
+        "whole_dollars"
+      ],
+      "cutoffs": 4,
+      "request_s": 138.0378,
+      "grade_s": 1.35742,
+      "tokens": 2392,
+      "solves_per_request_hour": 652.0,
+      "solves_per_hour_with_grading": 645.65
+    }
+  },
+  "behavioral_candidates": [
+    "checksum",
+    "grid_route",
+    "parse_mask",
+    "surge"
+  ],
+  "review_required": [
+    "first_repeat",
+    "labels_used",
+    "merge_label",
+    "pickup",
+    "popular_port",
+    "project_rank",
+    "quoted_field",
+    "rename_cost",
+    "shortfall",
+    "spare_gloves",
+    "unload"
+  ],
+  "median_seconds_including_grading": {
+    "plain": 2.1032,
+    "retry": 2.3571
+  },
+  "meets_numeric_gate": false
+}

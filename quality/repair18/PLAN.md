@@ -1,0 +1,11 @@
+# Single-expression repairs · Round 18
+
+Hypothesis — two concrete input/output examples will improve the model's ability to correct Python expressions. Compare the existing 32K boost with identical settings in both arms. Ask Qwen to write its own replacement with no menu, grammar, reference code or answer filter. Supply the broken function and specification in both. Add only two public examples in the second arm. Pair in alternating order. No tuning on the confirmation set.
+
+Score a normal stop, one return statement and exact behavior on all public and hidden checks without mutation. Accept a single Python fence. Count wrong behavior, format or unsupported answers, cutoffs, and public passes that fail independent checks separately. Review each private synthetic answer before invoking the existing restricted Mac grader. Never copy hidden checks to the Jetson. No generated code executes on the board. Retain only digests, timings and grades in Git.
+
+1. First compare the examples directly against the plain repair. Select this method if it gains at least two complete solves, loses none, introduces no additional cutoffs and increases solves per hour.
+2. Otherwise evaluate a bounded fallback from the same pairs. Keep a plain answer if it passes both visible checks. Only on failure, use one example-informed attempt. No hidden score enters the decision. Count both requests on retries. Require at least two new solves, none lost, no extra cutoffs and at most twice the total time. Distinguish an accuracy gain from a throughput gain.
+3. Require the selected method to repeat its criteria on an independently authored bank before recommending it. Count only new solved functions as gains. Report the individual effects of formatting and wrong behavior and compare independent failures. The comparison is exploratory and does not establish a change in model weights or general ability.
+
+Use greedy seed 1, thinking Off, penalty 1.5, no cache, 128 output tokens, 90 seconds per call. Record route and reasoning signal. Reject a cached request, wrong route, unexpected reasoning or stream failure. Keep the live client under the one-second guard. Stop by ending the client. Do not change the serving profile. Report request times including failures, the cost of grading separately, and any offline retry estimate explicitly.
