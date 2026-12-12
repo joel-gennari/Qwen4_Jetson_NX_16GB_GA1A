@@ -1,7 +1,63 @@
-# Working on Qwen4
+# Qwen4 agent instructions
 
-Start with README.md, SETUP.md, PRIVACY.md, RESULTS.md, ROADMAP.md and the latest JOURNAL.md entries. This is an independent project. Preserve measured evidence and previous snapshots. Record new experiments in fresh directories, including rejected variants, paired timings and correctness. Keep private checkout names and raw results from real source outside Git.
+Apply these instructions throughout this standalone repository. Work from its root on local `main`. Keep the Mac client, Jetson runtime and private test checkouts separate.
 
-Use the configured SSH alias for the Jetson. Preserve network, boot and power settings. Check for other workloads, preserve the working profile, use the thermal monitor for isolated benchmarks, launch detached jobs with redirected input and confirm their exit files. Never launch simultaneous model tests on the shared device.
+## Start every task
 
-Work locally on main. Review staged content and run tools/audit.py before committing. Do not publish or add a remote unless asked. Do not submit private source to remote services for testing.
+1. Run `git status -sb`. Preserve unrelated changes. Read the [overview](README.md), [current results](RESULTS.md) and [roadmap](ROADMAP.md). Check the latest [journal entries](JOURNAL.md) for rejected approaches before repeating an experiment.
+2. Choose the relevant guide below. Read [privacy rules](PRIVACY.md) before accessing real projects or collecting results. Use [setup](SETUP.md) for installation and launch commands. Historical plans and scripts describe specific runs. Check their paths and defaults before reuse.
+3. For experiments, state the hypothesis, comparison, success criteria and rollback before running. Prefer one change at a time. For documentation and local changes, leave the Jetson running as found.
+
+## What to optimize
+
+Build a private, single-user coding assistant that can understand a large repository, generate and edit correct code, and recall approved project decisions across chats. Preserve reliable remote access. Prefer reversible Linux, CUDA and inference-library changes.
+
+- Aim for **50 sustained generation tokens/s** while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
+- Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
+- Test when thinking earns its extra latency. Next compare off, short and 1,536-token budgets on 12 fresh Python, C++ and JavaScript problems. Keep the manual override. The [three-task pilot](quality/README.md) alone cannot justify automatic switching.
+
+## Known working baseline · 2026-12-12
+
+- **Device** — Jetson Orin NX 16 GB shared RAM, SM87, JetPack 6.2.2, L4T R36.5.0, CUDA 12.6, NVMe. Verified **MAXN** with a 918 MHz GPU ceiling. MAXN_SUPER requires a different flash configuration. See [hardware](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal risks](BARE_METAL.md).
+- **Runtime** — [Pinned llama.cpp revision](snapshots/2026-12-12-boost/upstream), [Qwen4-35B-A3B IQ1_M, mapped IQ4_NL PLE and Q8_0 DFlash2 weights](snapshots/2026-12-12-boost/weights.sha256). Fixed draft depth 3, r6 routing, compact sampler, shortlist and [T7 libraries](jetson/boost.sha256). Thinking defaults off.
+- **Profiles** — [boost](jetson/profile.boost) uses one 32,768-token slot, physical batch 1,024 and 512-node CUDA graph chunks. [wide](jetson/profile.wide) opts into 49,152 tokens at batch 512. [fast](jetson/profile.fast) restores T6. Check actual state before benchmarking because the launcher remembers the last selection.
+- **Reference** — [Live T7 measurements](results/2026-12-12/lab-07/summary.tsv) pooled 2,808 tokens across three longer coding requests at 45.03 tokens/s, 43.07 including request overhead. Short edits had a separate median of 59.63 tokens/s. Matching prior output can reproduce known bugs. Test correctness independently.
+
+## Pick the right entry point
+
+| Task | Read or use |
+| --- | --- |
+| Chat, routing, thinking | [Chat guide](chat/README.md), [Mac server](chat/server.py), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
+| Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
+| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. |
+| New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
+| Rollback | [Verified snapshot and recovery steps](snapshots/2026-12-12-boost/README.md). The device copy shares the SSD. Recovery boot and a clean second-board installation remain untested. |
+
+## Test locally first
+
+Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
+
+```sh
+for suite in tests chat index memory portability project_context quality dot-experiment/round7
+do
+  python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
+done
+```
+
+- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server.
+- For real workloads, use `python3 -B projects.py list` to discover private aliases and `python3 -B projects.py bench ALIAS` for local search and sizing. [Projects.command](Projects.command) opens registered projects. Preview locally. Keep checkout names, mappings, prompts, excerpts, indexes and notes outside Git. Use synthetic prompts for inference tests. Never submit private source to remote services for testing. Report only aggregate real-project measurements.
+- Treat generated code as untrusted. Never execute timing-suite answers. Use the [restricted Mac grader](quality/README.md) only for reviewed synthetic functions. Freeze test cases before comparing modes. Check the reasoning signal without saving reasoning. Report solved tasks, failed constraints, cutoffs and latency separately.
+
+## Run Jetson experiments safely
+
+1. Use key-based `ssh jetson` and `~/qwen4`. Check `ssh jetson '~/qwen4/qwen4 status'`, other jobs, memory, temperature and free space. Keep chat on loopback 8094 through SSH and isolated tests on 18094. Preserve Linux, networking, boot, clocks, power and cooling settings.
+2. Save the active profile and verify library hashes. Run one model workload at a time. Stop only idle Qwen4 chat for an isolated trial. Never interrupt another job. Use a fresh output directory on both machines. The [trial](jetson/round7/trial), [live suite](jetson/round7/live_suite) and [collector](collect_round7.sh) contain historical destinations.
+3. Follow [ROUND7.md](ROUND7.md). Launch detached with `nohup`, redirected logs and `</dev/null &`. Use the [one-second guard](jetson/tune/monitor.py) for isolated jobs. It stops the child at ≥75 °C or below 1,200 MiB available RAM. During live checks it guards the client only. Inspect dispatch logs, exit files, loaded libraries and telemetry before proceeding.
+4. Check kernel parity, routes and answers before accepting speed gains. Alternate at least three matched baseline/candidate pairs for performance claims. Hold prompts, sampling, token limits and cache conditions fixed. Divide total generated tokens by summed generation seconds. Also record wall time, edit results, peak temperature and minimum available RAM.
+5. Restore the prior profile and running state after trials. Verify SSH and, if previously serving, chat health. Promote a change only when it meets the declared criteria. Document regressions and remaining uncertainties.
+
+## Finish the task
+
+Preserve [historical results](results/) and [snapshot hashes](snapshots/2026-12-12-boost/results.sha256). Append dated experiment decisions, settings, evidence paths and failures to [JOURNAL.md](JOURNAL.md). Update [RESULTS.md](RESULTS.md), [ROADMAP.md](ROADMAP.md) and this guide when the baseline, priorities or instructions change.
+
+Stage only intended files. Review `git diff --cached`, run `git diff --cached --check` and `python3 -B tools/audit.py`, then commit locally on `main`. The [audit](tools/audit.py) checks staged content. Inspect it manually too. Exclude raw logs, credentials, binaries, weights and private backups. Do not add a remote, push or publish unless explicitly requested. Follow the [release checklist](PRIVACY.md) before distribution.
