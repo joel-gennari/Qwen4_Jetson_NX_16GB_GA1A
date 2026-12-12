@@ -1,6 +1,6 @@
-# Private project memory on the Mac
+# Private project memory
 
-Save short decisions, constraints and terminology that you want to carry into a new conversation. Each project has its own set of notes. The module records only notes you explicitly save, their optional type and scope, identifiers and UTC timestamps. It never monitors chat, reads source files or sends requests. The ordinary browser chat has no direct access to local memory. Notes reach a model only if you include them in a prompt, manually or through the project helper.
+Run these commands on the [Project Chat host](../chat/README.md), which can be the Jetson itself. Save short decisions, constraints and terminology that you want to carry into a new conversation. Each project has its own set of notes. The module records only notes you explicitly save, their optional type and scope, identifiers and UTC timestamps. It never monitors chat, reads source files or sends requests. The ordinary browser chat has no direct access to local memory. Notes reach a model only if you include them in a prompt, manually or through the project helper.
 
 ## Suggested project notes
 
@@ -13,7 +13,7 @@ The local English rules recognize phrases such as “We decided”, “Always”
 Set `PROJECT` to the same project root used for code retrieval. The first command asks for one line. Type something like “Reserve counts are stored in whole units.” Input is read from the terminal or a pipe, so note text need not appear in the shell command history.
 
 ```sh
-PROJECT="$HOME/Desktop/ExampleProject"
+PROJECT="$HOME/projects/ExampleProject"
 python3 -B memory/project_memory.py "$PROJECT" remember
 python3 -B memory/project_memory.py "$PROJECT" list
 python3 -B memory/project_memory.py "$PROJECT" recall 'reserve calculation'

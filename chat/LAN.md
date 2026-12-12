@@ -13,9 +13,10 @@ From the source checkout on the board, start the existing model and find the pri
 ip -4 -brief address
 ```
 
-Set `LAN_IP` to that address. For a check limited to the same machine use `127.0.0.1`. Start the gateway in a terminal and leave it open.
+Set `LAN_IP` to that address in the same terminal. For a check limited to the same machine use `127.0.0.1`. Start the gateway in Bash and leave it open.
 
 ```sh
+read -r -p "Private IPv4 address: " LAN_IP
 python3 -B chat/lan.py "$LAN_IP"
 ```
 
@@ -77,6 +78,7 @@ conn.close()
 
 These are starting points for a separate local client configuration. Verify that your client trusts the CA and supports a custom endpoint. Keep real credentials out of source files and workspace settings.
 
+- **[Cline](CLINE.md)**. Choose OpenAI Compatible, the printed base URL including `/v1`, model `qwen4` and the API key. Set 32,768 context on boost. See the guide for Plan and Act settings and the tested CLI path.
 - **VS Code with [Continue](https://docs.continue.dev/customize/model-providers/top-level/openai)**. Set `provider` to `openai`, `apiBase` to the printed URL including `/v1`, `model` to `qwen4` and `apiKey` to the gateway key. Start with chat.
 - **[Codex](https://developers.openai.com/codex/config-reference)**. In a separate configuration, select the Responses provider below and supply the key through the `QWEN4_API_KEY` environment variable. Replace `<host>` with the actual address.
 - **[Claude Code](https://code.claude.com/docs/en/env-vars)**. In a separate shell set `ANTHROPIC_BASE_URL` to the HTTPS origin **without** `/v1`, `ANTHROPIC_AUTH_TOKEN` to the gateway key and `ANTHROPIC_MODEL` to `qwen4`. Check the client's selected model, authentication and policy before sending code.
@@ -92,7 +94,7 @@ env_key = "QWEN4_API_KEY"
 wire_api = "responses"
 ```
 
-The [pinned server](https://github.com/ggml-org/llama.cpp/blob/1f48d0c2dfbd2677bfd728649b71ef49e93afa80/tools/server/server.cpp#L204-L237) registers these routes. A route alone does not guarantee full client compatibility. Agent tool calls, model discovery, context limits, client-specific extensions and end-to-end IDE sessions remain unverified. Keep command and file permissions under review.
+The [pinned server](https://github.com/ggml-org/llama.cpp/blob/1f48d0c2dfbd2677bfd728649b71ef49e93afa80/tools/server/server.cpp#L204-L237) registers these routes. A route alone does not guarantee full client compatibility. Live model tool calls, model discovery, context limits, client-specific extensions and end-to-end IDE sessions remain unverified. Keep command and file permissions under review.
 
 ## Performance and verification
 

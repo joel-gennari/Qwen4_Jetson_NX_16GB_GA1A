@@ -1,6 +1,6 @@
-# Qwen4 agent instructions
+# Qwen4_Jetson_NX_16GB_GA1A agent instructions
 
-Apply these instructions throughout this standalone repository. Work from its root on local `main`. Keep the Mac client, Jetson runtime and private test checkouts separate.
+Apply these instructions throughout this standalone repository. Work from its root on local `main`. Keep the source checkout, Jetson runtime and private test checkouts separate. Browser and API clients can use the headless gateway. The Mac launchers are optional.
 
 ## Start every task
 
@@ -12,7 +12,7 @@ Apply these instructions throughout this standalone repository. Work from its ro
 
 Build a private, single-user coding assistant that can understand a large repository, generate and edit correct code, and recall approved project decisions across chats. Preserve reliable remote access. Prefer reversible Linux, CUDA and inference-library changes.
 
-- Aim for **50 sustained generation tokens/s** while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
+- Prioritize [correct fixes per hour](quality/IMPROVING.md), first-pass solves and time to a verified fix. Track **50 sustained generation tokens/s** as a secondary target while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
 - Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
 - Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately. Keep [native Low](quality/effort/README.md) opt-in. Neither Low nor zero penalty passed both development screens. Preserve the [held-out edits](quality/edits/README.md) for a predeclared comparison.
 
@@ -29,7 +29,7 @@ Read the [promotion comparison](jetson/round16/README.md) and [independent check
 
 | Task | Read or use |
 | --- | --- |
-| Chat, routing, thinking | [Chat guide](chat/README.md), [chat helper](chat/server.py), [optional LAN gateway](chat/LAN.md), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
+| Chat, routing, thinking | [Chat guide](chat/README.md), [chat helper](chat/server.py), [optional LAN gateway](chat/LAN.md), [Cline setup and fixture](chat/CLINE.md), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
 | Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
 | GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md), [shared selector trial](jetson/round12/README.md), [depth-four trials](jetson/five12/README.md), [expert reuse](dot-experiment/group15/README.md), [launch counters](dot-experiment/count15/README.md) and [draft diagnostics](jetson/prefix15/README.md) before optimizing another operator. |
 | New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
@@ -46,7 +46,7 @@ do
 done
 ```
 
-- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server. For gateway changes put Caddy on PATH and also run `node chat/check_browser.cjs --lan --plain` and `node chat/check_browser.cjs --lan --trial`. Use loopback fixtures. Keep live LAN access opt-in.
+- For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server. For gateway changes put Caddy on PATH and also run `node chat/check_browser.cjs --lan --plain` and `node chat/check_browser.cjs --lan --trial`. Use loopback fixtures. For Cline checks run `python3 -B chat/check_cline.py` with Caddy and Cline CLI 2.14.0. Keep live LAN access opt-in.
 - For real workloads, use `python3 -B projects.py list` to discover private aliases and `python3 -B projects.py bench ALIAS` for local search and sizing. [Projects.command](Projects.command) opens registered projects. Preview locally. Keep checkout names, mappings, prompts, excerpts, indexes and notes outside Git. Use synthetic prompts for inference tests. Never submit private source to remote services for testing. Report only aggregate real-project measurements.
 - Treat generated code as untrusted. Never execute timing-suite answers. Use the [restricted Mac grader](quality/README.md) only for reviewed synthetic functions. Freeze test cases before comparing modes. Check the reasoning signal without saving reasoning. Report solved tasks, failed constraints, cutoffs and latency separately.
 

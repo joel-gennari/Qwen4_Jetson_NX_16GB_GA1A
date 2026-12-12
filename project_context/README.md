@@ -2,7 +2,9 @@
 
 **At 32K, 105 of the 108 filename-matched pairs fit the source budget in the local tokenizer estimate.** This compares with 56 at 8K. Whole repositories remain too large.
 
-## On the Mac
+Use [Project Chat](../chat/README.md) for browser-based selection on the gateway host or [Cline](../chat/CLINE.md) for editor-managed context.
+
+## Optional manual selection on macOS
 
 Double-click [Project-Context.command](../Project-Context.command), choose a Git project and enter distinctive filename terms. The helper proposes up to five files or excerpts. Check the paths and line ranges. Choosing yes writes a private text file under a new directory in your home folder and opens the file for review. It does not submit anything. Check for credentials, customer information and missing dependencies. Paste the reviewed text into a fresh chat and continue asking questions there. Remove the copy when finished. Code and filenames are fenced so embedded verbs do not select a route. A section containing both fence styles needs a narrower selection.
 

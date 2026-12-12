@@ -6,6 +6,7 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can an editor use the gateway? | [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed two streamed turns and a file read with a scripted model on loopback HTTPS. Live agent correctness remains open. |
 | Which model fits? | [Initial sweeps](results/2026-12-12/summary.tsv) and [tradeoffs](QUALITY_AND_SSD.md) cover the three quants and early draft choices. |
 | Can editing reuse text? | [Coding experiments](results/2026-12-12/coding-02/) and [routing](results/2026-12-12/auto-03/) separate generation from copying existing text. |
 | What improved throughput? | [GPU and CPU experiments](results/2026-12-12/tune-04/), [32K](results/2026-12-12/context-05/), [T6](results/2026-12-12/lab-06/) and [T7](results/2026-12-12/lab-07/summary.tsv). Adaptive drafting regressed. Short editing slipped from 60.28 to 59.63 tokens/s. |
@@ -30,6 +31,8 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 | Would retrying invalid Off replies help? | [Retrospective replay](ROADMAP.md#what-to-skip-for-now). Off plus Full on format failures would solve 5/12 and take longer than Full alone in both passes, assuming no cache benefit. |
 | Can the Q4_K kernel skip a barrier? | [T7 trace and standalone GPU probe](jetson/round8/README.md). All output bits matched. The best median reduction was 0.212%, below the 1% criterion. Retained T7. |
 | What was rejected? | [Journal](JOURNAL.md), [hardware](HARDWARE.md), [power](POWER.md) and [bare-metal review](BARE_METAL.md). |
+
+See the [quality research and next test](quality/IMPROVING.md) for the shift toward correct fixes per hour.
 
 ## Standalone workload check
 

@@ -1,27 +1,36 @@
-# Qwen4 on Jetson · A private coding assistant for your editor
+# Qwen4 on Jetson Orin NX 16 GB · GA1A
 
-Connect **Qwen4-35B-A3B** to the coding tools you already use. A single Jetson Orin NX 16 GB runs the model on your local network. Work in your editor on Windows, Linux or macOS, build your own coding agent, or open a chat on your phone or iPad. No Mac or cloud inference service is required.
+Run **Qwen4-35B-A3B** on a headless Jetson and use it from a browser, a coding editor or your own API client. Work from Windows, Linux or macOS, or open chat on a phone or tablet. Inference runs on the board. A Mac is optional.
 
-**49.71 tokens/s across six coding requests** · **57.53 tokens/s across three edits** · **32K everyday context** · **48K optional context**
+**49.71 generation tokens/s** across six longer coding requests · **46.91 tokens/s** including request overhead · **32K** default context · **48K** optional
 
-[Browser and API](chat/LAN.md) · [Setup](SETUP.md) · [Project Chat](chat/README.md) · [Measurements](RESULTS.md) · [Build and recovery](snapshots/2026-12-12-boost/README.md) · [Roadmap](ROADMAP.md)
+[Set up the board](SETUP.md#rebuilding-on-another-jetson) · [Browser and API](chat/LAN.md) · [Cline](chat/CLINE.md) · [Coding quality](quality/IMPROVING.md) · [Measurements](RESULTS.md) · [Roadmap](ROADMAP.md)
 
-## Connect your coding tools
+GA1A is an independent build for one user and one inference slot. It includes CUDA source, build scripts, a browser helper and the benchmark history. **Starting from a new Jetson?** The [build runbook](CODING_RUNBOOK.md) requires separate model downloads and a pinned llama.cpp build. We tested the existing deployment. A clean rebuild on a second board remains unverified.
 
-Ask your editor to trace a failing test, find the callers of a changed function or propose a patch. Your coding client picks the files to send and controls which edits and commands you approve. The Jetson streams the answer back.
+## Connect to an installed Jetson
 
-Start the [optional LAN gateway](chat/LAN.md) once per session. Connect any coding client that supports a custom endpoint and one of these APIs.
+| Where you work | Start here | Who selects the files? |
+| --- | --- | --- |
+| Browser on a desktop, tablet or phone | Open the [private HTTPS link](chat/LAN.md#open-the-browser-link). | Paste text, or enable [Project Chat](chat/README.md) to preview excerpts from a checkout on the gateway host. |
+| VS Code with Cline | Choose [OpenAI Compatible](chat/CLINE.md), model `qwen4` and a 32,768-token context on boost. | Cline reads the workstation checkout. Review its file changes and commands. |
+| Continue or your own client | Use [OpenAI Chat Completions](chat/LAN.md#coding-clients) at `https://<host>:8443/v1`. | Your client supplies context and manages permissions. |
+| Terminal agent | See [Responses and Anthropic Messages examples](chat/LAN.md#editor-and-terminal-examples). | Your agent manages the project and conversation. |
 
-| Use it from | Connection |
-| --- | --- |
-| VS Code with Continue, or a custom coding harness | Choose OpenAI Chat Completions. Use `https://<host>:8443/v1`, the API key and model `qwen4`. |
-| A terminal agent using OpenAI Responses | Use the same base URL, key and model. See the [Codex provider example](chat/LAN.md#editor-and-terminal-examples). |
-| A client using Anthropic Messages | Use `https://<host>:8443` without `/v1`. See the [Claude Code settings](chat/LAN.md#editor-and-terminal-examples). |
-| A phone, tablet or desktop browser | Trust the local certificate once, then open the private link. No account or password prompt. Paste code or enable [Project Chat](chat/LAN.md#optional-project-search-and-memory) for a checkout on the host. |
+**One workstation** — Use the [SSH tunnel](SETUP.md#one-computer-over-ssh) for the runtime’s own web UI and local API at `http://127.0.0.1:8094/v1`. No gateway is needed.
 
-For a single computer, you can also [connect over SSH](SETUP.md#one-computer-over-ssh). The Mac launchers automate this.
+**Several devices on a trusted LAN** — With Python 3.10+ and Caddy on the Jetson, run the following in Bash from this source checkout, separate from the installed `~/qwen4` runtime. Select the board’s private IPv4 address from the list.
 
-**What’s verified?** Local tests covered HTTPS, streaming, browser chat and API routing with a mock model. Full IDE sessions and tool calls still need testing. The speed measurements below used the original Jetson setup. One inference slot serves all clients, so concurrent requests can queue.
+```bash
+~/qwen4/qwen4 start
+ip -4 -brief address
+read -r -p "Private IPv4 address: " LAN_IP
+python3 -B chat/lan.py "$LAN_IP"
+```
+
+Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before connecting. The launcher prints a **private browser link** and a separate **API key**. Anyone with the link can access the shared conversation and any enabled project. Keep both credentials private. Control-C ends gateway access. Leave the model bound to loopback and keep both ports off the public internet.
+
+**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. Live model tool choice, full IDE sessions and LAN performance remain unverified. The measurements below used the Jetson directly.
 
 ## How well does it fix bugs?
 
@@ -63,7 +72,7 @@ Speed includes reasoning tokens. Thinking roughly tripled the number of tokens g
 
 Start with **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
 
-**Low · Trial** changes native reasoning effort while keeping Full’s 1,536-token cap. To try it on the Mac, run `QWEN4_EXPERIMENTAL_LOW=1 ./Project-Chat.command` and select Low for your next request. Restart without the variable to hide it.
+**Low · Trial** changes native reasoning effort while keeping Full’s 1,536-token cap. To try it, run `QWEN4_EXPERIMENTAL_LOW=1 python3 -B chat/lan.py "$LAN_IP"` on the gateway host and select Low for your next request. Restart without the variable to hide it.
 
 In a [six-question development comparison](quality/effort/README.md), Low and High both matched all three single-line edits. Low took **6.63 seconds total** against High’s 16.34. On three separate patch choices, Low missed a required reply format and took 33.93 seconds against High’s 31.59. We kept the defaults and reserved [18 unseen edits](quality/edits/README.md) for independent evaluation.
 
@@ -89,7 +98,7 @@ The [limited answer reminders](jetson/contracts16/README.md) apply to some plain
 
 ### Orin NX Super and the speed target
 
-Click **Power status** in Project Chat or run `./Qwen4.command --power-status` on the Mac to see the active mode, GPU limits, current temperatures and fan-controller status. Both checks are read-only. The `--boost` inference profile leaves board power settings alone.
+Click **Power status** when the gateway runs on the Jetson, or use the optional macOS launcher’s `./Qwen4.command --power-status` to see the active mode, GPU limits, current temperatures and fan-controller status. Both checks are read-only. The `--boost` inference profile leaves board power settings alone.
 
 The tested Orin NX 16 GB runs **MAXN at a 918 MHz GPU ceiling** on JetPack 6.2.2 and CUDA 12.6. It already uses the fastest GPU setting on this image. A [Super flash](POWER.md) would add 40 W and MAXN_SUPER, both with a 1,173 MHz GPU ceiling. The Super image has no standard MAXN entry. Its 25 W setting drops to 408 MHz. A per-request 25 W to 40 W switch needs verified cooling, automatic recovery and a tested reboot-free round trip first. No Super speeds have been measured here. Peak sampled temperature on the sustained MAXN run was **51.0 °C**.
 
@@ -97,28 +106,33 @@ We haven't established the board's maximum speed. **50 sustained coding tokens/s
 
 ## What made the difference
 
-| Change | Why it helps |
-| --- | --- |
-| [Model and storage](QUALITY_AND_SSD.md) | IQ1_M weights and the memory-mapped IQ4_NL lookup table balance model quality and memory use. The weights stay unchanged as you work. |
-| [Speculative decoding](CODING_RUNBOOK.md) | A small Q8 DFlash2 model proposes three tokens at a time. Its shortlist lowers drafting cost while the main model verifies each proposal against its full vocabulary. In an [early short-code test](results/2026-12-12/summary.tsv), Q8 drafting raised generation from 15.88 to 32.70 tokens/s. |
-| [Edit routing](jetson/router/ROUTING.md) | On edits, an eight-token match can propose up to 48 tokens of unchanged source for verification. New code uses the ordinary draft path. |
-| [CUDA kernels](dot-experiment/round7/README.md) | Specialized kernels reduce memory traffic and unpack low-bit weights on the Orin GPU. Three kernels ran 9.4–13.9% faster. All 958,464 output comparisons across candidate variants matched. |
-| [CPU sampling](jetson/tune/compact.hpp) | A compact greedy sampler reduces CPU work between GPU steps. The [combined kernel and sampler update](results/2026-12-12/tune-04/summary.tsv) raised the earlier short-code median from 34.98 to 40.80 tokens/s. |
-| [Batching and caching](results/2026-12-12/lab-06/t6/long.jsonl) | A larger prompt batch and a checkpoint near the end of long inputs brought the 28K first answer from 103.75 to 87.46 seconds. Changing just the question took 1.32 seconds. |
-| [Local search](index/README.md) and [memory](memory/README.md) | An incremental index refreshes changed files. Exact matches take priority. Approved decisions and fixes carry into later chats for that checkout, even after the model cache is gone. |
+The [round 16 comparison](jetson/round16/README.md) changed drafting depth, CUDA kernels and first-turn guidance together. The result was **43.38 → 49.71 tokens/s** across six longer tasks, a 14.6% gain over T7. Output lengths changed. The individual measurements below come from separate experiments and cannot be added together.
 
-We kept fixed-depth drafting after an [adaptive version](jetson/round7/README.md) slowed down and changed two answers. The [lab journal](JOURNAL.md) records unsuccessful trials alongside the improvements.
+| Change | What it does |
+| --- | --- |
+| [Model and storage](QUALITY_AND_SSD.md) | IQ1_M main weights and a memory-mapped IQ4_NL lookup table leave room for the drafter and conversation cache in shared memory. |
+| [Four draft proposals](jetson/profile.boost) | Q8 DFlash2 proposes up to **four** tokens on boost. A shortlist reduces draft work. The main model verifies with the full vocabulary. T7 and wide retain three proposals. |
+| [Five-position verification](jetson/five12/README.md) | Specialized SM87 CUDA kernels process the extra position. [Smaller IQ1_M selectors](dot-experiment/iq13/README.md) cut one five-position operation by 30.07% in isolation. |
+| [Expert reuse](dot-experiment/group15/README.md) | About [40% of selections repeated](dot-experiment/reuse13/README.md) in the measured batches. The fused kernel and [IQ2_XS down projection](dot-experiment/down14/README.md) share work when tokens select the same expert. |
+| [Output guidance](jetson/contracts16/README.md) | Brief reminders for certain first-turn requests with thinking Off fixed the calendar array and per-event quota response in the development suite. Tool prompts and follow-ups bypass them. |
+| [Edit routing](jetson/router/ROUTING.md) | An eight-token match can propose up to 48 tokens of unchanged source for verification. New code uses the ordinary drafting path. |
+| [Sampling](jetson/tune/SAMPLER.md) and [prompt caching](results/2026-12-12/lab-06/t6/long.jsonl) | Compact greedy sampling reduces CPU work when eligible. Larger prompt batches and late checkpoints helped with long inputs and changed suffixes. |
+| [Search](index/README.md) and [memory](memory/README.md) | Exact declaration matches help bring the right lines into view. Scoped notes recall approved fixes on the helper host. Direct editor clients manage their own context. |
+
+In [separate quality checks](quality/round16/README.md), both builds solved all four Python functions across 32 inputs and three of four fresh JSON tasks. Both missed stable ordering on ties and an earlier negative-value filter. The [live replay](results/2026-12-12/lab-16/live/) verified all four response digests and 15 template renders after deployment. The [journal](JOURNAL.md) records rejected variants, including the first reminder that lost a JSON solve.
 
 ## Where does the project data live?
 
 The Jetson keeps the model and can reuse the beginning of a recent prompt in memory. That cache can disappear when another request takes the slot. Neither chat nor notes train the model.
 
-**Project Chat** builds a [search index](index/README.md) and stores [notes you explicitly save](memory/README.md) under `~/.local/share/qwen4` on the machine running the helper. The Mac launcher keeps both on the Mac. Run the [gateway with a checkout on the Jetson](chat/LAN.md) to keep both there. These files are unencrypted. The browser receives the excerpts and notes it displays.
+**Project Chat** builds a [search index](index/README.md) and stores [notes you explicitly save](memory/README.md) under `~/.local/share/qwen4` on the machine running the helper. Run the [gateway with a checkout on the Jetson](chat/LAN.md#optional-project-search-and-memory) to keep both there. These files are unencrypted. The browser receives the excerpts and notes it displays.
 
 Try “Why can an old request overwrite a newer result? Show a regression test.” Choose **Preview** to inspect the selection before **Send** calls the model. Use **Save note** for a decision or a verified fix. The helper can suggest code changes but has no file-writing or command tools. Direct API calls bypass this helper and its project memory.
 
 When saving a **Verified fix**, enter a symbol such as `Billing.retry` or a module such as `jobs/queue.py` to require that exact name in future questions. This removed 11 irrelevant recalls on [eight synthetic questions](memory/RECALL.md). Leave the field blank if you may search by symptom alone.
 
-This repository includes source, experiments and measurements. [Setup](SETUP.md) covers the separate runtime build and model weights. A clean installation on a second board is still unverified.
+## Next steps
 
-[Privacy and sharing](PRIVACY.md) · [Earlier benchmarks](BENCHMARKS.md) · [Pinned runtime](snapshots/2026-12-12-boost/upstream) · [Rebuild instructions](CODING_RUNBOOK.md)
+Our next [coding quality comparison](quality/IMPROVING.md) prioritizes correct fixes per hour, including failed attempts and verification time. To help reproduce the build, report your board, JetPack version, profile, prompt size, cache state and results on a synthetic example. Remove credentials, device identifiers and private code first.
+
+[Privacy and sharing](PRIVACY.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · [Earlier benchmarks](BENCHMARKS.md) · [Pinned runtime](snapshots/2026-12-12-boost/upstream) · [Rebuild instructions](CODING_RUNBOOK.md)

@@ -1,14 +1,19 @@
 # Project Chat
 
-Use the [LAN launcher](LAN.md) with `--project` for browser access from other devices. The instructions below describe the original Mac launcher. With LAN access the helper can run on the Jetson itself. Search, Preview and saved notes live on the helper host. Preview sends your question to the helper and displays its selected content on your device. Send calls the model.
+Open Project Chat in a browser on a computer, tablet or phone. The **helper host** is the machine running the launcher. It searches a Git checkout on its own disk and keeps the index and saved notes there. The Jetson always runs the model.
 
-## On the Mac
+## Start a session
 
-1. Open [Project-Chat.command](../Project-Chat.command) and choose the Git checkout. A subfolder selects its enclosing repository. Leave the Terminal window open. From the checkout you can also run `./Project-Chat.command "/path/to/repo"`.
-2. Ask a question. Include a function name, error text or distinctive term when possible. **Preview** runs search locally and shows the selected excerpts and notes. Check for sensitive material before sending. If a preview changes before Send, preview again.
-3. **Send** sends the conversation, selected source, recalled notes and your question to your Jetson through the existing SSH tunnel. Enter sends and Shift + Enter inserts a line. The Sources panel shows the files and ranges used for this turn. Click one to read it. The model has no write or command tools.
-4. **Save note** records a short project convention or decision for later conversations. New chat clears the current conversation and keeps the saved notes. **Forget** removes a note and clears this window's conversation. It cannot recall data from a separate session, a previous request or a backup.
-5. Control-C in the launcher Terminal ends this Project Chat. Closing the browser alone leaves the helper running. The ordinary [Qwen4 launcher](../Qwen4.command) shares the server but has no automatic file or note access. Use `./Qwen4.command stop` to close the tunnel and server when finished.
+- **Headless Jetson or Linux gateway** — Follow the [LAN setup](LAN.md) and run `python3 -B chat/lan.py "$LAN_IP" --project "/path/to/checkout"` from the source directory. Open the private link after trusting the verified certificate. Omit `--project` for plain chat. Everyone with the link shares the conversation and any enabled project access.
+- **Editor on another computer** — Use the [API](LAN.md#coding-clients) with [Cline](CLINE.md) or Continue to work with files on that computer. API calls have their own context and bypass Project Chat.
+- **Optional macOS launcher** — Open [Project-Chat.command](../Project-Chat.command) and choose a checkout in Finder or run `./Project-Chat.command "/path/to/repo"`. It starts a local helper and uses the [SSH connection](../SETUP.md#on-a-mac-with-an-installed-jetson).
+
+## Work with a project
+
+1. Ask a question. Include a function name, error text or distinctive phrase. **Preview** sends the question to the helper and returns the selected excerpts and notes to the browser. Review them for sensitive information before sending.
+2. **Send** passes the conversation, selected code, recalled notes and question to the model. Enter sends and Shift + Enter inserts a line. Select a source to read the excerpt. This helper cannot edit files or run model commands.
+3. **Save note** records a convention or decision for this checkout. **New chat** clears the conversation and keeps saved notes. **Forget** removes a note and clears the helper's conversation. Other devices may still display earlier replies.
+4. Control-C in the launcher terminal ends the session. Closing a tab leaves the helper running. Stopping the gateway leaves inference available on the board.
 
 ## Jetson power status
 
@@ -28,19 +33,19 @@ The helper reports timings in the final response event under `stages`. Planning 
 
 ## Choosing context
 
-Start with 32K for everyday work. To deliberately load a long project, close the old Project Chat session, then run `./Qwen4.command stop` and `./Qwen4.command --wide` from the checkout. Relaunch Project Chat. The larger profile supports 49,152 tokens across prompts, source, history and replies. It uses smaller batches, so the initial read can be slower. Select `--boost` after stopping to restore the 32K default, or `--t7` to restore the previous 32K model server. Boost adds [brief reminders](../jetson/contracts16/README.md) on some short first requests with thinking Off. Project excerpts, notes and follow-up turns normally bypass those rules. The file search budgets stay small in either profile. They control new excerpts per question. Larger windows allow more history, and the ordinary Qwen chat also supports pasting longer bundles.
+Start with 32K for everyday work. For a long project, close the helper and [switch an idle board to wide](../SETUP.md#inference-profiles). Relaunch Project Chat. The larger profile supports 49,152 tokens across prompts, source, history and replies. It uses smaller batches, so the initial read can be slower. Select `boost` after stopping to restore the 32K default, or `t7` to restore the previous 32K model server. Boost adds [brief reminders](../jetson/contracts16/README.md) on some short first requests with thinking Off. Project excerpts, notes and follow-up turns normally bypass those rules. The file search budgets stay small in either profile. They control new excerpts per question. Larger windows allow more history, and the ordinary Qwen chat also supports pasting longer bundles.
 
 ## What carries across conversations
 
-The Mac reuses the index across sessions, refreshing changed tracked files as you ask questions. The Jetson can reuse the beginning of a recent request while that slot remains available. Neither mechanism is a record of what you approved in earlier chats. Use saved notes for decisions such as “Only the latest request may update the UI.” The model weights never change.
+The helper reuses the index across sessions, refreshing changed tracked files as you ask questions. The Jetson can reuse the beginning of a recent request while that slot remains available. Neither mechanism is a record of what you approved in earlier chats. Use saved notes for decisions such as “Only the latest request may update the UI.” The model weights never change.
 
 After a successful reply, up to two **suggested notes** can appear below Project memory. They come from the latest user message using local English rules. No file excerpt or model answer is used as a source. Choose Review to put a suggestion in the editor, correct it as needed and select **Save note**. Dismiss drops the proposal. A new reply replaces pending suggestions. New chat and Forget clear them. A session reload can recover pending proposals while the helper runs. Filters can miss sensitive content. Check what you save.
 
 ## Privacy and requirements
 
-The Mac stores a [search index](../index/README.md) and [explicit notes](../memory/README.md) outside Git in `~/.local/share/qwen4`. Both are private to the account and unencrypted. Keep secrets out. The index refreshes on search and covers eligible tracked working files, including local edits. Untracked and excluded files are skipped. Note recall favors keyword matches and recency within 3,600 bytes. A saved note holds up to 512 UTF-8 bytes. Only save information you want to send back to this Jetson.
+The helper host stores a [search index](../index/README.md) and [explicit notes](../memory/README.md) outside Git in `~/.local/share/qwen4`. Both are private to the account and unencrypted. Keep secrets out. The index refreshes on search and covers eligible tracked working files, including local edits. Untracked and excluded files are skipped. Note recall favors keyword matches and recency within 3,600 bytes. A saved note holds up to 512 UTF-8 bytes. Only save information you want to send back to this Jetson.
 
-Use Git, Python 3 with SQLite 3.43+ and FTS5, the configured jetson SSH alias and a modern browser. The local web app binds to a random loopback port with an ephemeral session key. Avoid sharing its launch URL. On the Mac, run `python3 -B -m unittest discover -s chat` for isolated checks. Run `python3 -B chat/compare.py` for a synthetic 742-file search. Add `--trial` to test automatic budget preview. Add `--live` with the tunnel open on an idle server to measure replies. The fixture uses a temporary home and no real project data.
+Use Git, Python 3.10+ with SQLite 3.43+ and FTS5, and a modern browser. Only a separate host needs an SSH tunnel. The macOS launcher’s web app binds to a random loopback port with an ephemeral session key. Avoid sharing its launch URL. On the Mac, run `python3 -B -m unittest discover -s chat` for isolated checks. Run `python3 -B chat/compare.py` for a synthetic 742-file search. Add `--trial` to test automatic budget preview. Add `--live` with the tunnel open on an idle server to measure replies. The fixture uses a temporary home and no real project data.
 
 
 ### Browser verification
@@ -51,9 +56,9 @@ With Playwright and Chrome available, run `node chat/check_browser.cjs` for a te
 
 **Off** is the default. Choose **Short** for up to 512 reasoning tokens or **Full** for 1,536. Both use a total allowance of 3,072 tokens including the answer. Off reserves 2,048. Your choice stays in this tab until you change it or reload. Preview shows the selected budget locally. After Send the status indicates whether the server streamed a reasoning field. Only the final answer enters the conversation. Check the [paired coding results](../quality/README.md) before choosing a setting.
 
-For an optional **Low · Trial** choice, launch `QWEN4_EXPERIMENTAL_LOW=1 ./Project-Chat.command`. This sends native low effort with thinking enabled and the same 1,536 cap as Full. It matched all three [simple edits](../quality/effort/README.md) faster but missed a required reply format on a separate task. Use Full for the established behavior. Restart without the variable to hide Low. Auto never selects Low.
+For an optional **Low · Trial** choice, set `QWEN4_EXPERIMENTAL_LOW=1` before the launcher command on the helper host. This sends native low effort with thinking enabled and the same 1,536 cap as Full. It matched all three [simple edits](../quality/effort/README.md) faster but missed a required reply format on a separate task. Use Full for the established behavior. Restart without the variable to hide Low. Auto never selects Low.
 
-The [experimental selector](thinking.py) uses English action words and length in the latest question. It ignores fenced code and inline backticks. Debugging, architecture and interacting constraints can trigger Full. Routine implementation can trigger Short. Simple questions generally get Off. It does not inspect files, notes or earlier turns. The [repair trial](../quality/repairs/README.md) found missed solutions. To evaluate it explicitly, launch `QWEN4_EXPERIMENTAL_AUTO=1 ./Project-Chat.command` and select **Auto · Trial**. Preview the choice or override it before Send. A normal launch hides this option.
+The [experimental selector](thinking.py) uses English action words and length in the latest question. It ignores fenced code and inline backticks. Debugging, architecture and interacting constraints can trigger Full. Routine implementation can trigger Short. Simple questions generally get Off. It does not inspect files, notes or earlier turns. The [repair trial](../quality/repairs/README.md) found missed solutions. To evaluate it explicitly, set `QWEN4_EXPERIMENTAL_AUTO=1` before the launcher command and select **Auto · Trial**. Preview the choice or override it before Send. A normal launch hides this option.
 
 ## Saving decisions and fixes
 

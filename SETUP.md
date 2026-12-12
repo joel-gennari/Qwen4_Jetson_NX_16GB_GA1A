@@ -1,4 +1,16 @@
-# Running the standalone project
+# Run Qwen4 on a headless Jetson Orin NX 16 GB
+
+## Get the source
+
+On GitHub, copy this repository’s HTTPS URL from **Code**. Run the following in Bash on the gateway host. Keep the source checkout separate from the installed `~/qwen4` runtime.
+
+```bash
+read -r -p "Repository HTTPS URL: " REPO_URL
+git clone "$REPO_URL" Qwen4_Jetson_NX_16GB_GA1A
+cd Qwen4_Jetson_NX_16GB_GA1A
+```
+
+For a new board, follow [rebuilding on another Jetson](#rebuilding-on-another-jetson) first. Cloning alone does not install the model. With an installed board, choose [browser chat](chat/LAN.md), [Cline](chat/CLINE.md), [other API clients](chat/LAN.md#coding-clients) or a tunnel below.
 
 ## Choose how to connect
 
@@ -14,6 +26,18 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8094:127.0.0.1:8094 jetson
 ```
 
 Open `http://127.0.0.1:8094/` for the runtime's own web UI or use `http://127.0.0.1:8094/v1` with model `qwen4`. This tunnel gives local programs access to the whole server without a separate API key. Use a trusted machine. Control-C closes the tunnel. The model stays available on the board. To stop an idle runtime, use `ssh jetson '~/qwen4/qwen4 stop'`.
+
+## Inference profiles
+
+On the board, `~/qwen4/qwen4 status` reports the running profile. `~/qwen4/qwen4 start` remembers the last selection. The current default is **boost** (32K, four proposals). Use **t7** for the previous 32K build, **wide** for T7 at 48K or **fast** for T6 at 32K. To switch when all users are idle, close the gateway and run the following on the board, replacing `wide` with your choice.
+
+```sh
+~/qwen4/qwen4 stop
+~/qwen4/qwen4 start wide
+~/qwen4/qwen4 status
+```
+
+Restart the gateway and update any editor context setting. A profile change affects every client and leaves board power settings alone.
 
 ## On a Mac with an installed Jetson
 
@@ -37,7 +61,7 @@ python3 -B projects.py list
 
 The server remembers its last profile. To change, stop the idle server with `./Qwen4.command stop` and select `./Qwen4.command --boost` for 32K, `--t7` for the previous 32K build, `--wide` for T7 at 48K or `--fast` for T6 at 32K. Stopping affects the shared inference process. No background service or reboot is needed. See the [chat guide](chat/README.md).
 
-## Private workload registry
+## Optional Mac workload registry
 
 Register roots once on your Mac. Aliases and paths live in `~/.config/qwen4/projects.json` with mode 0600. Re-register an alias after moving a checkout. Use a trusted Git project root. These examples use a generic name.
 

@@ -1,0 +1,90 @@
+"""Exercise the real Cline CLI against a disposable HTTPS gateway and scripted model."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import tempfile
+import threading
+from unittest.mock import patch
+
+import lan
+import server
+
+IP = '127.0.0.1'
+MARKER = 'Q4_CLI_967'
+
+
+class Fixture(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if (self.path != '/v1/chat/completions' or request.get('model') != 'qwen4'
+                or request.get('stream') is not True or 'Authorization' in self.headers
+                or 'X-Api-Key' in self.headers):
+            return self.send_error(400)
+        found = MARKER in json.dumps(request['messages'])
+        self.server.turns.append(found)
+        if self.server.turns == [False]:
+            reply = '<read_file>\n<path>fixture.txt</path>\n</read_file>'
+        elif self.server.turns == [False, True]:
+            reply = f'<attempt_completion><result>{MARKER}</result></attempt_completion>'
+        else:
+            return self.send_error(400)
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/event-stream')
+        self.end_headers()
+        for delta, end in [({'role': 'assistant', 'content': reply}, None), ({}, 'stop')]:
+            chunk = dict(id='chatcmpl-fixture', object='chat.completion.chunk',
+                         created=1710000000, model='qwen4',
+                         choices=[dict(index=0, delta=delta, finish_reason=end)])
+            self.wfile.write(('data: ' + json.dumps(chunk) + '\n\n').encode())
+        self.wfile.write(b'data: [DONE]\n\n')
+
+
+def check(home):
+    root = home / 'demo'
+    root.mkdir()
+    (root / 'fixture.txt').write_text(MARKER + '\n')
+    env = dict(PATH=os.environ['PATH'], HOME=str(home), TMPDIR=str(home),
+               npm_config_offline='true', NO_COLOR='1', DO_NOT_TRACK='1',
+               CLINE_TELEMETRY_DISABLED='1')
+
+    def cline(*args):
+        result = subprocess.run(['cline', *args], env=env, cwd=root, capture_output=True,
+                                text=True, stdin=subprocess.DEVNULL, timeout=30)
+        if result.returncode:
+            raise RuntimeError(f'Cline failed with exit code {result.returncode}')
+        return result.stdout.strip()
+
+    # Limit this automated tool interaction to the CLI and configuration layout tested.
+    if cline('--version') != '2.14.0':
+        raise RuntimeError('This optional fixture requires Cline CLI 2.14.0')
+    with socket.socket() as sock:
+        sock.bind((IP, 0))
+        port = sock.getsockname()[1]
+    with server.serve(None) as http, ThreadingHTTPServer((IP, 0), Fixture) as model:
+        model.turns = []
+        threading.Thread(target=model.serve_forever, daemon=True).start()
+        try:
+            with lan.gateway(http, IP, port, model.server_port) as (_, key, ca):
+                env['NODE_EXTRA_CA_CERTS'] = str(ca)
+                # Only the throwaway loopback key is passed on the command line.
+                cline('auth', '-p', 'openai', '-b', http.origin + '/v1', '-k', key, '-m', 'qwen4')
+                output = cline('--act', '--timeout', '15', '--json',
+                               'Read fixture.txt and report its contents.')
+                events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
+                if model.turns != [False, True] or not any(
+                        e.get('say') == 'completion_result' and e.get('text') == MARKER for e in events):
+                    raise RuntimeError('Missing file read, follow-up or completion')
+        finally:
+            model.shutdown()
+    print('Cline CLI 2.14.0 passed two streaming turns and one local file read.')
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HOME=str(Path(tmp).resolve())):
+        check(Path.home())
