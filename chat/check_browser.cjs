@@ -54,11 +54,11 @@ let browser;
     lab.setDefaultTimeout(6000);
     await lab.setViewportSize({width:320,height:660});
     const requests=[];
-    let available=false, interrupt=false;
+    let available=false, interrupt=false, resident=false;
     await lab.route('**/api',async route=>{
       const job=route.request().postDataJSON();
       requests.push(job);
-      const state={name:'Experiment fixture',project:false,lab_available:available,notes:[],turns:0};
+      const state={name:'Experiment fixture',project:false,lab_available:available,resident,notes:[],turns:0};
       const context={lab:job.lab,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
       const events=job.op==='send'||job.op==='preview'?[{context}]:[state];
@@ -247,6 +247,23 @@ let browser;
     await lab.click('#send');
     await lab.locator('#status').filter({hasText:'tokens reused'}).waitFor();
     check(requests.at(-1).lab==='off','New chat retained trial');
+    resident=true;
+    available=false;
+    await lab.reload();
+    await lab.fill('#ask','Resident check.');
+    await lab.click('#direct-switch');
+    check((await lab.textContent('#direct-cost')).includes('32K'),'Resident cost');
+    await openOptions();
+    check(await enabled('direct')&&await lab.isDisabled('#experts')&&await lab.isDisabled('#loop'),
+      'Resident allowed an isolated switch');
+    await done();
+    await lab.click('#preview');
+    await lab.waitForSelector('#inspect[open]');
+    check((await lab.textContent('#source')).includes('32K'),'Incorrect resident preview');
+    await lab.click('#inspect button');
+    await lab.click('#send');
+    await lab.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    check(requests.at(-1).lab==='direct'&&!await enabled('direct-switch'),'Resident direct did not reset');
     await lab.close();
   }
   const send=async()=>{

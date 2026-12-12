@@ -1,0 +1,5 @@
+# Round 24 · request-scoped switching
+
+Hypothesis. The r6 API ignores the documented speculative controls. A private cap of zero at the slot boundary should bypass all draft generation on an already loaded boost model. This may remove model transition overhead while preserving ordinary requests. It does not reproduce the complete 4K Direct configuration.
+
+Compare three alternating pairs of short synthetic requests on live r6, with and without the speculative overrides. Repeat on an isolated derivative with and without a zero cap. Include coding and edit routes and a final return to normal drafting. Also test positive caps and invalid values. Require an unchanged process, a 32K slot, correct replies, no cached prompts, zero proposal rounds and tokens at zero, positive controls with proposals, working default behavior afterward and no switch between requests. Keep a private library and restore idle boost using the existing isolation trap regardless of outcome. No profile or weight writes. Stop on guard or hash failure.

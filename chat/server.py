@@ -1,5 +1,7 @@
 """Single-user chat. Project retrieval runs on the helper host. No third-party services."""
 import argparse
+from contextlib import nullcontext
+import signal
 import hashlib
 import json
 import os
@@ -22,6 +24,7 @@ import project_memory as memory
 import thinking
 import reported_failure
 import lab as experiments
+import resident
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -31,22 +34,26 @@ def post(endpoint,data):
     req=urllib.request.Request(JETSON+endpoint,json.dumps(data).encode(),{'Content-Type':'application/json'})
     return local.open(req,timeout=480)
 
-def capacity():
+def capacity(*,check_resident=False):
     # Read on Send only. A profile switch can change the context mid-session.
     with local.open(JETSON+'props',timeout=60) as response:
-        value=json.load(response)['default_generation_settings']['n_ctx']
+        props=json.load(response)
+        if check_resident and props.get('qwen4_depth_max')!=4:
+            raise RuntimeError('Resident server unavailable. Restart the helper.')
+        value=props['default_generation_settings']['n_ctx']
     if not isinstance(value,int) or value<=2048:
         raise ValueError('Could not determine available context.')
     return value
 
 class Chat:
-    def __init__(self,root,power_reader=None):
+    def __init__(self,root,power_reader=None,session=None):
         self.root=root
         self.power_reader=power_reader
         self.power_lock=threading.Lock()
         self.auto_trial=os.environ.get("QWEN4_EXPERIMENTAL_AUTO")=="1"
         self.low_trial=os.environ.get("QWEN4_EXPERIMENTAL_LOW")=="1"
-        self.lab_available=experiments.available()
+        self.session=session
+        self.lab_available=session is None and experiments.available()
         self.history=[]
         self.lock=threading.Lock()
         self.source={}
@@ -55,13 +62,18 @@ class Chat:
 
     def state(self):
         return dict(name=self.root.name if self.root else 'Chat',project=self.root is not None,
-                    power_status=self.power_reader is not None,lab_available=self.lab_available,
+                    power_status=self.power_reader is not None,lab_available=self.lab_available,resident=self.session is not None,
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
                     turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
 
     def plan(self,question,mode,think=False,lab='off'):
-        if lab!='off' and (not self.lab_available or lab not in experiments.MODES):
+        if self.session is not None:
+            if self.session.poll() is not None:
+                raise RuntimeError('The resident session ended. Restart the helper.')
+            if lab not in ('off','direct'):
+                raise ValueError('This model mode requires the separate lab launcher.')
+        elif lab!='off' and (not self.lab_available or lab not in experiments.MODES):
             raise ValueError('This experimental mode is unavailable. Check the private runtime or choose ordinary chat.')
         if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
             raise ValueError('Enter a question under 16 KiB.')
@@ -93,6 +105,7 @@ class Chat:
                   notes=notes,bytes=len(msg.encode()),digest=hashlib.sha256(msg.encode()).hexdigest())
         if lab!='off':
             meta['lab']=lab
+            meta['resident']=self.session is not None
             meta['digest']=hashlib.sha256((lab+'\0'+msg).encode()).hexdigest()
         return msg,meta
 
@@ -111,11 +124,15 @@ class Chat:
         with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
             total=len(json.load(response)['tokens'])+64*len(messages)+128
         counted=time.monotonic()
-        limit=capacity() if lab=='off' else 4096
+        isolated=lab!='off' and self.session is None
+        if self.session is not None:
+            limit=capacity(check_resident=True)
+        else:
+            limit=4096 if isolated else capacity()
         checked=time.monotonic()
         cap=3072 if meta['budget'] else 2048
         if total>limit-cap:
-            if lab!='off':
+            if isolated:
                 raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
         emit(dict(tokens=total,capacity=limit))
@@ -132,12 +149,14 @@ class Chat:
             payload['reasoning_effort']='low'
         observed=False
         first=None
-        request=(post('v1/chat/completions',payload) if lab=='off' else experiments.completion(lab,payload))
+        if self.session is not None and lab=='direct':
+            payload.update(qwen4_depth=0,cache_prompt=False)
+        request=(experiments.completion(lab,payload) if isolated else post('v1/chat/completions',payload))
         with request as stream:
             for raw in stream:
                 if not raw.startswith(b'data: '): continue
                 if raw.strip()==b'data: [DONE]':
-                    if lab!='off':
+                    if isolated:
                         emit(dict(restoring=True))
                     break
                 data=json.loads(raw[6:])
@@ -155,6 +174,8 @@ class Chat:
                         output.append(delta)
                         emit(dict(delta=delta))
                     stop=choice.get('finish_reason') or stop
+        if self.session is not None and lab=='direct' and timings.get('draft_n',0):
+            raise RuntimeError('Unexpected speculation on a direct reply.')
         if not output or not stop: raise RuntimeError('Incomplete response. Retry your request.')
         self.history=messages+[dict(role='assistant',content=''.join(output))]
         self.transcript.append([question,''.join(output)])
@@ -246,9 +267,9 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as ex:
             emit(dict(error=f'{type(ex).__name__}. Check your project, the index and the Jetson connection.'))
 
-def serve(root, *, power_reader=None):
+def serve(root, *, power_reader=None, session=None):
     http=ThreadingHTTPServer(('127.0.0.1',0),Handler)
-    http.chat=Chat(root,power_reader)
+    http.chat=Chat(root,power_reader,session)
     http.key=secrets.token_urlsafe(32)
     http.host=f'127.0.0.1:{http.server_port}'
     http.origin='http://'+http.host
@@ -257,12 +278,26 @@ def serve(root, *, power_reader=None):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('root',type=Path,nargs='?')
+    parser.add_argument('--resident',action='store_true')
     args=parser.parse_args()
     root=None
     if args.root is not None:
         root=Path(subprocess.check_output(['git','-C',str(args.root),'rev-parse','--show-toplevel'],text=True).strip()).resolve()
-    with serve(root,power_reader=lambda: power.read(remote=True)) as http:
-        print('Chat is open on this Mac. Press Control-C here to close it.')
-        subprocess.run(['open','http://'+http.host+'/#'+http.key],check=True)
-        try: http.serve_forever()
-        except KeyboardInterrupt: pass
+    if args.resident:
+        JETSON=resident.URL
+        def shutdown(*_):
+            raise KeyboardInterrupt
+        signal.signal(signal.SIGHUP,shutdown)
+        signal.signal(signal.SIGTERM,shutdown)
+    try:
+        with resident.session() if args.resident else nullcontext() as session, \
+                serve(root,power_reader=lambda: power.read(remote=True),session=session) as http:
+            print('Chat is open on this Mac. Press Control-C here to close it.')
+            subprocess.run(['open','http://'+http.host+'/#'+http.key],check=True)
+            http.timeout=1
+            while session is None or session.poll() is None:
+                http.handle_request()
+    except KeyboardInterrupt:
+        pass
+    except RuntimeError as error:
+        parser.error(str(error))

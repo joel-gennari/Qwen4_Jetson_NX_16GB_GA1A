@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 22
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 24
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -55,6 +55,7 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · Browser controls · keep opt-in.** [Four isolated live replies](results/2026-12-13/lab-23/browser.json) restored boost and the browser selection. Each tiny reply took 49–51 seconds and the normal port was temporarily unavailable. Check sustained use before considering any shared setup.
 - [x] **13 December · Make Direct decoding easier to find.** Added the one-reply switch and help beside Thinking. [Coding performance](README.md#coding-performance) distinguishes the matched 71% batch cost from the full 6.9× workflow. [Browser checks](chat/check_browser.cjs) cover mouse, touch, keyboard and reset. Keep the independent confirmation open.
 - [x] **13 December · Explain Chat and Test repair beside the dropdown.** The [mode help](chat/README.md#test-repair) shows when to switch and how to enter results. [Browser checks](chat/check_browser.cjs) verify that opening help preserves the draft and sends no request. Keep repairs user-initiated.
+- [x] **13 December · Remove the per-turn reload · keep opt-in.** Stock request options failed. After two build corrections the [private router](quality/switch24/README.md) suppressed proposals in 3/3 pairs. [Six helper replies](jetson/resident24/README.md) used one session, 24.62 s to start and 24.80 s to close. Use `--resident` for repeated turns. Measure coding quality independently.
 - [ ] **Confirm Direct decoding independently.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.
 - [ ] **Extend test domains.** On fresh projects freeze threshold, empty-input and longer sequence checks separately from exhaustive short lists. Measure false passes, time spent preparing the reviewed pair, regressions and marginal fixes per hour.
 - [ ] **Compare a full function as the first answer.** Use unseen, equally complex problems and match the same tool list in both prompt and worker. Compare correctness and total time against conditional escalation, including cutoffs and cases where examples miss a bug.

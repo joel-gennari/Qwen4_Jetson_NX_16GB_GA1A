@@ -1,0 +1,66 @@
+{
+  "stock": {
+    "default": {
+      "proposed": [
+        28,
+        56,
+        32
+      ],
+      "accepted": [
+        24,
+        40,
+        32
+      ],
+      "tokens": 117,
+      "tps": 56.92,
+      "wall_s": 4.053
+    },
+    "disable": {
+      "proposed": [
+        28,
+        56,
+        32
+      ],
+      "accepted": [
+        24,
+        40,
+        32
+      ],
+      "tokens": 117,
+      "tps": 55.51,
+      "wall_s": 4.0994
+    }
+  },
+  "private": {
+    "default": {
+      "proposed": [
+        28,
+        56,
+        32
+      ],
+      "accepted": [
+        24,
+        40,
+        32
+      ],
+      "tokens": 117,
+      "tps": 54.23,
+      "wall_s": 4.185
+    },
+    "disable": {
+      "proposed": [
+        0,
+        0,
+        0
+      ],
+      "accepted": [
+        0,
+        0,
+        0
+      ],
+      "tokens": 117,
+      "tps": 16.61,
+      "wall_s": 9.0713
+    }
+  }
+}

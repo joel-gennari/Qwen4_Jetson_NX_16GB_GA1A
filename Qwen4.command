@@ -5,6 +5,10 @@ if [[ "${1:-}" == --power-status ]]; then
     [[ $# == 1 ]] || { echo "Power status is read only." >&2; exit 2; }
     exec python3 -B "$(dirname "$0")/chat/power.py" --ssh
 fi
+if [[ "${1:-}" == --resident ]]; then
+    export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+    exec python3 -B "$(dirname "$0")/chat/server.py" --resident
+fi
 port=8094
 socket="$HOME/.ssh/qwen4-control"
 if [[ -r "$HOME/.config/qwen4/control-socket" ]]; then
@@ -28,7 +32,7 @@ case "${1:-}" in
     --edits)  ssh jetson '~/qwen4/qwen4 start edits' ;;
     --coding) ssh jetson '~/qwen4/qwen4 start coding' ;;
     --no-browser|--lab|'') ssh jetson '~/qwen4/qwen4 start' ;;
-    *) echo "Usage: Qwen4.command [--power-status|--boost|--t7|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|--lab|stop]" >&2; exit 2 ;;
+    *) echo "Usage: Qwen4.command [--power-status|--boost|--t7|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|--lab|--resident|stop]" >&2; exit 2 ;;
 esac
 if ! ssh -S "$socket" -O check jetson 2>/dev/null; then
     ssh -fNM -S "$socket" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \

@@ -64,7 +64,9 @@ Use the **Direct decoding** switch beside Thinking for the next reply. Hover ove
 
 Choose **Options** above the message box for the other experiments. Hover over, focus or tap the **?** beside any switch to see the measured tradeoffs and when to use it. Help works even when the switch is disabled. Press Escape to dismiss the explanation.
 
-Experimental switches start off. They require the [private experimental runtime](../quality/norm23/README.md) and `QWEN4_EXPERIMENTAL_LAB=1` on the chat host. On macOS, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a project to enable these controls for one session. On the Jetson, prefix your existing chat launcher with `QWEN4_EXPERIMENTAL_LAB=1`. Only enable this on a trusted single-user setup. Anyone with access to that chat can request a trial. Ordinary chat, [Thinking](#thinking) and [Test repair](#test-repair) work without the experimental runtime.
+**For frequent Direct replies**, start [a 32K session](../jetson/resident24/README.md) with `./Qwen4.command --resident` or `./Project-Chat.command --resident` on a configured Mac. Switching between ordinary and Direct replies skips the per-turn reload. The session suspends normal port 8094 until you close the helper with Control-C. Looping and expert changes are disabled here.
+
+**For a single 4K experiment**, the switches start off. They require the [private experimental runtime](../quality/norm23/README.md) and `QWEN4_EXPERIMENTAL_LAB=1` on the chat host. On macOS, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a project to enable these controls for one session. On the Jetson, prefix your existing chat launcher with `QWEN4_EXPERIMENTAL_LAB=1`. Only enable this on a trusted single-user setup. Anyone with access to that chat can request a trial. Ordinary chat, [Thinking](#thinking) and [Test repair](#test-repair) work without the experimental runtime.
 
 | Control | What changes | When it resets |
 | --- | --- | --- |
@@ -77,7 +79,7 @@ Experimental switches start off. They require the [private experimental runtime]
 
 Select Direct decoding, Looping or More experts. Turning one on clears the other two. Thinking stays independent. **Preview** shows your selection and context without starting the experiment. Keep the question short and consider **No new files** in a fresh conversation to fit the smaller window.
 
-**Send** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
+**Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
 
 ## Thinking
 

@@ -21,12 +21,21 @@ function inspect(title,text) {
   byId('inspect').showModal();
 }
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
-let lab='off', labAvailable=false;
+let lab='off', labAvailable=false, resident=false;
+function residentInfo(){
+  byId('direct-tip').querySelector('strong').textContent='One reply without draft proposals';
+  byId('direct-result').textContent='Uses the loaded 32K model. Direct decoding is usually slower. The earlier 12/12 result used a separate 4K server.';
+  byId('direct-delay').textContent='No per-reply restart. Thinking stays as selected.';
+  byId('direct-cost').textContent='Next reply only · 32K context · Slower generation without draft proposals.';
+  byId('direct-info').textContent='Keep the model loaded and bypass draft proposals for one reply.';
+  byId('lab-cost').textContent='The 32K session stays loaded. Ordinary service returns when you close this helper.';
+  byId('lab-modes').textContent='Looping and expert changes require a separate --lab session.';
+}
 function displayLab(){
   const expanded=lab==='k16'||lab==='k16_alpha';
   for(const [id,active] of [['direct-switch',lab==='direct'],['direct',lab==='direct'],['loop',lab==='loop'],['experts',expanded],['calibrate',lab==='k16_alpha']]){
     const button=byId(id);
-    button.disabled=busy||!labAvailable||(id==='calibrate'&&!expanded);
+    button.disabled=busy||!labAvailable||(resident&&!id.startsWith('direct'))||(id==='calibrate'&&!expanded);
     button.setAttribute('aria-checked',String(active));
   }
   byId('lab-unavailable').hidden=labAvailable;
@@ -174,7 +183,9 @@ async function run({draft,repair:repairing,...data}) {
         if(row.error)throw Error(row.error);
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
-          labAvailable=row.lab_available===true;
+          resident=row.resident===true;
+          if(resident)residentInfo();
+          labAvailable=resident||row.lab_available===true;
           if(!labAvailable)setLab('off');
           if(data.op==='state'){
             byId('power').hidden=!row.power_status;
@@ -238,7 +249,7 @@ async function run({draft,repair:repairing,...data}) {
         }
         if(row.tokens) {
           previewDigest=null;
-          status(labLabels[data.lab]?'Preparing '+labLabels[data.lab]+' · Loading can take about 20 seconds…':
+          status(!resident&&labLabels[data.lab]?'Preparing '+labLabels[data.lab]+' · Loading can take about 20 seconds…':
             'Reading about '+row.tokens.toLocaleString()+' of '+row.capacity.toLocaleString()+' tokens…');
           byId('intro').hidden=true;
           article=element('article','');
@@ -253,7 +264,7 @@ async function run({draft,repair:repairing,...data}) {
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           answer+=row.delta;
           render(body,answer);
-          status(labLabels[data.lab]?'Generating · Normal chat takes about 30 seconds to restore afterward.':'Generating…');
+          status(!resident&&labLabels[data.lab]?'Generating · Normal chat takes about 30 seconds to restore afterward.':'Generating…');
           if(stick)thread.scrollTop=thread.scrollHeight;
         }
         if(row.restoring)status('Answer received · Restoring normal chat…');

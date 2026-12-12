@@ -36,7 +36,7 @@ Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before 
 
 **Direct decoding helped on two difficult repairs in one replay.** With identical tests, the same nine correction prompts and Short thinking, boost solved **10/12** projects in **233 seconds**. Direct decoding solved **12/12** in **398 seconds**. That’s 165 seconds more across the batch, or **71% longer**, before model switching. Boost still completed more verified fixes per hour, 155 versus 109.
 
-**Thinking** controls how much reasoning the model can do before answering. **Direct decoding** changes how it generates tokens. The main model produces them without a speculative draft model in a separate 4K session. You can choose either setting independently. The switch applies to one reply. It never runs tests or sends more requests on its own.
+**Thinking** controls how much reasoning the model can do before answering. **Direct decoding** changes how it generates tokens. The main model produces them without draft proposals. The replay used a separate 4K session. You can choose either setting independently. The switch applies to one reply. It never runs tests or sends more requests on its own.
 
 ### First attempts and repairs on the same 12 projects
 
@@ -65,12 +65,18 @@ These controls are in the [GA1A browser helper](chat/README.md#response-options)
 | Thinking | Off answers directly. Short allows 512 reasoning tokens and Full allows 1,536. On failure selects Short for recognized follow-up failures. | Independent of the other options. [Longer reasoning can help with interacting rules](#when-thinking-earns-the-wait). |
 | Small inputs | Generates integer or short-list inputs in the tab. Compares expected and actual integer results you paste. | No model call. Use your own trusted reference and test harness. |
 | Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One request when you press Send. Verify the returned code and caller yourself. |
-| Direct decoding | Uses one pass and eight experts without the draft model in an isolated session. | [Exploratory replay](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 vs 10/12 in 398 vs 233 seconds before switching costs. Previously tested prompts. |
+| Direct decoding | Uses one pass and eight experts with no speculative proposals. | [Exploratory replay](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 vs 10/12 in 398 vs 233 seconds before switching costs. Previously tested prompts. |
 | Looping | Runs layers 16–23 three times with fitted gates. | [5/12 vs 4/12](quality/probe22/README.md#eight-layer-placement) on an earlier screen. Fewer fixes per hour. |
 | More experts | Routes each token to 16 experts per layer instead of 8. | [8/12 vs 8/12](quality/norm23/README.md) on fresh confirmation, about 35% longer. |
 | Token calibration | With More experts, uses the top eight probability sum to scale all 16 routed weights. | [6/12](quality/norm23/README.md) on the same tasks. Leave off for everyday use. |
 
-**The last four switches are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. Each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
+**The last four switches are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. With `--lab`, each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
+
+### Switch Direct decoding without reloading
+
+For several mixed replies, launch [the optional 32K session](jetson/resident24/README.md) with `./Qwen4.command --resident` or `./Project-Chat.command --resident`. Start with idle boost. Use the same **Direct decoding** switch for one reply. Leave it off for ordinary drafting. The terminal owns the model until you press Control-C. Other clients lose access to the normal service for the whole session. Looping and More experts still require `--lab`.
+
+In [three matched pairs](quality/switch24/README.md), all six answers were correct. The model stayed loaded and made zero draft proposals on Direct replies. The three ordinary requests took 4.19 seconds combined and the Direct requests took 9.07 seconds. These short checks measure switching and generation, separate from the 4K coding replay.
 
 ## How well does it fix bugs?
 

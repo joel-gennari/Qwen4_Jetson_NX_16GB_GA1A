@@ -6,6 +6,7 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can we avoid the 50 s reload? | [32K resident mode](jetson/resident24/README.md) paid 49.42 s once for six turns. [Three uncached pairs](quality/switch24/README.md) confirmed zero proposals for Direct and identical answers, 4.19 → 9.07 s combined request time. |
 | Does a preplanned search help? | [12 new projects](quality/search23/README.md) gave 4 initial fixes, 8 with Short corrections and 9 with 942 more checks plus one extra request. One hidden bug remained undetected. An exploratory [wider list range](quality/search23/README.md#exploratory-wider-values) found it, reaching 10/12. |
 | Is the slower control useful? | [Previously seen corrections](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 projects in 398 seconds with Direct decoding vs 10/12 in 233 on boost. Excludes switching. Multiple settings differed. Keep it opt-in until independent tests. |
 | Should this board use more experts? | [Native coding](quality/norm23/README.md) with 8, 16 and calibrated 16 solved 5/4/4 of 12 on development and 8/8/6 on confirmation. Four experts with and without calibration also lost solves on development. Keep eight. The [Short diagnostic](quality/norm23/README.md#short-repairs) also favored eight for time and matched or exceeded both alternatives for solves. |

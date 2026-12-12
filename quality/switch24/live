@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+out=$(dirname "$0")
+set -C
+trap 'echo $? >"$out/exit"' EXIT
+exec 9>>runs/lock
+flock -n 9
+cmp profile profile.boost
+cp profile "$out/profile.before"
+sha256sum --quiet -c boost.sha256
+(cd "$out" && sha256sum --quiet -c frozen.sha256)
+pid=$(cat logs/server.pid)
+[[ $(pgrep -x llama-server) == "$pid" ]]
+[[ -z $(ss -ntH state established 'sport = :8094') ]]
+curl -fsS --max-time 5 http://127.0.0.1:8094/health
+while read -r sum file; do
+    if [[ $file == *.so* ]]; then grep -Fq "$(readlink -f "$file")" "/proc/$pid/maps"; fi
+done <boost.sha256
+python3 -B tune/monitor.py "$out/guard.csv" python3 -B "$out/client.py" live "$(cat logs/latest)" "$pid" >"$out/rows.jsonl"
+cmp profile "$out/profile.before"
+sha256sum --quiet -c boost.sha256

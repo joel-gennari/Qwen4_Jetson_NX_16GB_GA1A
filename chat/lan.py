@@ -1,6 +1,6 @@
 """Opt-in HTTPS access for one user. Both upstream servers stay on loopback."""
 import argparse
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from http.client import HTTPSConnection
 from ipaddress import IPv4Address
 import os
@@ -16,6 +16,7 @@ import threading
 import time
 
 import server
+import resident
 import power
 
 
@@ -98,6 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('ip', type=address, help='Private IPv4 address of this host')
     parser.add_argument('--project', type=Path, help='Enable search and notes for this Git root')
+    parser.add_argument('--resident',action='store_true',help='Hold a private 32K session with switchable drafting')
     args = parser.parse_args()
     if not sys.stdout.isatty():
         parser.error('Run interactively to keep credentials out of logs.')
@@ -106,14 +108,22 @@ def main():
     signal.signal(signal.SIGHUP, stop)
     try:
         root = project(args.project) if args.project else None
-        with server.serve(root, power_reader=power.local_reader()) as http, gateway(http, args.ip) as (proxy, key, ca):
+        if args.resident:
+            server.JETSON = resident.URL
+        with resident.session() if args.resident else nullcontext() as session, \
+                server.serve(root, power_reader=power.local_reader(), session=session) as http, \
+                gateway(http, args.ip, model_port=18094 if args.resident else 8094) as (proxy, key, ca):
             print(f'Public CA certificate  {ca}')
             print(f'Browser link           {http.origin}/#{http.key}')
             print(f'API base               {http.origin}/v1   Model qwen4')
             print(f'API key                {key}')
             print('Keep both credentials private. Press Control-C to end access.')
-            return proxy.wait()
-    except (OSError, ValueError, subprocess.CalledProcessError) as ex:
+            if session is None:
+                return proxy.wait()
+            while session.poll() is None and proxy.poll() is None:
+                time.sleep(1)
+            return 1
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as ex:
         parser.error(str(ex))
     except KeyboardInterrupt:
         pass

@@ -1,0 +1,42 @@
+{
+    "load_s": 24.62,
+    "restore_s": 24.8,
+    "rows": [
+        {
+            "mode": "off",
+            "elapsed_s": 1.28,
+            "cached": 0,
+            "correct": true
+        },
+        {
+            "mode": "direct",
+            "elapsed_s": 0.81,
+            "cached": 0,
+            "correct": true
+        },
+        {
+            "mode": "direct",
+            "elapsed_s": 0.87,
+            "cached": 0,
+            "correct": true
+        },
+        {
+            "mode": "off",
+            "elapsed_s": 0.48,
+            "cached": 42,
+            "correct": true
+        },
+        {
+            "mode": "off",
+            "elapsed_s": 0.67,
+            "cached": 13,
+            "correct": true
+        },
+        {
+            "mode": "direct",
+            "elapsed_s": 0.83,
+            "cached": 0,
+            "correct": true
+        }
+    ]
+}

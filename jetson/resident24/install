@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# From the Mac source root, install a tested private router without changing boost.
+set -euo pipefail
+d=${1:-lab-24-switch}
+[[ "$d" =~ ^(lab-24-[a-z0-9-]+|private-switch)$ ]]
+ssh -o BatchMode=yes jetson "set -eu; cd ~/qwen4; umask 077; test ! -e resident24
+echo '3d6fdd57714b349cdb03f8a9e8ba32db54a09197a1447d0ae075a5b34f08ece9  $d/libllama-server-impl.so' | sha256sum -c -
+mkdir resident24
+cp $d/libllama-server-impl.so resident24/"
+scp jetson/resident24/{session,host.py} jetson:qwen4/resident24/
+ssh jetson 'set -eu; cd ~/qwen4; umask 077
+sha256sum resident24/{session,host.py,libllama-server-impl.so} round12/isolate tune/monitor.py serve >resident24/manifest
+sha256sum --quiet -c resident24/manifest'
