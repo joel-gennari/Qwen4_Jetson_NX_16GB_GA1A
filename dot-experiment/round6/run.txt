@@ -1,0 +1,15 @@
+T5 vs T6 arithmetic signs, padded outputs vs upstream
+IQ2_XXS: 0/524288 differing or nonfinite 32-weight dot products
+IQ2_XXS 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: T5 366.792, T6 266.094, speed ratio 1.378
+  Paired T5/T6 us: 367.20/266.17 367.46/266.19 366.86/265.86 366.63/265.94 366.79/266.19 366.64/266.03 366.80/266.21 366.80/265.89 366.60/266.16 366.66/265.94
+IQ2_XXS padded 2..8 positions: 0/573440 differing or nonfinite outputs
+IQ2_XS: 0/524288 differing or nonfinite 32-weight dot products
+IQ2_XS 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: T5 393.778, T6 332.778, speed ratio 1.183
+  Paired T5/T6 us: 394.00/332.92 393.62/332.62 393.86/332.83 393.69/332.64 393.80/332.64 393.68/333.39 393.95/332.92 393.75/332.72 393.60/332.62 393.98/332.87
+IQ2_XS padded 2..8 positions: 0/573440 differing or nonfinite outputs
+IQ2_S 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: T5 345.348, T6 359.600, speed ratio 0.960
+  Paired T5/T6 us: 345.30/359.70 345.38/359.59 345.46/359.46 345.36/359.94 345.32/359.59 345.36/359.75 345.43/359.62 345.26/359.61 345.34/359.52 345.33/359.29
+IQ2_S padded 2..8 positions: 0/573440 differing or nonfinite outputs

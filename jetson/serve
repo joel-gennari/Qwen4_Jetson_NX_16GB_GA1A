@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Run in the foreground. Pass quant, draft count, context, port and optional server flags.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+server="$PWD/llama.cpp/build/bin/llama-server"
+if [[ "${QWEN4_MIXED:-0}" == 1 ]]; then
+    case "${QWEN4_BUILD:-mixed}" in
+        mixed) dir=mixed ;;
+        sparse|shortlist) dir="coding-build/$QWEN4_BUILD" ;;
+        *) echo "Unknown chat build" >&2; exit 2 ;;
+    esac
+    test -r "$PWD/$dir/libllama.so.1"
+    export LD_LIBRARY_PATH="$PWD/$dir:$LD_LIBRARY_PATH"
+    echo "DFlash2 mixed input library $(sha256sum "$dir/libllama.so.1")" >&2
+fi
+weights="models/Qwen4-35B-A3B-UD-$1-00001-of-00002.gguf"
+table=models/ple-IQ4_NL.gguf
+draft=$2
+context=$3
+port=$4
+shift 4
+spec=()
+if (( draft > 0 )); then
+    spec=(--spec-type draft-mtp --spec-draft-n-max "$draft")
+fi
+test -x "$server" && test -r "$weights" && test -r "$table" || {
+    echo "Missing llama-server or verified GGUF shards" >&2
+    exit 1
+}
+exec "$server" -m "$weights" --ple "$table" -lm mmap -lzm on \
+    -ngl 999 -fit off -fa on -c "$context" -np 1 -b 512 -ub 128 \
+    --jinja --reasoning off --cache-ram 0 --alias qwen4 \
+    --host 127.0.0.1 --port "$port" --cors-origins localhost --min-p 0.01 --presence-penalty 1.5 \
+    "${spec[@]}" "$@"

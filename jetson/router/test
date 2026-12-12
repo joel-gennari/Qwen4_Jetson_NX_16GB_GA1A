@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+[[ "$1" =~ ^r[0-9]+$ ]]
+dir="$PWD/../llama.cpp/build/bin"
+g++ -std=c++17 -I../llama.cpp/common -I"$1" test.cpp -L"$dir" -Wl,-rpath,"$dir" -lllama-common -o "$1/test"
+"$1/test"

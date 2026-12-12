@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Standalone profiling pass, not a throughput trial. Only trace our own CUDA calls.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+umask 077
+[[ $1 =~ ^[a-z0-9_-]+$ ]]
+out="$PWD/tune-04/$1"
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+if ss -lntH 'sport = :18094' | grep -q . || pgrep -x llama-server >/dev/null || pgrep -f "${QWEN4_BUSY_PATTERN:-[p]ython.*(train|series[0-9]+|experiment)}" >/dev/null; then
+    exit 1
+fi
+base="$PWD/snapshots/2026-12-12-auto/runtime"
+libs="$base/router/r2:$base/coding-build/shortlist:$base/llama.cpp/build/bin"
+if [[ ${2:-} == tuned ]]; then
+    sha256sum --quiet -c tune/trace.sha256
+    libs="$PWD/dot-experiment/iq2/t2:$PWD/tune/compact:$libs"
+fi
+echo "$libs" >"$out/record"
+date >"$out/start"
+(
+    cd "$base"
+    export GGML_CUDA_GRAPH_CHUNK_SIZE=512 LD_LIBRARY_PATH="$libs:/usr/local/cuda/lib64"
+    exec nsys profile --sample=none --cpuctxsw=none --trace=cuda --cuda-graph-trace=node --delay="${DELAY:-27}" \
+        --duration=3 --kill=sigterm --export=sqlite --output="$out/cuda" \
+        ./serve IQ1_M 0 8192 18094 --temp 0 --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 \
+        -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 --spec-draft-n-max 3
+) >"$out/server.log" 2>&1 &
+pid=$!
+trap 'kill -TERM "$pid" 2>/dev/null || true' EXIT
+for _ in {1..75}; do
+    kill -0 "$pid" || break
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        date >"$out/request"
+        python -c 'from coding import TASKS; from bench import generate; generate(18094,TASKS[3],0)' >"$out/client.log" 2>&1 || true
+        break
+    fi
+    sleep 1
+done
+wait "$pid" || true
+trap - EXIT
+date >"$out/end"
+test -s "$out/cuda.sqlite"

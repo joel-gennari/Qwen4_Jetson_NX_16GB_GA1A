@@ -1,0 +1,17 @@
+1f48d0c2dfbd2677bfd728649b71ef49e93afa80
+T3 down-only IQ2 half-warp kernel with upstream IQ2_S dot
+IQ2_XXS: 0/524288 differing or nonfinite 32-weight dot products
+IQ2_XXS 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: upstream 592.670, packed 366.902, speed ratio 1.615
+  Paired upstream/packed us: 592.71/366.94 592.63/366.68 592.93/367.04 592.53/366.82 592.69/366.98 592.65/367.02 592.54/366.69 592.92/366.58 592.72/366.98 592.48/366.86
+IQ2_XXS padded 2..8 positions: 0/573440 differing or nonfinite outputs
+IQ2_XS: 0/524288 differing or nonfinite 32-weight dot products
+IQ2_XS 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: upstream 596.290, packed 393.802, speed ratio 1.514
+  Paired upstream/packed us: 596.38/393.88 596.34/393.59 596.28/393.84 596.75/393.66 596.36/394.00 596.30/393.49 596.11/394.03 595.98/393.69 596.27/393.76 595.95/393.87
+IQ2_XS padded 2..8 positions: 0/573440 differing or nonfinite outputs
+IQ2_S 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: upstream 606.540, packed 345.364, speed ratio 1.756
+  Paired upstream/packed us: 606.65/345.15 606.68/345.50 606.94/345.62 606.22/345.34 606.44/345.40 606.60/345.17 606.43/345.38 606.46/345.34 606.60/345.41 606.48/345.32
+IQ2_S padded 2..8 positions: 0/573440 differing or nonfinite outputs
+9ce7e2247f64b79152a2dd289641f5a630259e332a5715f84946f404834f0333

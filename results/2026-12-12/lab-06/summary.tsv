@@ -1,0 +1,6 @@
+trial	new_tps	edit_tps	new_s	edit_s	matched	stops_new	edit_ast	peak_C	min_available_MiB
+context-05/live	42.04	59.32	52.90	12.54	8	4	2	51.125	2497
+lab-06/b1024	41.92	59.08	52.62	12.53	8	4	2	50.625	1381
+lab-06/depth4	44.16	60.20	50.64	12.40	3	4	2	50.5	2097
+lab-06/live	43.28	60.28	51.35	12.34	8	4	2	50.437	2110
+lab-06/t6	43.10	59.54	51.26	12.46	8	4	2	51.406	1640

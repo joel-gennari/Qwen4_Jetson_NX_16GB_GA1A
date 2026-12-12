@@ -1,0 +1,3 @@
+# Automatic routing check · 2026-12-12
+
+Test an isolated server implementation against the existing shortlist build. The hypothesis is that request-local prompt lookup can retain the original coding responses and the measured editing benefit without a model reload. Check server routes on interleaved requests. Use the original six Python functions and two existing file edits, no prompt caching, same sampling and caps. Compare with short6 and edit48. Check edit reference ASTs, normal stops, median coding throughput, individual edit rates and server PID. Expect the edits to exceed 40 tokens/s and new code to exceed 30 tokens/s. Record discrepancies. Never execute generated code. Keep the two fixed profiles available.

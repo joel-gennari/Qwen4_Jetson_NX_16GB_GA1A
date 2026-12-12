@@ -1,0 +1,5 @@
+# Kernel and inference library comparison · 2026-12-12
+
+Preserve the automatic profile at auto-8k. No clock, power, firmware, network or system changes. Use one isolated process at a time. Monitor CPU, GPU, junction, SoC and available memory each second and stop the test at 75 °C or below 1,200 MiB available. These are voluntary test limits for a hot day.
+
+Reuse the eight alternating automatic-route cases, fixed sampling, temperature zero, 8K, full prompt processing and 512-token new-code caps. Predict exact answer parity and a small improvement from skipping unused checkpoints. Test compact CPU candidate generation and the IQ2 kernel separately against the preserved build. Compare median generated tokens/s and summed elapsed request time for six fresh and two edit tasks separately. Preserve failures and cutoff counts. Require exact greedy text, route agreement and matching edit ASTs. Reject regressions. Confirm promising combinations on another pass before selecting one. Prefer the snapshot if the improvement is indistinguishable from a repeat. A repeat is timing evidence for the same tasks only. Monitor memory and heat through the whole comparison.

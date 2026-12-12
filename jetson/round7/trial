@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# One guarded isolated experiment on an otherwise idle Jetson.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+[[ $1 =~ ^[a-z0-9_]+$ && $2 =~ ^(32768|40960|49152)$ && $3 =~ ^(512|1024)$ ]]
+out=lab-07/$1
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+if ss -lntH 'sport = :18094' | grep -q . || pgrep -x llama-server >/dev/null || pgrep -f "${QWEN4_BUSY_PATTERN:-[p]ython.*(train|series[0-9]+|experiment)}" >/dev/null; then exit 1; fi
+sha256sum -c fast.sha256
+export QWEN4_MIXED=1 QWEN4_BUILD=shortlist GGML_CUDA_GRAPH_CHUNK_SIZE=512
+gpu=dot-experiment/round6/t6
+common=tune/compact
+depth=3
+if [[ ${ADAPT:-0} == 1 ]]; then
+    common=round7/adaptive
+    depth=4
+fi
+if [[ -n ${CANDIDATE:-} ]]; then
+    [[ $CANDIDATE =~ ^dot-experiment/round7/[a-z0-9_]+$ ]]
+    gpu=$CANDIDATE
+fi
+export LD_LIBRARY_PATH="$PWD/$gpu:$PWD/$common:$PWD/router/r6"
+cmd=(./serve IQ1_M 0 "$2" 18094 -b 1024 -ub "$3" --temp 0 --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48
+     -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 --spec-draft-n-max "$depth")
+{ date; echo "$LD_LIBRARY_PATH"; sha256sum "$gpu/libggml-cuda.so.1" "$common/libllama-common.so.1"; printf '%q' "${cmd[0]}"; printf ' %q' "${cmd[@]:1}"; echo; } >"$out/record"
+"${cmd[@]}" >"$out/server.log" 2>&1 &
+pid=$!
+echo "$pid" >"$out/server.pid"
+cleanup(){
+    rc=$?
+    trap - EXIT
+    kill -TERM "$pid" 2>/dev/null || true
+    wait "$pid" || true
+    echo "$rc" >"$out/exit"
+    date >>"$out/record"
+}
+trap cleanup EXIT
+trap 'exit 130' TERM INT
+for _ in {1..120}; do
+    kill -0 "$pid" || { tail -8 "$out/server.log"; exit 1; }
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        awk -v p="$PWD/" 'index($NF,p)==1 {print substr($NF,length(p)+1)}' "/proc/$pid/maps" |sort -u >"$out/loaded"
+        grep -Fq "$common/libllama-common.so.1" "$out/loaded"
+        grep -Fq "$gpu/" "$out/loaded"
+        grep -Fq 'router/r6/libllama-server-impl.so' "$out/loaded"
+        grep -F "n_ctx_slot = $2" "$out/server.log" >"$out/allocations.txt"
+        shift 3
+        for action in "$@"; do
+            case "$action" in
+                code) python tune/bench_once.py "$out" >"$out/code.jsonl";;
+                sustained) sed 's/generate(8094,/generate(18094,/' lab/sustained.py | python - >"$out/sustained.jsonl";;
+                long) python context/probe.py "${PROBE:-36000}" --edit >"$out/long.jsonl";;
+                *) exit 2;;
+            esac
+            if [[ ${ADAPT:-0} == 1 ]]; then
+                grep -o 'q4_depth=[34]' "$out/server.log" >"$out/depths.txt"
+            fi
+        done
+        exit 0
+    fi
+    sleep 1
+done
+exit 1

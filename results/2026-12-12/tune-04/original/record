@@ -1,0 +1,4 @@
+Sat Dec 12 14:44:24 AEDT 2026
+$HOME/qwen4/snapshots/2026-12-12-auto/runtime/router/r2:$HOME/qwen4/snapshots/2026-12-12-auto/runtime/coding-build/shortlist:$HOME/qwen4/snapshots/2026-12-12-auto/runtime/llama.cpp/build/bin
+./serve IQ1_M 0 8192 18094 --temp 0 --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple\,draft-dflash2 --spec-draft-n-max 3
+Sat Dec 12 14:46:02 AEDT 2026

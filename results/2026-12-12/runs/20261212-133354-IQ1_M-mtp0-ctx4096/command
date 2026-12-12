@@ -1,0 +1,1 @@
+GGML_CUDA_GRAPH_OPT=0 QWEN4_MIXED=1 ./serve IQ1_M 0 4096 18094 -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type draft-dflash2 --spec-draft-n-max 4

@@ -1,0 +1,208 @@
+"""Single-project chat. Keep source on the Mac until Send. No third-party services."""
+import argparse
+import hashlib
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+
+HERE=Path(__file__).resolve().parent
+for part in ('project_context','index','memory'):
+    sys.path.insert(0,str(HERE.parent/part))
+from scope import render_bundle
+from retrieval import retrieve
+from semantic import clear_cache
+import project_memory as memory
+
+JETSON='http://127.0.0.1:8094/'
+local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+def post(endpoint,data):
+    req=urllib.request.Request(JETSON+endpoint,json.dumps(data).encode(),{'Content-Type':'application/json'})
+    return local.open(req,timeout=480)
+
+def capacity():
+    # Read on Send only. A profile switch can change the context mid-session.
+    with local.open(JETSON+'props',timeout=60) as response:
+        value=json.load(response)['default_generation_settings']['n_ctx']
+    if not isinstance(value,int) or value<=2048:
+        raise ValueError('Could not determine available context.')
+    return value
+
+class Chat:
+    def __init__(self,root):
+        self.root=root
+        self.history=[]
+        self.lock=threading.Lock()
+        self.source={}
+        self.transcript=[]
+        self.proposals=[]
+
+    def state(self):
+        return dict(name=self.root.name,notes=memory.list_notes(self.root),
+                    turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
+
+    def plan(self,question,mode):
+        if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
+            raise ValueError('Enter a question under 16 KiB.')
+        sizes={'focus':(10000,4),'wide':(46000,8),'related':(10000,4),'off':(0,0)}
+        if mode not in sizes: raise ValueError('Choose a search size.')
+        budget,limit=sizes[mode]
+        result=retrieve(self.root,question,budget,limit,expand=mode=='related') if budget else {'selection':[]}
+        files=[]
+        for row in result['selection']:
+            text=render_bundle(self.root,dict(selection=[row]))
+            key=hashlib.sha256(text.encode()).hexdigest()
+            files.append(dict(row,key=key,text=text,reused=key==self.source.get(row['path'])))
+        notes=memory.recent(self.root,question)
+        # Pack only new excerpts into the next user turn. Keep prior turns byte-stable.
+        body='\n'.join(f['text'] for f in files if not f['reused'])
+        msg='\n\n'.join(x for x in [body,notes,question] if x)
+        meta=dict(files=files,indexed=result.get('indexed_files'),seconds=result.get('seconds'),
+                  semantic=result.get('semantic'),related=result.get('semantic_added',0),
+                  notes=notes,bytes=len(msg.encode()),digest=hashlib.sha256(msg.encode()).hexdigest())
+        return msg,meta
+
+    def ask(self,question,mode,emit,preview=None,think=False):
+        msg,meta=self.plan(question,mode)
+        if preview and preview!=meta['digest']:
+            raise ValueError('The context changed. Preview again before sending.')
+        emit(dict(context=meta))
+        candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)])
+        messages=[*self.history,dict(role='user',content=msg)]
+        # Count with the deployed tokenizer before generation. Reserve template overhead
+        # and the reply allowance. Never silently discard conversation turns.
+        with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
+            total=len(json.load(response)['tokens'])+64*len(messages)+128
+        limit=capacity()
+        cap=3072 if think else 2048
+        if total>limit-cap:
+            raise ValueError('Context full. Start a new chat or switch to focused search.')
+        emit(dict(tokens=total,capacity=limit))
+        start=time.monotonic()
+        output=[]
+        timings={}
+        stop=None
+        payload=dict(model='qwen4',messages=messages,cache_prompt=True,
+                     max_tokens=cap,temperature=0,stream=True,seed=1)
+        if think:
+            payload.update(chat_template_kwargs={'enable_thinking':True},reasoning_budget_tokens=1536)
+        observed=False
+        with post('v1/chat/completions',payload) as stream:
+            for raw in stream:
+                if not raw.startswith(b'data: '): continue
+                if raw.strip()==b'data: [DONE]': break
+                data=json.loads(raw[6:])
+                if data.get('error'): raise RuntimeError('Generation failed. Check the Jetson connection.')
+                timings=data.get('timings') or timings
+                for choice in data.get('choices',[]):
+                    chunk=choice.get('delta',{})
+                    if not observed and (chunk.get('reasoning_content') or chunk.get('reasoning')):
+                        observed=True
+                        emit(dict(thinking=True))
+                    delta=chunk.get('content')
+                    if delta:
+                        output.append(delta)
+                        emit(dict(delta=delta))
+                    stop=choice.get('finish_reason') or stop
+        if not output or not stop: raise RuntimeError('Incomplete response. Retry your request.')
+        self.history=messages+[dict(role='assistant',content=''.join(output))]
+        self.transcript.append([question,''.join(output)])
+        self.source.update({f['path']: f['key'] for f in meta['files']})
+        self.proposals=candidates
+        emit(dict(done=stop,thought=observed,proposals=candidates,elapsed=round(time.monotonic()-start,2),rate=timings.get('predicted_per_second'),
+                  prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
+
+    def action(self,data,emit):
+        op=data.get('op')
+        if op=='send':
+            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think') is True)
+        if op=='preview':
+            return emit(dict(context=self.plan(data['question'],data['mode'])[1]))
+        if op in ('reset','forget'): clear_cache()
+        if op=='dismiss':
+            self.proposals=[s for s in self.proposals if s!=data['text']]
+        elif op=='reset':
+            self.history=[]
+            self.source={}
+            self.transcript=[]
+            self.proposals=[]
+        elif op=='save':
+            memory.remember(self.root,data['text'])
+            self.proposals=[s for s in self.proposals if s!=data['text'] and s!=data.get('original')]
+        elif op=='forget':
+            memory.forget(self.root,data['id'])
+            self.history=[]
+            self.source={}
+            self.transcript=[]
+            self.proposals=[]
+        elif op!='state':
+            raise ValueError('Unknown action')
+        emit(self.state())
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args): pass
+
+    def headers_for(self,kind):
+        self.send_response(200)
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Type',kind+'; charset=utf-8')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        self.end_headers()
+
+    def do_GET(self):
+        files={'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/app.css':('app.css','text/css')}
+        if self.headers.get('Host')!=self.server.host or self.path not in files:
+            return self.send_error(404)
+        filename,kind=files[self.path]
+        self.headers_for(kind)
+        self.wfile.write((HERE/filename).read_bytes())
+
+    def do_POST(self):
+        if (self.path!='/api' or self.headers.get('Host')!=self.server.host or
+            self.headers.get('Origin')!='http://'+self.server.host or
+            not secrets.compare_digest(self.headers.get('X-Session','').encode(),self.server.key.encode())):
+            return self.send_error(403)
+        size=self.headers.get('Content-Length','')
+        if not size.isdecimal() or int(size)>100000: return self.send_error(413)
+        self.headers_for('application/x-ndjson')
+        def emit(row):
+            self.wfile.write(json.dumps(row).encode()+b'\n')
+            self.wfile.flush()
+        try:
+            body=json.loads(self.rfile.read(int(size)))
+            chat=self.server.chat
+            if not chat.lock.acquire(False): return emit(dict(error='Another request is active.'))
+            try: chat.action(body,emit)
+            finally: chat.lock.release()
+        except (BrokenPipeError,ConnectionResetError):
+            return
+        except (ValueError,RuntimeError) as ex:
+            emit(dict(error=str(ex)))
+        except Exception as ex:
+            emit(dict(error=f'{type(ex).__name__}. Check your project, the index and the Jetson connection.'))
+
+def serve(root):
+    http=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    http.chat=Chat(root)
+    http.key=secrets.token_urlsafe(32)
+    http.host=f'127.0.0.1:{http.server_port}'
+    return http
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('root',type=Path)
+    args=parser.parse_args()
+    root=Path(subprocess.check_output(['git','-C',str(args.root),'rev-parse','--show-toplevel'],text=True).strip()).resolve()
+    with serve(root) as http:
+        print('Project chat is open on this Mac. Press Control-C here to close it.')
+        subprocess.run(['open','http://'+http.host+'/#'+http.key],check=True)
+        try: http.serve_forever()
+        except KeyboardInterrupt: pass

@@ -1,0 +1,8 @@
+# Larger projects on Orin · 2026-12-12
+
+Aim for an interactive 32,768-token window with room to answer. Start with the T4 tuned state, same IQ1_M, PLE, Q8_0 DFlash2 depth 3, automatic routing and temperature zero. Compare with the earlier 8K results. Keep the previous launcher profile available. No system settings or external model services. All project selection tests stay on the Mac. Use only synthetic data on the Jetson. This is an exploratory engineering record, including tests already in progress.
+
+- First trial changes two settings together, context 8192 → 32768 and physical batch 128 → 512. Recheck schema output and a 6,412-token retrieval. Compare short code answers with the previous deployment.
+- Generate about 28K tokens of Python including symbols near 5%, 50% and 95%. Test retrieval, an appended follow-up linking the three sections, and a changed question after the same files. Report actual token counts, prompt time, cache hits, outputs and literal grading. Prompt reuse depends on the order of messages. A successful lookup cannot prove deep reasoning over an entire project.
+- Compare T4 and the new Q4_K GPU implementation on the same 32K configuration with the usual six fresh and two edit prompts. Look for an improvement repeated on the live server, exact greedy answers, matching routes, and the same edit syntax trees. Record cutoffs. Do not trade away a correct answer for speed. Use monitored runs with the existing 75 °C and 1,200 MiB limits. Record other processes overlapping a measurement.
+- Keep a separate small-context profile. Try an intermediate length if the long prompt fails. An upgrade should leave room for an answer, maintain SSH access and avoid system changes. For the next model compare GGUF inventories before timing it.

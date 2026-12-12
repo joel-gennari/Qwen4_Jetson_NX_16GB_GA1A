@@ -1,0 +1,6 @@
+Sat Dec 12 16:21:55 AEDT 2026
+$HOME/qwen4/dot-experiment/round7/t7:$HOME/qwen4/round7/adaptive:$HOME/qwen4/router/r6
+3578fca9170e5dff281c1f3261f6ee7d44de0c6add0694f16c3e6fc58228d7b7  dot-experiment/round7/t7/libggml-cuda.so.1
+83795881bbfdf86b2ca448e96049b6c72fd8cedc73fa5712462a191f3c60f1ff  round7/adaptive/libllama-common.so.1
+./serve IQ1_M 0 32768 18094 -b 1024 -ub 1024 --temp 0 --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple\,draft-dflash2 --spec-draft-n-max 4
+Sat Dec 12 16:23:21 AEDT 2026

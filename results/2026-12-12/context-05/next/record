@@ -1,0 +1,4 @@
+Sat Dec 12 15:26:26 AEDT 2026
+$HOME/qwen4/dot-experiment/next/t5:$HOME/qwen4/dot-experiment/iq2/t4:$HOME/qwen4/tune/compact:$HOME/qwen4/router/r2
+./serve IQ1_M 0 32768 18094 -ub 512 --temp 0 --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple\,draft-dflash2 --spec-draft-n-max 3
+Sat Dec 12 15:30:19 AEDT 2026

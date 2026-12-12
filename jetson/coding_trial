@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# One isolated coding trial. Keep all logs in one new directory, never inspect chat history.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+umask 077
+name=$1
+build=$2
+quant=$3
+depth=$4
+shift 4
+[[ "$name" =~ ^[A-Za-z0-9_-]+$ ]]
+out="coding-02/$name"
+mkdir -p coding-02
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+if ss -lntH 'sport = :18094' | grep -q . || pgrep -x llama-server >/dev/null || pgrep -f "${QWEN4_BUSY_PATTERN:-[p]ython.*(train|series[0-9]+|experiment)}" >/dev/null; then
+    echo 'Other server or experiment active' >&2
+    exit 1
+fi
+case "$build" in
+    mixed) dir=mixed ;;
+    sparse|shortlist|fast) dir=coding-build/$build ;;
+    *) exit 2 ;;
+esac
+export LD_LIBRARY_PATH="$PWD/$dir:${LD_LIBRARY_PATH:-}"
+test -f "$dir/libllama.so.1"
+draft="models/dflash-Qwen4-35B-A3B-${DRAFT:-Q8_0}.gguf"
+spec=draft-dflash2
+if [[ ${LOOKUP:-0} == 1 ]]; then spec=ngram-simple,draft-dflash2; fi
+cmd=(./serve "$quant" 0 8192 18094 -md "$draft" --spec-type "$spec" --spec-draft-n-max "$depth" "$@")
+opts=()
+if [[ ${FRESH:-0} == 1 ]]; then opts+=(--fresh); fi
+{
+    date
+    printf 'LD_LIBRARY_PATH=%q' "$LD_LIBRARY_PATH"
+    printf ' %q' "${cmd[@]}"
+    echo
+    if [[ ${EDITS:-0} != 0 ]]; then echo "python edits.py"; fi
+    if [[ ${EDITS:-0} != only ]]; then echo "python coding.py${opts[*]:+ --fresh}"; fi
+    sha256sum "$dir/libllama.so.1"
+} >"$out/record"
+echo "$name $(date)"
+server=
+monitor=
+cleanup() {
+    rc=$?
+    trap - EXIT
+    for pid in "$server" "$monitor"; do
+        if [[ -n "$pid" ]]; then
+            kill -TERM "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+        fi
+    done
+    echo "$rc" >"$out/exit"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+tegrastats --interval 1000 >"$out/telemetry" 2>&1 &
+monitor=$!
+"${cmd[@]}" >"$out/server.log" 2>&1 &
+server=$!
+for _ in {1..120}; do
+    kill -0 "$server" || { tail -8 "$out/server.log"; exit 1; }
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        grep -F "$PWD/$dir/libllama.so" "/proc/$server/maps" | awk 'NR==1{print $NF}' >"$out/library"
+        if [[ ${EDITS:-0} != 0 ]]; then python edits.py >"$out/edits.jsonl"; fi
+        if [[ ${EDITS:-0} != only ]]; then python coding.py "${opts[@]}" >"$out/results.jsonl"; fi
+        date >>"$out/record"
+        exit 0
+    fi
+    sleep 1
+done
+exit 1

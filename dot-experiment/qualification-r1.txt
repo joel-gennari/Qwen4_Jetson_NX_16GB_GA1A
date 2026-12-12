@@ -1,0 +1,3 @@
+1f48d0c2dfbd2677bfd728649b71ef49e93afa80
+0 bit mismatches or nonfinite outputs in 131072 IQ1_M device dot products
+d0ac402b6ce3175a3d7b11db5734e3b346eccb1059f1cbe55a2b9cfc10ab42a0

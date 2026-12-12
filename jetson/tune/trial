@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+umask 077
+[[ "$1" =~ ^[a-z0-9_-]+$ ]]
+out="$PWD/tune-04/$1"
+mkdir "$out"
+shift
+exec 9>runs/lock
+flock -n 9
+if ss -lntH 'sport = :18094' | grep -q . || pgrep -x llama-server >/dev/null || pgrep -f "${QWEN4_BUSY_PATTERN:-[p]ython.*(train|series[0-9]+|experiment)}" >/dev/null; then
+    echo "Other process active" >&2
+    exit 1
+fi
+snap="$PWD/snapshots/2026-12-12-auto"
+test -f "$snap/verified"
+base="$snap/runtime"
+libs="$base/router/r2:$base/coding-build/shortlist:$base/llama.cpp/build/bin"
+for opt in "$@"; do
+    case "$opt" in
+        checkpoint) lib="$PWD/tune/checkpoint/libllama-server-impl.so" ;;
+        compact) lib="$PWD/tune/compact/libllama-common.so.1" ;;
+        iq2) lib="$PWD/dot-experiment/iq2/t1/libggml-cuda.so.1"
+             test -s "$PWD/dot-experiment/iq2/t1/qualification.txt" ;;
+        down) lib="$PWD/dot-experiment/iq2/t2/libggml-cuda.so.1"
+              test -s "$PWD/dot-experiment/iq2/t2/qualification.txt" ;;
+        all-down) lib="$PWD/dot-experiment/iq2/t3/libggml-cuda.so.1"
+                  test -s "$PWD/dot-experiment/iq2/t3/qualification.txt" ;;
+        fused) lib="$PWD/dot-experiment/iq2/t4/libggml-cuda.so.1"
+               test -s "$PWD/dot-experiment/iq2/t4/qualification.txt"
+               test -s "$PWD/dot-experiment/iq2/t4/fused.txt" ;;
+        *) exit 2 ;;
+    esac
+    test -r "$lib"
+    libs="$(dirname "$lib"):$libs"
+done
+cmd=(./serve IQ1_M 0 8192 18094 --temp 0 --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48
+     -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 --spec-draft-n-max 3)
+{ date; echo "$libs"; printf '%q' "${cmd[0]}"; printf ' %q' "${cmd[@]:1}"; echo; } >"$out/record"
+server=
+monitor=
+cleanup() {
+    rc=$?
+    trap - EXIT
+    for pid in "$server" "$monitor"; do
+        if [[ -n "$pid" ]]; then
+            kill -TERM "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+        fi
+    done
+    echo "$rc" >"$out/exit"
+    date >>"$out/record"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+tegrastats --interval 1000 >"$out/telemetry" 2>&1 &
+monitor=$!
+(
+    cd "$base"
+    export GGML_CUDA_GRAPH_CHUNK_SIZE=512 LD_LIBRARY_PATH="$libs"
+    exec "${cmd[@]}"
+) >"$out/server.log" 2>&1 &
+server=$!
+echo "$server" >"$out/server.pid"
+for _ in {1..100}; do
+    kill -0 "$server" || { tail -5 "$out/server.log"; exit 1; }
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        awk -v p="$PWD/" 'index($NF,p)==1 {print substr($NF,length(p)+1)}' "/proc/$server/maps" |sort -u >"$out/loaded"
+        python tune/bench_once.py "$out" >"$out/results.jsonl"
+        exit 0
+    fi
+    sleep 1
+done
+exit 1

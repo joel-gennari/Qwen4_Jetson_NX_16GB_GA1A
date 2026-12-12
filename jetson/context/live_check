@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run on the otherwise idle chat server once the expanded profile has qualified.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+umask 077
+out=context-05/live
+mkdir "$out"
+cmp profile profile.project
+sha256sum -c project.sha256
+read -r pid <logs/server.pid
+[[ $pid =~ ^[0-9]+$ ]]
+awk -v p="$PWD/" 'index($NF,p)==1 {print substr($NF,length(p)+1)}' "/proc/$pid/maps" |sort -u >"$out/loaded"
+for path in dot-experiment/next/t5/candidate.so tune/compact/libllama-common.so.1 router/r2/libllama-server-impl.so coding-build/shortlist/libllama.so.1; do
+    grep -Fxq "$path" "$out/loaded"
+done
+curl -fsS --max-time 10 http://127.0.0.1:8094/props | python -c '
+import sys,json
+ctx=json.load(sys.stdin)["default_generation_settings"]["n_ctx"]
+if ctx!=32768: raise ValueError(ctx)
+print("n_ctx",ctx)' >"$out/allocations.txt"
+date >"$out/record"
+cat profile >>"$out/record"
+trap 'echo $? >"$out/exit"' EXIT
+python check_routes.py >"$out/code.jsonl"
+python check_turns.py >"$out/turns.jsonl"
+date >>"$out/record"
+echo "Live checks complete"

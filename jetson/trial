@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Jetson only. One trial, one dedicated temporary server, one fresh evidence directory.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+out="runs/$(date +%Y%m%d-%H%M%S)-$1-mtp$2-ctx$3"
+mkdir -p runs
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9 || { echo 'Trial already running'; exit 1; }
+if ss -lntH 'sport = :18094' | grep -q . || pgrep -x llama-server >/dev/null; then
+    echo 'Server already running' >&2
+    exit 1
+fi
+echo "$out"
+{
+    printf 'GGML_CUDA_GRAPH_CHUNK_SIZE=%s ' "${GGML_CUDA_GRAPH_CHUNK_SIZE:-512}"
+    printf 'GGML_CUDA_GRAPH_OPT=%s QWEN4_MIXED=%s ./serve' "${GGML_CUDA_GRAPH_OPT:-0}" "${QWEN4_MIXED:-0}"
+    printf ' %q' "$1" "$2" "$3" 18094 "${@:4}"
+    echo
+} >"$out/command"
+cat /proc/meminfo >"$out/before"
+date +%s >"$out/started"
+server=
+monitor=
+cleanup() {
+    rc=$?
+    trap - EXIT
+    for pid in "$server" "$monitor"; do
+        if [[ -n "$pid" ]]; then
+            kill -TERM "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+        fi
+    done
+    echo "$rc" >"$out/exit"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+tegrastats --interval 1000 >"$out/telemetry" 2>&1 &
+monitor=$!
+./serve "$1" "$2" "$3" 18094 "${@:4}" >"$out/server.log" 2>&1 &
+server=$!
+for _ in {1..180}; do
+    kill -0 "$server" || { tail -25 "$out/server.log"; exit 1; }
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >"$out/health"; then
+        date +%s >"$out/ready"
+        grep 'libllama.so' "/proc/$server/maps" | head -1 >"$out/library" || true
+        cat /proc/meminfo >"$out/loaded"
+        ${QWEN4_VENV:-$HOME/qwen4/.venv}/bin/python bench.py >"$out/results.jsonl"
+        cat /proc/meminfo >"$out/after"
+        exit 0
+    fi
+    sleep 1
+done
+echo "Timed out waiting for model" >&2
+exit 1

@@ -1,0 +1,36 @@
+#!/bin/bash
+# Double-click on the Mac to open a private connection to the Jetson web UI.
+set -euo pipefail
+port=8094
+socket="$HOME/.ssh/qwen4-control"
+if [[ -r "$HOME/.config/qwen4/control-socket" ]]; then
+    IFS= read -r socket <"$HOME/.config/qwen4/control-socket"
+    [[ "$socket" == "$HOME"/.ssh/* ]] || exit 2
+fi
+if [[ "${1:-}" == stop ]]; then
+    if ssh -S "$socket" -O check jetson 2>/dev/null; then
+        ssh -S "$socket" -O exit jetson
+    fi
+    exec ssh jetson '~/qwen4/qwen4 stop'
+fi
+case "${1:-}" in
+    --boost) ssh jetson '~/qwen4/qwen4 start boost' ;;
+    --wide) ssh jetson '~/qwen4/qwen4 start wide' ;;
+    --fast) ssh jetson '~/qwen4/qwen4 start fast' ;;
+    --project) ssh jetson '~/qwen4/qwen4 start project' ;;
+    --tuned)  ssh jetson '~/qwen4/qwen4 start tuned' ;;
+    --auto)   ssh jetson '~/qwen4/qwen4 start auto' ;;
+    --edits)  ssh jetson '~/qwen4/qwen4 start edits' ;;
+    --coding) ssh jetson '~/qwen4/qwen4 start coding' ;;
+    --no-browser|'') ssh jetson '~/qwen4/qwen4 start' ;;
+    *) echo "Usage: Qwen4.command [--boost|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|stop]" >&2; exit 2 ;;
+esac
+if ! ssh -S "$socket" -O check jetson 2>/dev/null; then
+    ssh -fNM -S "$socket" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+        -L "127.0.0.1:$port:127.0.0.1:8094" jetson
+fi
+curl -fsS --max-time 10 "http://127.0.0.1:$port/health" >/dev/null
+echo "Qwen4 is available at http://127.0.0.1:$port/"
+if [[ "${1:-}" != --no-browser ]]; then
+    open "http://127.0.0.1:$port/"
+fi

@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+:root{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#192f29;background:#fbfcfa;--line:#dce3de;--green:#205c48;--muted:#52685e}
+body,h1,h2,p,pre{margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+button,select,textarea{font:inherit;color:inherit}
+button,select{font-size:13px;border:1px solid #cdd9d1;border-radius:8px;background:#fff;padding:7px 12px;cursor:pointer;font-weight:500}
+button:hover,select:hover{background:#edf5ee}
+button:disabled,select:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--green);color:white;border-color:var(--green);padding-inline:19px}
+.primary:hover{background:#134534}
+:focus-visible{outline:3px solid #36775d;outline-offset:2px}
+header,.brand,.bar,.actions{display:flex;align-items:center;gap:12px}
+header{padding:16px 3vw;border-bottom:1px solid var(--line);background:white}
+header strong{margin-right:auto;font-size:14px;padding-left:18px;border-left:1px solid var(--line);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+header button{white-space:nowrap}
+.brand{font-size:19px;font-weight:650;letter-spacing:-.5px;margin-right:8px}
+.layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,26vw,400px);min-height:0}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#thread,aside{min-height:0;overflow:auto}
+#thread{flex:1;scrollbar-gutter:stable;padding:30px 6%}
+#intro,#messages,.compose{width:100%;max-width:850px;margin:auto}
+#intro{padding:clamp(25px,13vh,190px) 0 20px;max-width:575px}
+small,.label{font-size:11px;color:var(--green);font-weight:650;letter-spacing:1.5px}
+h1{font-size:clamp(30px,3.6vw,50px);letter-spacing:-1.8px;line-height:1.12;margin:10px 0 22px}
+p,footer{color:var(--muted)}
+#intro p{font-size:16px;max-width:510px;margin:10px 0}
+article{overflow-wrap:anywhere;margin-bottom:28px}
+.user{background:#e6f0e8;padding:13px 19px;border-radius:16px 16px 3px 16px;margin-left:auto;width:fit-content;max-width:90%}
+.answer,.user{white-space:pre-wrap}
+.answer{padding-top:6px}
+pre{overflow:auto;padding:15px 18px;font:13px/1.6 ui-monospace,monospace;background:#172d27;color:#ecf6ed;border-radius:10px;white-space:pre;margin:9px 0}
+.compose{padding:0 5% 15px;max-width:960px}
+#question{border:1px solid #c8d7cd;border-radius:17px;padding:14px;background:white;box-shadow:0 5px 22px #243c2a09}
+#question:focus-within{border-color:#589a7d;box-shadow:0 0 0 3px #dbebe2}
+textarea{display:block;width:100%;border:1px solid var(--line);padding:10px;resize:vertical;border-radius:8px;min-height:55px;max-height:23vh;field-sizing:content}
+#ask{border:none;padding:3px 5px;outline:none;min-height:70px}
+.actions{gap:8px;margin-top:8px}
+select{margin-right:auto;min-width:0}
+footer{font-size:12px;text-align:center;margin-top:10px}
+#status{min-height:28px;font-size:13px;padding:0 6px;color:var(--green)}
+#status.error{color:#9c3219}
+aside{border-left:1px solid var(--line);background:#f3f6f1;padding:30px 23px}
+h2{font-size:16px;font-weight:620}
+section+section{border-top:1px solid var(--line);margin-top:25px;padding-top:22px}
+aside p{font-size:13px;margin:6px 0 15px}
+#files button{display:block;text-align:left;max-width:100%;overflow-wrap:anywhere;margin-bottom:7px;width:100%}
+#note{font-size:14px;margin-bottom:8px}
+.note{margin-top:15px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;font-size:14px}
+.note button{margin-top:7px;display:block;font-size:12px}
+dialog{max-width:min(960px,95vw);max-height:85vh;width:92vw;border:0;border-radius:15px;color:inherit;padding:20px}
+dialog::backdrop{background:#10281f66}
+.bar{justify-content:space-between}
+#source{max-height:67vh}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:760px){body{height:auto}.layout{display:block}main{height:calc(100dvh - 78px)}aside{border-top:1px solid var(--line)}.brand{font-size:16px;gap:6px}header strong{padding-left:8px}#thread{padding:16px}#intro{padding-top:32px}.compose{padding-inline:12px}button,select{padding-inline:8px}footer{font-size:11px}}
+
+#proposals{padding:14px;background:#fff;border:1px solid #d6dfd9;border-radius:12px;margin-bottom:16px}
+#proposals h3,#remember label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.proposal{font-size:14px;overflow-wrap:anywhere}
+.proposal+.proposal{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.proposal button{padding:5px 10px}
+
+.think{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+.think input{margin:0;width:17px;height:17px;accent-color:var(--green)}
+@media(max-width:510px){#question .actions{flex-wrap:wrap}#question select{width:100%}#question .think{margin-right:auto}}

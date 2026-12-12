@@ -1,0 +1,12 @@
+coding-build/shortlist/libllama.so.1
+dot-experiment/round7/t7/candidate.so
+llama.cpp/build/bin/libggml-base.so.1.2.0
+llama.cpp/build/bin/libggml-cpu.so.1.2.0
+llama.cpp/build/bin/libggml.so.1.2.0
+llama.cpp/build/bin/libmtmd.so.1.1.1
+llama.cpp/build/bin/llama-server
+models/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf
+models/dflash-Qwen4-35B-A3B-Q8_0.gguf
+models/ple-IQ4_NL.gguf
+router/r6/libllama-server-impl.so
+tune/compact/libllama-common.so.1

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Run once after selecting the qualified profile, on an otherwise idle chat server.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+umask 077
+out=tune-04/live
+mkdir "$out"
+cmp profile profile.tuned
+sha256sum -c tuned.sha256
+read -r pid <logs/server.pid
+[[ $pid =~ ^[0-9]+$ ]]
+awk -v p="$PWD/" 'index($NF,p)==1 {print substr($NF,length(p)+1)}' "/proc/$pid/maps" |sort -u >"$out/loaded"
+for path in dot-experiment/iq2/t4/candidate.so tune/compact/libllama-common.so.1 router/r2/libllama-server-impl.so coding-build/shortlist/libllama.so.1; do
+    grep -Fxq "$path" "$out/loaded"
+done
+date >"$out/record"
+cat profile >>"$out/record"
+# Guard only the synthetic client here. The interactive server remains independent.
+rc=0
+python tune/monitor.py tune-04/live.csv python check_routes.py >"$out/results.jsonl" || rc=$?
+echo "$rc" >"$out/exit"
+if (( rc != 0 )); then exit "$rc"; fi
+python tune/monitor.py tune-04/turns.csv python check_turns.py >"$out/turns.jsonl"
+date >>"$out/record"
+echo "Live checks complete"

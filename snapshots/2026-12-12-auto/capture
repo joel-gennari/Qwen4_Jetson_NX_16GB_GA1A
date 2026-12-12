@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run once in the Jetson installation root. No chat logs or unrelated files.
+set -euo pipefail
+umask 077
+test "$PWD" = $HOME/qwen4
+cmp profile profile.auto
+pid=$(cat logs/server.pid)
+test "$(readlink /proc/"$pid"/exe)" = "$PWD/llama.cpp/build/bin/llama-server"
+test "$(git -C llama.cpp rev-parse HEAD)" = 1f48d0c2dfbd2677bfd728649b71ef49e93afa80
+mkdir -p snapshots
+out=snapshots/2026-12-12-auto
+mkdir "$out"
+date > "$out/date"
+git -C llama.cpp rev-parse HEAD > "$out/upstream"
+printf '%s\n' 'auto-8k' > "$out/baseline"
+awk -v p="$PWD/" 'index($NF,p)==1 {print substr($NF,length(p)+1)}' "/proc/$pid/maps" |sort -u > "$out/loaded"
+grep -qx router/r2/libllama-server-impl.so "$out/loaded"
+grep -qx coding-build/shortlist/libllama.so.1 "$out/loaded"
+grep -E 'IQ1_M|ple-IQ4_NL|Q8_0' models/{SHA256SUMS,draft.sha256} -h > "$out/weights.sha256"
+test "$(wc -l < "$out/weights.sha256")" = 3
+mkdir "$out/runtime"
+cp -a --parents profile profile.* qwen4 serve llama.cpp/build/bin coding-build/shortlist/libllama.so.1 mixed/libllama.so.1 router/r2/libllama-server-impl.so router/ROUTING.md router/route.hpp router/build.py build_mixed.py build_coding.py "$out/runtime/"
+(
+ cd "$out/runtime"
+ find . -type f -print0 | sort -z | xargs -0 sha256sum >../runtime.sha256
+ find . -type l -printf '%p -> %l\n' |sort >../links
+)
+sha256sum -c "$out/runtime.sha256"
+while read -r path; do
+  case "$path" in models/*) grep -Fq "  $path" "$out/weights.sha256" ;; *) test -f "$out/runtime/$path" ;; esac
+done < "$out/loaded"
+tar -C "$out" -czf "$out/runtime.tar.gz" runtime runtime.sha256 links weights.sha256 baseline upstream loaded date
+(cd "$out" && sha256sum runtime.tar.gz >archive.sha256)
+mkdir "$out/runtime/models"
+awk '{print $2}' "$out/weights.sha256" | while read -r f; do
+  cp --reflink=never "$f" "$out/runtime/$f"
+done
+(cd "$out/runtime" && sha256sum -c ../weights.sha256 && sha256sum -c ../runtime.sha256)
+date >"$out/verified"

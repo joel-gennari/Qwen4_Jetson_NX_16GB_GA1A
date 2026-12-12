@@ -1,0 +1,3 @@
+suite	n	stopped	tokens	decode_s	decode_tps	wall_s	overall_tps	min_tps	max_tps
+code	6	4	1949	46.59	41.83	51.35	37.96	38.67	47.77
+sustained	3	3	2808	64.27	43.69	67.10	41.85	43.25	44.47

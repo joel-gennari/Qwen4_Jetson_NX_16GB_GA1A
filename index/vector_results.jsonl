@@ -1,0 +1,8 @@
+{"query": "Where are canine records kept?", "expected": "Dog", "backend": "local", "lexical": [], "expanded": ["Dog.py"]}
+{"query": "How do we track rainfall?", "expected": "Weather", "backend": "local", "lexical": [], "expanded": ["Water.py", "Dirt.py", "Weather.py"]}
+{"query": "Where are physician details stored?", "expected": "Doctor", "backend": "local", "lexical": [], "expanded": ["Doctor.py"]}
+{"query": "How do we show trains?", "expected": "Railway", "backend": "local", "lexical": [], "expanded": ["Railway.py", "Bridge.py", "Car.py"]}
+{"query": "How do we track airplanes?", "expected": "Aircraft", "backend": "local", "lexical": [], "expanded": ["Aircraft.py", "Dirt.py"]}
+{"query": "Where are automobiles kept?", "expected": "Car", "backend": "local", "lexical": [], "expanded": ["Car.py", "Aircraft.py"]}
+{"query": "How do we calculate tuition?", "expected": "University", "backend": "local", "lexical": [], "expanded": ["University.py"]}
+{"query": "Where do we draw planets?", "expected": "Solar", "backend": "local", "lexical": [], "expanded": ["Solar.py"]}

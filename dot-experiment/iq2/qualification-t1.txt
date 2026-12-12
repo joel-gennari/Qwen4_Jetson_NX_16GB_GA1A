@@ -1,0 +1,16 @@
+1f48d0c2dfbd2677bfd728649b71ef49e93afa80
+IQ2_XXS: 0/524288 differing or nonfinite 32-weight dot products
+IQ2_XXS 2048 -> 512 single: 0/16384 differing or nonfinite outputs
+  Median us/launch: upstream 272.562, packed 318.376, speed ratio 0.856
+  Paired upstream/packed us: 272.55/318.43 272.62/318.36 272.58/318.39 272.33/318.42 272.66/318.22 272.52/318.51 272.31/318.50 272.46/318.34 272.90/318.08 272.70/318.20
+IQ2_XXS 2048 -> 512 fused: 0/16384 differing or nonfinite outputs
+  Median us/launch: upstream 535.876, packed 596.608, speed ratio 0.898
+  Paired upstream/packed us: 536.01/596.90 535.90/596.58 535.98/597.83 535.83/596.58 535.73/596.51 536.12/596.74 535.78/596.24 535.85/596.63 535.66/596.65 535.98/596.57
+IQ2_XXS 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: upstream 592.842, packed 482.980, speed ratio 1.227
+  Paired upstream/packed us: 592.89/483.26 593.04/482.92 593.14/483.10 592.79/483.14 592.70/483.10 592.94/482.94 592.67/482.80 593.00/482.63 592.73/482.74 592.77/483.02
+IQ2_XS: 0/524288 differing or nonfinite 32-weight dot products
+IQ2_XS 512 -> 2048 single: 0/65536 differing or nonfinite outputs
+  Median us/launch: upstream 596.192, packed 553.240, speed ratio 1.078
+  Paired upstream/packed us: 596.31/553.60 596.21/553.28 596.19/553.49 596.25/552.94 596.19/552.74 596.11/553.34 596.01/553.11 596.26/552.90 596.18/553.30 596.11/553.20
+db35ad6c070ebdf565bdc2dcf4ff4cfb2ec99a7530d93f3a1efa3f9e5ec4f092

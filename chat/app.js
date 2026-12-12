@@ -1,0 +1,183 @@
+'use strict';
+const byId = id => document.getElementById(id);
+const key = location.hash.slice(1) || sessionStorage.getItem('key');
+sessionStorage.setItem('key',key);
+history.replaceState(null,'','/');
+const ask=byId('ask'), thread=byId('thread');
+const controls=document.querySelectorAll('button,select,textarea,input');
+const element=(tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  node.textContent=text;
+  return node;
+};
+function status(text,error=false) {
+  byId('status').textContent=text;
+  byId('status').classList.toggle('error',error);
+}
+function inspect(title,text) {
+  byId('title').textContent=title;
+  byId('source').textContent=text;
+  byId('inspect').showModal();
+}
+function sources(ctx,preview) {
+  byId('files').replaceChildren();
+  byId('count').textContent=ctx.files.length || '';
+  const summary=ctx.indexed ? ctx.indexed.toLocaleString()+' files indexed · '+ctx.seconds+' s' : 'No new project search';
+  const extra=ctx.related?' · '+ctx.related+' via related words':ctx.semantic==='fallback'?' · Keyword search':'';
+  byId('stats').textContent=summary+extra+' · '+(ctx.bytes/1024).toFixed(1)+' KB in this turn';
+  for(const f of ctx.files){
+    const b=element('button',f.path+' · '+(f.whole?'full':f.first_line+'–'+f.last_line)+(f.reused?' · in chat':''));
+    b.type='button';
+    b.onclick=()=>inspect(f.path,f.text);
+    byId('files').append(b);
+  }
+  if(preview) {
+    const additions=ctx.files.filter(f=>!f.reused).map(f=>f.text).join('\n');
+    const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
+    inspect('Local preview',prior+[additions,ctx.notes,ask.value].filter(Boolean).join('\n\n'));
+  }
+}
+let reviewing=null;
+function proposals(rows) {
+  byId('proposals').hidden=!rows.length;
+  byId('suggestions').replaceChildren();
+  for(const text of rows) {
+    const row=element('div',text,'proposal');
+    const review=element('button','Review');
+    const dismiss=element('button','Dismiss');
+    review.type=dismiss.type='button';
+    review.onclick=()=>{
+      if(busy)return;
+      const note=byId('note');
+      if(note.value && note.value!==text && !confirm('Replace the unsaved note draft?'))return;
+      reviewing=text;
+      note.value=text;
+      note.focus();
+      status('Edit if needed, then select Save note.');
+    };
+    dismiss.onclick=()=>run({op:'dismiss',text});
+    const actions=element('div','','actions');
+    actions.append(review,dismiss);
+    row.append(actions);
+    byId('suggestions').append(row);
+  }
+}
+function notes(rows) {
+  byId('notes').replaceChildren();
+  for(const row of rows) {
+    const div=element('div',row.text,'note');
+    const b=element('button','Forget');
+    b.type='button';
+    b.onclick=()=>{ if(confirm('Forget this note and clear the open conversation?')) run({op:'forget',id:row.id}); };
+    div.append(b);byId('notes').append(div);
+  }
+}
+function render(node,answer){
+  const chunks=answer.split('```');
+  node.replaceChildren(...chunks.map((part,i)=>i%2 ?
+    element('pre',part.replace(/^[a-z0-9_+.#-]*\n/i,'')) : document.createTextNode(part)));
+}
+let busy=false, previewDigest=null;
+async function run(data) {
+  if(busy)return;
+  busy=true;
+  for(const item of controls)item.disabled=true;
+  let article,body,answer='',completed=false;
+  status(data.op==='send'||data.op==='preview'?'Searching on this Mac…':'Connecting…');
+  try {
+    const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(!response.ok)throw Error('Session unavailable. Relaunch Project Chat.');
+    const reader=response.body.getReader();
+    const decoder=new TextDecoder();
+    let buffer='';
+    while(true) {
+      const {done,value}=await reader.read();
+      if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const lines=buffer.split('\n');
+      buffer=lines.pop();
+      for(const line of lines) {
+        const row=JSON.parse(line);
+        if(row.error)throw Error(row.error);
+        if(row.proposals)proposals(row.proposals);
+        if(row.name) {
+          byId('project').textContent=row.name;
+          document.title=row.name+' · Qwen4';
+          notes(row.notes);
+          if(data.op==='state' && row.turns) {
+            byId('intro').hidden=true;
+            for(const [q,a] of row.transcript) {
+              const reply=element('article','');
+              const text=element('div','','answer');
+              render(text,a);
+              reply.append(element('div','QWEN4','label'),text);
+              byId('messages').append(element('article',q,'user'),reply);
+            }
+            thread.scrollTop=thread.scrollHeight;
+          }
+          if(data.op==='reset'||data.op==='forget') {
+            previewDigest=null;
+            byId('messages').replaceChildren();byId('intro').hidden=false;
+            byId('files').replaceChildren();byId('count').textContent='';
+            byId('stats').textContent='Selected automatically for each question.';
+          }
+          if(data.op==='save' || data.op==='reset' || data.op==='forget' ||
+             (data.op==='dismiss' && reviewing===data.text)) {
+            if(data.op==='save'||byId('note').value===reviewing)byId('note').value='';
+            reviewing=null;
+          }
+          status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on this Mac':'');
+        }
+        if(row.context) {
+          if(data.op==='preview')previewDigest=row.context.digest;
+          sources(row.context,data.op==='preview');
+          status(data.op==='preview'?'Preview only · Nothing sent':'Checking context on the Jetson…');
+        }
+        if(row.tokens) {
+          previewDigest=null;
+          status('Reading about '+row.tokens.toLocaleString()+' of '+row.capacity.toLocaleString()+' tokens…');
+          byId('intro').hidden=true;
+          article=element('article','');
+          body=element('div','','answer');
+          article.append(element('div','QWEN4','label'),body);
+          byId('messages').append(element('article',data.question,'user'),article);
+          ask.value='';
+          thread.scrollTop=thread.scrollHeight;
+        }
+        if(row.thinking)status('Thinking on the Jetson…');
+        if(row.delta) {
+          const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
+          answer+=row.delta;
+          render(body,answer);status('Generating…');
+          if(stick)thread.scrollTop=thread.scrollHeight;
+        }
+        if(row.done){
+          completed=true;
+          const speed=row.rate?row.rate.toFixed(1)+' tokens/s · ':'';
+          const label=row.thought?'Thinking used · ':data.think?'Thinking unconfirmed · ':'';
+          status(label+speed+row.elapsed+' s · '+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
+        }
+      }
+    }
+    if(data.op==='send'&&!completed)throw Error('Reply interrupted. Try again.');
+  } catch(error) {
+    if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=data.question;}
+    status(error.message,true);
+  } finally {
+    busy=false;
+    for(const item of controls)item.disabled=false;
+    if(!byId('inspect').open)ask.focus({preventScroll:true});
+  }
+}
+const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').checked,preview:previewDigest});
+byId('question').onsubmit=e=>{e.preventDefault();question('send');};
+byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};
+byId('remember').onsubmit=e=>{e.preventDefault();run({op:'save',text:byId('note').value,original:reviewing});};
+byId('reset').onclick=()=>run({op:'reset'});
+ask.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229) {
+    e.preventDefault();byId('question').requestSubmit();
+  }
+};
+run({op:'state'});

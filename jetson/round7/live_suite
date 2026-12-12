@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run on idle qualified T7 server. The following checks access synthetic prompts only.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:/usr/local/cuda/bin:$PATH"
+umask 077
+cmp profile profile.boost
+sha256sum --quiet -c boost.sha256
+out=lab-07
+mkdir "$out/quality"
+trap 'echo $? >"$out/suite-exit.txt"' EXIT
+date
+python tune/monitor.py "$out/probe.csv" python -B quality/compare.py --probe >"$out/quality/probe.jsonl"
+if python - "$out/quality/probe.jsonl" <<'PY'
+import sys,json
+rows=list(map(json.loads,open(sys.argv[1])))
+if [r['thinking_observed'] for r in rows]!=[False,False,True]:
+    raise SystemExit(1)
+PY
+then
+    echo "Verified reasoning mode switch"
+    python tune/monitor.py "$out/quality.csv" python -B quality/compare.py >"$out/quality/answers.jsonl"
+    date
+else
+    echo "Reasoning mode probe inconclusive"
+fi
+python tune/monitor.py "$out/live.csv" ./round7/live_check
+python tune/monitor.py "$out/sustained.csv" python -B lab/sustained.py >"$out/live/sustained.jsonl"
+date

@@ -1,0 +1,7 @@
+{"question": "Update the function above.", "mode": null, "expected": "edits", "routes": ["edits"], "pid": "55437"}
+{"question": "Create a new function to update records.", "mode": null, "expected": "coding", "routes": ["coding"], "pid": "55437"}
+{"question": "Please improve this code.", "mode": null, "expected": "edits", "routes": ["edits"], "pid": "55437"}
+{"question": "Explain how to refactor this.", "mode": null, "expected": "coding", "routes": ["coding"], "pid": "55437"}
+{"question": [{"type": "text", "text": "Refactor it."}], "mode": null, "expected": "edits", "routes": ["edits"], "pid": "55437"}
+{"question": "Create something.", "mode": "edits", "expected": "edits", "routes": ["edits"], "pid": "55437"}
+{"question": "Refactor the code.", "mode": "coding", "expected": "coding", "routes": ["coding"], "pid": "55437"}

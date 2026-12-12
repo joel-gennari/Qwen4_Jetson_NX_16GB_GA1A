@@ -1,0 +1,6 @@
+inventory 28009 28009
+python 3450 3450
+typescript 3120 3120
+cpp 3450 3450
+unicode 1360 1360
+prose 3230 3230

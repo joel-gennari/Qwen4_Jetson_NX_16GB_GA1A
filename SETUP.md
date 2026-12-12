@@ -1,0 +1,45 @@
+# Running the standalone project
+
+## On a Mac with an installed Jetson
+
+Use a key-authenticated SSH alias named `jetson` in your own SSH configuration. The loopback-only server lives in `~/qwen4` on that account. Use port 8094 for chat and reserve 18094 for isolated tests. Keep the server private.
+
+| Launcher | Purpose |
+| --- | --- |
+| [Projects.command](Projects.command) | Choose a registered checkout by alias |
+| [Project-Chat.command](Project-Chat.command) | Choose any Git repository through Finder |
+| [Qwen4.command](Qwen4.command) | Ordinary chat without local file search or saved project notes |
+| [Project-Context.command](Project-Context.command) | Prepare a bundle locally and review it before use |
+
+Project Chat uses Python 3 with SQLite 3.43+ and FTS5, Git, SSH and a modern browser. Node is optional for local token estimates. The optional English vector helper uses Swift and the Mac NaturalLanguage framework. From this repository root run:
+
+```sh
+./Qwen4.command --no-browser
+ssh jetson '~/qwen4/qwen4 status'
+python3 -B projects.py list
+```
+
+The server remembers its last profile. To change, stop the idle server with `./Qwen4.command stop` and select `./Qwen4.command --boost` for 32K, `--wide` for 48K or `--fast` for the prior 32K implementation. Stopping affects the shared inference process. No background service or reboot is needed. See the [chat guide](chat/README.md).
+
+## Private workload registry
+
+Register roots once on your Mac. Aliases and paths live in `~/.config/qwen4/projects.json` with mode 0600. Re-register an alias after moving a checkout. Use a trusted Git project root. These examples use a generic name.
+
+```sh
+python3 -B projects.py add demo "/path/to/a/git/checkout"
+python3 -B projects.py bench demo
+python3 -B projects.py chat demo
+```
+
+**bench** prompts for a search, updates the local index and reports aggregate sizes and times for both excerpt budgets. It never submits source or requests inference. For approximate token counts, run `./project_context/fetch_vocab.sh` once against the pinned installation. This reads tokenizer data and writes `~/.local/share/qwen4/vocab.json`. It checks token order against the recorded model at counting time. **chat** opens the selected project. Preview on the Mac before sending data to the Jetson. The optional file `~/.config/qwen4/control-socket` selects an existing SSH control socket under the account's .ssh directory.
+
+## Rebuilding on another Jetson
+
+This snapshot targets the Orin NX 16 GB, SM87 and the [recorded software versions](HARDWARE.md). It assumes a compatible Linux/CUDA installation. It is not a portable binary installer. Use a separate device or empty installation for a rebuild. Never overwrite your serving directory or preserved results.
+
+1. Provision `~/qwen4` on the remote account. Create `.venv` there with Python and Ninja, or export `QWEN4_VENV` to select a compatible environment. Use the original CMake flags from [build.sh](results/2026-12-12/build.sh). That historical command cloned the latest source at the time. Check out the [pinned commit](snapshots/2026-12-12-boost/upstream) before configuration.
+2. Copy the contents of [jetson](jetson/) into that remote directory and the [CUDA experiments](dot-experiment/) under its dot-experiment directory. Obtain the GGUF shards and matching Q8 draft from their upstream providers. See [quality and storage](QUALITY_AND_SSD.md), the [download scripts](results/2026-12-12/), and [active checksums](snapshots/2026-12-12-boost/weights.sha256). Keep the files in models/.
+3. Follow the [build runbook](CODING_RUNBOOK.md) in order, then [round seven](ROUND7.md). Each stage relies on earlier objects, including T4 through T6. Review and qualify a different compiler or library build before pinning its digests. Never turn off the integrity check just to get the launcher running.
+4. Verify loaded library paths, correct answers, temperature, memory and speed on synthetic tasks first. Preserve the previous profile and keep the device reachable. See [future model checks](portability/README.md).
+
+This release was tested with the existing deployment. A clean installation on a second board has not been verified.

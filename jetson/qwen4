@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Run on the Jetson. Do not run as root or start at boot.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+mkdir -p logs
+exec 8>logs/launch.lock
+flock -w 180 8
+base=http://127.0.0.1:8094
+running() {
+    [[ -s logs/server.pid ]] || return 1
+    read -r pid <logs/server.pid
+    [[ "$pid" =~ ^[0-9]+$ ]] && [[ "$(readlink /proc/"$pid"/exe)" == "$PWD/llama.cpp/build/bin/llama-server" ]] &&
+        grep -qzx '8094' /proc/"$pid"/cmdline
+}
+case "${1:-status}" in
+  start)
+    case "${2:-}" in
+        ''|auto|tuned|project|fast|boost|wide|coding|edits) ;;
+        *) echo "Unknown profile" >&2; exit 2 ;;
+    esac
+    if [[ -n "${2:-}" ]] && running && ! cmp -s "profile.$2" profile; then
+        echo "Chat is running. Stop it with Qwen4.command stop before switching profiles." >&2
+        exit 1
+    fi
+    if ! running; then
+        if pgrep -x llama-server >/dev/null || ss -lntH 'sport = :8094' | grep -q .; then
+            echo 'Existing inference process or occupied port. Leaving it alone.' >&2
+            exit 1
+        fi
+        if [[ -n "${2:-}" ]]; then cp "profile.$2" profile; fi
+        read -r quant draft context graph threads build lookup <profile
+        export GGML_CUDA_GRAPH_CHUNK_SIZE="${graph:-512}"
+        args=(--sleep-idle-seconds 600 --temp 0)
+        if [[ -n "${threads:-}" && "$threads" != 0 ]]; then args+=(-t "$threads"); fi
+        case "$draft" in
+            q[48]-[1-9])
+                precision=Q8_0
+                if [[ "$draft" == q4-* ]]; then precision=Q4_K_M; fi
+                export QWEN4_MIXED=1
+                export QWEN4_BUILD="${build:-mixed}"
+                spec=draft-dflash2
+                case "${lookup:-0}" in
+                    0) ;;
+                    auto|tuned|project|fast|boost|wide|24|48)
+                        if [[ "$lookup" =~ ^(auto|tuned|project|fast|boost|wide)$ ]]; then
+                            router=r2
+                            if [[ "$lookup" =~ ^(fast|boost|wide)$ ]]; then router=r6; fi
+                            test -r "$PWD/router/$router/libllama-server-impl.so" || {
+                                echo "Missing Qwen4 router. Build router/$router or start coding." >&2
+                                exit 1
+                            }
+                            export LD_LIBRARY_PATH="$PWD/router/$router:${LD_LIBRARY_PATH:-}"
+                            if [[ "$lookup" != auto ]]; then
+                                manifest=$lookup
+                                if [[ "$lookup" == wide ]]; then manifest=boost; fi
+                                if ! sha256sum --quiet -c "$manifest.sha256"; then
+                                    echo "Library verification failed. Use --auto to restore the original routing profile." >&2
+                                    exit 1
+                                fi
+                                backend=dot-experiment/iq2/t4
+                                if [[ "$lookup" == project ]]; then
+                                    backend=dot-experiment/next/t5
+                                    args+=(-ub 512)
+                                elif [[ "$lookup" == fast ]]; then
+                                    backend=dot-experiment/round6/t6
+                                    args+=(-b 1024 -ub 1024)
+                                elif [[ "$lookup" == boost || "$lookup" == wide ]]; then
+                                    backend=dot-experiment/round7/t7
+                                    ubatch=1024
+                                    if [[ "$lookup" == wide ]]; then ubatch=512; fi
+                                    args+=(-b 1024 -ub "$ubatch")
+                                fi
+                                export LD_LIBRARY_PATH="$PWD/$backend:$PWD/tune/compact:$LD_LIBRARY_PATH"
+                            fi
+                            lookup=48
+                        fi
+                        spec=ngram-simple,draft-dflash2
+                        args+=(--spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m "$lookup")
+                        ;;
+                    *) echo "Unknown lookup length" >&2; exit 2 ;;
+                esac
+                args+=(-md "models/dflash-Qwen4-35B-A3B-$precision.gguf"
+                       --spec-type "$spec" --spec-draft-n-max "${draft#*-}")
+                draft=0
+                ;;
+            [0-9]) export QWEN4_MIXED=0 ;;
+            *) echo "Unknown draft profile" >&2; exit 2 ;;
+        esac
+        log="logs/server-$(date +%Y%m%d-%H%M%S).log"
+        nohup ./serve "$quant" "$draft" "$context" 8094 "${args[@]}" \
+            >"$log" 2>&1 </dev/null 8>&- &
+        pid=$!
+        echo "$pid" >logs/server.pid
+        echo "$log" >logs/latest
+    fi
+    for _ in {1..180}; do
+        if curl -fs --max-time 1 "$base/health" >/dev/null && running; then
+            echo "Qwen4 ready on Jetson $base (PID $pid)"
+            exit 0
+        fi
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 1
+    done
+    tail -20 "$(cat logs/latest)" >&2
+    exit 1
+    ;;
+  status)
+    if ! running; then echo 'Qwen4 stopped'; exit 0; fi
+    echo "PID $pid, profile $(cat profile)"
+    curl -fsS --max-time 5 "$base/props" | python3 -c \
+        'import sys,json; print("sleeping" if json.load(sys.stdin).get("is_sleeping") else "awake")'
+    ;;
+  stop)
+    if running; then
+        kill -TERM "$pid"
+        for _ in {1..60}; do running || break; sleep 1; done
+        if running; then echo 'Server still shutting down' >&2; exit 1; fi
+    fi
+    echo 'Qwen4 stopped'
+    ;;
+  *) echo 'Usage: qwen4 start|stop|status' >&2; exit 2 ;;
+esac

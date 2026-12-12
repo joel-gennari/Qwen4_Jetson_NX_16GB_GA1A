@@ -1,0 +1,12 @@
+trial	suite	total	matched	stops	tokens	median_tps	pooled_tps	wall_s	wall_tps	peak_C	min_MiB
+lab-06/live	coding	6	6	4	1949	43.28	41.83	51.35	37.96	50.437	2110
+lab-06/live	edits	2	2	2	540	60.28	60.49	12.34	43.76	50.437	2110
+lab-06/live	sustained	3	3	3	2808	43.32	43.69	67.10	41.85	50.937	2120
+lab-07/adaptive	coding	6	4	5	1900	43.31	42.09	50.11	37.92	50.156	2149
+lab-07/adaptive	edits	2	2	2	540	60.12	60.35	12.39	43.59	50.156	2149
+lab-07/live	coding	6	6	4	1949	44.67	43.17	49.56	39.32	50.75	2122
+lab-07/live	edits	2	2	2	540	59.63	59.83	12.47	43.32	50.75	2122
+lab-07/live	sustained	3	3	3	2808	44.61	45.03	65.19	43.07	51.031	2127
+lab-07/t7	coding	6	6	4	1949	44.51	43.17	50.08	38.92	50.281	2130
+lab-07/t7	edits	2	2	2	540	60.65	60.86	12.32	43.83	50.281	2130
+lab-07/t7	sustained	3	3	3	2808	44.77	45.10	65.11	43.13	50.281	2130

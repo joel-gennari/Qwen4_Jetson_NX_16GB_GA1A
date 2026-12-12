@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+out=snapshots/2026-12-12-boost
+trap 'echo $? >"$out/exit"' EXIT
+date >"$out/date"
+cmp profile profile.boost
+sha256sum -c boost.sha256
+git -C llama.cpp rev-parse HEAD > "$out/upstream"
+test "$(cat "$out/upstream")" = 1f48d0c2dfbd2677bfd728649b71ef49e93afa80
+pid=$(cat logs/server.pid)
+test "$(readlink /proc/"$pid"/exe)" = "$PWD/llama.cpp/build/bin/llama-server"
+cp lab-07/live/loaded "$out/loaded"
+cp snapshots/2026-12-12-auto/weights.sha256 "$out/weights.sha256"
+mkdir "$out/runtime"
+cp -a --parents profile profile.* qwen4 serve *.sha256 llama.cpp/build/bin coding-build/shortlist/libllama.so.1 mixed/libllama.so.1 router/{r2,r6}/libllama-server-impl.so tune/compact/libllama-common.so.1 dot-experiment/{iq2/t4,next/t5,round6/t6,round7/t7}/{candidate.so,libggml-cuda.so.1} "$out/runtime/"
+(
+ cd "$out/runtime"
+ find . -type f -print0|sort -z|xargs -0 sha256sum >../runtime.sha256
+ find . -type l -printf '%p -> %l\n'|sort >../links
+)
+sha256sum --quiet -c "$out/runtime.sha256"
+while read -r path; do case "$path" in models/*) grep -Fq "  $path" "$out/weights.sha256";; *) test -f "$out/runtime/$path";; esac; done <"$out/loaded"
+tar -C "$out" -czf "$out/runtime.tar.gz" runtime runtime.sha256 links weights.sha256 upstream loaded date
+(cd "$out" && sha256sum runtime.tar.gz >archive.sha256)
+echo "Software ready"
+mkdir "$out/runtime/models"
+while read -r sha f; do
+    test "${f#models/}" != "$f"
+    cp --reflink=never "$f" "$out/runtime/$f"
+done <"$out/weights.sha256"
+(cd "$out/runtime" && sha256sum -c ../weights.sha256 && sha256sum --quiet -c ../runtime.sha256 && sha256sum -c boost.sha256)
+date >"$out/verified"

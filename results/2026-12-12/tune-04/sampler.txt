@@ -1,0 +1,3 @@
+127 exact top-k comparisons, 17 dense fallbacks, parameter and flat-input guards passed
+1a1a056192fd72defb4d39c9d02dddb4d1b13ad559b7bbbfe47d16d029b5834b sampling.cpp
+8c85e6e4c0341a3530fc6633643b9e3f28bb558de9b096719d77c38c2760b2ea libllama-common.so.1

@@ -1,0 +1,12 @@
+dot-experiment/iq2/t4/candidate.so
+snapshots/2026-12-12-auto/runtime/coding-build/shortlist/libllama.so.1
+snapshots/2026-12-12-auto/runtime/llama.cpp/build/bin/libggml-base.so.1.2.0
+snapshots/2026-12-12-auto/runtime/llama.cpp/build/bin/libggml-cpu.so.1.2.0
+snapshots/2026-12-12-auto/runtime/llama.cpp/build/bin/libggml.so.1.2.0
+snapshots/2026-12-12-auto/runtime/llama.cpp/build/bin/libmtmd.so.1.1.1
+snapshots/2026-12-12-auto/runtime/llama.cpp/build/bin/llama-server
+snapshots/2026-12-12-auto/runtime/models/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf
+snapshots/2026-12-12-auto/runtime/models/dflash-Qwen4-35B-A3B-Q8_0.gguf
+snapshots/2026-12-12-auto/runtime/models/ple-IQ4_NL.gguf
+snapshots/2026-12-12-auto/runtime/router/r2/libllama-server-impl.so
+tune/compact/libllama-common.so.1

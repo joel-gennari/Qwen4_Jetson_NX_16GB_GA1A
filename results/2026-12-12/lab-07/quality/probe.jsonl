@@ -1,0 +1,3 @@
+{"mode": "default", "thinking_observed": false, "wall_s": 1.089, "finish": "stop", "prompt": 38, "generated": 4, "generation_tps": 28.861, "correct": true}
+{"mode": "off", "thinking_observed": false, "wall_s": 0.677, "finish": "stop", "prompt": 38, "generated": 4, "generation_tps": 30.443, "correct": true}
+{"mode": "on", "thinking_observed": true, "wall_s": 0.917, "finish": "stop", "prompt": 37, "generated": 17, "generation_tps": 47.582, "correct": true}

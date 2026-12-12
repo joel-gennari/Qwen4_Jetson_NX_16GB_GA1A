@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run the longer checks without changing the selected profile or server.
+set -eu
+cd "$(dirname "$0")"
+umask 077
+out="checks/$(date +%Y%m%d-%H%M%S)"
+mkdir -p checks
+mkdir "$out"
+echo "$out"
+cp profile "$out/"
+./qwen4 status >"$out/status"
+grep -q 'awake' "$out/status"
+tegrastats --interval 1000 >"$out/telemetry" 2>&1 </dev/null &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+${QWEN4_VENV:-$HOME/qwen4/.venv}/bin/python validate.py >"$out/results.jsonl"
+echo done >"$out/complete"

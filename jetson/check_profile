@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Recheck the installed profile with public prompts. Start only on an idle system.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="${QWEN4_VENV:-$HOME/qwen4/.venv}/bin:$PATH"
+umask 077
+[[ "${1:-}" =~ ^[A-Za-z0-9_-]+$ ]]
+dir="coding-02/$1"
+mkdir "$dir"
+pid=$(cat logs/server.pid)
+[[ "$pid" =~ ^[0-9]+$ && "$(readlink "/proc/$pid/exe")" == "$PWD/llama.cpp/build/bin/llama-server" ]]
+cp profile "$dir/"
+lib=$(awk '/\/libllama\.so/ {print $NF; exit}' "/proc/$pid/maps")
+echo "$lib" >"$dir/library"
+date >"$dir/record"
+sha256sum "$lib" >>"$dir/record"
+echo "python coding.py --port 8094 --fresh" >>"$dir/record"
+echo "python edits.py --port 8094" >>"$dir/record"
+echo "python concise.py" >>"$dir/record"
+tegrastats --interval 1000 >"$dir/telemetry" 2>&1 &
+mon=$!
+trap 'kill -TERM "$mon" 2>/dev/null || true' EXIT
+python coding.py --port 8094 --fresh >"$dir/results.jsonl"
+date >"$dir/complete"
+python edits.py --port 8094 >"$dir/edits.jsonl"
+python concise.py >"$dir/concise.jsonl"
+date >"$dir/concise-complete"

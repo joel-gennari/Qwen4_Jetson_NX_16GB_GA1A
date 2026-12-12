@@ -1,0 +1,4 @@
+{"phase": "initial", "seconds": 0.7862, "backend": "local", "refreshed": 0, "swift_runs": 1, "hit": true}
+{"phase": "repeat", "seconds": 0.0092, "backend": "local", "refreshed": 0, "swift_runs": 1, "hit": true}
+{"phase": "updated", "seconds": 0.2524, "backend": "local", "refreshed": 1, "swift_runs": 2, "hit": true}
+{"phase": "reset", "seconds": 0.2446, "backend": "local", "refreshed": 0, "swift_runs": 3, "hit": true}

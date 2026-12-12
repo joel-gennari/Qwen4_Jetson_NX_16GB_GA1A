@@ -1,0 +1,5 @@
+Sat Dec 12 14:08:11 AEDT 2026
+LD_LIBRARY_PATH=$HOME/qwen4/coding-build/shortlist: ./serve IQ1_M 0 8192 18094 -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type draft-dflash2 --spec-draft-n-max 3
+python coding.py
+c88fa6ded1c122464a54466256d04aefb374377e51e147a18eb91e21926a67b5  coding-build/shortlist/libllama.so.1
+Sat Dec 12 14:09:21 AEDT 2026
