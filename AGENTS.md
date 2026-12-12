@@ -23,13 +23,15 @@ Build a private, single-user coding assistant that can understand a large reposi
 - **Profiles** — [boost](jetson/profile.boost) uses one 32,768-token slot, physical batch 1,024 and 512-node CUDA graph chunks. [wide](jetson/profile.wide) opts into 49,152 tokens at batch 512. [fast](jetson/profile.fast) restores T6. Check actual state before benchmarking because the launcher remembers the last selection.
 - **Reference** — [Live T7 measurements](results/2026-12-12/lab-07/summary.tsv) pooled 2,808 tokens across three longer coding requests at 45.03 tokens/s, 43.07 including request overhead. Short edits had a separate median of 59.63 tokens/s. Matching prior output can reproduce known bugs. Test correctness independently.
 
+[Round 15](jetson/five12/README.md#reuse-result--12-december-2026) is an isolated depth-four candidate. It reached 51.32 and 46.48 tokens/s on two long trios. It failed the overall quality screen. Keep boost on T7 and use new tasks for independent validation.
+
 ## Pick the right entry point
 
 | Task | Read or use |
 | --- | --- |
 | Chat, routing, thinking | [Chat guide](chat/README.md), [chat helper](chat/server.py), [optional LAN gateway](chat/LAN.md), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
 | Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
-| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md), [shared selector trial](jetson/round12/README.md), [depth-four trials](jetson/five12/README.md) and [draft diagnostic](jetson/shadow13/README.md) before optimizing another operator. |
+| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md), [shared selector trial](jetson/round12/README.md), [depth-four trials](jetson/five12/README.md), [expert reuse](dot-experiment/group15/README.md), [launch counters](dot-experiment/count15/README.md) and [draft diagnostics](jetson/prefix15/README.md) before optimizing another operator. |
 | New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
 | Rollback | [Verified snapshot and recovery steps](snapshots/2026-12-12-boost/README.md). The device copy shares the SSD. Recovery boot and a clean second-board installation remain untested. |
 
@@ -38,7 +40,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done

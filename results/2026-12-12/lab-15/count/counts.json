@@ -1,0 +1,1 @@
+{"case": "stock", "contiguous": true, "entries": {"grouped15": 6336, "pair_routes": 4752, "plan14": 6336, "reuse_down": 4752}, "expected": {"grouped15": 6336, "pair_routes": 4752, "plan14": 6336, "reuse_down": 4752}, "host_calls": {"pair_routes": 192, "plan14": 256}, "passed": true, "reference_match": true, "replay": true, "rounds": 198}

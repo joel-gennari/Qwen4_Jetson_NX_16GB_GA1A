@@ -2,6 +2,8 @@
 
 **The live 32K build generated 2,808 tokens at 45.03 tokens/s on three longer coding requests.** The same replies took 65.19 seconds from request to completion, or 43.07 tokens/s including prompt work. Individual rates ranged from 44.59 to 45.88. This is a single Jetson and workload, not a throughput guarantee.
 
+**[Round 15 experimental result](jetson/five12/README.md#reuse-result--12-december-2026)** — 51.32 tokens/s on the original three coding requests, 46.48 on three newer requests. At four proposals, reusing expert weights raised both rates by about 5% over a matched three-kernel control. All 18 pairs matched. The same quota and calendar failures kept this build out of service. The newer tasks have now been used for development.
+
 | Question | Evidence and outcome |
 | --- | --- |
 | Which model fits? | [Initial sweeps](results/2026-12-12/summary.tsv) and [tradeoffs](QUALITY_AND_SSD.md) cover the three quants and early draft choices. |
@@ -11,8 +13,10 @@
 | Do shared selectors help on new code? | [Round 12](jetson/round12/README.md) improved 45.06 → 45.81 on the original trio and 41.73 → 42.50 on three new requests. Both builds failed the quota function check. T7 stays selected. |
 | Which kernels qualified? | [Grouped down](dot-experiment/down12/README.md) and [striped Q4_K](dot-experiment/verify12/README.md) missed their timing criteria. [Five-position verification](dot-experiment/five12/README.md) improved three isolated operations by 8.10–19.75%. |
 | Does depth four help? | [Five-position CUDA](jetson/five12/README.md) lifted 44.51 → 47.30 and 40.26 → 42.80 tokens/s against the depth-four fallback. Both arms missed quota and calendar. Answers were longer overall than at depth three, with higher completion times. |
-| Could we improve draft acceptance? | [Presence penalty diagnostic](jetson/shadow13/README.md) put more accepted tokens at risk than it could immediately recover in each trio. Rejected this heuristic without changing choices. |
+| Could we improve draft acceptance? | [Presence penalty diagnostic](jetson/shadow13/README.md) put more accepted tokens at risk than it could immediately recover in each trio. A separate [expected-prefix calculation](jetson/prefix15/README.md) also missed its threshold. Both kept choices unchanged. |
 | What did the smaller lookup table save? | [IQ1_M selectors](dot-experiment/iq13/README.md) reduced the five-position kernel time by 30.07%. The previous [trace](results/2026-12-12/lab-13/dispatch/operators.tsv) spent 7.41% of summed kernel time on the generic operation. |
+| Does expert reuse help? | [Route counts](dot-experiment/reuse13/README.md) showed roughly 40% repeats. [Fused pairing](dot-experiment/group14/README.md) regressed on distinct inputs. [Down pairing](dot-experiment/down14/README.md) passed only on IQ2_XS. The [smaller Q8_0 buffer](dot-experiment/q814/README.md) missed its 10% threshold. |
+| Were the reuse kernels active? | [Dispatch checks](jetson/five12/README.md#checking-the-profiler) found missing records in two traces. [Device counters](dot-experiment/count15/README.md) verified all four totals on a separate complete request. Only uninstrumented runs contribute rates. |
 | Do CUDA graph launches explain the gap? | [T7 timeline](jetson/round11/README.md) found only 0.10% of the trace in gaps directly between launches. Likely target verification groups covered 84.44%. |
 | Can longer inputs work? | [Capacity and speed](ROUND7.md). 44,006 source tokens fit in 48K, but the initial answer took 165 seconds. |
 | Does search help? | [Three retrieved files](results/2026-12-12/lab-06/search.jsonl) answered a synthetic inventory question in 1.94 seconds, versus 87.46 for the whole 28K input. Mixed semantic search lost a hit on [fresh queries](chat/UNSEEN.md). |

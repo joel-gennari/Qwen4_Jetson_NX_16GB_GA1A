@@ -1,0 +1,32 @@
+{
+  "pair_routes": {
+    "planner_records": 883,
+    "consumer": "reuse_down",
+    "consumer_records": 846,
+    "end_of_stream": 0,
+    "unexpected_successors": 37,
+    "next_kernels": [
+      "moe_weighted_reduction_f32"
+    ],
+    "distinct_planner_nodes_before_gaps": 1,
+    "grid_id_jump_two": 37,
+    "intervening_node_created": 37,
+    "gap_us_min_median_max": [
+      300.416,
+      317.312,
+      337.248
+    ]
+  },
+  "plan14": {
+    "planner_records": 1179,
+    "consumer": "grouped15",
+    "consumer_records": 1179,
+    "end_of_stream": 0,
+    "unexpected_successors": 0,
+    "next_kernels": [],
+    "distinct_planner_nodes_before_gaps": 0,
+    "grid_id_jump_two": 0,
+    "intervening_node_created": 0,
+    "gap_us_min_median_max": []
+  }
+}

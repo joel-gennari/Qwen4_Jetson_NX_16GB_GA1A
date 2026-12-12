@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+d=$(dirname "$0")
+test ! -e "$d/lib"
+python3 -B "$d/build.py" --preflight
+python3 -B "$d/client.py" --preflight
+gpu=dot-experiment/group15/full
+(cd "$gpu" && sha256sum -c qualification.txt)
+echo "b7f778a555eda9da8934b5388cf967559e2fe87ca9dc456d1027deab43851b6a  $gpu/candidate.so" | sha256sum -c -
+source "$d/isolate"
+python3 -B tune/monitor.py "$out/build.csv" nice -n 18 python3 -B "$d/build.py" >"$out/build.txt"
+grep -Fx Ready "$out/build.txt"
+(cd "$d/lib" && sha256sum -c qualification.txt)
+echo 0 >"$out/build.exit"
+python3 -B tune/monitor.py "$out/model.csv" python3 -B "$d/client.py" --model >"$out/counts.jsonl"
+echo 0 >"$out/model.exit"

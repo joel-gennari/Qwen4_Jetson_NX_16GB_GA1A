@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
-# Include only the repeated IQ1_M winner on top of the two verified round 13 paths.
+# Link one additional qualified kernel group, then verify its dispatch.
 set -euo pipefail
 d=$(dirname "$0")
-gpu=dot-experiment/iq13
+mode=${2:-stack}
+case "$mode" in
+    stack) gpu=dot-experiment/iq13 ;;
+    paired) gpu=dot-experiment/down14
+            (cd dot-experiment/iq13/full && sha256sum -c qualification.txt) ;;
+    reuse) gpu=dot-experiment/group15
+           (cd dot-experiment/down14/full && sha256sum -c qualification.txt) ;;
+    *) exit 1 ;;
+esac
 [[ $(cat "$gpu/probe.exit") == 0 && $(cat "$gpu/build.exit") == 0 && ! -e $gpu/full ]]
 python3 -B "$gpu/score.py" "$gpu/probe.txt"
 (cd dot-experiment/fused13/t13 && sha256sum -c qualification.txt)
@@ -13,5 +21,5 @@ export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
 python3 -B tune/monitor.py "$out/link.csv" nice -n 18 python3 -B "$gpu/link.py" "$gpu/probe.txt" >"$out/link.log" 2>&1
 (cd "$gpu/full" && sha256sum -c qualification.txt)
 echo 0 >"$out/link.exit"
-python3 -B tune/monitor.py "$out/trace.csv" bash "$d/trace" "$out" capture stack
+python3 -B tune/monitor.py "$out/trace.csv" bash "$d/trace" "$out" capture "$mode"
 echo 0 >"$out/trace.exit"

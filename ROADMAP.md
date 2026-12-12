@@ -1,10 +1,10 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 · Orin NX 16 GB · single user · through round 13
+Updated 12 December 2026 · Orin NX 16 GB · single user · through round 15
 
 **Target — 50 sustained coding tokens/s on fresh work.** The last [live T7 run](results/2026-12-12/lab-07/summary.tsv) delivered **45.03 sustained coding tokens/s** over 2,808 generated tokens, **43.07** including request overhead. Reaching **50** on the same output requires cutting generation from about 62.36 to 56.16 seconds. The six short coding requests had a median of 44.67. The two copy-heavy edits had a median of 59.63. Track all three separately.
 
-[Boost](jetson/profile.boost) remains at 32K with T7, Q8 DFlash2 depth three and thinking Off. [Wide](jetson/profile.wide) offers 48K. [Round 12](jetson/round12/README.md) reached **45.81** on the original trio and **42.50** on three new tasks with shared selectors. Both builds failed the same function check. Keep these workloads separate.
+[Boost](jetson/profile.boost) remains at 32K with T7, Q8 DFlash2 depth three and thinking Off. [Wide](jetson/profile.wide) offers 48K. **[Round 15, isolated](jetson/five12/README.md#reuse-result--12-december-2026)** reached **51.32** on the original trio and **46.48** on the newer trio, or 48.35 and 44.49 including overhead. Both sets are now development workloads. Neither proves 50 on unseen code. Four draft proposals changed every long answer relative to depth three. The quality screen failed. No live change.
 
 [Next tests](#next-tests) · [Completed work](#completed-work) · [Further experiments](#further-experiments) · [Discussion required](#discussion-required) · [Results](RESULTS.md)
 
@@ -24,6 +24,7 @@ Updated 12 December 2026 · Orin NX 16 GB · single user · through round 13
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
 - [ ] **Grade depth three against four on fresh functions.** Freeze independent, reviewed cases using the [restricted grader](quality/README.md). Check exact signatures, behavior and time to correct completion. Separate missing functions, invalid JSON, wrong values and cutoffs. Require all prior solves retained, no added format failures and improved wall time before considering a default change.
+- [ ] **Validate cold coding throughput on unseen tasks.** Freeze new coding requests before tuning, including low draft acceptance and repeated identifiers. Run matched T7 and reuse builds at their respective depths with cache disabled. Compare at least three alternating pairs, separate model load, prompt work and first text, and require 50 sustained generation tokens/s plus equal or better time to correct solutions. Repeat on independent tasks before changing boost.
 - [ ] **Locate the wait on fresh 20K and 28K inputs.** Split tokenization, mapped table reads, page faults and GPU prompt work. Separate first load, warm model with new input, changed suffix and continuation. Aim for ≥10% lower time to first correct answer at both sizes, passing all [four controls](ROUND7.md). Test prefetching only needed rows if I/O dominates. Otherwise profile the busiest prompt kernel.
 - [ ] **Resolve offer ranking.** Review valid alternatives for [py_offer](quality/edits_more/README.md), freeze a new development grader and rerun both orders. Preserve prior scores. Require all pairs scored, every High match retained and ≥20% less total wait each pass without new format errors or cutoffs.
 - [ ] **Improve conceptual search.** Freeze fresh file and line labels locally. Reserve one excerpt for a caller or definition only when exact hits leave room. Beat both top-four and required-line coverage at 10,000 bytes with no exact-match losses. Time cold and warm search and grade synthetic answers.
@@ -47,6 +48,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Keep automatic edit lookup.** [Eight-token matches](BENCHMARKS.md) with up to 24 then 48 proposals cut two edits from 18.77 to 15.07 then 14.70 s. Always-on lookup slowed new code, even with stricter matching. [Routing](results/2026-12-12/auto-03/comparison.tsv) preserved 8/8 fixed outputs, with seven further turn checks. This routes edits independently of thinking mode.
 - [x] **Reject unsafe attention shortcut and forced brevity.** [Round two](JOURNAL.md#2026-12-12--coding-round-2) recorded an illegal CUDA access when skipping block ranking. No speed score. Concise prompts cut 43.12 to 24.09 s but produced incorrect edge cases.
 - [x] **Reject copying the target presence penalty to draft scores.** [Shadow comparison](jetson/shadow13/README.md) identified 28 recoverable choices at the risk of losing 63 accepted tokens on the original tasks, and 46 at the risk of losing 69 on the newer tasks. Both trios failed the screen. No model choices were changed.
+- [x] **Reject expected-prefix scoring.** [Read-only DFlash2 trial](jetson/prefix15/README.md) found net opportunities of one and zero positions across the two trios. Including CPU scoring, both estimates missed 1%. Keep greedy selection.
 
 ### CUDA and host work
 
@@ -66,6 +68,13 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Qualify two kernels for a combined test.** At four and five positions [fused adjacent rows](dot-experiment/fused13/README.md) saved 2.49% and 4.94% and [large Q4_K](dot-experiment/verify13/README.md) saved 4.56% and 4.86% in isolation. Retain the old layout on smaller projections.
 - [x] **Qualify smaller IQ1_M selectors.** [8 KiB lookup table](dot-experiment/iq13/README.md) saved 30.07% at five positions and 22.86% at four on replay. The generic operation accounted for 7.35% of the earlier trace. Require a separate matched coding result for any overall claim.
 - [x] **Measure expert reuse.** [63,880 layer observations](dot-experiment/reuse13/README.md) averaged 23.92 and 23.98 distinct experts per 40 selections. About 40% of selections repeated within a layer. Repeated selections do not imply equivalent memory savings.
+- [x] **Reject smaller Q8_0 stages.** [Reduced staging](dot-experiment/q814/README.md) saved 7.12–7.15%, below 10%. The occupancy estimate also differed from the declared check. No deployment.
+- [x] **Reject four fused pairing layouts.** [Weighted time](dot-experiment/group14/README.md) fell about 20% for the strongest variant, but all four slowed the all-distinct control.
+- [x] **Qualify IQ2_XS pairing only.** [Down projections](dot-experiment/down14/README.md) saved 11.26–13.58% with 24 distinct experts and 1.69–1.74% with 40 on XS. IQ2_S regressed on the latter. Keep S unchanged.
+- [x] **Keep three kernels off the live profile.** [Matched depth four](results/2026-12-12/lab-13/stack/summary.json) improved 47.31 → 48.83 on the original trio and 42.83 → 44.18 on the newer trio. All 18 pairs matched. Only inventory reached 50 individually. The quota and calendar failures persisted.
+- [x] **Qualify aligned fused pairing.** [Nine layouts with graph replay](dot-experiment/group15/README.md) produced three eligible variants. Mode 5 saved 23.56% and 23.59% weighted time, including the planner, with ≥5.49% savings on all-distinct input. Selected mode 5 for the combined trial.
+- [x] **Keep expert reuse experimental.** [Three matched pairs](results/2026-12-12/lab-15/reuse/summary.json) with both changes improved original 48.91 → 51.32 and newer 44.22 → 46.48. All six long tasks sped up. All 18 replies matched, including the quota and JSON failures. The newer trio needs a further 4.47 seconds cut from 63.51 generation seconds at fixed length to reach 50.
+- [x] **Check the profiler discrepancy.** [Two incomplete traces](jetson/five12/README.md#checking-the-profiler) each contained 37 fewer down consumer records than planner records. [Direct entry counters](dot-experiment/count15/README.md) on a separate full request matched 4,752 down and 6,336 fused calls per planner and consumer over 198 rounds.
 
 ### Context, memory and clients
 

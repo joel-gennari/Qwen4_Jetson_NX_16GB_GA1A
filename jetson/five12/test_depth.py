@@ -103,6 +103,30 @@ class DepthFour(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'CUDA parity failure'):
                 summarize(out)
 
+    def test_paired(self):
+        self.assertEqual(settings('paired','A'), ('iq13/full',None))
+        self.assertEqual(settings('paired','B'), ('down14/full',None))
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path)
+            fixture(out,'paired')
+            self.assertTrue(summarize(out)['meets_screen'])
+            record = out/'3.jsonl'
+            record.write_text(record.read_text().replace('"draft_n": 40','"draft_n": 44',1))
+            with self.assertRaisesRegex(ValueError,'CUDA parity failure'):
+                summarize(out)
+
+    def test_reuse(self):
+        self.assertEqual(settings('reuse','A'), ('iq13/full',None))
+        self.assertEqual(settings('reuse','B'), ('group15/full',None))
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path)
+            fixture(out,'reuse')
+            self.assertTrue(summarize(out)['meets_screen'])
+            record = out/'1.jsonl'
+            record.write_text(record.read_text().replace('"reference_ast": true','"reference_ast": false'))
+            with self.assertRaisesRegex(ValueError,'CUDA parity failure'):
+                summarize(out)
+
     def test_confidence(self):
         with tempfile.TemporaryDirectory() as path:
             out = Path(path)

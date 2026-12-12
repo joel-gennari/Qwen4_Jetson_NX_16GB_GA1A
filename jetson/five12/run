@@ -2,19 +2,17 @@
 # The current compare.py, pairs.py and isolate must be copied beside this file.
 set -euo pipefail
 mode=${2:-kernel}
-[[ $mode =~ ^(kernel|combined|stack|confidence)$ ]]
+[[ $mode =~ ^(kernel|combined|stack|paired|reuse|confidence)$ ]]
 d=$(dirname "$0")
 python3 -B "$d/trial.py" --preflight
-(cd dot-experiment/five12/five && sha256sum -c qualification.txt)
-backends=(dot-experiment/round11/t11 dot-experiment/five12/five)
-if [[ $mode == combined || $mode == stack ]]; then
-    (cd dot-experiment/verify13/combined && sha256sum -c qualification.txt)
-    backends+=(dot-experiment/verify13/combined)
-fi
-if [[ $mode == stack ]]; then
-    (cd dot-experiment/iq13/full && sha256sum -c qualification.txt)
-    backends+=(dot-experiment/iq13/full)
-fi
+# Verify exactly the backends the client will load, including provenance at each launch.
+backends=()
+for arm in A B; do
+    name=$(python3 -B -c 'import sys; sys.path.insert(0,sys.argv[1]); from trial import settings; print(settings(*sys.argv[2:])[0])' "$d" "$mode" "$arm")
+    gpu="dot-experiment/$name"
+    (cd "$gpu" && sha256sum -c qualification.txt)
+    backends+=("$gpu")
+done
 source "$d/isolate"
 echo "$mode" >"$out/mode"
 for i in {0..5}; do

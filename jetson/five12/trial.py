@@ -16,7 +16,9 @@ DEFAULT = 'round11/t11'
 FIVE = 'five12/five'
 COMBINED = 'verify13/combined'
 STACK = 'iq13/full'
-EXACT = ('kernel', 'combined', 'stack')
+PAIRED = 'down14/full'
+REUSE = 'group15/full'
+EXACT = ('kernel', 'combined', 'stack', 'paired', 'reuse')
 CUTOFF = 0.35
 
 
@@ -27,6 +29,10 @@ def settings(mode, arm):
         return (FIVE if arm == 'A' else COMBINED), None
     if mode == 'stack':
         return (FIVE if arm == 'A' else STACK), None
+    if mode == 'paired':
+        return (STACK if arm == 'A' else PAIRED), None
+    if mode == 'reuse':
+        return (STACK if arm == 'A' else REUSE), None
     if mode == 'confidence':
         return FIVE, (None if arm == 'A' else CUTOFF)
     raise ValueError('Unknown trial mode')

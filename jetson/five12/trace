@@ -4,7 +4,7 @@ set -euo pipefail
 d=$(dirname "$0")
 if [[ ${2:-} != capture ]]; then
     [[ $1 =~ ^[a-z0-9_-]+$ ]]
-    [[ ${2:-kernel} =~ ^(kernel|combined|stack)$ ]]
+    [[ ${2:-kernel} =~ ^(kernel|combined|stack|paired|reuse)$ ]]
     source "$d/isolate"
     python3 -B tune/monitor.py "$out/trace.csv" bash "$0" "$out" capture "${2:-kernel}"
     exit
@@ -16,6 +16,8 @@ case "${3:-kernel}" in
     kernel) gpu=dot-experiment/five12/five ;;
     combined) gpu=dot-experiment/verify13/combined ;;
     stack) gpu=dot-experiment/iq13/full ;;
+    paired) gpu=dot-experiment/down14/full ;;
+    reuse) gpu=dot-experiment/group15/full ;;
     *) exit 1 ;;
 esac
 (cd "$gpu" && sha256sum -c qualification.txt)
@@ -56,14 +58,22 @@ if variant in ('combined','full'):
         launches = dict(db.execute('''
             SELECT s.value, count(*) FROM CUPTI_ACTIVITY_KIND_KERNEL k
             JOIN StringIds s ON k.shortName=s.id
-            WHERE k.blockX=32 AND k.blockY=4 AND
-                ((s.value IN ('clustered2048','iq1_gate') AND k.gridX=64 AND k.gridY=8 AND k.gridZ=5)
-                OR (s.value='stripe2048' AND k.gridX=15520))
+            WHERE (k.blockX=32 AND k.blockY=4 AND
+                ((s.value IN ('clustered2048','iq1_gate','grouped15') AND k.gridX=64 AND k.gridY=8 AND k.gridZ=5)
+                OR (s.value='stripe2048' AND k.gridX=15520)
+                OR (s.value='reuse_down' AND k.gridX=256 AND k.gridY=40)))
+                OR (s.value IN ('pair_routes','plan14') AND k.gridX=1 AND k.blockX=64)
             GROUP BY s.value
         '''))
     expected = {'clustered2048', 'stripe2048'}
     if variant == 'full':
         expected.add('iq1_gate')
+    backend = Path(sys.argv[2]).parent.parent.name
+    if backend in ('down14','group15'):
+        expected.update(('pair_routes','reuse_down'))
+    if backend == 'group15':
+        expected.remove('clustered2048')
+        expected.update(('grouped15','plan14'))
     if set(launches) != expected:
         raise ValueError('Missing combined dispatch')
     print('Combined dispatch', launches)

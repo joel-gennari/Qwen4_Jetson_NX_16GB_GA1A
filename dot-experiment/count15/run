@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Runtime root with idle boost. Keep instrumented library separate from group15.
+set -euo pipefail
+d=$(dirname "$0")
+gpu=dot-experiment/count15
+test ! -e "$gpu/instrumented"
+command -v stdbuf >/dev/null
+python3 -B "$d/client.py" --preflight
+(cd dot-experiment/group15/full && sha256sum -c qualification.txt)
+source "$d/isolate"
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+python3 -B tune/monitor.py "$out/build.csv" nice -n 18 python3 -B "$gpu/instrument.py" >"$out/backend.sha256"
+(cd "$gpu/instrumented" && sha256sum -c qualification.txt)
+echo 0 >"$out/build.exit"
+python3 -B tune/monitor.py "$out/model.csv" stdbuf -o0 python3 -B "$d/client.py" --model >"$out/counts.json"
+echo 0 >"$out/model.exit"

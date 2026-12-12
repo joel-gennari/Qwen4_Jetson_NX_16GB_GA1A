@@ -83,6 +83,8 @@ Including prompt processing and request overhead, sustained coding reached **43.
 
 Project Chat now [reports timing by stage](chat/README.md#keeping-it-fast), including token counting and time to first final text. A separate [CPU profile](jetson/tune/SAMPLER.md) found that Full bypassed compact sampling on every call, but sampling used just 0.56 seconds of thread CPU time during 28.21 seconds of generation.
 
+The [latest isolated comparison](jetson/five12/README.md#reuse-result--12-december-2026) reached **51.32 tokens/s** across three longer coding prompts and **46.48** across a second set of three at 918 MHz. It used four draft proposals and reused expert weights. The quota and JSON checks still failed. Live boost retains three proposals and T7.
+
 An [isolated 918 MHz comparison](jetson/round11/TRIAL.md) reached **45.83 tokens/s** with shared expert lookup tables and **46.04** with an additional change to recurrent state updates. The matched T7 control reached **44.97**. The extra change added only 0.45% over shared tables alone. T7 remains the everyday build.
 
 ### Orin NX Super and the speed target
