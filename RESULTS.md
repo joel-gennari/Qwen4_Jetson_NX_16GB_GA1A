@@ -6,6 +6,9 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| What if a failing module gets a reasoning budget? | [Independent Short comparison](quality/round19/README.md#independent-short-result) increased complete projects from 4 to 11 of 16. All 11 survived extra checks. Total time rose 91 → 331 s. Fewer complete projects per measured hour. |
+| Can a longer retry help? | [Independent logic trial](results/2026-12-12/lab-19/logic_check/summary.json) improved 5/16 → 11/16 after the one-line workflow. Time 74 → 119 s. The first answer alone solved four in 42 s. |
+| Does a retry fix two modules together? | [Project replication](results/2026-12-12/lab-19/projects_check/summary.json) gave 5/12 → 8/12. One gain was packaging and one avoided a blocked method. [Harder projects](results/2026-12-12/lab-19/projects_hard/summary.json) stayed at 8. [Seeded GA1A regressions](results/2026-12-12/lab-19/projects_history/layout.json) stayed at 1/3 allowing two blocks. |
 | Can Qwen write a Python fix without a menu? | [Conditional rewrite](quality/repair18/README.md) improved 20/40 → 25/40 in development and 10/24 → 14/24 on independent tasks. The latter used 12 retries and 50% more measured time. Three logic errors and one cutoff recovered. All 14 solves passed [additional cases](results/2026-12-12/lab-18/replication/extra.json). |
 | Does valid JSON mean correct values? | [Array replication](quality/arrays17/README.md) gave 5/16 in each mode. Constraining Off to integer lists removed two format failures without correcting either calculation. |
 | Can test feedback help patch choice? | [12 repair tasks](quality/feedback17/README.md) improved 0 → 4 with one filtered retry. Direct filtered letters solved 6, 1 and 4 across orderings. Returning exact fragments solved 4, 8 and 6, with four shared solves. Development only. |

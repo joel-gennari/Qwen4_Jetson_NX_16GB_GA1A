@@ -1,0 +1,80 @@
+{
+  "first": {
+    "solves": 23,
+    "requests": 36,
+    "cutoffs": 0,
+    "tokens": 5194,
+    "false_passes": [
+      "log_export",
+      "mail_thread"
+    ],
+    "flagged": [
+      "sku_import",
+      "sample_filter",
+      "parcel_lane",
+      "edge_rule",
+      "article_key",
+      "dive_results",
+      "glyph_padding",
+      "map_tiles",
+      "nursery_cover",
+      "print_binding",
+      "ticket_hold"
+    ],
+    "component_status": {
+      "pass": 80,
+      "unsupported": 4,
+      "wrong": 22,
+      "format": 1,
+      "incomplete": 1
+    },
+    "request_s": 184.0389,
+    "grading_s": 2.9141,
+    "total_s": 186.953,
+    "median_s": 5.1253,
+    "solves_hour": 442.89
+  },
+  "correction": {
+    "solves": 25,
+    "requests": 50,
+    "cutoffs": 0,
+    "tokens": 6562,
+    "false_passes": [
+      "log_export",
+      "mail_thread"
+    ],
+    "flagged": [
+      "sku_import",
+      "sample_filter",
+      "parcel_lane",
+      "article_key",
+      "dive_results",
+      "glyph_padding",
+      "nursery_cover",
+      "print_binding",
+      "ticket_hold"
+    ],
+    "component_status": {
+      "pass": 83,
+      "unsupported": 6,
+      "wrong": 28,
+      "format": 4,
+      "incomplete": 1
+    },
+    "request_s": 240.6416,
+    "grading_s": 3.43235,
+    "total_s": 244.0739,
+    "median_s": 5.8567,
+    "solves_hour": 368.74
+  },
+  "gains": [
+    "edge_rule",
+    "map_tiles"
+  ],
+  "behavioral_candidates": [
+    "edge_rule",
+    "map_tiles"
+  ],
+  "losses": [],
+  "numeric_gate": true
+}

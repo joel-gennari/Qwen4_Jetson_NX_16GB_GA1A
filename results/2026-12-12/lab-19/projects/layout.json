@@ -1,0 +1,156 @@
+{
+  "solves": {
+    "first": 9,
+    "repeat": 9,
+    "targeted": 10
+  },
+  "gained": [
+    "sku_import"
+  ],
+  "details": [
+    {
+      "name": "upload_resume",
+      "split_blocks": true,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "retry_timer",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "sku_import",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": true,
+      "first_status": [
+        "unsupported",
+        "wrong",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "chapter_index",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "quality_badge",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "promo_credit",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "log_export",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "wrong"
+      ]
+    },
+    {
+      "name": "queue_admission",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "route_window",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "feed_preview",
+      "split_blocks": true,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "sample_filter",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ]
+    },
+    {
+      "name": "seat_chart",
+      "split_blocks": true,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    }
+  ]
+}

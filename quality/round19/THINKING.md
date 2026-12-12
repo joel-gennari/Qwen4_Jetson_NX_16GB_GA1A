@@ -1,0 +1,5 @@
+# Budgeted reasoning on visible failures
+
+Feedback with thinking Off gained one of 16 projects on replication, below the two-project requirement. Freeze this last set as development. Keep its joint patches and the five eligible correction prompts. Change the retry to Short, with 512 reasoning tokens and a 1,536 token overall ceiling. Keep cache, sampling, one retry per failed module, one or two initial blocks, 90-second deadline, guard and rollback from the original plan. Check reasoning presence without keeping reasoning. Credit only whole projects passing all visible and hidden cases. Never run unreviewed code.
+
+Require two extra projects over initial with at least one wrong-value correction, no lost solves, no additional cutoffs and at most four times initial measured time for this accuracy option. Require a higher solve count than the Off retry on development. Charge every selected call and grading. Replicate independently on 16 fresh projects against the same joint baseline. Separately disclose any additional checks that invalidate a gain. If time rises, report cost per extra solve. Retain the failed Off study.

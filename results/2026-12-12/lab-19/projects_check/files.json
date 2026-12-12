@@ -1,0 +1,90 @@
+[
+  {
+    "name": "sla_statement",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002891,
+    "total_s": 0.088496
+  },
+  {
+    "name": "article_key",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002432,
+    "total_s": 0.086257
+  },
+  {
+    "name": "heat_monitor",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.00269,
+    "total_s": 0.087412
+  },
+  {
+    "name": "glyph_padding",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002416,
+    "total_s": 0.087417
+  },
+  {
+    "name": "rail_fare",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002414,
+    "total_s": 0.086046
+  },
+  {
+    "name": "autoscale",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002047,
+    "total_s": 0.089799
+  },
+  {
+    "name": "reward_tier",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.001959,
+    "total_s": 0.08541
+  },
+  {
+    "name": "partition_key",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.001877,
+    "total_s": 0.084668
+  }
+]

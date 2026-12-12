@@ -1,0 +1,59 @@
+{
+  "first": {
+    "solves": 10,
+    "requests": 16,
+    "cutoffs": 0,
+    "tokens": 2617,
+    "false_passes": [
+      "sensor_capture",
+      "rally_prize"
+    ],
+    "flagged": [
+      "fault_dispatch",
+      "poster_layout",
+      "save_queue",
+      "ride_overflow"
+    ],
+    "component_status": {
+      "pass": 36,
+      "wrong": 12
+    },
+    "request_s": 82.793,
+    "grading_s": 1.62858,
+    "total_s": 84.4216,
+    "median_s": 5.0509,
+    "solves_hour": 426.43
+  },
+  "correction": {
+    "solves": 11,
+    "requests": 21,
+    "cutoffs": 0,
+    "tokens": 3038,
+    "false_passes": [
+      "sensor_capture",
+      "rally_prize"
+    ],
+    "flagged": [
+      "fault_dispatch",
+      "poster_layout",
+      "ride_overflow"
+    ],
+    "component_status": {
+      "pass": 38,
+      "wrong": 15
+    },
+    "request_s": 102.2572,
+    "grading_s": 1.94517,
+    "total_s": 104.2024,
+    "median_s": 5.094,
+    "solves_hour": 380.03
+  },
+  "gains": [
+    "save_queue"
+  ],
+  "behavioral_candidates": [
+    "save_queue"
+  ],
+  "losses": [],
+  "numeric_gate": false
+}

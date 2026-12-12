@@ -1,0 +1,46 @@
+{
+  "solves": {
+    "first": 1,
+    "repeat": 1,
+    "targeted": 1
+  },
+  "gained": [],
+  "details": [
+    {
+      "name": "declaration_preview",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "wrong"
+      ]
+    },
+    {
+      "name": "auto_context",
+      "split_blocks": true,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "scoped_preview",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "wrong"
+      ]
+    }
+  ]
+}

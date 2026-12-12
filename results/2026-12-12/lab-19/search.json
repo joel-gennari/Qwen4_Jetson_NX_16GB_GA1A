@@ -1,0 +1,21 @@
+{
+  "projects": 3,
+  "measurements": [
+    {
+      "budget": 10000,
+      "queries": 9,
+      "multiple_excerpts": 9,
+      "median_first_s": 0.0966,
+      "median_repeat_s": 0.0409,
+      "total_repeat_s": 0.5209
+    },
+    {
+      "budget": 46000,
+      "queries": 9,
+      "multiple_excerpts": 9,
+      "median_first_s": 0.0478,
+      "median_repeat_s": 0.0465,
+      "total_repeat_s": 0.55
+    }
+  ]
+}

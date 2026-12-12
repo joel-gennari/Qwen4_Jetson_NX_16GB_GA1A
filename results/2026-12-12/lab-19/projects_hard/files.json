@@ -1,0 +1,58 @@
+[
+  {
+    "name": "release_rollover",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002918,
+    "total_s": 0.09316
+  },
+  {
+    "name": "vending_credit",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002382,
+    "total_s": 0.092329
+  },
+  {
+    "name": "pulse_meter",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002781,
+    "total_s": 0.091381
+  },
+  {
+    "name": "sunday_pay",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002044,
+    "total_s": 0.095671
+  },
+  {
+    "name": "playlist_runs",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002059,
+    "total_s": 0.094132
+  },
+  {
+    "name": "tile_clear",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002453,
+    "total_s": 0.092688
+  },
+  {
+    "name": "council_vote",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.002443,
+    "total_s": 0.093476
+  },
+  {
+    "name": "glass_freight",
+    "extra": [],
+    "cases": 30,
+    "file_s": 0.001927,
+    "total_s": 0.090764
+  }
+]

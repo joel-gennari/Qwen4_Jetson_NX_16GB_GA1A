@@ -1,0 +1,77 @@
+{
+  "first": {
+    "solves": 4,
+    "requests": 16,
+    "cutoffs": 0,
+    "tokens": 2944,
+    "false_passes": [
+      "team_alias"
+    ],
+    "flagged": [
+      "till_undo",
+      "press_pickup",
+      "incident_digest",
+      "polymer_cost",
+      "escaped_labels",
+      "signal_readout",
+      "bath_cycle",
+      "viewer_capacity",
+      "scan_rack",
+      "lecture_unlock",
+      "match_payout"
+    ],
+    "component_status": {
+      "pass": 25,
+      "wrong": 23
+    },
+    "request_s": 88.9656,
+    "grading_s": 1.64541,
+    "total_s": 90.611,
+    "median_s": 5.4789,
+    "solves_hour": 158.92
+  },
+  "correction": {
+    "solves": 11,
+    "requests": 28,
+    "cutoffs": 0,
+    "tokens": 10396,
+    "false_passes": [
+      "signal_readout",
+      "team_alias"
+    ],
+    "flagged": [
+      "till_undo",
+      "escaped_labels",
+      "bath_cycle"
+    ],
+    "component_status": {
+      "pass": 33,
+      "wrong": 27
+    },
+    "request_s": 328.8988,
+    "grading_s": 2.28853,
+    "total_s": 331.1873,
+    "median_s": 25.0127,
+    "solves_hour": 119.57
+  },
+  "gains": [
+    "press_pickup",
+    "incident_digest",
+    "polymer_cost",
+    "viewer_capacity",
+    "scan_rack",
+    "lecture_unlock",
+    "match_payout"
+  ],
+  "behavioral_candidates": [
+    "press_pickup",
+    "incident_digest",
+    "polymer_cost",
+    "viewer_capacity",
+    "scan_rack",
+    "lecture_unlock",
+    "match_payout"
+  ],
+  "losses": [],
+  "numeric_gate": true
+}

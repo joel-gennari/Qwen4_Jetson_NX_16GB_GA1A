@@ -1,0 +1,154 @@
+{
+  "solves": {
+    "first": 8,
+    "repeat": 8,
+    "targeted": 8
+  },
+  "gained": [],
+  "details": [
+    {
+      "name": "nursery_cover",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "format",
+        "pass",
+        "incomplete"
+      ]
+    },
+    {
+      "name": "release_rollover",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "vending_credit",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "mail_thread",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "wrong"
+      ]
+    },
+    {
+      "name": "print_binding",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "pass",
+        "wrong",
+        "wrong"
+      ]
+    },
+    {
+      "name": "pulse_meter",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "sunday_pay",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "playlist_runs",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "tile_clear",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "ticket_hold",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "council_vote",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "glass_freight",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    }
+  ]
+}

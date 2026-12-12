@@ -1,0 +1,101 @@
+[
+  {
+    "name": "rain_units",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "csv_width",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "newer",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "bonus_share",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "rule_allows",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "can_spell",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "echo_count",
+    "arm": "examples",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "marker_value",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "tier_cost",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "label_column",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "paint_edges",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "upload_resume",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.003603,
+    "total_s": 0.099017
+  },
+  {
+    "name": "retry_timer",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002913,
+    "total_s": 0.086495
+  },
+  {
+    "name": "sku_import",
+    "extra": [
+      "pass",
+      "pass",
+      "pass",
+      "wrong",
+      "wrong"
+    ],
+    "cases": 21,
+    "file_s": 0.002308,
+    "total_s": 0.086891
+  },
+  {
+    "name": "chapter_index",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.001948,
+    "total_s": 0.084709
+  },
+  {
+    "name": "quality_badge",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.001941,
+    "total_s": 0.083954
+  },
+  {
+    "name": "promo_credit",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.001887,
+    "total_s": 0.08448
+  },
+  {
+    "name": "queue_admission",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.00185,
+    "total_s": 0.089187
+  },
+  {
+    "name": "route_window",
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "cases": 21,
+    "file_s": 0.002127,
+    "total_s": 0.084627
+  }
+]

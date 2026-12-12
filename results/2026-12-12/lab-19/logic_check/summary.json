@@ -1,0 +1,110 @@
+{
+  "first": {
+    "solves": 4,
+    "requests": 16,
+    "cutoffs": 0,
+    "tokens": 754,
+    "false_passes": [
+      "leap_total"
+    ],
+    "flagged": [
+      "rain_units",
+      "csv_width",
+      "shortest_gain",
+      "bonus_share",
+      "rule_allows",
+      "echo_count",
+      "marker_value",
+      "unique_span",
+      "packet_count",
+      "best_bundle",
+      "paint_edges"
+    ],
+    "component_status": {
+      "wrong": 11,
+      "pass": 4,
+      "format": 1
+    },
+    "request_s": 41.3038,
+    "grading_s": 0.42592,
+    "total_s": 41.7297,
+    "median_s": 2.2429,
+    "solves_hour": 345.08
+  },
+  "control": {
+    "solves": 5,
+    "requests": 27,
+    "cutoffs": 1,
+    "tokens": 1404,
+    "false_passes": [
+      "leap_total"
+    ],
+    "flagged": [
+      "rain_units",
+      "csv_width",
+      "shortest_gain",
+      "bonus_share",
+      "rule_allows",
+      "marker_value",
+      "unique_span",
+      "packet_count",
+      "best_bundle",
+      "paint_edges"
+    ],
+    "component_status": {
+      "wrong": 18,
+      "pass": 5,
+      "format": 3,
+      "cutoff": 1
+    },
+    "request_s": 73.0281,
+    "grading_s": 0.65279,
+    "total_s": 73.6809,
+    "median_s": 4.7353,
+    "solves_hour": 244.3
+  },
+  "targeted": {
+    "solves": 11,
+    "requests": 37,
+    "cutoffs": 1,
+    "tokens": 2784,
+    "false_passes": [
+      "leap_total",
+      "best_bundle"
+    ],
+    "flagged": [
+      "shortest_gain",
+      "unique_span",
+      "packet_count"
+    ],
+    "component_status": {
+      "wrong": 21,
+      "pass": 11,
+      "format": 3,
+      "cutoff": 1,
+      "unsupported": 1
+    },
+    "request_s": 118.0123,
+    "grading_s": 0.95194,
+    "total_s": 118.9642,
+    "median_s": 8.4679,
+    "solves_hour": 332.87
+  },
+  "gains": [
+    "rain_units",
+    "csv_width",
+    "bonus_share",
+    "rule_allows",
+    "marker_value",
+    "paint_edges"
+  ],
+  "losses": [],
+  "behavioral_candidates": [
+    "rain_units",
+    "csv_width",
+    "bonus_share",
+    "rule_allows",
+    "marker_value"
+  ],
+  "numeric_gate": true
+}

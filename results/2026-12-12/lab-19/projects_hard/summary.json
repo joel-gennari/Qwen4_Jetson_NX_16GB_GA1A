@@ -1,0 +1,81 @@
+{
+  "first": {
+    "solves": 8,
+    "requests": 12,
+    "cutoffs": 0,
+    "tokens": 1949,
+    "false_passes": [
+      "mail_thread"
+    ],
+    "flagged": [
+      "nursery_cover",
+      "print_binding",
+      "ticket_hold"
+    ],
+    "component_status": {
+      "format": 1,
+      "pass": 29,
+      "incomplete": 1,
+      "wrong": 5
+    },
+    "request_s": 67.17,
+    "grading_s": 0.98157,
+    "total_s": 68.1516,
+    "median_s": 5.6907,
+    "solves_hour": 422.59
+  },
+  "control": {
+    "solves": 8,
+    "requests": 15,
+    "cutoffs": 0,
+    "tokens": 2388,
+    "false_passes": [
+      "mail_thread"
+    ],
+    "flagged": [
+      "nursery_cover",
+      "print_binding",
+      "ticket_hold"
+    ],
+    "component_status": {
+      "format": 2,
+      "pass": 33,
+      "incomplete": 2,
+      "wrong": 8
+    },
+    "request_s": 82.3987,
+    "grading_s": 1.22302,
+    "total_s": 83.6217,
+    "median_s": 6.3139,
+    "solves_hour": 344.41
+  },
+  "targeted": {
+    "solves": 8,
+    "requests": 15,
+    "cutoffs": 0,
+    "tokens": 2279,
+    "false_passes": [
+      "mail_thread"
+    ],
+    "flagged": [
+      "nursery_cover",
+      "print_binding",
+      "ticket_hold"
+    ],
+    "component_status": {
+      "format": 2,
+      "pass": 29,
+      "incomplete": 1,
+      "wrong": 7
+    },
+    "request_s": 79.4591,
+    "grading_s": 1.10475,
+    "total_s": 80.5639,
+    "median_s": 6.3139,
+    "solves_hour": 357.48
+  },
+  "gains": [],
+  "losses": [],
+  "behavioral_candidates": [],
+  "numeric_gate": false
+}

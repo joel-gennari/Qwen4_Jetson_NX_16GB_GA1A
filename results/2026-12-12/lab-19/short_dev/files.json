@@ -1,0 +1,122 @@
+[
+  {
+    "name": "locker_allocation",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "kiosk_refund",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "fault_dispatch",
+    "recovered": true,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "expense_policy",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "shuttle_stop",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "wrong"
+    ]
+  },
+  {
+    "name": "survey_supply",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "folder_caption",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "late_arrival",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "draft_width",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "build_sequence",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "shelf_audit",
+    "recovered": false,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "ride_overflow",
+    "recovered": true,
+    "cases": 26,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  }
+]

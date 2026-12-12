@@ -1,0 +1,93 @@
+{
+  "first": {
+    "solves": 5,
+    "requests": 12,
+    "cutoffs": 0,
+    "tokens": 1776,
+    "false_passes": [],
+    "flagged": [
+      "parcel_lane",
+      "edge_rule",
+      "article_key",
+      "dive_results",
+      "glyph_padding",
+      "rail_fare",
+      "map_tiles"
+    ],
+    "component_status": {
+      "wrong": 9,
+      "pass": 19,
+      "format": 4,
+      "incomplete": 2,
+      "unsupported": 2
+    },
+    "request_s": 58.3029,
+    "grading_s": 0.85957,
+    "total_s": 59.1625,
+    "median_s": 4.6887,
+    "solves_hour": 304.25
+  },
+  "control": {
+    "solves": 5,
+    "requests": 19,
+    "cutoffs": 0,
+    "tokens": 2794,
+    "false_passes": [],
+    "flagged": [
+      "parcel_lane",
+      "edge_rule",
+      "article_key",
+      "dive_results",
+      "glyph_padding",
+      "rail_fare",
+      "map_tiles"
+    ],
+    "component_status": {
+      "wrong": 18,
+      "pass": 23,
+      "format": 8,
+      "incomplete": 4,
+      "unsupported": 4
+    },
+    "request_s": 90.4039,
+    "grading_s": 1.30715,
+    "total_s": 91.7111,
+    "median_s": 8.4601,
+    "solves_hour": 196.27
+  },
+  "targeted": {
+    "solves": 8,
+    "requests": 22,
+    "cutoffs": 0,
+    "tokens": 2772,
+    "false_passes": [],
+    "flagged": [
+      "parcel_lane",
+      "edge_rule",
+      "dive_results",
+      "map_tiles"
+    ],
+    "component_status": {
+      "wrong": 12,
+      "pass": 24,
+      "format": 5,
+      "incomplete": 2,
+      "unsupported": 3
+    },
+    "request_s": 97.4468,
+    "grading_s": 1.28504,
+    "total_s": 98.7318,
+    "median_s": 7.7301,
+    "solves_hour": 291.7
+  },
+  "gains": [
+    "article_key",
+    "glyph_padding",
+    "rail_fare"
+  ],
+  "losses": [],
+  "behavioral_candidates": [
+    "glyph_padding"
+  ],
+  "numeric_gate": true
+}

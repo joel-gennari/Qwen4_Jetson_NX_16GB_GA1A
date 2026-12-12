@@ -4,6 +4,8 @@
 
 ## What the current build tells us
 
+- [Short on failed modules](round19/README.md#independent-short-result) improved 4 → 11 complete projects out of 16 in a new synthetic trial. It cost 34 seconds per additional solve and decreased throughput. Use the correction helper only when recovering the specific failure is worth the wait.
+- [Round 19](round19/README.md) found a repeated accuracy gain by allowing a full Python function after two visible failures. Keep a strict attempt limit. Multi-file gains varied with output parsing, the worker subset and test coverage. In particular, an unchanged greedy retry returned identical answers on all 12 repeated joint requests in the first two sets.
 - [Round 18 open-ended repairs](repair18/README.md) improved 10/24 → 14/24 on unseen Python expressions. Test the first answer and try one fresh implementation on failure. The standalone rewrite solved 10/24 and lost four first-pass successes. Using the visible checks to decide when to retry mattered. Accuracy improved at a cost of about 31 extra seconds across the set. Keep independent tests and stop after one retry.
 - [Round 17 repair feedback](feedback17/README.md) recovered four solves on an existing 12-task menu. With the test supplied up front, exact replacement text gave four solves shared by all three orderings. A fifth unanimous choice was wrong. Require an independent check before accepting code.
 - [Round 17 array replication](arrays17/README.md) removed two formatting failures and corrected neither answer. The 24 development questions and 16 replication questions are now used. Keep them out of future independent sets.

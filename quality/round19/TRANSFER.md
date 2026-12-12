@@ -1,0 +1,5 @@
+# Additional multi-file validation
+
+The development gain was sensitive to formatting. Keep the original strict primary results. Also evaluate both the independent project bank and a separate harder bank with either one or two Python fences allowed on the original patch and identical replay. Apply the same signature, behavior and sandbox checks. Require two additional complete projects over the first attempt and improvement over identical replay, with no losses, on each bank before recommending the method for correctness. Keep the original time and cutoff limits, charging even redundant retries in the original comparison. Report the cost of the original schedule as an upper bound for selected model requests when the parser can avoid a retry. Do not count the stock-import example as a robust gain.
+
+Separately test the same protocol on three synthetic reductions of public GA1A features. These are seeded regressions. Count all outcomes and keep them separate from qualification. Do not infer production productivity or send any working tree to the model.

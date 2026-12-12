@@ -1,0 +1,101 @@
+[
+  {
+    "name": "current_total",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "delayed_peak",
+    "arm": "examples",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "expand_at",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "reject_at",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "premium_hours",
+    "arm": "examples",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "right_cuts",
+    "arm": "examples",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "bad_blocks",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "zigzag",
+    "arm": "rewrite",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "billed_days",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "equal_load",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "dial_cost",
+    "arm": "plain",
+    "checks": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  }
+]

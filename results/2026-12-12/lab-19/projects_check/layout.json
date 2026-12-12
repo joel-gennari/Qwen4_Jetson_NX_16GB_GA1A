@@ -1,0 +1,157 @@
+{
+  "solves": {
+    "first": 6,
+    "repeat": 6,
+    "targeted": 8
+  },
+  "gained": [
+    "article_key",
+    "glyph_padding"
+  ],
+  "details": [
+    {
+      "name": "parcel_lane",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "wrong"
+      ]
+    },
+    {
+      "name": "sla_statement",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "edge_rule",
+      "split_blocks": true,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "pass",
+        "wrong"
+      ]
+    },
+    {
+      "name": "article_key",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": true,
+      "first_status": [
+        "unsupported",
+        "pass",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "dive_results",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ]
+    },
+    {
+      "name": "heat_monitor",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "glyph_padding",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "wrong",
+        "wrong"
+      ]
+    },
+    {
+      "name": "rail_fare",
+      "split_blocks": true,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "autoscale",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "reward_tier",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "name": "map_tiles",
+      "split_blocks": false,
+      "first": false,
+      "repeat": false,
+      "targeted": false,
+      "first_status": [
+        "pass",
+        "wrong",
+        "wrong"
+      ]
+    },
+    {
+      "name": "partition_key",
+      "split_blocks": false,
+      "first": true,
+      "repeat": true,
+      "targeted": true,
+      "first_status": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    }
+  ]
+}

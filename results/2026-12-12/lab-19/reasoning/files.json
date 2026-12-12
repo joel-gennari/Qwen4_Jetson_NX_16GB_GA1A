@@ -1,0 +1,112 @@
+[
+  {
+    "name": "battery_service",
+    "recovered": false,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "press_pickup",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "incident_digest",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "polymer_cost",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "dial_reward",
+    "recovered": false,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "quest_store",
+    "recovered": false,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "viewer_capacity",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "scan_rack",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "lecture_unlock",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "match_payout",
+    "recovered": true,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "name": "tag_groups",
+    "recovered": false,
+    "cases": 30,
+    "extra": [
+      "pass",
+      "pass",
+      "pass"
+    ]
+  }
+]

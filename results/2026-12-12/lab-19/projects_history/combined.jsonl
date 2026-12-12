@@ -1,0 +1,1 @@
+{"name": "auto_context", "results": [{"status": "pass", "checks": ["pass", "pass", "pass", "pass", "pass", "pass", "pass", "pass"]}, {"status": "wrong", "checks": ["wrong", "pass", "pass", "pass", "wrong", "pass", "wrong", "wrong"]}, {"status": "wrong", "checks": ["wrong", "pass", "pass", "wrong", "wrong", "pass", "wrong"]}], "grade_s": 0.02741}
