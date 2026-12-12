@@ -20,6 +20,7 @@ from retrieval import retrieve
 from semantic import clear_cache
 import project_memory as memory
 import thinking
+import power
 
 JETSON='http://127.0.0.1:8094/'
 local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -37,8 +38,10 @@ def capacity():
     return value
 
 class Chat:
-    def __init__(self,root):
+    def __init__(self,root,power_reader=None):
         self.root=root
+        self.power_reader=power_reader
+        self.power_lock=threading.Lock()
         self.auto_trial=os.environ.get("QWEN4_EXPERIMENTAL_AUTO")=="1"
         self.low_trial=os.environ.get("QWEN4_EXPERIMENTAL_LOW")=="1"
         self.history=[]
@@ -49,6 +52,7 @@ class Chat:
 
     def state(self):
         return dict(name=self.root.name if self.root else 'Chat',project=self.root is not None,
+                    power_status=self.power_reader is not None,
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
                     turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
@@ -148,6 +152,10 @@ class Chat:
 
     def action(self,data,emit):
         op=data.get('op')
+        if op=='power_status':
+            if self.power_reader is None or set(data)!={'op'}:
+                raise ValueError('Power status is unavailable or the request is invalid.')
+            return emit(dict(power=self.power_reader()))
         if self.root is None and op in ('save','forget','dismiss'):
             raise ValueError('No project is open.')
         if op=='send':
@@ -209,9 +217,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body=json.loads(self.rfile.read(int(size)))
             chat=self.server.chat
-            if not chat.lock.acquire(False): return emit(dict(error='Another request is active.'))
+            # Board telemetry reads no conversation state and stays available during generation.
+            lock=chat.power_lock if body.get('op')=='power_status' else chat.lock
+            if not lock.acquire(False): return emit(dict(error='Another request is active.'))
             try: chat.action(body,emit)
-            finally: chat.lock.release()
+            finally: lock.release()
         except (BrokenPipeError,ConnectionResetError):
             return
         except (ValueError,RuntimeError) as ex:
@@ -219,9 +229,9 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as ex:
             emit(dict(error=f'{type(ex).__name__}. Check your project, the index and the Jetson connection.'))
 
-def serve(root):
+def serve(root, *, power_reader=None):
     http=ThreadingHTTPServer(('127.0.0.1',0),Handler)
-    http.chat=Chat(root)
+    http.chat=Chat(root,power_reader)
     http.key=secrets.token_urlsafe(32)
     http.host=f'127.0.0.1:{http.server_port}'
     http.origin='http://'+http.host
@@ -232,7 +242,7 @@ if __name__=='__main__':
     parser.add_argument('root',type=Path)
     args=parser.parse_args()
     root=Path(subprocess.check_output(['git','-C',str(args.root),'rev-parse','--show-toplevel'],text=True).strip()).resolve()
-    with serve(root) as http:
+    with serve(root,power_reader=lambda: power.read(remote=True)) as http:
         print('Project chat is open on this Mac. Press Control-C here to close it.')
         subprocess.run(['open','http://'+http.host+'/#'+http.key],check=True)
         try: http.serve_forever()

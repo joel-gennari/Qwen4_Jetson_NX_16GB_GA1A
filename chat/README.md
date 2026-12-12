@@ -10,6 +10,12 @@ Use the [LAN launcher](LAN.md) with `--project` for browser access from other de
 4. **Save note** records a short project convention or decision for later conversations. New chat clears the current conversation and keeps the saved notes. **Forget** removes a note and clears this window's conversation. It cannot recall data from a separate session, a previous request or a backup.
 5. Control-C in the launcher Terminal ends this Project Chat. Closing the browser alone leaves the helper running. The ordinary [Qwen4 launcher](../Qwen4.command) shares the server but has no automatic file or note access. Use `./Qwen4.command stop` to close the tunnel and server when finished.
 
+## Jetson power status
+
+Select **Power status** in the header to read the active Jetson power mode, GPU limits and a temperature snapshot. Use **Refresh** for a new reading, including during generation. An active fan controller does not verify fan rotation or cooling capacity. The Mac helper uses the configured `jetson` SSH alias. A gateway running directly on the Jetson can read the same data locally. Gateways running elsewhere omit the control. The button sends no prompt and keeps the current draft. On the Mac, `./Qwen4.command --power-status` works without opening chat.
+
+These checks are read-only. Power applies to the whole board and a change can require a reboot. See [Power and recovery](../POWER.md) for the proposed one-request switch and prerequisites.
+
 ## Keeping it fast
 
 The default preserves ordinary keyword matches. When there are no file matches, it can use a small programming glossary and, on supported Macs, local English word vectors. Choose **Related words** to mix broader results into the four-file shortlist even when keywords matched. This can displace a useful file. An [independent 12-question check](UNSEEN.md) found one fewer target and slower searches with mixed results. Use Preview to compare before sending. With `QWEN4_SEMANTIC=0` only keyword, file and symbol matching is used.

@@ -16,6 +16,7 @@ import threading
 import time
 
 import server
+import power
 
 
 def address(value):
@@ -105,7 +106,7 @@ def main():
     signal.signal(signal.SIGHUP, stop)
     try:
         root = project(args.project) if args.project else None
-        with server.serve(root) as http, gateway(http, args.ip) as (proxy, key, ca):
+        with server.serve(root, power_reader=power.local_reader()) as http, gateway(http, args.ip) as (proxy, key, ca):
             print(f'Public CA certificate  {ca}')
             print(f'Browser link           {http.origin}/#{http.key}')
             print(f'API base               {http.origin}/v1   Model qwen4')

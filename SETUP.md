@@ -30,6 +30,7 @@ Project Chat uses Python 3 with SQLite 3.43+ and FTS5, Git, SSH and a modern bro
 
 ```sh
 ./Qwen4.command --no-browser
+./Qwen4.command --power-status
 ssh jetson '~/qwen4/qwen4 status'
 python3 -B projects.py list
 ```

@@ -15,15 +15,21 @@ The index checks inode, byte count, modification and change timestamps on each q
 - Split text into passages of up to 56 lines, ending after approximately 3,200 characters when that comes first. Normalize ASCII identifiers into whole, camel-case and underscore terms. Include words from comments and literals.
 - Rank passages with SQLite BM25, weighting filename terms by 5, declaration terms by 4 and body terms by 1. Limit to 32 search terms and 768 lexical passage candidates. Keep one anchor per path and promote exact filenames and their namesake tests.
 - Search one hop from the three strongest lexical candidates through likely definitions, calls, imports and includes. Skip names appearing in more than 24 link records. This uses language-agnostic patterns. It can miss dynamic dispatch or confuse similarly named symbols.
-- Fit smaller files first. Share remaining bytes among oversized files, preserving an anchor line and fitting adjacent complete lines. Return a selection compatible with the existing bundle renderer. Budgets exclude prompt framing, history and answers. Byte ranges are approximate token budgets.
+- Fit smaller files first. Share remaining bytes among oversized files, preserving an anchor line and fitting adjacent complete lines. Within a selected passage, prefer the line matching the most search terms. When lines tie, favor a likely declaration with the exact identifier spelling supplied in the question. Return a selection compatible with the existing bundle renderer. Budgets exclude prompt framing, history and answers. Byte ranges are approximate token budgets.
 
-Plain CLI searches print metadata and paths only. The first command updates the local index. The second runs ten synthetic tests in isolated homes. The third measures a name-based diagnostic using local working files and prints only aggregates.
+Plain CLI searches print metadata and paths only. The first command updates the local index. The second runs synthetic tests in isolated homes. The third measures a name-based diagnostic using local working files and prints only aggregates.
 
 ```sh
 python3 -B index/retrieval.py "$PROJECT" "calculateFreight" --limit 4 --budget 10000
 python3 -B -m unittest discover -s index -v
 python3 -B index/measure.py "$PROJECT"
 ```
+
+### Exact declaration coverage · 2026-12-12
+
+The [synthetic cases](test_anchors.py) each put a symbol mention on line 1 and its declaration on line 48 in the same indexed passage. Three large callers share the focused four-file budget of 10,000 bytes with the implementation. The original selection found all three implementation files but stopped on line 43 in Python and 42 in JavaScript and C++. Breaking ties in favor of a named declaration included line 48 in **3/3** excerpts, both on the first query and after refreshing an unchanged index. Each implementation still fit within 2,500 bytes.
+
+Run `python3 -B -m unittest discover -s index -p test_anchors.py` from the root. The checks also cover camel case, underscores and a caller matching more query terms than the definition. This adjustment keeps file ranking and existing indexes intact. It cannot recover a declaration outside the selected passage or guarantee recognition of a multiline signature. No private project or model was used.
 
 ## Measurements on three Mac projects
 

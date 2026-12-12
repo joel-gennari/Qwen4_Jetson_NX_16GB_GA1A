@@ -1,6 +1,42 @@
 # Orin NX power and recovery · 2026-12-12
 
-**The Jetson is at the highest GPU frequency its current installation exposes. Super could raise that ceiling from 918 to 1,173 MHz (+27.8%).** It requires a different flash configuration. I would keep this installation running until a local recovery session is practical.
+**A one-click change is plausible between compatible modes on the same image.** The installed Orin NX already runs MAXN. Super requires a different flash configuration. A Super image would provide 25 W, 40 W and MAXN_SUPER, with no separate standard MAXN entry. Plan one local maintenance session to change images. Never flash from a chat request.
+
+## Check the board
+
+Click **Power status** in Project Chat or run `./Qwen4.command --power-status` from the Mac. The [reader](chat/power.py) uses the existing SSH alias and checks the active power table, GPU mask and clock limits without starting the model. On the Jetson itself, run `python3 -B chat/power.py` in the source checkout. These controls are read-only. The standalone llama.cpp UI does not include this panel. Use **Refresh** during generation for a new temperature sample. Fan-controller status describes the service only. It cannot certify airflow or cooling capacity. The Qwen4 `--boost` option selects inference libraries and context size.
+
+## Can one request run at higher power?
+
+Read-only recheck on 12 December with the 32K boost server sleeping. The active table, live GPU mask and frequency list agree with standard MAXN. Both GPU frequency limits read 918 MHz even while chat slept. That suggests checking for pinned clocks. The readings alone cannot tell us whether someone ran `jetson_clocks`.
+
+| Image and mode | GPU ceiling | CPU ceiling | GPU mask in supplied table |
+| --- | ---: | ---: | ---: |
+| Standard or Super, 25 W | 408 MHz | 1,497.6 MHz | 240 |
+| Standard MAXN, current | 918 MHz | 1,984 MHz | 240 |
+| Super 40 W | 1,173 MHz | 1,497.6 MHz | 240 |
+| MAXN_SUPER | 1,173 MHz | 1,984 MHz | 240 |
+
+The Super rows use the **inactive** configuration shipped with this OS and [NVIDIA’s Orin NX 16 GB tables](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html#supported-modes-and-power-efficiency). Confirm the actual table after flashing. Mode 0 means different things on the two images.
+
+- **Today**, 25 W → MAXN could provide an economy setting and restore today's speed on demand. It would lower everyday GPU performance substantially. There's no higher step from the current MAXN.
+- **After a Super flash**, try 25 W → 40 W first if an economy mode is useful. For maximum everyday GPU speed, test leaving 40 W selected with normal dynamic clock scaling. Moving from 40 W to MAXN_SUPER raises the CPU ceiling but offers no higher GPU ceiling. Measure the benefit before adding that transition.
+- **Reboot constraints.** The mask determines which GPU processing clusters are enabled. Changing it after GPU initialization requires a reboot. The 10 W and 15 W entries use mask 252 here, so exclude them from per-request changes to mask 240. NVIDIA also [requires a reboot to change modes after running jetson_clocks](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html#maximizing-jetson-orin-performance). A matching mask removes one blocker. It does not establish live switching support.
+
+### Keeping today's 918 MHz ceiling as the regular setting
+
+Standard MAXN and MAXN_SUPER belong to different images. The 25 W option on a Super image would lower the GPU ceiling to 408 MHz. If the goal is to preserve today's GPU limit for regular use, investigate a different approach during local maintenance.
+
+Keep one qualified 40 W profile, allow normal load-based scaling and test a lower GPU maximum for regular use. Only if the flashed NX exposes both steps and supports changing the limit live, temporarily raise the ceiling from 918 to 1,173 MHz for a single generation. Restore the lower ceiling afterwards. This would avoid repeatedly changing the board power mode. It would still be a 40 W profile with a different CPU limit from today's MAXN. [NVIDIA documents GPU frequency control](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/Clocks.html#configuring-gpu-clocks) with AGX Orin examples. The NX behavior and available steps after flashing are **unverified**. A GPU limit alone cannot bound whole-board power or temperature.
+
+### What an automatic switch would require
+
+1. With local recovery available, test both directions under supervision, first idle and then with the model resident. Use the supported power manager. Abort on a reboot prompt or any unexpected mode, GPU mask, CPU availability or clock limit. Never accept a reboot automatically. Verify the previous configuration after each round trip.
+2. Power changes affect the **entire board** and persist across restarts. A Jetson-side controller would need exclusive ownership of the inference slot across browser, terminal and direct API traffic. Refuse to switch during other work. A browser lock alone cannot prevent a second client from borrowing the high-power window.
+3. Let a one-shot lightning choice and a terminal flag request the same prequalified transition for **one generation**. Keep the browser and chat server unprivileged. Accept no shell commands, paths or mode numbers from requests. Capture and verify the starting state, enforce a short deadline and verify the higher mode before inference. Preview, indexing and queued work should never trigger a switch.
+4. Restore and verify the original mode after completion, cancellation, timeout or disconnect. An independent watchdog and startup recovery must handle controller failure or power loss. Block further switches on a failed restore. Test these failure paths before enabling the controls. Preserve all thermal and current protections.
+
+**Cooling must work even if the user walks away.** Require a working thermal monitor on the Jetson, a hard time limit and a local stop control independent of chat. On missing telemetry, excessive temperature or a failed restore, stop the workload on the board and block further requests until the baseline is verified. Closing a browser or killing a benchmark client is insufficient. The existing [guard](jetson/tune/monitor.py) stops its child at 75 °C or below 1,200 MiB available. On live trials it guards only the client. [NVIDIA's thermal protections](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html#thermal-management) include throttling and emergency shutdown. These are last resorts. Keep the current image if the hardware or recovery path cannot be verified.
 
 ## Device evidence
 
@@ -24,7 +60,7 @@ A separate `nvpmodel_p3767_0000_super.conf` ships with the OS. Its mode 0 is MAX
 
 On the [35.01 tokens/s new-code run](results/2026-12-12/coding-02/short6/telemetry), 48 of 89 one-second samples showed at least 95% GPU activity, peak GPU temperature was 51.3 °C and peak sampled module input was 19.26 W. These short samples include model loading and cannot certify sustained 40 W cooling or distinguish computation from memory stalls.
 
-If only GPU clock changes and every millisecond scales perfectly, 35.01 × 1,173 / 918 gives **44.74 tokens/s**. To reach 40, roughly 57% of the original time must scale ideally with that clock. Reaching 50 would require additional gains. These are sensitivity calculations, not Super benchmarks. The [six-task results](results/2026-12-12/coding-02/summary.tsv) are the baseline for a controlled retest.
+Using the [current sustained result](results/2026-12-12/lab-07/summary.tsv), perfect scaling would give 45.03 × 1,173 / 918 = **57.54 tokens/s**. To reach 50, about 46% of generation time would have to scale ideally with GPU frequency while everything else stayed constant. Memory bandwidth, a different CPU limit, power throttling and switching overhead could erase much of the gain. No Super run has been measured here.
 
 ## Upgrade decision
 

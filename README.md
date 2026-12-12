@@ -43,6 +43,8 @@ The everyday **boost** profile has a 32,768-token window. With **wide**, the mod
 
 For many questions, choosing the right files matters more than fitting the whole project. On a 742-file synthetic repository, Project Chat found the three relevant files and returned the first correct answer in **1.94 seconds**, including indexing. Sending all 28K tokens took **87.46 seconds**. The questions used distinctive names, which made those files easier to find. [Search trial](results/2026-12-12/lab-06/search.jsonl)
 
+If you know the symbol, use its exact spelling in your question. When two lines in the selected passage match the same number of terms, search now favors the named declaration. This brought the definition into view in [three synthetic cases](index/README.md#exact-declaration-coverage--2026-12-12) without increasing the 10 KB budget.
+
 ## When thinking earns the wait
 
 In a separate [Python test](quality/README.md), Qwen wrote three functions from scratch. One had to resolve simultaneous moves. The first answer checked for a two-step move even though each move could only cover one step. With thinking enabled, it compared the destinations directly and passed all ten movement checks.
@@ -61,6 +63,12 @@ Speed includes reasoning tokens. Thinking roughly tripled the number of tokens g
 
 Start with **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
 
+**Low · Trial** changes native reasoning effort while keeping Full’s 1,536-token cap. To try it on the Mac, run `QWEN4_EXPERIMENTAL_LOW=1 ./Project-Chat.command` and select Low for your next request. Restart without the variable to hide it.
+
+In a [six-question development comparison](quality/effort/README.md), Low and High both matched all three single-line edits. Low took **6.63 seconds total** against High’s 16.34. On three separate patch choices, Low missed a required reply format and took 33.93 seconds against High’s 31.59. We kept the defaults and reserved [18 unseen edits](quality/edits/README.md) for independent evaluation.
+
+On [six longer edits](quality/edits_more/README.md), Low cut total wait by **about 27%** in both orders, though the median request took longer. Both modes matched five reviewed edits. The sixth needs review.
+
 ## How fast is it in everyday use?
 
 The separate [speed suite](results/2026-12-12/lab-07/summary.tsv) used thinking off, one loaded model and one user.
@@ -73,9 +81,13 @@ The separate [speed suite](results/2026-12-12/lab-07/summary.tsv) used thinking 
 
 Including prompt processing and request overhead, sustained coding reached **43.07 tokens/s**. Editing slipped slightly in the latest build. All 11 timing answers matched the previous build, including a known validation bug.
 
+Project Chat now [reports timing by stage](chat/README.md#keeping-it-fast), including token counting and time to first final text. A separate [CPU profile](jetson/tune/SAMPLER.md) found that Full bypassed compact sampling on every call, but sampling used just 0.56 seconds of thread CPU time during 28.21 seconds of generation.
+
 ### Orin NX Super and the speed target
 
-The tested Orin NX 16 GB ran **MAXN at a 918 MHz GPU ceiling** on JetPack 6.2.2 and CUDA 12.6. The **MAXN_SUPER** configuration would require a different flash image. Its 1,173 MHz GPU ceiling remains untested here. These results came from software changes with the existing clocks, power settings and Linux installation. The highest one-second temperature sample in the sustained live run was **51.0 °C**.
+Click **Power status** in Project Chat or run `./Qwen4.command --power-status` on the Mac to see the active mode, GPU limits, current temperatures and fan-controller status. Both checks are read-only. The `--boost` inference profile leaves board power settings alone.
+
+The tested Orin NX 16 GB runs **MAXN at a 918 MHz GPU ceiling** on JetPack 6.2.2 and CUDA 12.6. It already uses the fastest GPU setting on this image. A [Super flash](POWER.md) would add 40 W and MAXN_SUPER, both with a 1,173 MHz GPU ceiling. The Super image has no standard MAXN entry. Its 25 W setting drops to 408 MHz. A per-request 25 W to 40 W switch needs verified cooling, automatic recovery and a tested reboot-free round trip first. No Super speeds have been measured here. Peak sampled temperature on the sustained MAXN run was **51.0 °C**.
 
 We haven't established the board's maximum speed. **50 sustained coding tokens/s** is the next target, with correct answers, responsive edits and enough free memory to keep serving. [Hardware](HARDWARE.md) · [Power modes and recovery](POWER.md)
 
@@ -100,6 +112,8 @@ The Jetson keeps the model and can reuse the beginning of a recent prompt in mem
 **Project Chat** builds a [search index](index/README.md) and stores [notes you explicitly save](memory/README.md) under `~/.local/share/qwen4` on the machine running the helper. The Mac launcher keeps both on the Mac. Run the [gateway with a checkout on the Jetson](chat/LAN.md) to keep both there. These files are unencrypted. The browser receives the excerpts and notes it displays.
 
 Try “Why can an old request overwrite a newer result? Show a regression test.” Choose **Preview** to inspect the selection before **Send** calls the model. Use **Save note** for a decision or a verified fix. The helper can suggest code changes but has no file-writing or command tools. Direct API calls bypass this helper and its project memory.
+
+When saving a **Verified fix**, enter a symbol such as `Billing.retry` or a module such as `jobs/queue.py` to require that exact name in future questions. This removed 11 irrelevant recalls on [eight synthetic questions](memory/RECALL.md). Leave the field blank if you may search by symptom alone.
 
 This repository includes source, experiments and measurements. [Setup](SETUP.md) covers the separate runtime build and model weights. A clean installation on a second board is still unverified.
 

@@ -14,7 +14,10 @@ with tempfile.TemporaryDirectory() as td:
     os.environ['QWEN4_EXPERIMENTAL_AUTO']='${trial?'1':'0'}'
     root=${plain?'None':'test_server.fixture(home)'}
     ${live?'':'server.post=test_server.mock_model; server.capacity=lambda:32768'}
-    with server.serve(root) as http:
+    def power_status():
+        return dict(mode='MAXN',ceiling='918 MHz',thermal='Junction 48.2 °C',modes=['MAXN · 918 MHz','25W · 408 MHz'],
+                    same_mask=['MAXN','25W'],notes=['Super is absent from the active power table.'])
+    with server.serve(root,power_reader=power_status) as http:
         try:
             if ${lan?'True':'False'}:
                 with socket.socket() as sock:
@@ -48,6 +51,21 @@ let browser;
     return page.textContent('.answer');
   };
   await page.goto(url);
+  await page.setViewportSize({width:375,height:740});
+  await page.fill('#ask','Keep this draft.');
+  await page.getByRole('button',{name:'Jetson power status'}).click();
+  await page.waitForSelector('#power-panel[open]');
+  await page.locator('#power-current').filter({hasText:'MAXN'}).waitFor();
+  check((await page.textContent('#power-current')).includes('MAXN · 918 MHz'),'Missing GPU ceiling');
+  check((await page.textContent('#power-thermal')).includes('48.2 °C'),'Missing temperature');
+  check((await page.textContent('#power-panel')).includes('READ ONLY'),'Power control unclear');
+  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Power panel overflow');
+  await page.click('#power-refresh');
+  await page.locator('#power-thermal').filter({hasText:'48.2'}).waitFor();
+  await page.click('#power-panel form button');
+  check((await page.inputValue('#ask'))==='Keep this draft.','Lost draft');
+  check(!await page.locator('#messages article').count(),'Power check sent a message');
+  await page.setViewportSize({width:1150,height:760});
   if(plain){
     await page.locator('#privacy').filter({hasText:'No repository'}).waitFor();
     check(!page.url().includes('#'),'Link still visible');

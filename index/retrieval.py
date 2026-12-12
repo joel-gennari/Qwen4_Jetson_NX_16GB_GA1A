@@ -205,16 +205,26 @@ def rank(db, keys):
     return scores, set(scores)-original
 
 
-def fragment(root, path, size, lo, hi, keys, budget):
+def fragment(root, path, size, lo, hi, keys, budget, *, identifiers=()):
     if size<=budget:
         return dict(path=path,whole=True,bytes=size)
     with scope.read_source(root,Path(path)) as f:
         lines = f.readlines()
     if hi>len(lines):
         raise ValueError('Source changed during retrieval, retry')
-    # Keep a matched line as anchor and expand around it, never split a line.
+    # The winning passage can contain an earlier mention far from the definition.
+    # Break equal term coverage in favor of a declaration the query named.
+    def relevance(i):
+        text = lines[i].decode()
+        hits = len(keys & vocabulary(text))
+        if not hits or not identifiers:
+            return hits, False
+        declared = any(m[1] in identifiers for pattern in (DECL, METHOD)
+                       for m in pattern.finditer(text))
+        return hits, declared
+
     anchors = (i for i in range(lo-1,hi) if len(lines[i])<=budget)
-    anchor = max(anchors,key=lambda i:len(keys & vocabulary(lines[i].decode())),default=None)
+    anchor = max(anchors,key=relevance,default=None)
     if anchor is None:
         return None
     a=b=anchor
@@ -242,7 +252,9 @@ def retrieve(root:Path, query:str, budget:int=49152, limit:int=8, *, expand:bool
     if sqlite3.sqlite_version_info<(3,43,0):
         raise RuntimeError('The index requires SQLite 3.43+ with FTS5')
     dest=private_database(root)
-    keys=set(sorted(vocabulary(query[:8192]),key=lambda k:(-len(k),k))[:32])
+    query_text=query[:8192]
+    keys=set(sorted(vocabulary(query_text),key=lambda k:(-len(k),k))[:32])
+    identifiers={w for w in WORDS.findall(query_text) if w.replace('_','').lower() in keys}
     with closing(sqlite3.connect(dest,timeout=60)) as db:
         db.execute('PRAGMA temp_store=MEMORY')
         db.executescript(SCHEMA)
@@ -266,7 +278,8 @@ def retrieve(root:Path, query:str, budget:int=49152, limit:int=8, *, expand:bool
             else:
                 _,token,lo,hi=related[p]
                 anchor={token}
-            row=fragment(root,p,sizes[p],lo,hi,anchor,left//(len(pool)-i))
+            row=fragment(root,p,sizes[p],lo,hi,anchor,left//(len(pool)-i),
+                         identifiers=identifiers if p in scores else ())
             if row:
                 selection[p]=row
                 left-=row['bytes']

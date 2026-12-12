@@ -13,6 +13,17 @@ header,.brand,.bar,.actions{display:flex;align-items:center;gap:12px}
 header{padding:16px 3vw;border-bottom:1px solid var(--line);background:white}
 header strong{margin-right:auto;font-size:14px;padding-left:18px;border-left:1px solid var(--line);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 header button{white-space:nowrap}
+#power{color:var(--green)}
+#power-panel{max-width:min(440px,94vw)}
+#power-panel .bar{margin-bottom:20px}
+#power-current{margin:3px 0 16px;color:var(--green);font-size:20px}
+#power-panel ul{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px}
+#power-panel li{background:#edf5ee;padding:8px;border-radius:7px;font-size:13px}
+#power-panel p{font-size:14px}
+#power-thermal{margin-bottom:16px}
+#power-notes{margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
+#power-notes p{margin-top:8px}
+@media(max-width:420px){header{gap:6px}header strong{padding-left:0;border-left:none}.brand{margin-right:0;gap:3px}}
 .brand{font-size:19px;font-weight:650;letter-spacing:-.5px;margin-right:8px}
 .layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,26vw,400px);min-height:0}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}

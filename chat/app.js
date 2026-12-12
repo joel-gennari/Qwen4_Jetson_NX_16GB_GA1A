@@ -4,7 +4,7 @@ const key = location.hash.slice(1) || sessionStorage.getItem('key');
 if(key)sessionStorage.setItem('key',key);
 history.replaceState(null,'','/');
 const ask=byId('ask'), thread=byId('thread');
-const controls=document.querySelectorAll('button,select,textarea,input');
+const controls=document.querySelectorAll('button:not(#power):not(#power-panel button),select,textarea,input');
 const element=(tag,text,cls)=>{
   const node=document.createElement(tag);
   if(cls)node.className=cls;
@@ -109,6 +109,7 @@ async function run(data) {
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
           if(data.op==='state'){
+            byId('power').hidden=!row.power_status;
             if(row.project){
               document.body.classList.remove('plain');
               byId('label').textContent='PROJECT CHAT';
@@ -195,7 +196,7 @@ async function run(data) {
   } finally {
     busy=false;
     for(const item of controls)item.disabled=false;
-    if(!byId('inspect').open)ask.focus({preventScroll:true});
+    if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
   }
 }
 const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
@@ -209,6 +210,33 @@ byId('remember').onsubmit=e=>{
   run({op:'save',kind,scope,text:byId('note').value,original:reviewing});
 };
 byId('reset').onclick=()=>run({op:'reset'});
+async function readPower(){
+  const button=byId('power-refresh');
+  button.disabled=true;
+  byId('power-current').textContent='Checking Jetson…';
+  for(const id of ['power-thermal','power-modes','power-masks','power-notes'])byId(id).replaceChildren();
+  try{
+    const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},
+      body:JSON.stringify({op:'power_status'})});
+    if(!response.ok)throw Error('Power status unavailable. Check the session.');
+    const {power:info,error}=await response.json();
+    if(error)throw Error(error);
+    byId('power-current').textContent=info.mode+' · '+info.ceiling+' GPU ceiling';
+    byId('power-thermal').textContent=info.thermal;
+    byId('power-modes').replaceChildren(...info.modes.map(mode=>element('li',mode)));
+    byId('power-masks').textContent='Modes using the same GPU clusters · '+info.same_mask.join(', ');
+    byId('power-notes').replaceChildren(...info.notes.map(note=>element('p',note)));
+  }catch(error){
+    byId('power-current').textContent=error.message;
+  }finally{
+    button.disabled=false;
+  }
+}
+byId('power').onclick=()=>{
+  byId('power-panel').showModal();
+  if(!byId('power-refresh').disabled)readPower();
+};
+byId('power-refresh').onclick=readPower;
 ask.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229) {
     e.preventDefault();byId('question').requestSubmit();

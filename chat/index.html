@@ -11,6 +11,7 @@
 <header>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg> Qwen4</div>
   <strong id="project">Chat</strong>
+  <button id="power" type="button" title="Read Jetson power and temperature" aria-label="Jetson power status" aria-haspopup="dialog" hidden>Power status</button>
   <button id="reset" type="button">＋ New chat</button>
 </header>
 <div class="layout">
@@ -82,6 +83,16 @@
   </section>
  </aside>
 </div>
+<dialog id="power-panel" aria-labelledby="power-title">
+  <div class="bar"><h2 id="power-title">Jetson power</h2><form method="dialog"><button type="submit">Close</button></form></div>
+  <small>READ ONLY</small>
+  <h3 id="power-current"></h3>
+  <p id="power-thermal"></p>
+  <div class="bar"><p>Configured GPU limits</p><button id="power-refresh" type="button">Refresh</button></div>
+  <ul id="power-modes"></ul>
+  <p id="power-masks"></p>
+  <div id="power-notes"></div>
+</dialog>
 <dialog id="inspect">
   <div class="bar"><h2 id="title">Context preview</h2><form method="dialog"><button type="submit">Close</button></form></div>
   <pre id="source"></pre>

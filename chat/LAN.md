@@ -31,6 +31,8 @@ The launcher prints the path to a public CA certificate, a private browser link,
 
 ### Optional project search and memory
 
+When the gateway runs directly on the Jetson, anyone with the browser link can also check the board's power mode, GPU limits, temperature and fan-controller status via **Power status**, with or without a project. The check runs locally and cannot change settings. Gateways on other hosts do not initiate SSH for this feature.
+
 Start with an explicit, trusted Git root on the gateway host. This requires Git and Python linked to SQLite 3.43+ with FTS5. The launcher checks the required index feature before listening.
 
 ```sh
