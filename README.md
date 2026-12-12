@@ -72,6 +72,8 @@ These rates include model requests and automated grading. They exclude human rev
 
 **Why did the answers change?** We [replayed just the two earlier misses](quality/direct25/README.md#separating-the-draft-model-from-the-batch-size). Turning proposals off at 32K fixed the queue simulation. The second answer still miscounted shared IDs. Removing the draft model gave identical replies. Reducing the physical prompt batch from 1,024 tokens to 128 then reproduced the correct 4K answer exactly, still at 32K. One example is insufficient to recommend smaller batches across the board.
 
+**Does a shorter draft help?** On [eight repairs chosen to investigate disagreements](quality/accuracy26/README.md), Direct and one-token drafts each solved six. Drafts of two, three and four tokens solved four, five and four respectively. Turning edit lookup off left all 32 answers unchanged. A one-token limit on the loaded server recovered the same six solves, but on six **new** repairs it tied ordinary drafting at 5/6 and took 17.3 vs 15.2 seconds. We kept the usual four-token setting.
+
 ### First attempts and repairs on the same 12 projects
 
 Each synthetic Python project required two functions and their caller to pass all 110 checks. Every row starts with the same 12 first answers on boost with Thinking off. The later rows include the cost of those answers, all selected corrections and grading. Times exclude manual review, model loading and restoration. Only the final row uses Direct decoding, and only for the corrections.

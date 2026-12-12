@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 25
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 26
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -58,6 +58,8 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · Remove the per-turn reload · keep opt-in.** Stock request options failed. After two build corrections the [private router](quality/switch24/README.md) suppressed proposals in 3/3 pairs. [Six helper replies](jetson/resident24/README.md) used one session, 24.62 s to start and 24.80 s to close. Use `--resident` for repeated turns. Measure coding quality independently.
 - [x] **13 December · Hold context, library and batch fixed · keep ordinary drafting.** [Resident Direct](quality/direct25/README.md) recovered one of two original Short gains. The new one-line repairs gave 17 → 19 of 30 with Off, 67 → 101 seconds. Six preselected Short pairs gave 5 → 3 in 87 → 206 seconds. Keep the switch optional and show both comparisons in help.
 - [x] **13 December · Separate draft residency from prompt batching.** [Unloading DFlash](quality/direct25/README.md#separating-the-draft-model-from-the-batch-size) left both answers unchanged. At 32K a physical batch of 128 recovered the second historical answer exactly. Keep batch 1,024 for production.
+- [x] **13 December · Compare draft depths · diagnostic.** [Eight selected repairs](quality/accuracy26/README.md) scored 6 with Direct and 6/4/5/4 at startup widths 1–4. All 32 edits matched the corresponding no-lookup answer. Removing the presence penalty still changed three answers, with one Direct cutoff. A preflight stopped before depth two and passed on retry. Leave the Short lookup test open.
+- [x] **13 December · Limit each reply to single-token proposals · defer.** [The cap](quality/accuracy26/CAP.md) matched every startup depth-one answer on the replay. Six new repairs tied at 5/6 in 15.18 → 17.30 seconds. Revisit only on stronger evidence.
 - [ ] **Test prompt batching with the draft model present.** Repeat 128 versus 1,024 with proposals off and on. Include fresh repairs, prefill latency, grading time and memory before any change.
 - [ ] **Confirm Direct decoding independently on full functions.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.
 - [ ] **Extend test domains.** On fresh projects freeze threshold, empty-input and longer sequence checks separately from exhaustive short lists. Measure false passes, time spent preparing the reviewed pair, regressions and marginal fixes per hour.

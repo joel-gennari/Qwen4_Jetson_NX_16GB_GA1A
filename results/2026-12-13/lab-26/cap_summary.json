@@ -1,0 +1,118 @@
+{
+  "load_s": 20,
+  "samples": 94,
+  "max_C": 49.156,
+  "min_MiB": 2100,
+  "replay": {
+    "first_difference": {
+      "unique_frames": 31,
+      "plateau": 13,
+      "drift": 3,
+      "stoppage": 3,
+      "reserve": 6,
+      "top_band": 11
+    },
+    "gained": [
+      "plateau",
+      "unique_frames"
+    ],
+    "lost": [],
+    "cap": {
+      "requests": 8,
+      "solves": 6,
+      "status": {
+        "pass": 6,
+        "wrong": 2
+      },
+      "missed": [
+        "reserve",
+        "top_band"
+      ],
+      "tokens": 250,
+      "generation_s": 8.26894,
+      "tokens_s": 30.23,
+      "proposed": 130,
+      "accepted": 112,
+      "request_s": 19.7039,
+      "request_grade_s": 20.9657,
+      "median_request_s": 2.3675,
+      "solves_hour": 1030.26
+    },
+    "edits": {
+      "requests": 8,
+      "solves": 4,
+      "status": {
+        "wrong": 4,
+        "pass": 4
+      },
+      "missed": [
+        "unique_frames",
+        "plateau",
+        "reserve",
+        "top_band"
+      ],
+      "tokens": 299,
+      "generation_s": 7.68471,
+      "tokens_s": 38.91,
+      "proposed": 402,
+      "accepted": 199,
+      "request_s": 19.4999,
+      "request_grade_s": 20.7622,
+      "median_request_s": 2.1524,
+      "solves_hour": 693.57
+    },
+    "changed_answer_sha256_vs_depth1": [],
+    "changed_status_vs_depth1": [],
+    "changed_answer_sha256_vs_depth4": [],
+    "changed_status_vs_depth4": []
+  },
+  "fresh": {
+    "first_difference": {
+      "calm": 3,
+      "runner_up": 5,
+      "ping": 42
+    },
+    "gained": [],
+    "lost": [],
+    "cap": {
+      "requests": 6,
+      "solves": 5,
+      "status": {
+        "pass": 5,
+        "wrong": 1
+      },
+      "missed": [
+        "latches"
+      ],
+      "tokens": 232,
+      "generation_s": 7.74737,
+      "tokens_s": 29.95,
+      "proposed": 121,
+      "accepted": 105,
+      "request_s": 16.4205,
+      "request_grade_s": 17.2975,
+      "median_request_s": 2.7054,
+      "solves_hour": 1040.61
+    },
+    "edits": {
+      "requests": 6,
+      "solves": 5,
+      "status": {
+        "pass": 5,
+        "wrong": 1
+      },
+      "missed": [
+        "latches"
+      ],
+      "tokens": 245,
+      "generation_s": 5.61088,
+      "tokens_s": 43.67,
+      "proposed": 280,
+      "accepted": 169,
+      "request_s": 14.2851,
+      "request_grade_s": 15.183,
+      "median_request_s": 2.3528,
+      "solves_hour": 1185.53
+    }
+  }
+}

@@ -1,0 +1,532 @@
+{
+  "depth4": {
+    "load_s": 19,
+    "samples": 118,
+    "max_C": 48.906,
+    "min_MiB": 2210,
+    "changed_vs_25": [],
+    "control_count": 16,
+    "token_count_mismatches": [],
+    "primary": {
+      "modes": {
+        "direct": {
+          "requests": 8,
+          "solves": 6,
+          "status": {
+            "pass": 6,
+            "wrong": 2
+          },
+          "missed": [
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 246,
+          "generation_s": 14.96197,
+          "tokens_s": 16.44,
+          "proposed": 0,
+          "accepted": 0,
+          "request_s": 26.7472,
+          "request_grade_s": 27.4537,
+          "median_request_s": 3.0881,
+          "solves_hour": 786.78
+        },
+        "coding": {
+          "requests": 8,
+          "solves": 4,
+          "status": {
+            "wrong": 4,
+            "pass": 4
+          },
+          "missed": [
+            "unique_frames",
+            "plateau",
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 299,
+          "generation_s": 7.09974,
+          "tokens_s": 42.11,
+          "proposed": 360,
+          "accepted": 201,
+          "request_s": 18.3774,
+          "request_grade_s": 19.0527,
+          "median_request_s": 2.1263,
+          "solves_hour": 755.8
+        },
+        "edits": {
+          "requests": 8,
+          "solves": 4,
+          "status": {
+            "wrong": 4,
+            "pass": 4
+          },
+          "missed": [
+            "unique_frames",
+            "plateau",
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 299,
+          "generation_s": 7.63219,
+          "tokens_s": 39.18,
+          "proposed": 402,
+          "accepted": 199,
+          "request_s": 18.9413,
+          "request_grade_s": 19.6113,
+          "median_request_s": 2.13,
+          "solves_hour": 734.27
+        }
+      },
+      "wider_than_dflash": [
+        "plateau"
+      ],
+      "coding_vs_direct": {
+        "first_difference": {
+          "unique_frames": 31,
+          "plateau": 13,
+          "drift": 3,
+          "stoppage": 3,
+          "reserve": 6,
+          "top_band": 11
+        },
+        "gained": [],
+        "lost": [
+          "plateau",
+          "unique_frames"
+        ]
+      },
+      "edits_vs_direct": {
+        "first_difference": {
+          "unique_frames": 31,
+          "plateau": 13,
+          "drift": 3,
+          "stoppage": 3,
+          "reserve": 6,
+          "top_band": 11
+        },
+        "gained": [],
+        "lost": [
+          "plateau",
+          "unique_frames"
+        ]
+      },
+      "edits_vs_coding": {
+        "first_difference": {},
+        "gained": [],
+        "lost": []
+      }
+    },
+    "zero_penalty": {
+      "modes": {
+        "direct": {
+          "requests": 3,
+          "solves": 2,
+          "status": {
+            "pass": 2,
+            "cutoff": 1
+          },
+          "missed": [
+            "plateau"
+          ],
+          "tokens": 192,
+          "generation_s": 11.74648,
+          "tokens_s": 16.35,
+          "proposed": 0,
+          "accepted": 0,
+          "request_s": 15.9493,
+          "request_grade_s": 16.1154,
+          "median_request_s": 3.3722,
+          "solves_hour": 446.78
+        },
+        "coding": {
+          "requests": 3,
+          "solves": 2,
+          "status": {
+            "pass": 2,
+            "wrong": 1
+          },
+          "missed": [
+            "plateau"
+          ],
+          "tokens": 160,
+          "generation_s": 3.3011,
+          "tokens_s": 48.47,
+          "proposed": 168,
+          "accepted": 115,
+          "request_s": 7.5045,
+          "request_grade_s": 7.7541,
+          "median_request_s": 2.5293,
+          "solves_hour": 928.54
+        },
+        "edits": {
+          "requests": 3,
+          "solves": 2,
+          "status": {
+            "pass": 2,
+            "wrong": 1
+          },
+          "missed": [
+            "plateau"
+          ],
+          "tokens": 160,
+          "generation_s": 3.302,
+          "tokens_s": 48.46,
+          "proposed": 168,
+          "accepted": 115,
+          "request_s": 7.5062,
+          "request_grade_s": 7.7576,
+          "median_request_s": 2.5168,
+          "solves_hour": 928.12
+        }
+      },
+      "wider_than_dflash": [],
+      "coding_vs_direct": {
+        "first_difference": {
+          "unique_frames": 31,
+          "plateau": 73,
+          "drift": 3
+        },
+        "gained": [],
+        "lost": []
+      },
+      "edits_vs_direct": {
+        "first_difference": {
+          "unique_frames": 31,
+          "plateau": 73,
+          "drift": 3
+        },
+        "gained": [],
+        "lost": []
+      },
+      "edits_vs_coding": {
+        "first_difference": {},
+        "gained": [],
+        "lost": []
+      }
+    }
+  },
+  "depth1": {
+    "load_s": 20,
+    "samples": 89,
+    "max_C": 49.0,
+    "min_MiB": 2344,
+    "changed_vs_25": [],
+    "control_count": 8,
+    "token_count_mismatches": [],
+    "primary": {
+      "modes": {
+        "direct": {
+          "requests": 8,
+          "solves": 6,
+          "status": {
+            "pass": 6,
+            "wrong": 2
+          },
+          "missed": [
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 246,
+          "generation_s": 14.92201,
+          "tokens_s": 16.49,
+          "proposed": 0,
+          "accepted": 0,
+          "request_s": 26.7614,
+          "request_grade_s": 27.6817,
+          "median_request_s": 3.1059,
+          "solves_hour": 780.3
+        },
+        "coding": {
+          "requests": 8,
+          "solves": 6,
+          "status": {
+            "pass": 6,
+            "wrong": 2
+          },
+          "missed": [
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 250,
+          "generation_s": 8.15562,
+          "tokens_s": 30.65,
+          "proposed": 130,
+          "accepted": 112,
+          "request_s": 19.5783,
+          "request_grade_s": 20.5251,
+          "median_request_s": 2.3678,
+          "solves_hour": 1052.37
+        },
+        "edits": {
+          "requests": 8,
+          "solves": 6,
+          "status": {
+            "pass": 6,
+            "wrong": 2
+          },
+          "missed": [
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 250,
+          "generation_s": 8.15912,
+          "tokens_s": 30.64,
+          "proposed": 130,
+          "accepted": 112,
+          "request_s": 19.6072,
+          "request_grade_s": 20.5578,
+          "median_request_s": 2.3523,
+          "solves_hour": 1050.7
+        }
+      },
+      "wider_than_dflash": [],
+      "coding_vs_direct": {
+        "first_difference": {
+          "drift": 3,
+          "stoppage": 3
+        },
+        "gained": [],
+        "lost": []
+      },
+      "edits_vs_direct": {
+        "first_difference": {
+          "drift": 3,
+          "stoppage": 3
+        },
+        "gained": [],
+        "lost": []
+      },
+      "edits_vs_coding": {
+        "first_difference": {},
+        "gained": [],
+        "lost": []
+      }
+    }
+  },
+  "depth2": {
+    "load_s": 19,
+    "samples": 88,
+    "max_C": 48.968,
+    "min_MiB": 2334,
+    "changed_vs_25": [],
+    "control_count": 8,
+    "token_count_mismatches": [],
+    "primary": {
+      "modes": {
+        "direct": {
+          "requests": 8,
+          "solves": 6,
+          "status": {
+            "pass": 6,
+            "wrong": 2
+          },
+          "missed": [
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 246,
+          "generation_s": 14.9528,
+          "tokens_s": 16.45,
+          "proposed": 0,
+          "accepted": 0,
+          "request_s": 26.8401,
+          "request_grade_s": 28.2819,
+          "median_request_s": 3.1008,
+          "solves_hour": 763.74
+        },
+        "coding": {
+          "requests": 8,
+          "solves": 4,
+          "status": {
+            "wrong": 4,
+            "pass": 4
+          },
+          "missed": [
+            "unique_frames",
+            "plateau",
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 285,
+          "generation_s": 7.81317,
+          "tokens_s": 36.48,
+          "proposed": 218,
+          "accepted": 168,
+          "request_s": 19.2068,
+          "request_grade_s": 20.7951,
+          "median_request_s": 2.2566,
+          "solves_hour": 692.47
+        },
+        "edits": {
+          "requests": 8,
+          "solves": 4,
+          "status": {
+            "wrong": 4,
+            "pass": 4
+          },
+          "missed": [
+            "unique_frames",
+            "plateau",
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 285,
+          "generation_s": 7.80608,
+          "tokens_s": 36.51,
+          "proposed": 218,
+          "accepted": 168,
+          "request_s": 19.2204,
+          "request_grade_s": 20.7763,
+          "median_request_s": 2.2585,
+          "solves_hour": 693.1
+        }
+      },
+      "wider_than_dflash": [],
+      "coding_vs_direct": {
+        "first_difference": {
+          "unique_frames": 31,
+          "plateau": 13,
+          "drift": 3,
+          "stoppage": 3,
+          "reserve": 6,
+          "top_band": 11
+        },
+        "gained": [],
+        "lost": [
+          "plateau",
+          "unique_frames"
+        ]
+      },
+      "edits_vs_direct": {
+        "first_difference": {
+          "unique_frames": 31,
+          "plateau": 13,
+          "drift": 3,
+          "stoppage": 3,
+          "reserve": 6,
+          "top_band": 11
+        },
+        "gained": [],
+        "lost": [
+          "plateau",
+          "unique_frames"
+        ]
+      },
+      "edits_vs_coding": {
+        "first_difference": {},
+        "gained": [],
+        "lost": []
+      }
+    }
+  },
+  "depth3": {
+    "load_s": 19,
+    "samples": 86,
+    "max_C": 48.937,
+    "min_MiB": 2225,
+    "changed_vs_25": [],
+    "control_count": 8,
+    "token_count_mismatches": [],
+    "primary": {
+      "modes": {
+        "direct": {
+          "requests": 8,
+          "solves": 6,
+          "status": {
+            "pass": 6,
+            "wrong": 2
+          },
+          "missed": [
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 246,
+          "generation_s": 14.93083,
+          "tokens_s": 16.48,
+          "proposed": 0,
+          "accepted": 0,
+          "request_s": 26.7898,
+          "request_grade_s": 28.512,
+          "median_request_s": 3.0933,
+          "solves_hour": 757.58
+        },
+        "coding": {
+          "requests": 8,
+          "solves": 5,
+          "status": {
+            "pass": 5,
+            "wrong": 3
+          },
+          "missed": [
+            "plateau",
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 253,
+          "generation_s": 6.50209,
+          "tokens_s": 38.91,
+          "proposed": 258,
+          "accepted": 159,
+          "request_s": 17.8633,
+          "request_grade_s": 19.7281,
+          "median_request_s": 2.1127,
+          "solves_hour": 912.41
+        },
+        "edits": {
+          "requests": 8,
+          "solves": 5,
+          "status": {
+            "pass": 5,
+            "wrong": 3
+          },
+          "missed": [
+            "plateau",
+            "reserve",
+            "top_band"
+          ],
+          "tokens": 253,
+          "generation_s": 6.94191,
+          "tokens_s": 36.45,
+          "proposed": 297,
+          "accepted": 158,
+          "request_s": 18.3415,
+          "request_grade_s": 19.8722,
+          "median_request_s": 2.1182,
+          "solves_hour": 905.79
+        }
+      },
+      "wider_than_dflash": [
+        "plateau"
+      ],
+      "coding_vs_direct": {
+        "first_difference": {
+          "plateau": 13,
+          "drift": 3,
+          "stoppage": 3,
+          "reserve": 6
+        },
+        "gained": [],
+        "lost": [
+          "plateau"
+        ]
+      },
+      "edits_vs_direct": {
+        "first_difference": {
+          "plateau": 13,
+          "drift": 3,
+          "stoppage": 3,
+          "reserve": 6
+        },
+        "gained": [],
+        "lost": [
+          "plateau"
+        ]
+      },
+      "edits_vs_coding": {
+        "first_difference": {},
+        "gained": [],
+        "lost": []
+      }
+    }
+  }
+}

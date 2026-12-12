@@ -8,6 +8,7 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can greedy drafting change correctness? | [Startup depths 1–4](quality/accuracy26/README.md) solved 6/4/5/4 of eight selected repairs vs Direct 6. Depth one changed two answers without losing a solve. Enabling edit lookup changed none of the 32 corresponding answers. |
 | Does the Direct gain transfer to 32K? | [Same process](quality/direct25/README.md) recovered one of two historical gains. On fresh one-line repairs it gained two with Off (17/30 → 19/30) and lost two with Short (5/6 → 3/6). Drafting won for verified fixes per hour in both comparisons. |
 | Can we avoid the 50 s reload? | [32K resident mode](jetson/resident24/README.md) paid 49.42 s once for six turns. [Three uncached pairs](quality/switch24/README.md) confirmed zero proposals for Direct and identical answers, 4.19 → 9.07 s combined request time. |
 | Does a preplanned search help? | [12 new projects](quality/search23/README.md) gave 4 initial fixes, 8 with Short corrections and 9 with 942 more checks plus one extra request. One hidden bug remained undetected. An exploratory [wider list range](quality/search23/README.md#exploratory-wider-values) found it, reaching 10/12. |

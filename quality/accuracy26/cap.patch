@@ -1,0 +1,50 @@
+--- client.py
++++ client.py
+@@ -29 +29 @@
+-def counters(log, offset, direct, timings):
++def counters(log, offset, expected, timings):
+@@ -42 +42 @@
+-    if (cap, total, accepted) != (0 if direct else -1, timings.get('draft_n', 0), timings.get('draft_n_accepted', 0)):
++    if (cap, total, accepted) != (expected, timings.get('draft_n', 0), timings.get('draft_n_accepted', 0)):
+@@ -44 +44 @@
+-    if direct and any((rounds, peak, total, accepted)) or not direct and not total:
++    if not total or not rounds or (expected == 1 and peak != 1):
+@@ -46 +46 @@
+-    return dict(route=route.decode(), rounds=rounds, peak=peak, proposed=total, accepted=accepted)
++    return dict(cap=cap, route=route.decode(), rounds=rounds, peak=peak, proposed=total, accepted=accepted)
+@@ -49 +49 @@
+-def collect(log, name, data, direct):
++def collect(log, name, data, cap):
+@@ -58 +58 @@
+-    with request('v1/chat/completions', dict(data, qwen4_depth=0) if direct else data) as stream:
++    with request('v1/chat/completions', dict(data, qwen4_depth=1) if cap else data) as stream:
+@@ -79 +79 @@
+-    return answer, dict(name=name, direct=direct, budget=data.get('reasoning_budget_tokens', 0),
++    return answer, dict(name=name, budget=data.get('reasoning_budget_tokens', 0),
+@@ -83 +83 @@
+-                        generation_ms=timings['predicted_ms'], **counters(log, offset, direct, timings))
++                        generation_ms=timings['predicted_ms'], **counters(log, offset, 1 if cap else -1, timings))
+--- sweep.py
++++ sweep.py
+@@ -14,8 +14,5 @@
+-    for penalty, group in [(1.5, jobs), (0, jobs[:3] if width == 4 else [])]:
+-        for i, (name, data) in enumerate(group):
+-            modes = ('direct', 'coding', 'edits')
+-            for mode in modes[::-1] if i % 2 else modes:
+-                payload = dict(data, presence_penalty=penalty)
+-                if mode == 'coding':
+-                    payload['qwen4_mode'] = 'coding'
+-                yield name, mode, payload
++    if width != 4:
++        raise ValueError('Require startup depth four')
++    for i, (name, data) in enumerate(jobs):
++        for mode in (('cap', 'edits') if i % 2 else ('edits', 'cap')):
++            yield name, mode, data
+@@ -38,2 +35,2 @@
+-            answer, row = client.collect(log, name, data, mode == 'direct')
+-            if row['route'] != ('coding' if mode == 'coding' else 'edits'):
++            answer, row = client.collect(log, name, data, mode == 'cap')
++            if row['route'] != 'edits':
+@@ -41 +38 @@
+-            if mode == 'coding' and row['peak'] != width:
++            if mode == 'edits' and row['peak'] < width:
