@@ -1,0 +1,31 @@
+{
+  "peak_C": 46.375,
+  "min_available_MiB": 2078,
+  "solved": {
+    "0": [
+      "py_cursor",
+      "py_retry",
+      "py_rle",
+      "js_merge",
+      "cpp_window",
+      "js_lru"
+    ],
+    "1": [
+      "cpp_window"
+    ],
+    "2": [
+      "py_cursor",
+      "cpp_bucket",
+      "cpp_mask",
+      "js_lru"
+    ]
+  },
+  "stable": [],
+  "retained": false,
+  "invalid": 0,
+  "cutoffs": 0,
+  "wall_s": {
+    "1": 20.591,
+    "2": 20.522
+  }
+}

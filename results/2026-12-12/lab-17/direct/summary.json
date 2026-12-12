@@ -1,0 +1,21 @@
+{
+  "peak_C": 46.062,
+  "min_available_MiB": 1994,
+  "direct": {
+    "solved": [
+      "py_cursor",
+      "py_retry",
+      "py_rle",
+      "js_merge",
+      "cpp_window",
+      "js_lru"
+    ],
+    "failed_checks": 18,
+    "wall_s": 20.878,
+    "median_s": 1.724,
+    "worst_s": 1.825,
+    "solves_per_hour": 1034.58,
+    "tokens": 36
+  },
+  "expected_uniform_wins": 3.039
+}

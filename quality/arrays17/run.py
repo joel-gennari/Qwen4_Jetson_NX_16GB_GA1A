@@ -1,4 +1,5 @@
 """Synthetic quality requests on the verified idle Jetson. Invoke under live guard."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -6,17 +7,34 @@ import signal
 import time
 
 from quality.arrays17.cases import CASES
+from quality.arrays17.replication import CASES as REPLICATION
 from quality.effort.trial import payload, probe, read, request
 
 
-def schedule():
-    for i, (name, category, prompt, _) in enumerate(CASES):
-        for arm in (('low', 'off') if i % 2 else ('off', 'low')):
+ARRAY = r'''root ::= "[" ws (integer (ws "," ws integer)*)? ws "]"
+integer ::= "-"? ("0" | [1-9] [0-9]*)
+ws ::= [ \t\n\r]{0,8}'''
+
+
+def options():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('candidate', choices=['low', 'grammar', 'zero'])
+    parser.add_argument('--replicate', action='store_true')
+    return parser
+
+
+def schedule(candidate='low', cases=CASES):
+    for i, (name, category, prompt, _) in enumerate(cases):
+        for arm in ((candidate, 'off') if i % 2 else ('off', candidate)):
             yield name, category, prompt, arm
 
 
 def body(prompt, arm):
-    return dict(payload(prompt, arm), presence_penalty=1.5)
+    mode = 'low' if arm == 'low' else 'off'
+    data = dict(payload(prompt, mode), presence_penalty=0 if arm == 'zero' else 1.5)
+    if arm == 'grammar':
+        data['grammar'] = ARRAY
+    return data
 
 
 def measure(stream, start):
@@ -64,6 +82,7 @@ def idle():
 
 
 def main():
+    args = options().parse_args()
     log = Path(Path('logs/latest').read_text().strip())
     probe()
     idle()
@@ -74,11 +93,12 @@ def main():
         if '.so' in path and str(Path(path).resolve()) not in maps:
             raise RuntimeError('Missing boost library')
     signal.signal(signal.SIGALRM, deadline)
-    for name, category, prompt, arm in schedule():
+    for name, category, prompt, arm in schedule(args.candidate, REPLICATION if args.replicate else CASES):
         idle()
         data = body(prompt, arm)
         rendered = read('apply-template', data)['prompt']
-        if f'Reasoning effort is set to {arm}.' not in rendered:
+        mode = data.get('reasoning_effort', 'off')
+        if f'Reasoning effort is set to {mode}.' not in rendered:
             raise RuntimeError('Unexpected reasoning header')
         offset = log.stat().st_size
         start = time.monotonic()

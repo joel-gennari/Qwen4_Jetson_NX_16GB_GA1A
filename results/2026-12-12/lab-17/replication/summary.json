@@ -1,0 +1,93 @@
+{
+  "peak_C": 47.25,
+  "min_available_MiB": 2034,
+  "arms": {
+    "off": {
+      "solves": 5,
+      "solved": [
+        "overlap",
+        "products",
+        "complement",
+        "unpaired",
+        "exhaustion"
+      ],
+      "wrong": [
+        "merge",
+        "vacuous",
+        "range_members",
+        "popcount",
+        "crossings",
+        "last_record",
+        "pop_order",
+        "alphabet",
+        "peak_edges"
+      ],
+      "format": [
+        "round_even",
+        "integer_parse"
+      ],
+      "cutoff": [],
+      "wall_s": 21.6435,
+      "median_s": 1.2312,
+      "worst_s": 2.5107,
+      "solves_per_hour": 831.66,
+      "reasoning_signals": 0,
+      "generated": 314,
+      "tokens_per_s": 45.18,
+      "by_category": {
+        "boundary": 1,
+        "empty": 3,
+        "negative": 1,
+        "ties": 0
+      }
+    },
+    "grammar": {
+      "solves": 5,
+      "solved": [
+        "overlap",
+        "products",
+        "complement",
+        "unpaired",
+        "exhaustion"
+      ],
+      "wrong": [
+        "round_even",
+        "merge",
+        "vacuous",
+        "range_members",
+        "popcount",
+        "crossings",
+        "last_record",
+        "pop_order",
+        "integer_parse",
+        "alphabet",
+        "peak_edges"
+      ],
+      "format": [],
+      "cutoff": [],
+      "wall_s": 20.0432,
+      "median_s": 1.2456,
+      "worst_s": 1.6259,
+      "solves_per_hour": 898.06,
+      "reasoning_signals": 0,
+      "generated": 229,
+      "tokens_per_s": 42.96,
+      "by_category": {
+        "boundary": 1,
+        "empty": 3,
+        "negative": 1,
+        "ties": 0
+      }
+    }
+  },
+  "wins": [],
+  "losses": [],
+  "gates": {
+    "gain": false,
+    "retained": true,
+    "format": true,
+    "cutoff": true,
+    "rate": true
+  },
+  "advance": false
+}

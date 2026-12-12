@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 · Orin NX 16 GB · single user · through round 16
+Updated 12 December 2026 · Orin NX 16 GB · single user · through round 17
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -23,6 +23,7 @@ Updated 12 December 2026 · Orin NX 16 GB · single user · through round 16
 
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
+- [ ] **Check repair quality on unseen bugs.** Freeze new projects, visible examples and independent tests before generation. Compare the model with uniform selection among test-passing patches and with unconstrained first attempts. Rotate option order. Report stable solves, false agreements, failed checks and elapsed time. Keep the 18 reserved edits untouched.
 - [ ] **Validate cold coding throughput on unseen tasks.** Freeze new coding requests before tuning, including low draft acceptance and repeated identifiers. Run matched T7 and reuse builds at their respective depths with cache disabled. Compare at least three alternating pairs, separate model load, prompt work and first text, and require 50 sustained generation tokens/s plus equal or better time to correct solutions. Repeat on independent tasks before claiming 50 on fresh work.
 - [ ] **Reduce the two short cutoffs.** Keep the existing limits as controls. Try the next larger limit separately. Score completed functions, assertions, time to a correct answer and memory. Do not count extra tokens alone as a gain.
 - [ ] **Locate the wait on fresh 20K and 28K inputs.** Split tokenization, mapped table reads, page faults and GPU prompt work. Separate first load, warm model with new input, changed suffix and continuation. Aim for ≥10% lower time to first correct answer at both sizes, passing all [four controls](ROUND7.md). Test prefetching only needed rows if I/O dominates. Otherwise profile the busiest prompt kernel.
@@ -93,6 +94,17 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Keep stage timings and optional gateway.** [Project Chat](chat/README.md) exposes preview, capacity and timing. [LAN](chat/LAN.md) passed mock loopback streaming and access tests. No live editor throughput claim.
 
 ### Correctness and reasoning cost
+
+- [x] **Defer constrained fragment answers.** [Order check](results/2026-12-12/lab-17/fragments/summary.json) scored 4, 8 and 6 out of 12 with four shared solves. The minimum missed six. All replies were valid. One unanimous patch was wrong. Use new tasks and stronger behavior checks.
+
+- [x] **Reject grammar for accuracy on new arrays.** [Fresh replication](results/2026-12-12/lab-17/replication/summary.json) retained exactly 5/16, with two invalid responses replaced by wrong values. Keep independent value checks.
+- [x] **Qualify one test-informed retry for further study.** [12 existing repairs](quality/feedback17/README.md) improved 0 → 4 solves with 11 corrections, 39 → 21 missed checks. Each correction included one public check and restricted choices. Measure direct selection separately.
+- [x] **Check the test up front.** [Direct](results/2026-12-12/lab-17/direct/summary.json) retained four and added two solves on the same tasks. Probe order effects before trusting this result.
+- [x] **Reject letter-based patch selection.** [Cyclic order](results/2026-12-12/lab-17/rotate/summary.json) reduced six solves to one and four. No shared solve across all three. Test exact fragments instead.
+
+- [x] **Defer zero penalty on arrays.** [24 development pairs](results/2026-12-12/lab-17/zero/summary.json) improved 4 → 7 solves. Two numerical misses became solves. Five format failures remained. Grammar also solved seven, faster overall. Replicate grammar only on fresh examples.
+
+- [x] **Qualify integer-array grammar for replication selection.** [24 development pairs](results/2026-12-12/lab-17/grammar/summary.json) improved from 4 to 7 exact with all four prior solves retained. All three gains recovered invalid replies. Compare zero penalty separately before selection.
 
 - [x] **Reject native Low on strict arrays.** [24 matched pairs](results/2026-12-12/lab-17/arrays/summary.json) gave 4/24 Off and 1/24 Low, with 6 and 22 format failures. No cutoff. Keep the current defaults. Test a format constraint independently with Off.
 

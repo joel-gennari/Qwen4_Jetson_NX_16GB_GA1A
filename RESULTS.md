@@ -6,6 +6,8 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Does valid JSON mean correct values? | [Array replication](quality/arrays17/README.md) gave 5/16 in each mode. Constraining Off to integer lists removed two format failures without correcting either calculation. |
+| Can test feedback help patch choice? | [12 repair tasks](quality/feedback17/README.md) improved 0 → 4 with one filtered retry. Direct filtered letters solved 6, 1 and 4 across orderings. Returning exact fragments solved 4, 8 and 6, with four shared solves. Development only. |
 | Can an editor use the gateway? | [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed two streamed turns and a file read with a scripted model on loopback HTTPS. Live agent correctness remains open. |
 | Which model fits? | [Initial sweeps](results/2026-12-12/summary.tsv) and [tradeoffs](QUALITY_AND_SSD.md) cover the three quants and early draft choices. |
 | Can editing reuse text? | [Coding experiments](results/2026-12-12/coding-02/) and [routing](results/2026-12-12/auto-03/) separate generation from copying existing text. |

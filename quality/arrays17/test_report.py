@@ -35,3 +35,15 @@ class Replay(unittest.TestCase):
         for broken in (rows[:-1], rows[::-1], [dict(rows[0], cached=1)] + rows[1:]):
             with self.assertRaises(ValueError):
                 summary(broken)
+
+    def test_replication_order_and_reasoning(self):
+        from quality.arrays17.run import REPLICATION
+        answers = {name: ans for name, _, _, ans in REPLICATION}
+        rows = [dict(task=name, category=cat, arm=arm, route='coding', cached=0,
+                     prompt_sha256=sha256(text.encode()).hexdigest(), finish='stop',
+                     generated=20, generation_ms=500, wall_s=1, observed=False,
+                     values=answers[name]) for name, cat, text, arm in schedule('grammar', REPLICATION)]
+        self.assertEqual(summary(rows, 'grammar', REPLICATION)['arms']['off']['solves'], 16)
+        rows[0]['observed'] = True
+        with self.assertRaises(ValueError):
+            summary(rows, 'grammar', REPLICATION)

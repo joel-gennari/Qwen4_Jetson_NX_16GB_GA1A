@@ -1,0 +1,96 @@
+{
+  "cpp_bucket": [
+    "BAA",
+    "BCA",
+    "CAA",
+    "CCA"
+  ],
+  "cpp_mask": [
+    "ABC",
+    "ACC",
+    "BCB",
+    "CBC"
+  ],
+  "cpp_ring": [
+    "AAA",
+    "ABA",
+    "ACA",
+    "BAC",
+    "BBC",
+    "BCC",
+    "CAA",
+    "CBA",
+    "CCA"
+  ],
+  "cpp_window": [
+    "BBC",
+    "CAC",
+    "CBC"
+  ],
+  "js_async": [
+    "AAC",
+    "ABC",
+    "ACC",
+    "BCB",
+    "CAC",
+    "CBC",
+    "CCC"
+  ],
+  "js_lru": [
+    "ACB",
+    "BCB"
+  ],
+  "js_merge": [
+    "AAB",
+    "AAC",
+    "ACB",
+    "ACC",
+    "BAB",
+    "BAC",
+    "BCB",
+    "BCC"
+  ],
+  "js_price": [
+    "AAB",
+    "AAC",
+    "ABB",
+    "ABC",
+    "ACB",
+    "ACC",
+    "CAB",
+    "CAC",
+    "CBB",
+    "CBC",
+    "CCB",
+    "CCC"
+  ],
+  "py_cursor": [
+    "CAA",
+    "CAB",
+    "CAC"
+  ],
+  "py_retry": [
+    "BBC",
+    "CBC"
+  ],
+  "py_rle": [
+    "CAC",
+    "CBC",
+    "CCC"
+  ],
+  "py_weight": [
+    "AAB",
+    "ABA",
+    "ABB",
+    "ACA",
+    "ACB",
+    "BAB",
+    "BBB",
+    "BCB",
+    "CAB",
+    "CBA",
+    "CBB",
+    "CCA",
+    "CCB"
+  ]
+}

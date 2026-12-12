@@ -1,0 +1,44 @@
+{
+  "peak_C": 46.406,
+  "min_available_MiB": 2072,
+  "solved": {
+    "0": [
+      "py_retry",
+      "py_rle",
+      "cpp_window",
+      "js_lru"
+    ],
+    "1": [
+      "py_cursor",
+      "cpp_bucket",
+      "py_retry",
+      "cpp_ring",
+      "py_rle",
+      "cpp_mask",
+      "cpp_window",
+      "js_lru"
+    ],
+    "2": [
+      "js_price",
+      "py_retry",
+      "cpp_ring",
+      "py_rle",
+      "cpp_window",
+      "js_lru"
+    ]
+  },
+  "stable": [
+    "py_retry",
+    "py_rle",
+    "cpp_window",
+    "js_lru"
+  ],
+  "advance": false,
+  "invalid": 0,
+  "cutoffs": 0,
+  "wall_s": {
+    "0": 23.32,
+    "1": 23.754,
+    "2": 24.323
+  }
+}

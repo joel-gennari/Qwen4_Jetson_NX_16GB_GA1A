@@ -1,0 +1,113 @@
+{
+  "peak_C": 47.093,
+  "min_available_MiB": 2115,
+  "arms": {
+    "off": {
+      "solves": 4,
+      "solved": [
+        "floor",
+        "row_sums",
+        "short_zip",
+        "seed_only"
+      ],
+      "wrong": [
+        "windows",
+        "odd_indices",
+        "insert_right",
+        "fallback",
+        "remainders",
+        "word_lengths",
+        "slice_bounds",
+        "empty_count",
+        "closest",
+        "falling",
+        "reverse_buckets",
+        "half_open",
+        "negative_mod",
+        "batches"
+      ],
+      "format": [
+        "by_score",
+        "remainder_order",
+        "clipped",
+        "running",
+        "first_seen",
+        "row_ids"
+      ],
+      "cutoff": [],
+      "wall_s": 47.0342,
+      "median_s": 1.2451,
+      "worst_s": 14.1227,
+      "solves_per_hour": 306.16,
+      "reasoning_signals": 0,
+      "generated": 898,
+      "tokens_per_s": 34.97,
+      "by_category": {
+        "boundary": 0,
+        "empty": 3,
+        "negative": 1,
+        "ties": 0
+      }
+    },
+    "grammar": {
+      "solves": 7,
+      "solved": [
+        "floor",
+        "by_score",
+        "row_sums",
+        "short_zip",
+        "clipped",
+        "running",
+        "seed_only"
+      ],
+      "wrong": [
+        "windows",
+        "remainder_order",
+        "odd_indices",
+        "insert_right",
+        "fallback",
+        "remainders",
+        "word_lengths",
+        "slice_bounds",
+        "empty_count",
+        "closest",
+        "falling",
+        "reverse_buckets",
+        "half_open",
+        "first_seen",
+        "negative_mod",
+        "batches",
+        "row_ids"
+      ],
+      "format": [],
+      "cutoff": [],
+      "wall_s": 29.7907,
+      "median_s": 1.2545,
+      "worst_s": 1.7362,
+      "solves_per_hour": 845.9,
+      "reasoning_signals": 0,
+      "generated": 310,
+      "tokens_per_s": 36.85,
+      "by_category": {
+        "boundary": 1,
+        "empty": 3,
+        "negative": 2,
+        "ties": 1
+      }
+    }
+  },
+  "wins": [
+    "by_score",
+    "clipped",
+    "running"
+  ],
+  "losses": [],
+  "gates": {
+    "gain": true,
+    "retained": true,
+    "format": true,
+    "cutoff": true,
+    "rate": true
+  },
+  "advance": true
+}

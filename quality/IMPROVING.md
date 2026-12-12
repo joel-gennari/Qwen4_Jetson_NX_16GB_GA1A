@@ -4,6 +4,9 @@
 
 ## What the current build tells us
 
+- [Round 17 repair feedback](feedback17/README.md) recovered four solves on an existing 12-task menu. With the test supplied up front, exact replacement text gave four solves shared by all three orderings. A fifth unanimous choice was wrong. Require an independent check before accepting code.
+- [Round 17 array replication](arrays17/README.md) removed two formatting failures and corrected neither answer. The 24 development questions and 16 replication questions are now used. Keep them out of future independent sets.
+
 - On [three Python functions](README.md), thinking improved complete solutions from 0/3 to 3/3. Generation fell from 45.11 to 37.06 tokens/s and mean wait rose from 16.2 to 57.2 seconds. The added tokens cost more time than the change in rate. That small comparison predates the current boost build.
 - On [12 patch choices](repairs/README.md), Full solved six. Off failed the format on ten. Retrying every malformed Off reply with Full [would have cost more than starting with Full](../ROADMAP.md#what-to-skip-for-now) and solved five. A retry needs new information.
 - On [round 16](../jetson/round16/README.md), both builds passed 32/32 independent function inputs. Both missed negative filtering and stable ordering. A valid array can still contain wrong values. Measure syntax, contract compliance and behavior separately.
@@ -31,7 +34,7 @@ A low-rank adapter (LoRA) learns small updates to selected weight matrices. Supe
 
 ## Next local comparison
 
-**Proposed experiment, no new board result.** Freeze 24 new synthetic array tasks before collecting answers. Balance negative values, stable ties, empty inputs and boundary conditions. Include combinations and controls. Exclude prior prompts, the four confirmation cases and the 18 held-out edits. Score normal stop and exact JSON integer values and order, rejecting booleans, floats, wrappers and fences. No code execution is necessary.
+**[Round 17 results](arrays17/README.md) are available.** The original comparison plan follows. Freeze 24 new synthetic array tasks before collecting answers. Balance negative values, stable ties, empty inputs and boundary conditions. Include combinations and controls. Exclude prior prompts, the four confirmation cases and the 18 held-out edits. Score normal stop and exact JSON integer values and order, rejecting booleans, floats, wrappers and fences. No code execution is necessary.
 
 Compare Off with native Low using the same boost profile, greedy seed 1, penalty 1.5, disabled prompt reuse, 3,072 total token limit and 90-second request deadline. Give Low a 1,536 reasoning cap. Check the rendered modes and record the presence of reasoning without storing it. Alternate order across pairs. Follow the [guard and restoration procedure](../AGENTS.md#run-jetson-experiments-safely).
 

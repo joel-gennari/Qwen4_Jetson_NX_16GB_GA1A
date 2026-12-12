@@ -1,0 +1,114 @@
+{
+  "peak_C": 47.531,
+  "min_available_MiB": 2114,
+  "arms": {
+    "off": {
+      "solves": 4,
+      "solved": [
+        "floor",
+        "row_sums",
+        "short_zip",
+        "seed_only"
+      ],
+      "wrong": [
+        "windows",
+        "odd_indices",
+        "insert_right",
+        "fallback",
+        "remainders",
+        "word_lengths",
+        "slice_bounds",
+        "empty_count",
+        "closest",
+        "falling",
+        "reverse_buckets",
+        "half_open",
+        "negative_mod",
+        "batches"
+      ],
+      "format": [
+        "by_score",
+        "remainder_order",
+        "clipped",
+        "running",
+        "first_seen",
+        "row_ids"
+      ],
+      "cutoff": [],
+      "wall_s": 47.0593,
+      "median_s": 1.2473,
+      "worst_s": 14.1289,
+      "solves_per_hour": 306.0,
+      "reasoning_signals": 0,
+      "generated": 898,
+      "tokens_per_s": 34.95,
+      "by_category": {
+        "boundary": 0,
+        "empty": 3,
+        "negative": 1,
+        "ties": 0
+      }
+    },
+    "zero": {
+      "solves": 7,
+      "solved": [
+        "floor",
+        "by_score",
+        "row_sums",
+        "windows",
+        "short_zip",
+        "seed_only",
+        "batches"
+      ],
+      "wrong": [
+        "remainder_order",
+        "odd_indices",
+        "insert_right",
+        "fallback",
+        "remainders",
+        "word_lengths",
+        "slice_bounds",
+        "empty_count",
+        "closest",
+        "reverse_buckets",
+        "half_open",
+        "negative_mod"
+      ],
+      "format": [
+        "clipped",
+        "falling",
+        "running",
+        "first_seen",
+        "row_ids"
+      ],
+      "cutoff": [],
+      "wall_s": 44.2467,
+      "median_s": 1.271,
+      "worst_s": 10.4786,
+      "solves_per_hour": 569.53,
+      "reasoning_signals": 0,
+      "generated": 984,
+      "tokens_per_s": 42.98,
+      "by_category": {
+        "boundary": 2,
+        "empty": 3,
+        "negative": 1,
+        "ties": 1
+      }
+    }
+  },
+  "wins": [
+    "batches",
+    "by_score",
+    "windows"
+  ],
+  "losses": [],
+  "gates": {
+    "gain": true,
+    "retained": true,
+    "format": true,
+    "cutoff": true,
+    "rate": true
+  },
+  "advance": true
+}

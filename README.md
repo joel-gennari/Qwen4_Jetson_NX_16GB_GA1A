@@ -44,6 +44,8 @@ A search box sends two requests. The older one finishes last and overwrites the 
 
 The model chose three edits from supplied alternatives for each problem. Both passes produced the same scores. Ten Off answers missed the three-letter format, so these results tell us little about how well Off writes code from scratch. The automatic selector saved about 30% of the wait but lost two Full solutions.
 
+In a [later test on the same repairs](quality/feedback17/README.md), we checked the proposed patch against a new example and allowed one correction from the passing choices. With thinking Off, this recovered four solves. Giving the example up front produced six correct patches, but changing the order of the options dropped that to one in one ordering. Asking for the exact code fragments gave four repairs that worked across all three orders. These tasks measure selection from prewritten code. Project Chat itself never runs a proposed edit.
+
 ## What fits in 16 GB
 
 The GPU and CPU share memory. The main model file and its lookup table total **22.35 GB** on disk. The runtime maps the 11.52 GB table from NVMe and reads the rows it needs. That leaves room for a separate draft model and a long conversation on the same board.

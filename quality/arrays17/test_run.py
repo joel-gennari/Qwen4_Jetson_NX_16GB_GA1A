@@ -31,3 +31,10 @@ class Stream(unittest.TestCase):
             self.assertNotIn('discard', str(row))
         with self.assertRaises(ValueError):
             measure([], time.monotonic())
+
+    def test_isolated_overrides(self):
+        base = body('x', 'off')
+        grammar = body('x', 'grammar')
+        self.assertIn('integer', grammar.pop('grammar'))
+        self.assertEqual(grammar, base)
+        self.assertEqual(body('x', 'zero'), dict(base, presence_penalty=0))

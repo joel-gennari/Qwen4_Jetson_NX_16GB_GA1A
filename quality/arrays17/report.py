@@ -2,12 +2,12 @@
 import csv
 import hashlib
 import json
+from math import isfinite
 from pathlib import Path
 from statistics import median
-import sys
 
 from quality.arrays17.cases import CASES
-from quality.arrays17.run import schedule
+from quality.arrays17.run import schedule, options, REPLICATION
 
 
 def outcome(row, expected):
@@ -19,9 +19,9 @@ def outcome(row, expected):
     return 'solved' if values == expected else 'wrong'
 
 
-def summary(rows, order=None):
-    order = list(schedule()) if order is None else list(order)
-    expected = {name: truth for name, _, _, truth in CASES}
+def summary(rows, candidate="low", cases=CASES):
+    order = list(schedule(candidate, cases))
+    expected = {name: truth for name, _, _, truth in cases}
     if len(rows) != 2 * len(expected) or len(order) != len(rows):
         raise ValueError('Incomplete run')
     arms = {}
@@ -29,8 +29,9 @@ def summary(rows, order=None):
         if ((row['task'], row['category'], row['arm']) != (name, cat, arm)
                 or row['prompt_sha256'] != hashlib.sha256(prompt.encode()).hexdigest()
                 or row['cached'] != 0 or row['finish'] not in ('stop', 'length')
-                or row['wall_s'] <= 0 or row['wall_s'] > 90 or row['generated'] <= 0
-                or row['generation_ms'] <= 0 or row['generated'] > 3072
+                or not 0 < row['wall_s'] <= 90 or not 0 < row['generated'] <= 3072
+                or not isfinite(row['generation_ms']) or row['generation_ms'] <= 0
+                or type(row['observed']) is not bool or (row['observed'] and arm != 'low')
                 or row['route'] != 'coding'):
             raise ValueError('Invalid trial data for ' + name)
         data = arms.setdefault(arm, {})
@@ -54,7 +55,7 @@ def summary(rows, order=None):
                           generated=tokens,
                           tokens_per_s=round(tokens * 1000 / sum(r['generation_ms'] for r in data.values()), 2),
                           by_category={cat: sum(data[k]['category'] == cat for k in counts['solved'])
-                                       for cat in sorted({c for _, c, *_ in CASES})})
+                                       for cat in sorted({c for _, c, *_ in cases})})
     a, b = stats.values()
     wins = sorted(set(b['solved']) - set(a['solved']))
     losses = sorted(set(a['solved']) - set(b['solved']))
@@ -64,7 +65,7 @@ def summary(rows, order=None):
     return dict(arms=stats, wins=wins, losses=losses, gates=gates, advance=all(gates.values()))
 
 
-def report(out, order=None):
+def report(out, candidate="low", cases=CASES):
     if (out/'exit').read_text().strip() != '0':
         raise ValueError('Failed run')
     probe, *rows = map(json.loads, (out/'rows.jsonl').read_text().splitlines())
@@ -77,8 +78,12 @@ def report(out, order=None):
     available = min(int(r['available_MiB']) for r in samples)
     if peak >= 75 or available < 1200:
         raise ValueError('Guard threshold')
-    return dict(peak_C=peak, min_available_MiB=available, **summary(rows, order))
+    return dict(peak_C=peak, min_available_MiB=available, **summary(rows, candidate, cases))
 
 
 if __name__ == '__main__':
-    print(json.dumps(report(Path(sys.argv[1])), indent=2))
+    parser = options()
+    parser.add_argument('out', type=Path)
+    args = parser.parse_args()
+    cases = REPLICATION if args.replicate else CASES
+    print(json.dumps(report(args.out, args.candidate, cases), indent=2))

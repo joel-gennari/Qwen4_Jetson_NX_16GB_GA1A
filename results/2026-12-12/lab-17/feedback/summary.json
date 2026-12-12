@@ -1,0 +1,49 @@
+{
+  "peak_C": 46.656,
+  "min_available_MiB": 2093,
+  "retries": [
+    "py_cursor",
+    "cpp_bucket",
+    "js_price",
+    "py_retry",
+    "js_async",
+    "py_rle",
+    "cpp_mask",
+    "js_merge",
+    "py_weight",
+    "cpp_window",
+    "js_lru"
+  ],
+  "first": {
+    "solved": [],
+    "failed_checks": 39,
+    "wall_s": 19.513,
+    "median_s": 1.644,
+    "worst_s": 1.758,
+    "solves_per_hour": 0.0,
+    "tokens": 35
+  },
+  "final": {
+    "solved": [
+      "py_cursor",
+      "py_retry",
+      "js_merge",
+      "js_lru"
+    ],
+    "failed_checks": 21,
+    "wall_s": 38.772,
+    "median_s": 3.391,
+    "worst_s": 3.588,
+    "solves_per_hour": 371.4,
+    "tokens": 68
+  },
+  "wins": [
+    "js_lru",
+    "js_merge",
+    "py_cursor",
+    "py_retry"
+  ],
+  "losses": [],
+  "qualifies": true,
+  "expected_uniform_retry_wins": 2.928
+}
