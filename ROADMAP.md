@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 for the Jetson Orin NX 16 GB. These are proposed experiments. [Boost](jetson/profile.boost) stays at 32K with T7, Q8 DFlash2 depth three and thinking Off by default. [Wide](jetson/profile.wide) remains available at 48K.
+Updated 12 December 2026 for the Jetson Orin NX 16 GB. Use the [performance checklist](PERFORMANCE.md) to pick and track tests. This roadmap explains the comparisons and decision rules. [Boost](jetson/profile.boost) stays at 32K with T7, Q8 DFlash2 depth three and thinking Off by default. [Wide](jetson/profile.wide) remains available at 48K.
 
 **Throughput priority.** Repeat the [shared selector build](jetson/round11/TRIAL.md) against T7 on independent tasks, including quality, editing and memory checks. It reached 45.83 sustained tokens/s against 44.97 at the same clocks. The combined build reached 46.04, with just 0.45% incremental gain from replay. Keep the simpler candidate for the next comparison.
 
@@ -39,9 +39,7 @@ Updated 12 December 2026 for the Jetson Orin NX 16 GB. These are proposed experi
 
 ## Lightning mode · to test later
 
-- [ ] Qualify [Super on the Orin NX](POWER.md) during supervised maintenance. Verify the carrier, power supply, cooling and local recovery first. Confirm a reboot-free round trip between a regular setting and a GPU ceiling of **1,173 MHz** with the model loaded. The current image tops out at 918 MHz.
-- [ ] Test a single **⚡ Lightning** toggle in Project Chat. Press once to request higher speed for one task. Press the same button again to disarm it or return to regular speed immediately, even mid-reply. Show the verified state. Give the terminal equivalent on and off controls.
-- [ ] Verify automatic restoration on completion, cancellation, disconnect, timeout, overheating and crashes with an independent Jetson-side watchdog. Stop the workload if restoration fails. Measure sustained tokens/s, temperatures and throttling against regular speed before enabling the feature.
+Track [Super qualification and Lightning](PERFORMANCE.md#discussion-required) in the checklist. Both require discussion and explicit approval. Follow the [power and recovery design](POWER.md) before considering a one-request speed control.
 
 ## What to skip for now
 
