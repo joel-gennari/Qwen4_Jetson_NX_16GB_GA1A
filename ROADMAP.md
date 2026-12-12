@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 24
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 25
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -56,7 +56,10 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · Make Direct decoding easier to find.** Added the one-reply switch and help beside Thinking. [Coding performance](README.md#coding-performance) distinguishes the matched 71% batch cost from the full 6.9× workflow. [Browser checks](chat/check_browser.cjs) cover mouse, touch, keyboard and reset. Keep the independent confirmation open.
 - [x] **13 December · Explain Chat and Test repair beside the dropdown.** The [mode help](chat/README.md#test-repair) shows when to switch and how to enter results. [Browser checks](chat/check_browser.cjs) verify that opening help preserves the draft and sends no request. Keep repairs user-initiated.
 - [x] **13 December · Remove the per-turn reload · keep opt-in.** Stock request options failed. After two build corrections the [private router](quality/switch24/README.md) suppressed proposals in 3/3 pairs. [Six helper replies](jetson/resident24/README.md) used one session, 24.62 s to start and 24.80 s to close. Use `--resident` for repeated turns. Measure coding quality independently.
-- [ ] **Confirm Direct decoding independently.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.
+- [x] **13 December · Hold context, library and batch fixed · keep ordinary drafting.** [Resident Direct](quality/direct25/README.md) recovered one of two original Short gains. The new one-line repairs gave 17 → 19 of 30 with Off, 67 → 101 seconds. Six preselected Short pairs gave 5 → 3 in 87 → 206 seconds. Keep the switch optional and show both comparisons in help.
+- [x] **13 December · Separate draft residency from prompt batching.** [Unloading DFlash](quality/direct25/README.md#separating-the-draft-model-from-the-batch-size) left both answers unchanged. At 32K a physical batch of 128 recovered the second historical answer exactly. Keep batch 1,024 for production.
+- [ ] **Test prompt batching with the draft model present.** Repeat 128 versus 1,024 with proposals off and on. Include fresh repairs, prefill latency, grading time and memory before any change.
+- [ ] **Confirm Direct decoding independently on full functions.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.
 - [ ] **Extend test domains.** On fresh projects freeze threshold, empty-input and longer sequence checks separately from exhaustive short lists. Measure false passes, time spent preparing the reviewed pair, regressions and marginal fixes per hour.
 - [ ] **Compare a full function as the first answer.** Use unseen, equally complex problems and match the same tool list in both prompt and worker. Compare correctness and total time against conditional escalation, including cutoffs and cases where examples miss a bug.
 - [x] **13 December · Review coding accuracy across fresh repair sets.** [Four sets](quality/IMPROVING.md#two-file-repairs-on-boost) gave 22/52 → 36/52 in 268 → 801 seconds with visible feedback and Short retries. Keep supervised use. [Upstream comparisons](README.md#qwen4-and-claude-on-coding-benchmarks) cannot rank the Jetson.

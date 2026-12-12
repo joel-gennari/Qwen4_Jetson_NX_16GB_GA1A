@@ -24,7 +24,12 @@ const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts'
 let lab='off', labAvailable=false, resident=false;
 function residentInfo(){
   byId('direct-tip').querySelector('strong').textContent='One reply without draft proposals';
-  byId('direct-result').textContent='Uses the loaded 32K model. Direct decoding is usually slower. The earlier 12/12 result used a separate 4K server.';
+  byId('direct-result').textContent='In 32K tests, Direct solved 19/30 vs 17/30 with Thinking off and 3/6 vs 5/6 with Short. Slower on every pair.';
+  const details=byId('direct-results');
+  details.querySelector('strong').textContent='Use for a second attempt';
+  const [result,cost]=details.querySelectorAll('span');
+  result.textContent='On one-line Python repairs with Thinking off, Direct solved 19/30 vs 17/30 in 101 vs 67 seconds.';
+  cost.textContent='With Short on six of those tasks it solved 3/6 vs 5/6 and took over twice as long. Check the answer.';
   byId('direct-delay').textContent='No per-reply restart. Thinking stays as selected.';
   byId('direct-cost').textContent='Next reply only · 32K context · Slower generation without draft proposals.';
   byId('direct-info').textContent='Keep the model loaded and bypass draft proposals for one reply.';

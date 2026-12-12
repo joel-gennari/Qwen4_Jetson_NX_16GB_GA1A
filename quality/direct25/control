@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Historical Short calls only, using the same private resident library without DFlash2.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+if [[ $1 == arm ]]; then
+    out=$2
+    ub=$3
+    export LD_LIBRARY_PATH="$PWD/dot-experiment/group15/full:$PWD/tune/compact:$PWD/$d"
+    export GGML_CUDA_GRAPH_CHUNK_SIZE=512 QWEN4_MIXED=1 QWEN4_BUILD=shortlist
+    started=$SECONDS
+    ./serve IQ1_M 0 32768 18094 --temp 0 -b 1024 -ub "$ub" --chat-template-file "$PWD/contracts16/contract.jinja" \
+        --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 --spec-type ngram-simple \
+        --spec-draft-n-max 4 >"$out/server.log" 2>&1 &
+    pid=$!
+    cleanup(){
+        kill -TERM "$pid" 2>/dev/null || true
+        wait "$pid" || true
+    }
+    trap cleanup EXIT
+    trap 'exit 130' TERM INT
+    for _ in {1..120}; do
+        kill -0 "$pid" || exit 1
+        if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+            for lib in "$d/libllama-server-impl.so" dot-experiment/group15/full/libggml-cuda.so.1 tune/compact/libllama-common.so.1 coding-build/shortlist/libllama.so.1; do
+                grep -Fq "$(realpath "$lib")" "/proc/$pid/maps"
+            done
+            echo "$((SECONDS-started))" >"$out/load"
+            python3 -B "$d/solo.py" "$out" "$pid" "$ub" >"$out/rows.jsonl"
+            exit 0
+        fi
+        sleep 1
+    done
+    exit 1
+fi
+[[ $2 == 1024 || $2 == 128 ]]
+sha256sum --quiet -c "$d/manifest"
+source round12/isolate
+python3 -B tune/monitor.py "$out/guard.csv" bash "$0" arm "$out" "$2" 9>&-

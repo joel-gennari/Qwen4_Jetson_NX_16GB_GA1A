@@ -57,9 +57,20 @@ FrontierCode uses tests and a weighted rubric to grade 132 tasks in open-source 
 
 ### What Direct decoding changed
 
-**Direct decoding helped on two difficult repairs in one replay.** With identical tests, the same nine correction prompts and Short thinking, boost solved **10/12** projects in **233 seconds**. Direct decoding solved **12/12** in **398 seconds**. That’s 165 seconds more across the batch, or **71% longer**, before model switching. Boost still completed more verified fixes per hour, 155 versus 109.
+**Leave drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.
+
+| Thinking | Ordinary drafting | Direct decoding | Ordinary → Direct fixes per hour |
+| --- | ---: | ---: | ---: |
+| Off, 30 new Python repairs | 17/30 in 67 s | 19/30 in 101 s | 911 → 680 |
+| Short, 6 preselected from those 30 | 5/6 in 87 s | 3/6 in 206 s | 206 → 52 |
+
+These rates include model requests and automated grading. They exclude human review and one-time session costs. The six Short pairs reuse tasks, so keep the rows separate. A two-task difference is too small to predict the effect on your next repair.
+
+**The earlier 4K replay used a different setup.** With identical tests, the same nine correction prompts and Short thinking, boost solved **10/12** projects in **233 seconds**. Direct decoding solved **12/12** in **398 seconds**. That’s 165 seconds more across the batch, or **71% longer**, before model switching. Boost still completed more verified fixes per hour, 155 versus 109.
 
 **Thinking** controls how much reasoning the model can do before answering. **Direct decoding** changes how it generates tokens. The main model produces them without draft proposals. The replay used a separate 4K session. You can choose either setting independently. The switch applies to one reply. It never runs tests or sends more requests on its own.
+
+**Why did the answers change?** We [replayed just the two earlier misses](quality/direct25/README.md#separating-the-draft-model-from-the-batch-size). Turning proposals off at 32K fixed the queue simulation. The second answer still miscounted shared IDs. Removing the draft model gave identical replies. Reducing the physical prompt batch from 1,024 tokens to 128 then reproduced the correct 4K answer exactly, still at 32K. One example is insufficient to recommend smaller batches across the board.
 
 ### First attempts and repairs on the same 12 projects
 
@@ -79,7 +90,7 @@ The roughly **sevenfold** increase from 57 to 398 seconds covers the whole test-
 
 ## Choose how much work to spend on an answer
 
-Start with **Thinking off** and ordinary boost. Try **Options → Small inputs** to check examples against a trusted reference. If you find a failure, select **Test repair** and **Short**. For a difficult repair, turn on **Direct decoding** beside Thinking before you send. Hover over, focus or tap **?** for the tradeoff. Verify the returned code yourself.
+Start with **Thinking off** and ordinary boost. Try **Options → Small inputs** to check examples against a trusted reference. If you find a failure, select **Test repair** and **Short**. If a fix still fails, you can try **Direct decoding** beside Thinking for another attempt. Hover over, focus or tap **?** for the tradeoff. Verify the returned code yourself.
 
 These controls are in the [GA1A browser helper](chat/README.md#response-options). On a Mac with the experimental runtime installed, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a repository. For a trusted single-user gateway on the Jetson, use `QWEN4_EXPERIMENTAL_LAB=1 python3 -B chat/lan.py "$LAN_IP"` from the updated source checkout. Ordinary launches keep the model switches disabled. The stock llama.cpp page and editor API are unchanged.
 

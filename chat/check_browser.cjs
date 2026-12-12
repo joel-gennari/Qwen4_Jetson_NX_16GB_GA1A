@@ -253,6 +253,8 @@ let browser;
     await lab.fill('#ask','Resident check.');
     await lab.click('#direct-switch');
     check((await lab.textContent('#direct-cost')).includes('32K'),'Resident cost');
+    check((await lab.textContent('#direct-result')).includes('3/6')&&
+      (await lab.textContent('#direct-results')).includes('19/30'),'Missing resident results');
     await openOptions();
     check(await enabled('direct')&&await lab.isDisabled('#experts')&&await lab.isDisabled('#loop'),
       'Resident allowed an isolated switch');

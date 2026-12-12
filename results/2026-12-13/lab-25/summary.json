@@ -1,0 +1,320 @@
+{
+  "history": {
+    "load_s": 19,
+    "samples": 147,
+    "max_C": 48.625,
+    "min_MiB": 2161,
+    "default": {
+      "requests": 2,
+      "solves": 0,
+      "status": {
+        "wrong": 2
+      },
+      "missed": [
+        "delay_refund",
+        "spare_keys_shelf"
+      ],
+      "tokens": 1253,
+      "generation_s": 35.69637,
+      "tokens_s": 35.1,
+      "proposed": 1951,
+      "accepted": 871,
+      "request_s": 39.5776,
+      "request_grade_s": 39.7726,
+      "median_request_s": 19.7888,
+      "solves_hour": 0.0
+    },
+    "direct": {
+      "requests": 2,
+      "solves": 1,
+      "status": {
+        "pass": 1,
+        "wrong": 1
+      },
+      "missed": [
+        "spare_keys_shelf"
+      ],
+      "tokens": 1291,
+      "generation_s": 80.90033,
+      "tokens_s": 15.96,
+      "proposed": 0,
+      "accepted": 0,
+      "request_s": 84.3603,
+      "request_grade_s": 84.5499,
+      "median_request_s": 42.1802,
+      "solves_hour": 42.58
+    },
+    "gained": [
+      "delay_refund"
+    ],
+    "lost": [],
+    "changed_answers": [
+      "delay_refund",
+      "spare_keys_shelf"
+    ],
+    "direct_faster": 0,
+    "calls": [
+      {
+        "name": "delay_refund",
+        "direct": false,
+        "status": "wrong",
+        "function_pass": 2,
+        "partner_pass": 54,
+        "caller_pass": 5,
+        "same_boost": true,
+        "same_lab": false,
+        "wall_s": 20.33858
+      },
+      {
+        "name": "delay_refund",
+        "direct": true,
+        "status": "pass",
+        "function_pass": 29,
+        "partner_pass": 54,
+        "caller_pass": 27,
+        "same_boost": false,
+        "same_lab": false,
+        "wall_s": 38.11573
+      },
+      {
+        "name": "spare_keys_shelf",
+        "direct": true,
+        "status": "wrong",
+        "function_pass": 9,
+        "partner_pass": 54,
+        "caller_pass": 13,
+        "same_boost": false,
+        "same_lab": false,
+        "wall_s": 46.2446
+      },
+      {
+        "name": "spare_keys_shelf",
+        "direct": false,
+        "status": "wrong",
+        "function_pass": 2,
+        "partner_pass": 54,
+        "caller_pass": 1,
+        "same_boost": true,
+        "same_lab": false,
+        "wall_s": 19.23906
+      }
+    ]
+  },
+  "fresh": {
+    "load_s": 19,
+    "samples": 479,
+    "max_C": 49.906,
+    "min_MiB": 2153,
+    "off": {
+      "default": {
+        "requests": 30,
+        "solves": 17,
+        "status": {
+          "wrong": 12,
+          "pass": 17,
+          "format": 1
+        },
+        "missed": [
+          "jumps",
+          "badges",
+          "frame",
+          "unique_frames",
+          "reserve",
+          "top_band",
+          "recall",
+          "toll",
+          "balance",
+          "plateau",
+          "slow_lane",
+          "cooldown",
+          "tie_break"
+        ],
+        "tokens": 945,
+        "generation_s": 22.3817,
+        "tokens_s": 42.22,
+        "proposed": 1130,
+        "accepted": 641,
+        "request_s": 65.3819,
+        "request_grade_s": 67.2038,
+        "median_request_s": 2.1013,
+        "solves_hour": 910.66,
+        "false_passes": [
+          "unique_frames",
+          "recall",
+          "toll",
+          "balance",
+          "slow_lane"
+        ]
+      },
+      "direct": {
+        "requests": 30,
+        "solves": 19,
+        "status": {
+          "wrong": 10,
+          "pass": 19,
+          "format": 1
+        },
+        "missed": [
+          "jumps",
+          "badges",
+          "frame",
+          "reserve",
+          "top_band",
+          "recall",
+          "toll",
+          "balance",
+          "slow_lane",
+          "cooldown",
+          "tie_break"
+        ],
+        "tokens": 923,
+        "generation_s": 56.25073,
+        "tokens_s": 16.41,
+        "proposed": 0,
+        "accepted": 0,
+        "request_s": 98.8117,
+        "request_grade_s": 100.5196,
+        "median_request_s": 3.1838,
+        "solves_hour": 680.46,
+        "false_passes": [
+          "top_band",
+          "recall",
+          "balance",
+          "slow_lane"
+        ]
+      },
+      "gained": [
+        "plateau",
+        "unique_frames"
+      ],
+      "lost": [],
+      "changed_answers": [
+        "stoppage",
+        "unique_frames",
+        "reserve",
+        "top_band",
+        "toll",
+        "at_risk",
+        "drift",
+        "plateau",
+        "cooldown",
+        "tie_break"
+      ],
+      "direct_faster": 0
+    },
+    "short": {
+      "default": {
+        "requests": 6,
+        "solves": 5,
+        "status": {
+          "pass": 5,
+          "wrong": 1
+        },
+        "missed": [
+          "tie_break"
+        ],
+        "tokens": 2701,
+        "generation_s": 78.3504,
+        "tokens_s": 34.47,
+        "proposed": 4301,
+        "accepted": 1848,
+        "request_s": 86.8595,
+        "request_grade_s": 87.2029,
+        "median_request_s": 13.5386,
+        "solves_hour": 206.42,
+        "false_passes": [
+          "tie_break"
+        ]
+      },
+      "direct": {
+        "requests": 6,
+        "solves": 3,
+        "status": {
+          "pass": 3,
+          "wrong": 2,
+          "format": 1
+        },
+        "missed": [
+          "basins",
+          "slow_lane",
+          "tie_break"
+        ],
+        "tokens": 3159,
+        "generation_s": 197.61752,
+        "tokens_s": 15.99,
+        "proposed": 0,
+        "accepted": 0,
+        "request_s": 206.1057,
+        "request_grade_s": 206.3936,
+        "median_request_s": 35.8383,
+        "solves_hour": 52.33,
+        "false_passes": []
+      },
+      "gained": [],
+      "lost": [
+        "basins",
+        "slow_lane"
+      ],
+      "changed_answers": [
+        "relay",
+        "basins",
+        "drift",
+        "slow_lane",
+        "tie_break"
+      ],
+      "direct_faster": 0
+    }
+  },
+  "plain": {
+    "load_s": 19,
+    "samples": 106,
+    "max_C": 48.75,
+    "min_MiB": 3292,
+    "calls": [
+      {
+        "name": "delay_refund",
+        "direct": true,
+        "status": "pass",
+        "function_pass": 29,
+        "partner_pass": 54,
+        "caller_pass": 27,
+        "same_boost": false,
+        "same_lab": false,
+        "wall_s": 38.07144,
+        "same_resident": true
+      },
+      {
+        "name": "spare_keys_shelf",
+        "direct": true,
+        "status": "wrong",
+        "function_pass": 9,
+        "partner_pass": 54,
+        "caller_pass": 13,
+        "same_boost": false,
+        "same_lab": false,
+        "wall_s": 45.95986,
+        "same_resident": true
+      }
+    ]
+  },
+  "small": {
+    "load_s": 19,
+    "samples": 64,
+    "max_C": 48.375,
+    "min_MiB": 3525,
+    "calls": [
+      {
+        "name": "spare_keys_shelf",
+        "direct": true,
+        "status": "pass",
+        "function_pass": 29,
+        "partner_pass": 54,
+        "caller_pass": 27,
+        "same_boost": false,
+        "same_lab": true,
+        "wall_s": 41.40855,
+        "same_resident": false
+      }
+    ]
+  }
+}
