@@ -2,7 +2,9 @@
 
 Updated 12 December 2026 for the Jetson Orin NX 16 GB. These are proposed experiments. [Boost](jetson/profile.boost) stays at 32K with T7, Q8 DFlash2 depth three and thinking Off by default. [Wide](jetson/profile.wide) remains available at 48K.
 
-**Next priority.** Review and freeze additional valid replacements for offer ranking before a new development comparison. Keep the original scores. On [six longer edits](quality/edits_more/README.md) Low saved about 27% overall, but both modes left one edit unresolved. Keep Low manual. [Round nine](quality/effort/README.md) found a large reduction on three simple edits but a lost patch and longer total wait on the choice tasks. Preserve the [18 held-out edits](quality/edits/README.md) until a candidate passes both development checks. [Upstream evidence](UPSTREAM.md)
+**Throughput priority.** Repeat the [shared selector build](jetson/round11/TRIAL.md) against T7 on independent tasks, including quality, editing and memory checks. It reached 45.83 sustained tokens/s against 44.97 at the same clocks. The combined build reached 46.04, with just 0.45% incremental gain from replay. Keep the simpler candidate for the next comparison.
+
+**Reasoning quality.** Review and freeze additional valid replacements for offer ranking before a new development comparison. Keep the original scores. On [six longer edits](quality/edits_more/README.md) Low saved about 27% overall, but both modes left one edit unresolved. Keep Low manual. [Round nine](quality/effort/README.md) found a large reduction on three simple edits but a lost patch and longer total wait on the choice tasks. Preserve the [18 held-out edits](quality/edits/README.md) until a candidate passes both development checks. [Upstream evidence](UPSTREAM.md)
 
 | Goal | Current evidence | Decision rule |
 | --- | --- | --- |
@@ -31,9 +33,15 @@ Updated 12 December 2026 for the Jetson Orin NX 16 GB. These are proposed experi
 ## Larger engineering bets
 
 12. **Defer the budgeted compact sampler.** The [isolated profile](jetson/tune/SAMPLER.md) found fallback throughout Full but just 1.97% of generation time in counting and done CPU sampling. Revisit only on evidence of higher cost. Preserve full sampling for forced endings, grammars and unsupported states. Require token parity through natural stops, forced endings, partial UTF-8, draft rollback and ties without storing reasoning.
-13. **Optimize fused IQ2_XXS first.** It occupied 17.99% of summed kernel durations in the [T7 trace](jetson/round8/README.md). Measure repeated weight reads and register pressure for two to four verification positions. Try reusing decoded weights across positions for the same expert. Require finite bitwise parity, a faster microbenchmark and a gain on full requests. A 10% time reduction in that kernel would save only about 1.8% of the sampled GPU time.
-14. **Reduce overhead per verified token.** Measure draft, verification, CPU synchronization and gaps between CUDA graphs for reasoning and coding separately. If gaps matter, compare one graph boundary change against the current 512-node chunks. If repeated activation quantization dominates a group of operations, test sharing a conversion across identical inputs. Verify the same routes, output IDs and memory headroom.
+13. **Speed up target verification.** The [CUDA timeline](jetson/round11/README.md) attributes 84.44% of one short generation sample to likely verification groups. The [shared expert selectors](dot-experiment/round11/README.md) and [replay specialization](dot-experiment/replay/README.md) each saved GPU time in standalone tests. Next test whether block-local selector tables also help the IQ2_XS and IQ2_S down projections at two through four positions. Preserve the existing arithmetic and require bitwise parity before inference.
+14. **Measure host work before draft and verification.** The [same trace](jetson/round11/summary.json) showed only 0.10% in gaps directly between graph launches. Keep 512-node chunks. Two repeated 32 KiB uploads followed gaps totaling 3.12% of the trace. Time batch preparation and selector processing before changing the transfer path. Repeat the analysis separately on thinking and coding.
 15. **Qualify upstream changes in isolation.** Compare the [pinned revision](snapshots/2026-12-12-boost/upstream) with one tagged candidate at a time. Check template, tokenizer, PLE, DFlash2 feature source, shortlist, cache reuse and SM87 dispatch using the [migration checklist](portability/README.md). Rebuild on a second board before public release, verify redistribution terms and choose a license. Keep binaries, model files and raw logs private.
+
+## Lightning mode · to test later
+
+- [ ] Qualify [Super on the Orin NX](POWER.md) during supervised maintenance. Verify the carrier, power supply, cooling and local recovery first. Confirm a reboot-free round trip between a regular setting and a GPU ceiling of **1,173 MHz** with the model loaded. The current image tops out at 918 MHz.
+- [ ] Test a single **⚡ Lightning** toggle in Project Chat. Press once to request higher speed for one task. Press the same button again to disarm it or return to regular speed immediately, even mid-reply. Show the verified state. Give the terminal equivalent on and off controls.
+- [ ] Verify automatic restoration on completion, cancellation, disconnect, timeout, overheating and crashes with an independent Jetson-side watchdog. Stop the workload if restoration fails. Measure sustained tokens/s, temperatures and throttling against regular speed before enabling the feature.
 
 ## What to skip for now
 

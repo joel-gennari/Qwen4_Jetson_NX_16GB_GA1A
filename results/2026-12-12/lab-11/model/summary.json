@@ -1,0 +1,180 @@
+{
+  "arms": {
+    "A": {
+      "peak_C": 49.281,
+      "min_MiB": 2178,
+      "coding": {
+        "tokens": 1949,
+        "generation_s": 45.0515,
+        "wall_s": 49.9942,
+        "tps": 43.2616,
+        "wall_tps": 38.9845
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.983,
+        "wall_s": 12.4124,
+        "tps": 60.1137,
+        "wall_tps": 43.5049
+      },
+      "sustained": {
+        "tokens": 2808,
+        "generation_s": 62.4398,
+        "wall_s": 66.1358,
+        "tps": 44.9713,
+        "wall_tps": 42.4581
+      },
+      "stock": {
+        "tokens": 860,
+        "generation_s": 18.744,
+        "wall_s": 19.722,
+        "tps": 45.8813,
+        "wall_tps": 43.6061
+      },
+      "tiles": {
+        "tokens": 1133,
+        "generation_s": 25.4282,
+        "wall_s": 26.7609,
+        "tps": 44.5569,
+        "wall_tps": 42.3379
+      },
+      "sphere": {
+        "tokens": 815,
+        "generation_s": 18.2676,
+        "wall_s": 19.6529,
+        "tps": 44.6144,
+        "wall_tps": 41.4697
+      }
+    },
+    "B": {
+      "peak_C": 49.375,
+      "min_MiB": 2156,
+      "coding": {
+        "tokens": 1949,
+        "generation_s": 44.3521,
+        "wall_s": 49.192,
+        "tps": 43.9438,
+        "wall_tps": 39.6203
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.8925,
+        "wall_s": 12.3031,
+        "tps": 60.7255,
+        "wall_tps": 43.8914
+      },
+      "sustained": {
+        "tokens": 2808,
+        "generation_s": 61.2713,
+        "wall_s": 64.5818,
+        "tps": 45.829,
+        "wall_tps": 43.4797
+      },
+      "stock": {
+        "tokens": 860,
+        "generation_s": 18.3802,
+        "wall_s": 19.3473,
+        "tps": 46.7895,
+        "wall_tps": 44.4506
+      },
+      "tiles": {
+        "tokens": 1133,
+        "generation_s": 24.9852,
+        "wall_s": 26.3532,
+        "tps": 45.3469,
+        "wall_tps": 42.9929
+      },
+      "sphere": {
+        "tokens": 815,
+        "generation_s": 17.9059,
+        "wall_s": 18.8813,
+        "tps": 45.5157,
+        "wall_tps": 43.1644
+      }
+    },
+    "C": {
+      "peak_C": 49.406,
+      "min_MiB": 2185,
+      "coding": {
+        "tokens": 1949,
+        "generation_s": 44.2061,
+        "wall_s": 49.0476,
+        "tps": 44.089,
+        "wall_tps": 39.7369
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.8968,
+        "wall_s": 12.3187,
+        "tps": 60.6962,
+        "wall_tps": 43.8358
+      },
+      "sustained": {
+        "tokens": 2808,
+        "generation_s": 60.997,
+        "wall_s": 64.2926,
+        "tps": 46.035,
+        "wall_tps": 43.6753
+      },
+      "stock": {
+        "tokens": 860,
+        "generation_s": 18.3044,
+        "wall_s": 19.2721,
+        "tps": 46.9832,
+        "wall_tps": 44.6241
+      },
+      "tiles": {
+        "tokens": 1133,
+        "generation_s": 24.8471,
+        "wall_s": 25.7748,
+        "tps": 45.5988,
+        "wall_tps": 43.9577
+      },
+      "sphere": {
+        "tokens": 815,
+        "generation_s": 17.8455,
+        "wall_s": 19.2457,
+        "tps": 45.6699,
+        "wall_tps": 42.3471
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "control": "A",
+      "arm": "B",
+      "generation_pct": {
+        "sustained": 1.9072,
+        "coding": 1.5769,
+        "edits": 1.0179
+      },
+      "sustained_wall_pct": 2.4063,
+      "faster_cases": 3,
+      "meets_screen": true
+    },
+    {
+      "control": "A",
+      "arm": "C",
+      "generation_pct": {
+        "sustained": 2.3654,
+        "coding": 1.9124,
+        "edits": 0.9691
+      },
+      "sustained_wall_pct": 2.8669,
+      "faster_cases": 3,
+      "meets_screen": true
+    },
+    {
+      "control": "B",
+      "arm": "C",
+      "generation_pct": {
+        "sustained": 0.4496,
+        "coding": 0.3303,
+        "edits": -0.0483
+      },
+      "sustained_wall_pct": 0.4498,
+      "faster_cases": 3,
+      "meets_screen": false
+    }
+  ]
+}

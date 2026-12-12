@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Start from ~/qwen4 after preflight, with previously serving chat stopped.
+set -euo pipefail
+umask 077
+out=${1:?fresh output folder}
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+cmp profile profile.boost
+cp profile "$out/profile.before"
+sha256sum -c boost.sha256
+if pgrep -x llama-server || ss -lntH 'sport = :18094' | grep -q .; then exit 1; fi
+restore(){
+    rc=$?
+    trap - EXIT
+    echo "$rc" >"$out/exit"
+    cmp profile "$out/profile.before"
+    sha256sum -c boost.sha256
+    ./qwen4 start 9>&-
+    exit "$rc"
+}
+trap restore EXIT
+for i in {0..6}; do
+    date
+    python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$(dirname "$0")/compare.py" "$out" "$i" >"$out/$i.jsonl"
+    echo 0 >"$out/$i.exit"
+    echo "Finished $i"
+done

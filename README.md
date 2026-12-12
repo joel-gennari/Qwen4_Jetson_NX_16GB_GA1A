@@ -83,6 +83,8 @@ Including prompt processing and request overhead, sustained coding reached **43.
 
 Project Chat now [reports timing by stage](chat/README.md#keeping-it-fast), including token counting and time to first final text. A separate [CPU profile](jetson/tune/SAMPLER.md) found that Full bypassed compact sampling on every call, but sampling used just 0.56 seconds of thread CPU time during 28.21 seconds of generation.
 
+An [isolated 918 MHz comparison](jetson/round11/TRIAL.md) reached **45.83 tokens/s** with shared expert lookup tables and **46.04** with an additional change to recurrent state updates. The matched T7 control reached **44.97**. The extra change added only 0.45% over shared tables alone. T7 remains the everyday build.
+
 ### Orin NX Super and the speed target
 
 Click **Power status** in Project Chat or run `./Qwen4.command --power-status` on the Mac to see the active mode, GPU limits, current temperatures and fan-controller status. Both checks are read-only. The `--boost` inference profile leaves board power settings alone.

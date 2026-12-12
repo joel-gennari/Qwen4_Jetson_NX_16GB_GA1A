@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Mac only. No model inputs, server logs, paths from maps or generated answers.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/../.."
+run=${1:?remote run folder relative to the Jetson runtime}
+dest=${2:?new local results directory}
+[[ $run =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]]
+mkdir "$dest"
+ssh jetson "cd ~/qwen4 && test \"\$(cat '$run/exit')\" = 0 && cmp profile '$run/profile.before' && sha256sum -c boost.sha256"
+scp -q "jetson:qwen4/$run/exit" "jetson:qwen4/$run/[0-6].exit" "jetson:qwen4/$run/[0-6].jsonl" "jetson:qwen4/$run/[0-6].csv" "$dest/"
+python3 -B jetson/round11/report.py "$dest" >"$dest/summary.json"
