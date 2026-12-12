@@ -135,7 +135,40 @@
   <h3>Local checks</h3>
   <p>Compare two sets of integer results before asking for a repair. Runs entirely in this tab.</p>
   <button id="small-inputs" type="button" aria-haspopup="dialog" aria-controls="probe-panel">Small inputs</button>
-  <h3>Experimental · Next reply only</h3>
+  <h3>Second opinion · Next reply only</h3>
+  <div class="switches">
+    <div class="switch-row">
+      <button id="verify" type="button" role="switch" aria-checked="false" aria-labelledby="verify-label" aria-describedby="verify-info">
+        <span><strong id="verify-label">Check answer</strong>
+          <span id="verify-info">Ask the same model to review its answer in a fresh request. Adds time and keeps both versions visible.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="About Check answer" aria-describedby="verify-results" aria-controls="verify-results" aria-expanded="false">?</button>
+        <span id="verify-results" role="tooltip" hidden>
+          <strong>Best for a self-contained problem</strong>
+          <span>One extra request uses the current question, new context and reply. Earlier chat and reasoning stay out. The original stays in chat history.</span>
+          <span>On 12 new repairs it improved 5/12 to 6/12 by finishing a cut-off answer. It took 63 vs 29 seconds. No code runs. Test both versions.</span>
+        </span>
+      </span>
+    </div>
+    <div class="switch-row">
+      <button id="verify-short" type="button" role="switch" aria-checked="false" disabled aria-labelledby="verify-short-label" aria-describedby="verify-short-info">
+        <span><strong id="verify-short-label">Think while checking</strong>
+          <span id="verify-short-info">With Check answer on, allow 512 reasoning tokens for the review. Can take much longer.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="About Think while checking" aria-describedby="verify-short-results" aria-controls="verify-short-results" aria-expanded="false">?</button>
+        <span id="verify-short-results" role="tooltip" hidden>
+          <strong>Only affects the second request</strong>
+          <span>On 30 earlier repairs, this review raised 17 solves to 21 in 481 vs 67 seconds. It lost one correct answer.</span>
+          <span id="verify-fresh">On 12 new repairs it improved 5/12 to 9/12 in 227 vs 29 seconds. Test both versions.</span>
+        </span>
+      </span>
+    </div>
+  </div>
+  <h3>Experimental model modes · Next reply only</h3>
   <p id="lab-unavailable">Model switches are unavailable. On a configured Mac, launch with ./Qwen4.command --lab.</p>
   <p id="lab-modes">Choose one model mode. Each turns off speculative drafting.</p>
   <div class="switches">

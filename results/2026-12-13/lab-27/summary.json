@@ -1,0 +1,412 @@
+{
+  "development": {
+    "off": {
+      "requests": 30,
+      "solved": 17,
+      "final_status": {
+        "wrong": 12,
+        "pass": 17,
+        "format": 1
+      },
+      "hidden_failures": [
+        "unique_frames",
+        "recall",
+        "toll",
+        "balance",
+        "slow_lane"
+      ],
+      "request_s": 65.3819,
+      "request_grade_s": 67.2038,
+      "solves_hour": 910.66,
+      "tokens": 945,
+      "generation_s": 22.3817,
+      "tokens_s": 42.22,
+      "median_final_first_text_s": 1.4223,
+      "accepted": 641,
+      "proposed": 1130
+    },
+    "off_review": {
+      "requests": 60,
+      "solved": 18,
+      "final_status": {
+        "wrong": 10,
+        "pass": 18,
+        "format": 2
+      },
+      "hidden_failures": [
+        "top_band",
+        "recall",
+        "balance",
+        "slow_lane"
+      ],
+      "request_s": 144.9422,
+      "request_grade_s": 148.7138,
+      "solves_hour": 435.74,
+      "tokens": 1863,
+      "generation_s": 50.39768,
+      "tokens_s": 36.97,
+      "median_final_first_text_s": 1.6999,
+      "accepted": 1410,
+      "proposed": 2910,
+      "gains": [
+        "unique_frames"
+      ],
+      "losses": [],
+      "changed": [
+        "unique_frames",
+        "top_band",
+        "toll",
+        "drift",
+        "plateau"
+      ],
+      "unchanged_errors": [
+        "jumps",
+        "badges",
+        "frame",
+        "reserve",
+        "recall",
+        "balance",
+        "slow_lane",
+        "cooldown",
+        "tie_break"
+      ],
+      "correct_rewrites": [
+        "drift"
+      ],
+      "hidden_fixes": [
+        "unique_frames"
+      ],
+      "initial_cutoffs": [],
+      "gains_on_completed": [
+        "unique_frames"
+      ]
+    },
+    "short_review": {
+      "requests": 60,
+      "solved": 21,
+      "final_status": {
+        "wrong": 8,
+        "pass": 21,
+        "format": 1
+      },
+      "hidden_failures": [
+        "unique_frames"
+      ],
+      "request_s": 477.5816,
+      "request_grade_s": 481.2131,
+      "solves_hour": 157.1,
+      "tokens": 13488,
+      "generation_s": 383.62228,
+      "tokens_s": 35.16,
+      "median_final_first_text_s": 12.476,
+      "accepted": 9402,
+      "proposed": 21345,
+      "gains": [
+        "badges",
+        "top_band",
+        "recall",
+        "balance",
+        "tie_break"
+      ],
+      "losses": [
+        "diverge"
+      ],
+      "changed": [
+        "badges",
+        "reserve",
+        "top_band",
+        "recall",
+        "toll",
+        "drift",
+        "balance",
+        "plateau",
+        "diverge",
+        "slow_lane",
+        "cooldown",
+        "tie_break"
+      ],
+      "unchanged_errors": [
+        "jumps",
+        "frame",
+        "unique_frames"
+      ],
+      "correct_rewrites": [
+        "drift",
+        "diverge"
+      ],
+      "hidden_fixes": [
+        "recall",
+        "balance"
+      ],
+      "initial_cutoffs": [],
+      "gains_on_completed": [
+        "badges",
+        "top_band",
+        "recall",
+        "balance",
+        "tie_break"
+      ]
+    }
+  },
+  "matched": {
+    "off": {
+      "requests": 6,
+      "solved": 4,
+      "final_status": {
+        "pass": 4,
+        "wrong": 1,
+        "format": 1
+      },
+      "hidden_failures": [
+        "slow_lane"
+      ],
+      "request_s": 13.3383,
+      "request_grade_s": 13.638,
+      "solves_hour": 1055.87,
+      "tokens": 215,
+      "generation_s": 4.77988,
+      "tokens_s": 44.98,
+      "median_final_first_text_s": 1.4188,
+      "accepted": 150,
+      "proposed": 236
+    },
+    "short": {
+      "requests": 6,
+      "solved": 5,
+      "final_status": {
+        "pass": 5,
+        "wrong": 1
+      },
+      "hidden_failures": [
+        "tie_break"
+      ],
+      "request_s": 86.8595,
+      "request_grade_s": 87.2029,
+      "solves_hour": 206.42,
+      "tokens": 2701,
+      "generation_s": 78.3504,
+      "tokens_s": 34.47,
+      "median_final_first_text_s": 12.2833,
+      "accepted": 1848,
+      "proposed": 4301
+    },
+    "off_review": {
+      "requests": 12,
+      "solved": 4,
+      "final_status": {
+        "pass": 4,
+        "wrong": 1,
+        "format": 1
+      },
+      "hidden_failures": [
+        "slow_lane"
+      ],
+      "request_s": 29.461,
+      "request_grade_s": 30.0979,
+      "solves_hour": 478.44,
+      "tokens": 430,
+      "generation_s": 10.56741,
+      "tokens_s": 40.69,
+      "median_final_first_text_s": 1.7282,
+      "accepted": 336,
+      "proposed": 588,
+      "gains": [],
+      "losses": [],
+      "changed": [
+        "drift"
+      ],
+      "unchanged_errors": [
+        "slow_lane",
+        "tie_break"
+      ],
+      "correct_rewrites": [
+        "drift"
+      ],
+      "hidden_fixes": [],
+      "initial_cutoffs": [],
+      "gains_on_completed": []
+    },
+    "short_review": {
+      "requests": 12,
+      "solved": 5,
+      "final_status": {
+        "pass": 5,
+        "format": 1
+      },
+      "hidden_failures": [],
+      "request_s": 100.4352,
+      "request_grade_s": 101.0913,
+      "solves_hour": 178.06,
+      "tokens": 2842,
+      "generation_s": 81.52493,
+      "tokens_s": 34.86,
+      "median_final_first_text_s": 13.0514,
+      "accepted": 1970,
+      "proposed": 4500,
+      "gains": [
+        "tie_break"
+      ],
+      "losses": [],
+      "changed": [
+        "drift",
+        "slow_lane",
+        "tie_break"
+      ],
+      "unchanged_errors": [],
+      "correct_rewrites": [
+        "drift"
+      ],
+      "hidden_fixes": [],
+      "initial_cutoffs": [],
+      "gains_on_completed": [
+        "tie_break"
+      ]
+    },
+    "short_then_off": {
+      "requests": 12,
+      "solved": 5,
+      "final_status": {
+        "pass": 5,
+        "wrong": 1
+      },
+      "hidden_failures": [
+        "tie_break"
+      ],
+      "request_s": 102.8412,
+      "request_grade_s": 103.5994,
+      "solves_hour": 173.75,
+      "tokens": 2936,
+      "generation_s": 84.01441,
+      "tokens_s": 34.95,
+      "median_final_first_text_s": 1.7151,
+      "accepted": 2059,
+      "proposed": 4637,
+      "gains": [],
+      "losses": [],
+      "changed": [],
+      "unchanged_errors": [
+        "tie_break"
+      ],
+      "correct_rewrites": [],
+      "hidden_fixes": [],
+      "initial_cutoffs": [],
+      "gains_on_completed": []
+    }
+  },
+  "independent": {
+    "off": {
+      "requests": 12,
+      "solved": 5,
+      "final_status": {
+        "pass": 5,
+        "cutoff": 1,
+        "format": 1,
+        "wrong": 5
+      },
+      "hidden_failures": [
+        "split_cost"
+      ],
+      "request_s": 28.6487,
+      "request_grade_s": 29.2734,
+      "solves_hour": 614.89,
+      "tokens": 523,
+      "generation_s": 11.70838,
+      "tokens_s": 44.67,
+      "median_final_first_text_s": 1.4054,
+      "accepted": 370,
+      "proposed": 590
+    },
+    "off_review": {
+      "requests": 24,
+      "solved": 6,
+      "final_status": {
+        "pass": 6,
+        "format": 1,
+        "wrong": 5
+      },
+      "hidden_failures": [
+        "split_cost"
+      ],
+      "request_s": 61.6112,
+      "request_grade_s": 62.9292,
+      "solves_hour": 343.24,
+      "tokens": 951,
+      "generation_s": 23.79383,
+      "tokens_s": 39.97,
+      "median_final_first_text_s": 1.724,
+      "accepted": 745,
+      "proposed": 1358,
+      "gains": [
+        "anchors"
+      ],
+      "losses": [],
+      "changed": [
+        "anchors"
+      ],
+      "unchanged_errors": [
+        "invoices",
+        "renewals",
+        "busy_days",
+        "split_cost",
+        "bouquets",
+        "jump_back"
+      ],
+      "correct_rewrites": [],
+      "hidden_fixes": [],
+      "initial_cutoffs": [
+        "anchors"
+      ],
+      "gains_on_completed": []
+    },
+    "short_review": {
+      "requests": 24,
+      "solved": 9,
+      "final_status": {
+        "pass": 9,
+        "wrong": 3
+      },
+      "hidden_failures": [
+        "anchors",
+        "split_cost"
+      ],
+      "request_s": 225.2369,
+      "request_grade_s": 226.6736,
+      "solves_hour": 142.94,
+      "tokens": 6417,
+      "generation_s": 187.45251,
+      "tokens_s": 34.23,
+      "median_final_first_text_s": 16.5132,
+      "accepted": 4472,
+      "proposed": 10492,
+      "gains": [
+        "invoices",
+        "busy_days",
+        "bouquets",
+        "jump_back"
+      ],
+      "losses": [],
+      "changed": [
+        "anchors",
+        "invoices",
+        "busy_days",
+        "bouquets",
+        "jump_back"
+      ],
+      "unchanged_errors": [
+        "renewals",
+        "split_cost"
+      ],
+      "correct_rewrites": [],
+      "hidden_fixes": [],
+      "initial_cutoffs": [
+        "anchors"
+      ],
+      "gains_on_completed": [
+        "invoices",
+        "busy_days",
+        "bouquets",
+        "jump_back"
+      ]
+    }
+  }
+}

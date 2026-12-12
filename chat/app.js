@@ -21,7 +21,7 @@ function inspect(title,text) {
   byId('inspect').showModal();
 }
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
-let lab='off', labAvailable=false, resident=false;
+let lab='off', labAvailable=false, resident=false, verify=false;
 function residentInfo(){
   byId('direct-tip').querySelector('strong').textContent='One reply without draft proposals';
   byId('direct-result').textContent='In 32K tests, Direct solved 19/30 vs 17/30 with Thinking off and 3/6 vs 5/6 with Short. Slower on every pair.';
@@ -47,8 +47,11 @@ function displayLab(){
   byId('direct-setup').hidden=labAvailable;
   byId('direct-about').setAttribute('aria-describedby','direct-result direct-delay'+(labAvailable?'':' direct-setup'));
   byId('direct-cost').hidden=lab!=='direct';
-  byId('options-summary').textContent=labLabels[lab];
-  byId('options-summary').hidden=lab==='off';
+  byId('verify').setAttribute('aria-checked',String(!!verify));
+  byId('verify-short').disabled=busy||!verify;
+  byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
+  byId('options-summary').textContent=[labLabels[lab],verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify;
 }
 function setLab(value){
   lab=value;
@@ -95,6 +98,15 @@ document.addEventListener('keydown',e=>{
     closeHelp();
   }
 });
+byId('verify').onclick=()=>{
+  verify=!verify;
+  displayLab();
+  updateMode();
+};
+byId('verify-short').onclick=()=>{
+  if(verify)verify=verify==='short'?true:'short';
+  displayLab();
+};
 byId('direct-switch').onclick=byId('direct').onclick=()=>setLab(lab==='direct'?'off':'direct');
 byId('loop').onclick=()=>setLab(lab==='loop'?'off':'loop');
 byId('experts').onclick=()=>setLab(lab==='k16'||lab==='k16_alpha'?'off':'k16');
@@ -116,7 +128,8 @@ function sources(ctx,preview,question) {
     const effort='Thinking · '+ctx.effort+(ctx.budget?' (up to '+ctx.budget.toLocaleString()+' tokens)':'')+'\n\n';
     const trial=labLabels[ctx.lab]?'Next reply · '+labLabels[ctx.lab]+'\n'+byId('lab-cost').textContent+'\n\n':'';
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
-    inspect('Context preview',trial+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
+    const second=ctx.verify?'Check answer · '+(ctx.verify==='short'?'Short (512) · ':'')+'One extra request with this turn and its answer. Earlier turns are excluded. No tests run.\n\n':'';
+    inspect('Context preview',trial+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -159,6 +172,30 @@ function render(node,answer){
   const chunks=answer.split('```');
   node.replaceChildren(...chunks.map((part,i)=>i%2 ?
     element('pre',part.replace(/^[a-z0-9_+.#-]*\n/i,'')) : document.createTextNode(part)));
+}
+function showReview(article,review){
+  if(!review)return;
+  const elapsed=review.elapsed==null?'':' · '+review.elapsed+' s';
+  const prefix=(review.partial?'First answer cut short. ':'')+(review.short?'Short check · ':'');
+  const notes={
+    same:'The model repeated its answer. The check ran no tests.',
+    incomplete:'Check skipped because the first reply was incomplete.',
+    too_long:'The question and answer were too long for a separate check.',
+    cutoff:'The check reached its output limit. The original reply is unchanged.',
+    unconfirmed:'The model did not confirm the requested reasoning budget. Check inconclusive.',
+    unavailable:'The check failed. The original reply is unchanged.'
+  };
+  if(review.status!=='different'){
+    article.append(element('div',prefix+(notes[review.status]||notes.unavailable)+elapsed,'second-opinion'));
+    return;
+  }
+  const panel=element('details','','second-opinion');
+  const suggestion=element('div','','answer');
+  render(suggestion,review.suggestion);
+  panel.append(element('summary',prefix+'Alternative from the same model'+elapsed),
+    element('p','Compare before using. No tests ran. Follow-ups use the original reply.'),suggestion);
+  panel.open=true;
+  article.append(panel);
 }
 let busy=false, previewDigest=null;
 async function run({draft,repair:repairing,...data}) {
@@ -215,17 +252,19 @@ async function run({draft,repair:repairing,...data}) {
           notes(row.notes);
           if(data.op==='state' && row.turns) {
             byId('intro').hidden=true;
-            for(const [q,a] of row.transcript) {
+            for(const [index,[q,a]] of row.transcript.entries()) {
               const reply=element('article','');
               const text=element('div','','answer');
               render(text,a);
               reply.append(element('div','QWEN4','label'),text);
+              showReview(reply,row.reviews?.[index]);
               byId('messages').append(element('article',q,'user'),reply);
             }
             thread.scrollTop=thread.scrollHeight;
           }
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
+            verify=false;
             setLab('off');
             outcomes.value='';
             resetProbes();
@@ -246,7 +285,7 @@ async function run({draft,repair:repairing,...data}) {
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
         }
         if(row.context) {
-          if((row.context.lab||'off')!==(data.lab||'off'))throw Error('Response options changed. Check the chat host and preview again.');
+          if((row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
           sources(row.context,data.op==='preview',data.question);
@@ -273,9 +312,15 @@ async function run({draft,repair:repairing,...data}) {
           if(stick)thread.scrollTop=thread.scrollHeight;
         }
         if(row.restoring)status('Answer received · Restoring normal chat…');
+        if(row.checking)status('Checking the answer in a separate request…');
         if(row.done){
           completed=true;
+          const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
+          showReview(article,row.review);
+          if(stick&&row.review)article.lastElementChild.scrollIntoView({block:'nearest'});
+          verify=false;
           setLab('off');
+          updateMode();
           if(repairing){
             outcomes.value='';
             resetProbes();
@@ -379,7 +424,9 @@ function updateMode(){
   const active=repair.value==='tests';
   byId('evidence').hidden=!active;
   ask.placeholder=active?'Describe the rule and paste the failing function…':defaultPrompt;
-  byId('hint').textContent=active
+  byId('hint').textContent=verify
+    ? 'Check answer adds a separate request. Include the complete problem in this turn.'
+    : active
     ? 'Preview the first failure and a comparison. One request. Short · 512 may help but takes longer. Run tests yourself.'
     : byId('think').value==='failure'
       ? 'Starts fast. Paste a failing test or start a follow-up with “Bug:” for Short. Chat cannot run tests.'
@@ -403,7 +450,7 @@ function question(op){
     question=['Bug: Correct the function below using these reviewed test results.',question,failed,other,
       'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
   }
-  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,preview:previewDigest});
+  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,preview:previewDigest});
 }
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};

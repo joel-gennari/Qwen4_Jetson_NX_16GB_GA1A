@@ -1,0 +1,6 @@
+{"verify": false, "calls": 1, "passed": true, "elapsed_s": 0.5, "review_s": null}
+{"verify": true, "calls": 2, "passed": true, "elapsed_s": 1.74, "review_s": 1.1}
+{"verify": "short", "calls": 2, "passed": true, "elapsed_s": 3.85, "review_s": 2.85}
+{"verify": false, "calls": 1, "passed": true, "elapsed_s": 1.49, "review_s": null}
+{"short": false, "status": "same", "corrected": false, "elapsed_s": 1.09}
+{"short": true, "status": "different", "corrected": true, "elapsed_s": 2.4}

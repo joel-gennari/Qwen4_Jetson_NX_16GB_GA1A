@@ -1,0 +1,5 @@
+{"verify": false, "calls": 1, "passed": true, "elapsed_s": 0.7, "review_s": null}
+{"verify": true, "calls": 2, "passed": true, "elapsed_s": 1.83, "review_s": 1.12}
+{"verify": "short", "calls": 2, "passed": true, "elapsed_s": 3.89, "review_s": 2.89}
+{"verify": false, "calls": 1, "passed": true, "elapsed_s": 1.5, "review_s": null}
+{"changed": false, "corrected": false, "elapsed_s": 1.09}

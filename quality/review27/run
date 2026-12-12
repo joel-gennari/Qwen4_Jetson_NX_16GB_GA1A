@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Run from the pinned Jetson runtime root under nohup. Guard the client only.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+[[ ! -e "$d/exit" && ! -e "$d/guard.csv" ]]
+trap 'echo "$?" >"$d/exit"' EXIT
+exec 9>runs/lock
+flock -n 9
+sha256sum -c "$d/manifest"
+cp profile "$d/profile.before"
+pid=$(cat logs/server.pid)
+check(){
+    cmp profile profile.boost
+    cmp profile "$d/profile.before"
+    [[ $(pgrep -x llama-server) == "$pid" ]]
+    sha256sum -c boost.sha256
+    while read -r checksum lib; do
+        [[ $lib == *.jinja ]] || grep -Fq "$(realpath "$lib")" "/proc/$pid/maps"
+    done <boost.sha256
+    curl -fsS --max-time 3 http://127.0.0.1:8094/health
+}
+check
+sleep 1
+if ss -ntH state established 'sport = :8094' | grep -q .; then
+    echo 'Existing connection'
+    exit 1
+fi
+python3 -B tune/monitor.py "$d/guard.csv" python3 -B "$d/client.py" "$d" >"$d/rows.jsonl" 9>&-
+check

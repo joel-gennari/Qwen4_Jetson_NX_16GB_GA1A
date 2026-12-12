@@ -71,6 +71,8 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 | Control | What changes | When it resets |
 | --- | --- | --- |
 | Thinking | Gives Qwen a reasoning budget before the reply. Larger budgets can take longer. | Change the selector or reload the tab. |
+| [Check answer](#check-answer) | One more request for a second opinion using this question and the original answer. | After one completed reply or New chat. |
+| Think while checking | Allow 512 reasoning tokens for the review only. Requires Check answer. | With Check answer. |
 | Test repair | Includes a reported failure and a second result you reviewed. Run and verify tests yourself. | After one completed reply or New chat. |
 | Direct decoding | Uses one pass and the usual eight experts in the isolated session. [A slower replay](../quality/norm23/README.md#direct-decoding-fallback) gained two complete projects. | After one completed reply or New chat. |
 | Looping | Runs layers 16–23 three times per token. Earlier [placement tests](../quality/probe22/README.md#eight-layer-placement) found an additional solve but fewer fixes per hour. | After one completed reply or New chat. |
@@ -80,6 +82,14 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 Select Direct decoding, Looping or More experts. Turning one on clears the other two. Thinking stays independent. **Preview** shows your selection and context without starting the experiment. Keep the question short and consider **No new files** in a fresh conversation to fit the smaller window.
 
 **Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
+
+## Check answer
+
+Open **Options → Check answer** for one reply. It works on ordinary chat as well as the two optional runtimes. Use it when the current question includes the whole problem. **Preview** identifies the extra request. It sends nothing to the model until you press **Send**.
+
+After the original answer finishes, the [reviewer](answer_check.py) asks the same model to look for an edge case and either repeat the answer or return a correction. It sends the latest question, this turn’s new excerpts and notes, and the first answer. It omits earlier turns, previously reused excerpts and hidden reasoning. The review uses ordinary drafting and disables prompt reuse. By default the review has Thinking off with a 2,048-token limit. **Think while checking** adds a 512-token reasoning budget inside a 2,560-token limit. This leaves the main Thinking selection unchanged. [Synthetic tests](../quality/review27/README.md) used shorter total limits of 128 and 1,536 respectively. [Live check](REVIEW.md). With the 4K lab it waits for normal service to return. A review can evict the cached prefix for a follow-up.
+
+A different answer appears in an expandable panel. If they agree, you’ll see that the answer was repeated. Neither outcome establishes correctness. No code executes. The original remains in the conversation used by the model. Paste the alternative into your next question to discuss it. The browser can recover the comparison on reload while the helper stays open. New chat clears both. If the first answer hits its token limit, the panel identifies it as partial and the reviewer can suggest a complete replacement. If the review would exceed the context window, fails or reaches its own limit, the original stays visible.
 
 ## Thinking
 
@@ -109,6 +119,6 @@ PASS pages(1) expected 1
 FAIL pages(4) expected 2, got 1
 ```
 
-Use one line per result with PASS, FAIL or ERROR. **Preview** shows the first failure and first passing comparison, or another distinct failure if none passed. All-pass reports stay in the browser. Check the prompt, choose **Short · 512** for the budget used in the trial and press **Send**. Chat sends one request with your selected context and thinking budget. The response mode returns to Chat on completion. Thinking stays as selected. Test the revised function and caller before accepting. Stop after one failed correction and investigate.
+Use one line per result with PASS, FAIL or ERROR. **Preview** shows the first failure and first passing comparison, or another distinct failure if none passed. All-pass reports stay in the browser. Check the prompt, choose **Short · 512** for the budget used in the trial and press **Send**. Chat sends one request with your selected context and thinking budget. Selecting Check answer adds a separate review. The response mode returns to Chat on completion. Thinking stays as selected. Test the revised function and caller before accepting. Stop after one failed correction and investigate.
 
 The [experiment](../quality/probe22/README.md) used a local reference implementation to check small inputs and sent two outcomes in a fresh prompt. Project Chat relies on results you supply. It cannot generate trusted expected values, execute code or verify that a repair works. Start a new chat with No new files for a standalone request. The browser workflow has separate mock coverage and does not reproduce the exact benchmark prompt.

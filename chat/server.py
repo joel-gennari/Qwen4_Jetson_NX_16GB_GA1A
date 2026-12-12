@@ -25,6 +25,7 @@ import thinking
 import reported_failure
 import lab as experiments
 import resident
+import answer_check
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -55,6 +56,7 @@ class Chat:
         self.session=session
         self.lab_available=session is None and experiments.available()
         self.history=[]
+        self.reviews={}
         self.lock=threading.Lock()
         self.source={}
         self.transcript=[]
@@ -65,9 +67,11 @@ class Chat:
                     power_status=self.power_reader is not None,lab_available=self.lab_available,resident=self.session is not None,
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
-                    turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
+                    turns=len(self.history)//2,transcript=self.transcript,reviews=self.reviews,proposals=self.proposals)
 
-    def plan(self,question,mode,think=False,lab='off'):
+    def plan(self,question,mode,think=False,lab='off',verify=False):
+        if not isinstance(verify,bool) and verify!='short':
+            raise ValueError('Choose whether to check the answer.')
         if self.session is not None:
             if self.session.poll() is not None:
                 raise RuntimeError('The resident session ended. Restart the helper.')
@@ -107,11 +111,14 @@ class Chat:
             meta['lab']=lab
             meta['resident']=self.session is not None
             meta['digest']=hashlib.sha256((lab+'\0'+msg).encode()).hexdigest()
+        if verify:
+            meta['verify']=verify
+            meta['digest']=hashlib.sha256((str(verify)+'\0'+meta['digest']).encode()).hexdigest()
         return msg,meta
 
-    def ask(self,question,mode,emit,preview=None,think=False,lab='off'):
+    def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False):
         begun=time.monotonic()
-        msg,meta=self.plan(question,mode,think,lab)
+        msg,meta=self.plan(question,mode,think,lab,verify)
         planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
@@ -177,15 +184,22 @@ class Chat:
         if self.session is not None and lab=='direct' and timings.get('draft_n',0):
             raise RuntimeError('Unexpected speculation on a direct reply.')
         if not output or not stop: raise RuntimeError('Incomplete response. Retry your request.')
-        self.history=messages+[dict(role='assistant',content=''.join(output))]
-        self.transcript.append([question,''.join(output)])
+        answer=''.join(output)
+        result=None
+        if verify:
+            if stop in ('stop','length') and answer.strip():
+                emit(dict(checking=True))
+            result=answer_check.review(msg,answer,stop,post,capacity,short=verify=='short')
+            self.reviews[len(self.transcript)]=result
+        self.history=messages+[dict(role='assistant',content=answer)]
+        self.transcript.append([question,answer])
         self.source.update({f['path']: f['key'] for f in meta['files']})
         self.proposals=candidates
         end=time.monotonic()
         stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
                     capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
                     first_final_s=first,total_s=round(end-begun,3))
-        emit(dict(done=stop,lab=lab,thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
+        emit(dict(done=stop,lab=lab,review=result,thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
 
     def action(self,data,emit):
@@ -197,15 +211,16 @@ class Chat:
         if self.root is None and op in ('save','forget','dismiss'):
             raise ValueError('No project is open.')
         if op=='send':
-            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False),data.get('lab','off'))
+            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False),data.get('lab','off'),data.get('verify',False))
         if op=='preview':
-            return emit(dict(context=self.plan(data['question'],data['mode'],data.get('think',False),data.get('lab','off'))[1]))
+            return emit(dict(context=self.plan(data['question'],data['mode'],data.get('think',False),data.get('lab','off'),data.get('verify',False))[1]))
         if op in ('reset','forget'): clear_cache()
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]
         elif op=='reset':
             self.history=[]
             self.source={}
+            self.reviews.clear()
             self.transcript=[]
             self.proposals=[]
         elif op=='save':
@@ -215,6 +230,7 @@ class Chat:
             memory.forget(self.root,data['id'])
             self.history=[]
             self.source={}
+            self.reviews.clear()
             self.transcript=[]
             self.proposals=[]
         elif op!='state':

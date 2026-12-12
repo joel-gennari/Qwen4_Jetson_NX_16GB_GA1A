@@ -55,6 +55,20 @@ FrontierCode uses tests and a weighted rubric to grade 132 tasks in open-source 
 
 **Where does the Jetson fit?** GA1A uses [IQ1_M weights](QUALITY_AND_SSD.md) and defaults to thinking off. Short and Full cap reasoning at 512 and 1,536 tokens. Those caps differ from [Qwen’s native effort settings](https://huggingface.co/Qwen/Qwen4-35B-A3B#thinking-control). Our local tests supplied the files and a fixed caller. We haven’t measured how often this build can find a bug in an unfamiliar repository, edit the right files and run the tests on its own. [How to compare all four systems on the same bugs](quality/IMPROVING.md#comparing-models-on-the-same-bugs)
 
+### Can a second request catch mistakes?
+
+**For difficult, self-contained problems, try Options → Check answer → Think while checking.** The first reply stays visible. The same model gets a fresh request with the question and its proposed answer. It can repeat an error or change a correct answer. You choose which version to use. No code runs.
+
+In [12 new two-file Python repairs](quality/review27/README.md), each candidate needed all 82 checks. The last two rows include the first request, a separate review and both grades. We scored the review as returned, without picking the better version after seeing test results.
+
+| First answer with Thinking off | Solved | Total time | Verified fixes/hour |
+| --- | ---: | ---: | ---: |
+| No review | 5/12 | 29 s | 615 |
+| Check answer | 6/12 | 63 s | 343 |
+| Check answer + Think while checking | **9/12** | 227 s | 143 |
+
+The quick review recovered one truncated answer. With 512 reasoning tokens the reviewer corrected three logic errors and a formatting problem, keeping all five initial solves. On [30 earlier tasks](quality/review27/README.md#earlier-repairs) it improved 17 to 21 but broke one correct answer. On six matched tasks one Short first attempt and a Short review each solved five, taking 87 and 101 seconds respectively. These are small trials on single-line edits. The [chat settings](chat/README.md#check-answer) allow longer replies. Both review switches default off.
+
 ### What Direct decoding changed
 
 **Leave drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.
@@ -100,13 +114,15 @@ These controls are in the [GA1A browser helper](chat/README.md#response-options)
 | --- | --- | --- |
 | Thinking | Off answers directly. Short allows 512 reasoning tokens and Full allows 1,536. On failure selects Short for recognized follow-up failures. | Independent of the other options. [Longer reasoning can help with interacting rules](#when-thinking-earns-the-wait). |
 | Small inputs | Generates integer or short-list inputs in the tab. Compares expected and actual integer results you paste. | No model call. Use your own trusted reference and test harness. |
-| Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One request when you press Send. Verify the returned code and caller yourself. |
+| [Check answer](chat/README.md#check-answer) | Ask the same model for a second opinion on a self-contained question. See any suggested change beside the original. | Off by default. Adds one fresh request, even for a cut-off answer if it fits. Neither answer has been tested. |
+| Think while checking | Allow 512 reasoning tokens in the second request. Requires Check answer. | Much slower. A review can introduce a new bug. |
+| Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One initial request when you press Send. Verify the returned code and caller yourself. |
 | Direct decoding | Uses one pass and eight experts with no speculative proposals. | [Exploratory replay](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 vs 10/12 in 398 vs 233 seconds before switching costs. Previously tested prompts. |
 | Looping | Runs layers 16–23 three times with fitted gates. | [5/12 vs 4/12](quality/probe22/README.md#eight-layer-placement) on an earlier screen. Fewer fixes per hour. |
 | More experts | Routes each token to 16 experts per layer instead of 8. | [8/12 vs 8/12](quality/norm23/README.md) on fresh confirmation, about 35% longer. |
 | Token calibration | With More experts, uses the top eight probability sum to scale all 16 routed weights. | [6/12](quality/norm23/README.md) on the same tasks. Leave off for everyday use. |
 
-**The last four switches are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. With `--lab`, each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
+**The four model switches are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. With `--lab`, each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
 
 ### Switch Direct decoding without reloading
 

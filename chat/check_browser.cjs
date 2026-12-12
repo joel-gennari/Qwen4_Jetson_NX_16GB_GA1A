@@ -59,12 +59,14 @@ let browser;
       const job=route.request().postDataJSON();
       requests.push(job);
       const state={name:'Experiment fixture',project:false,lab_available:available,resident,notes:[],turns:0};
-      const context={lab:job.lab,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
+      const context={lab:job.lab,verify:job.verify,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
       const events=job.op==='send'||job.op==='preview'?[{context}]:[state];
       if(job.op==='send'){
         events.push({tokens:12,capacity:4096},{delta:'Example reply'});
-        if(!interrupt)events.push({done:'stop',lab:job.lab,elapsed:1,thought:job.think==='short'});
+        if(job.verify)events.push({checking:true});
+        const review=job.verify?{status:'different',suggestion:'Try <b>this</b>',elapsed:2}:null;
+        if(!interrupt)events.push({done:'stop',lab:job.lab,elapsed:1,thought:job.think==='short',review});
       }
       await route.fulfill({contentType:'application/x-ndjson',body:events.map(x=>JSON.stringify(x)+'\n').join('')});
     });
@@ -97,7 +99,7 @@ let browser;
     check(await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#direct')&&await lab.isDisabled('#loop')&&
       await lab.isDisabled('#experts')&&await lab.isDisabled('#calibrate'),'Unsupported switches active');
     const options=lab.locator('#response-options');
-    const results=[['direct','12/12'],['loop','5/12'],['experts','8/12'],['calibrate','6/12']];
+    const results=[['verify','No code'],['verify-short','481'],['direct','12/12'],['loop','5/12'],['experts','8/12'],['calibrate','6/12']];
     for(const [id,score] of results){
       const help=options.locator('[aria-controls="'+id+'-results"]');
       await help.tap();
@@ -111,7 +113,23 @@ let browser;
       check(await result.isHidden()&&await options.isVisible()&&!await enabled(id),'Help changed '+id+' or closed Options');
     }
     check(requests.length===beforeHelp&&await lab.inputValue('#ask')==='Keep this draft.','Results changed the draft or sent a request');
-    await lab.keyboard.press('Escape');
+    check(await lab.isDisabled('#verify-short'),'Unprompted review budget');
+    await lab.tap('#verify');
+    await lab.tap('#verify-short');
+    await done();
+    check(await enabled('verify')&&(await lab.textContent('#options-summary')).includes('Short check'),'Check selection');
+    await lab.click('#preview');
+    await lab.waitForSelector('#inspect[open]');
+    check((await lab.textContent('#source')).includes('One extra request'),'Preview omitted independent check');
+    await lab.click('#inspect button');
+    await lab.click('#send');
+    await lab.locator('.second-opinion').waitFor();
+    check(requests.at(-1).verify==='short'&&!await enabled('verify')&&await lab.isDisabled('#verify-short')&&
+      (await lab.textContent('.second-opinion')).includes('Try <b>this</b>')&&
+      await lab.locator('.second-opinion b').count()===0&&
+      (await lab.textContent('#messages')).includes('Example reply'),'Check changed reply, rendered markup or stayed on');
+    check(requests.filter(job=>job.op==='send').length===1,'Check preview generated a request');
+    requests.length=0;
     available=true;
     await lab.reload();
     await lab.fill('#ask','Review this function.');
@@ -318,10 +336,19 @@ let browser;
       console.log('Live chat passed.',result);
       return;
     }
+    if(!live){
+      await page.click('#options');
+      await page.click('#verify');
+      await page.click('#response-options form button');
+    }
     await page.fill('#ask','What is 100 minus 17? Reply with just the number.');
     check((await send()).includes('83'),'Unexpected calculation');
     await page.reload();
     await page.locator('.answer').waitFor();
+    if(!live){
+      check((await page.textContent('.second-opinion')).includes('repeated')&&
+        await page.getAttribute('#verify','aria-checked')==='false','Check history or reset');
+    }
     await page.click('#reset');
     await page.waitForSelector('#intro');
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile overflow');
