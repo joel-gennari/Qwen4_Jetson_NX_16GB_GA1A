@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# The current compare.py, pairs.py and isolate must be copied beside this file.
+set -euo pipefail
+mode=${2:-kernel}
+[[ $mode =~ ^(kernel|confidence)$ ]]
+d=$(dirname "$0")
+python3 -B "$d/trial.py" --preflight
+(cd dot-experiment/five12/five && sha256sum -c qualification.txt)
+source "$d/isolate"
+echo "$mode" >"$out/mode"
+for i in {0..5}; do
+    sha256sum --quiet -c boost.sha256
+    echo 'c88fa6ded1c122464a54466256d04aefb374377e51e147a18eb91e21926a67b5  coding-build/shortlist/libllama.so.1' | sha256sum --quiet -c -
+    for gpu in dot-experiment/round11/t11 dot-experiment/five12/five; do
+        (cd "$gpu" && sha256sum --quiet -c qualification.txt)
+    done
+    python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$d/trial.py" "$out" "$i" >"$out/$i.jsonl"
+    echo 0 >"$out/$i.exit"
+    echo "Finished $i"
+done

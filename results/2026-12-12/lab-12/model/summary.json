@@ -1,0 +1,201 @@
+{
+  "arms": {
+    "A": {
+      "peak_C": 48.812,
+      "min_MiB": 2193,
+      "coding": {
+        "tokens": 1949,
+        "generation_s": 45.1975,
+        "wall_s": 50.1402,
+        "tps": 43.1219,
+        "wall_tps": 38.871,
+        "first_s": 0.8239,
+        "proposed": 1778,
+        "accepted": 1349
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.9014,
+        "wall_s": 12.3745,
+        "tps": 60.6643,
+        "wall_tps": 43.6381,
+        "first_s": 1.735,
+        "proposed": 639,
+        "accepted": 501
+      },
+      "sustained": {
+        "tokens": 2808,
+        "generation_s": 62.3194,
+        "wall_s": 66.0477,
+        "tps": 45.0582,
+        "wall_tps": 42.5147,
+        "first_s": 1.2432,
+        "proposed": 2448,
+        "accepted": 1989
+      },
+      "stock": {
+        "tokens": 860,
+        "generation_s": 18.7155,
+        "wall_s": 19.7004,
+        "tps": 45.9511,
+        "wall_tps": 43.6539
+      },
+      "tiles": {
+        "tokens": 1133,
+        "generation_s": 25.3544,
+        "wall_s": 26.719,
+        "tps": 44.6864,
+        "wall_tps": 42.4043
+      },
+      "sphere": {
+        "tokens": 815,
+        "generation_s": 18.2494,
+        "wall_s": 19.6283,
+        "tps": 44.6589,
+        "wall_tps": 41.5217
+      },
+      "fresh": {
+        "tokens": 2653,
+        "generation_s": 63.5691,
+        "wall_s": 66.4164,
+        "tps": 41.7341,
+        "wall_tps": 39.945,
+        "first_s": 0.9489,
+        "proposed": 2502,
+        "accepted": 1816
+      },
+      "calendar": {
+        "tokens": 1046,
+        "generation_s": 24.6098,
+        "wall_s": 25.59,
+        "tps": 42.5034,
+        "wall_tps": 40.8753
+      },
+      "runsort": {
+        "tokens": 734,
+        "generation_s": 17.8201,
+        "wall_s": 18.7286,
+        "tps": 41.1895,
+        "wall_tps": 39.1914
+      },
+      "quota": {
+        "tokens": 873,
+        "generation_s": 21.1392,
+        "wall_s": 22.0978,
+        "tps": 41.2976,
+        "wall_tps": 39.5062
+      },
+      "fresh_syntax": 2,
+      "fresh_edit": true,
+      "solves": 2
+    },
+    "B": {
+      "peak_C": 48.875,
+      "min_MiB": 2118,
+      "coding": {
+        "tokens": 1949,
+        "generation_s": 44.375,
+        "wall_s": 49.1601,
+        "tps": 43.9211,
+        "wall_tps": 39.646,
+        "first_s": 0.7976,
+        "proposed": 1778,
+        "accepted": 1349
+      },
+      "edits": {
+        "tokens": 540,
+        "generation_s": 8.8758,
+        "wall_s": 12.3058,
+        "tps": 60.8397,
+        "wall_tps": 43.8817,
+        "first_s": 1.7133,
+        "proposed": 639,
+        "accepted": 501
+      },
+      "sustained": {
+        "tokens": 2808,
+        "generation_s": 61.2966,
+        "wall_s": 64.9251,
+        "tps": 45.81,
+        "wall_tps": 43.2498,
+        "first_s": 1.2096,
+        "proposed": 2448,
+        "accepted": 1989
+      },
+      "stock": {
+        "tokens": 860,
+        "generation_s": 18.3938,
+        "wall_s": 19.3367,
+        "tps": 46.7548,
+        "wall_tps": 44.475
+      },
+      "tiles": {
+        "tokens": 1133,
+        "generation_s": 24.9769,
+        "wall_s": 26.2971,
+        "tps": 45.3619,
+        "wall_tps": 43.0846
+      },
+      "sphere": {
+        "tokens": 815,
+        "generation_s": 17.9259,
+        "wall_s": 19.2913,
+        "tps": 45.4649,
+        "wall_tps": 42.247
+      },
+      "fresh": {
+        "tokens": 2653,
+        "generation_s": 62.4253,
+        "wall_s": 65.2257,
+        "tps": 42.4988,
+        "wall_tps": 40.6742,
+        "first_s": 0.9332,
+        "proposed": 2502,
+        "accepted": 1816
+      },
+      "calendar": {
+        "tokens": 1046,
+        "generation_s": 24.1176,
+        "wall_s": 25.061,
+        "tps": 43.3708,
+        "wall_tps": 41.7382
+      },
+      "runsort": {
+        "tokens": 734,
+        "generation_s": 17.5357,
+        "wall_s": 18.4479,
+        "tps": 41.8576,
+        "wall_tps": 39.7877
+      },
+      "quota": {
+        "tokens": 873,
+        "generation_s": 20.772,
+        "wall_s": 21.7168,
+        "tps": 42.0277,
+        "wall_tps": 40.1993
+      },
+      "fresh_syntax": 2,
+      "fresh_edit": true,
+      "solves": 2
+    }
+  },
+  "control": {
+    "control": "A",
+    "arm": "B",
+    "generation_pct": {
+      "sustained": 1.6686,
+      "coding": 1.8536,
+      "edits": 0.2891
+    },
+    "sustained_wall_pct": 1.7291,
+    "faster_cases": 3,
+    "meets_screen": true
+  },
+  "fresh_gain_pct": {
+    "tps": 1.8323,
+    "wall_tps": 1.8255
+  },
+  "fresh_wins": 3,
+  "fresh_mismatches": [],
+  "meets_screen": false
+}

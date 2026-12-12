@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/../.."
+run=${1:?runtime folder}
+dest=${2:?fresh results folder}
+[[ $run =~ ^[a-zA-Z0-9_-]+$ ]]
+mkdir "$dest"
+ssh jetson "cd ~/qwen4 && test \"\$(cat '$run/exit')\" = 0 && cmp profile '$run/profile.before' && sha256sum -c boost.sha256"
+scp -q "jetson:qwen4/$run/exit" "jetson:qwen4/$run/[0-5].exit" "jetson:qwen4/$run/[0-5].jsonl" "jetson:qwen4/$run/[0-5].csv" "$dest/"
+python3 -B jetson/round12/summary.py "$dest" >"$dest/summary.json"

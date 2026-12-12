@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname "$0")/isolate"
+shift
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+stage(){
+    name=$1
+    shift
+    echo "Starting $name"
+    python3 -B tune/monitor.py "$name.csv" nice -n 18 "$@" >"$name.txt" 2>"$name.log" || {
+        echo "$?" >"$name.exit"
+        tail -10 "$name.log"
+        exit 1
+    }
+    echo 0 >"$name.exit"
+    awk -F, 'NR>1 && ($5 <= 0 || $5 >= 75 || $6 < 1200) {exit 1} END {if (NR<3) exit 1}' "$name.csv"
+    tail -1 "$name.csv"
+}
+for base in "$@"; do
+    [[ $base =~ ^[a-z0-9_]+$ ]]
+    d=dot-experiment/$base
+    test ! -e "$d/bench"
+    stage "$d/build" python3 -B "$d/build.py"
+    grep -Fx Ready "$d/build.txt"
+    stage "$d/probe" "$d/bench/probe"
+    test ! -s "$d/probe.log"
+    python3 -B "$d/score.py" "$d/probe.txt"
+done

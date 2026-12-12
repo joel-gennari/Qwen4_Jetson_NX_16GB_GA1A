@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Run separately from all timed requests. The profiler intentionally interrupts generation.
+set -euo pipefail
+d=$(dirname "$0")
+if [[ ${2:-} != capture ]]; then
+    [[ $1 =~ ^[a-z0-9_-]+$ ]]
+    source "$d/isolate"
+    python3 -B tune/monitor.py "$out/trace.csv" bash "$0" "$out" capture
+    exit
+fi
+out=$1
+[[ $out =~ ^[a-z0-9_-]+$ && -s $out/profile.before && ! -e $out/server.log ]]
+if pgrep -x llama-server; then exit 1; fi
+gpu=dot-experiment/five12/five
+(cd "$gpu" && sha256sum -c qualification.txt)
+export QWEN4_MIXED=1 QWEN4_BUILD=shortlist GGML_CUDA_GRAPH_CHUNK_SIZE=512
+export LD_LIBRARY_PATH="$PWD/$gpu:$PWD/tune/compact:$PWD/router/r6"
+nsys profile --sample=none --cpuctxsw=none --trace=cuda --cuda-graph-trace=node \
+    --delay="${DELAY:-33}" --duration=3 --kill=sigterm --export=sqlite --output="$out/cuda" \
+    ./serve IQ1_M 0 32768 18094 -b 1024 -ub 1024 --temp 0 \
+    --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 \
+    -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 \
+    --spec-draft-n-max 4 >"$out/server.log" 2>&1 &
+pid=$!
+trap 'kill -TERM "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
+for _ in {1..75}; do
+    kill -0 "$pid" || exit 1
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        server=$(pgrep -x llama-server)
+        for lib in "$gpu" tune/compact router/r6 coding-build/shortlist; do
+            grep -Fq "$PWD/$lib/" "/proc/$server/maps"
+            echo "Verified $lib"
+        done
+        python3 -B -c 'from bench import generate; generate(18094, ("trace", "Create a Python inventory allocation library with type hints, atomic order reservations, expiry, validation and ten unittest cases. Show all code.", 1536, None), 0)' >"$out/client.log" 2>&1 || true
+        break
+    fi
+    sleep 1
+done
+wait "$pid" || true
+trap - EXIT
+grep -q 'n_ctx_slot = 32768' "$out/server.log"
+grep -q 'qwen4_route=coding' "$out/server.log"
+python3 -B tune/profile_summary.py "$out/cuda.sqlite" >"$out/operators.tsv"
+python3 -B - "$out/cuda.sqlite" "$gpu/mmvq.cu" <<'PY'
+from pathlib import Path
+import sqlite3, sys
+src = Path(sys.argv[2]).read_text()
+expected = {'fused2048_five': src.count('fused2048_five<true>'),
+            't7_down_five': sum(line.count('type == GGML_TYPE_IQ2_') for line in src.splitlines()
+                                if 'ncols_dst == 5 && (type ==' in line)}
+with sqlite3.connect(Path(sys.argv[1]).resolve().as_uri()+'?mode=ro', uri=True) as db:
+    counts = {name: n for name, n in db.execute("""
+        SELECT s.value, COUNT(DISTINCT k.demangledName)
+        FROM CUPTI_ACTIVITY_KIND_KERNEL k JOIN StringIds s ON k.shortName=s.id
+        WHERE k.blockX=32 AND k.blockY=5 AND k.gridY=8 GROUP BY s.value
+    """)}
+if not sum(expected.values()) or any(counts.get(k,0) != n for k,n in expected.items()):
+    raise ValueError('Missing or unexpected five-position dispatch')
+print('Five-position kernel specializations', expected)
+PY

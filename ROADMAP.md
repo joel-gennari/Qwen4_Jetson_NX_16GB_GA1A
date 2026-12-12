@@ -1,54 +1,125 @@
 # Qwen4 improvement roadmap
 
-Updated 12 December 2026 for the Jetson Orin NX 16 GB. Use the [performance checklist](PERFORMANCE.md) to pick and track tests. This roadmap explains the comparisons and decision rules. [Boost](jetson/profile.boost) stays at 32K with T7, Q8 DFlash2 depth three and thinking Off by default. [Wide](jetson/profile.wide) remains available at 48K.
+Updated 12 December 2026 · Orin NX 16 GB · single user · through round 12
 
-**Throughput priority.** Repeat the [shared selector build](jetson/round11/TRIAL.md) against T7 on independent tasks, including quality, editing and memory checks. It reached 45.83 sustained tokens/s against 44.97 at the same clocks. The combined build reached 46.04, with just 0.45% incremental gain from replay. Keep the simpler candidate for the next comparison.
+**Target — 50 sustained coding tokens/s on fresh work.** The last [live T7 run](results/2026-12-12/lab-07/summary.tsv) delivered **45.03 sustained coding tokens/s** over 2,808 generated tokens, **43.07** including request overhead. Reaching **50** on the same output requires cutting generation from about 62.36 to 56.16 seconds. The six short coding requests had a median of 44.67. The two copy-heavy edits had a median of 59.63. Track all three separately.
 
-**Reasoning quality.** Review and freeze additional valid replacements for offer ranking before a new development comparison. Keep the original scores. On [six longer edits](quality/edits_more/README.md) Low saved about 27% overall, but both modes left one edit unresolved. Keep Low manual. [Round nine](quality/effort/README.md) found a large reduction on three simple edits but a lost patch and longer total wait on the choice tasks. Preserve the [18 held-out edits](quality/edits/README.md) until a candidate passes both development checks. [Upstream evidence](UPSTREAM.md)
+[Boost](jetson/profile.boost) remains at 32K with T7, Q8 DFlash2 depth three and thinking Off. [Wide](jetson/profile.wide) offers 48K. [Round 12](jetson/round12/README.md) reached **45.81** on the original trio and **42.50** on three new tasks with shared selectors. Both builds failed the same function check. Keep these workloads separate.
 
-| Goal | Current evidence | Decision rule |
-| --- | --- | --- |
-| Spend less time waiting for correct answers | [Full solved 6/12 repairs](quality/repairs/README.md). Auto saved 30% but lost two of those solves. | For automatic selection, retain every Full solve and cut total wait by at least 20% in each pass on fresh problems. Count retries. |
-| Find the right code on the first attempt | [Keyword search found 4/12 targets](chat/UNSEEN.md). Mixed expansion found 3/12. | Improve top-four file and required-line coverage at the same byte budget. Preserve exact matches. |
-| Read large inputs faster | [28,009 fresh source tokens took 87.46 s](results/2026-12-12/lab-06/t6/long.jsonl). A cached continuation took 1.08 s. | Aim for 10% less time to the first correct answer on both 20K and 28K. Report follow-ups separately. |
-| Reach 50 sustained coding tokens/s | [45.03 generation, 43.07 end to end, 59.63 median editing](results/2026-12-12/lab-07/summary.tsv) | At the same 2,808 tokens, reduce generation from about 62.36 to 56.16 seconds. Check edits, quality and free RAM on every candidate. |
+[Next tests](#next-tests) · [Completed work](#completed-work) · [Further experiments](#further-experiments) · [Discussion required](#discussion-required) · [Results](RESULTS.md)
 
-## First experiments · low effort
+## How much of the original plan shipped?
 
-1. **Verified native effort.** [Rendered controls](results/2026-12-12/lab-09/probe.jsonl) confirmed that enabled thinking defaults to High and Low changes the input IDs. Keep `enable_thinking=true` with the requested `reasoning_effort`.
-2. **Retain the current penalty.** Zero reduced wait on [three patch choices](results/2026-12-12/lab-09/penalty.jsonl) but increased it on [three line edits](results/2026-12-12/lab-09/dev_penalty.jsonl). Review repetition and repeated identifiers on longer edits before reconsidering.
-3. **Keep Low experimental.** The [native effort comparison](quality/effort/README.md) kept the 1,536 reasoning and 3,072 total ceilings fixed. Resolve scoring gaps and check reply formatting on fresh development prompts before trying a 1,024 cap. Keep Off, Short and Full available.
-4. **Separate formatting errors from coding errors.** A [three-letter grammar](results/2026-12-12/lab-09/format.jsonl) left Full without final text. Off gained no correct patches. Test a format constraint that activates after reasoning ends, first verifying the transition on synthetic examples. Preserve the [original plan](quality/repairs/PLAN.md).
-5. **Measure where chat waits.** Use the [new stage timings](chat/README.md#keeping-it-fast) for planning, token counting, capacity checks, prompt processing, first final text and completion. Compare the current [send path](chat/server.py) with a local token estimate followed by exact validation near the context limit. Require identical fit decisions on boundary, Unicode, multi-turn and profile-switch tests. Keep exact counting if the gain is negligible or the estimator can undercount.
+| Original proposal | Where we are |
+| --- | --- |
+| 1. Establish IQ1_S on MAXN | Done for text at 4K. The [external 8K photo test](HARDWARE.md) used Super and vision. We have no comparable local photo result. |
+| 2. Compare IQ1_M and IQ2_XXS | Both fit. IQ1_M won the early balance of speed, RAM and short checks. A broader head-to-head coding quality trial remains open. |
+| 3. Investigate Super | [Read-only checks](POWER.md) confirmed MAXN at 918 MHz. Super needs a different flash. No local Super speed measurement. |
+| 4. Add multi-token prediction and custom CUDA | Shipped. Native MTP was tested. [Boost](jetson/qwen4) uses a separate Q8 DFlash2 drafter, three proposals, a full target verifier and custom SM87 libraries. |
+| 5. Test the 5.3 GB split and predictive caching | Open. [Mapped IQ4_NL embeddings](jetson/serve) use NVMe on demand. Experts and active conversation cache stay in shared RAM. No expert streaming, predictive cache or SSD KV tier deployed. |
+| 6. Build a dedicated engine | Partly addressed through private extensions to [pinned llama.cpp](snapshots/2026-12-12-boost/upstream). Linux, CUDA and SSH remain. No engine rewrite or bare-metal port. |
 
-## Next experiments · moderate effort
+## Next tests
 
-6. **Grade real edits on fresh synthetic projects.** The [frozen suite](quality/edits/README.md) covers 18 held-out problems across Python, C++ and JavaScript. Only the separate development examples have run. Score format, line changes and reviewed behavior separately. Preserve the three Python regressions. Use the [restricted grader](quality/README.md) only for reviewed synthetic functions.
-7. **Test Qwen's recommended sampling.** After the one-setting trials, compare the [published presets](https://huggingface.co/Qwen/Qwen4-35B-A3B#best-practices) with greedy for each mode. Use the same predeclared seeds across tasks. Track score variation, draft acceptance and total time per solved task. Positive temperature bypasses the [compact sampler](jetson/tune/compact.hpp), so report this as a quality tradeoff.
-8. **Protect exact matches and improve conceptual search.** [Declaration tie-breaking](index/README.md#exact-declaration-coverage--2026-12-12) now keeps the definition in three targeted synthetic cases. Freeze private questions, expected files and line ranges locally before inspecting rankings. Compare [current retrieval](index/README.md) with a version that reserves one of four excerpts for a related definition or caller only when exact hits leave room. Hold the budget at 10,000 bytes. Check cold and warm latency and whether synthetic answers actually improve. Share aggregate measurements only.
-9. **Check scoped fixes on broader questions.** [Optional symbol and module filters](memory/RECALL.md) removed 11 irrelevant recalls on eight synthetic questions. Test how often symptom-only queries omit the exact name. Keep explicit Save and Preview.
-10. **Profile fresh input separately from generation.** At 20K and 28K, separate tokenizer time, NVMe table reads, page faults and GPU prompt evaluation. Compare first use after load, a new prompt on a warm model, a changed suffix and an identical-prefix continuation. Count rebuilt draft-window tokens over eight turns before adding checkpoints. If storage dominates, test prefetching only needed embedding rows. If GPU work dominates, trace the busiest prompt kernel. Confirm all four [long-context controls](ROUND7.md) and recheck 48K headroom.
-11. **Compare edit lookup algorithms.** Test `ngram-mod` against the existing `ngram-simple` only if the pinned runtime and [router](jetson/router/ROUTING.md) support the combination. Keep depth three. Use edits with high and low source overlap plus unrelated new code. Require correct routing, equivalent edits, lower edit wall time and no coding regression.
+A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
+
+- [ ] **Test four draft proposals with five-position CUDA kernels.** Verify [dispatch](jetson/five12/README.md) and pair against the depth-four fallback. Check original and independent long requests, short code, edits, syntax, JSON checks and RAM. Compare to depth three separately. Require functional checks before any default change.
+- [ ] **Diagnose the quota and calendar misses.** Collect only [failure categories](jetson/round12/pairs.py) on the next run. Distinguish parsing, missing functions and malformed JSON from valid wrong answers. Preserve the original grades.
+- [ ] **Locate the wait on fresh 20K and 28K inputs.** Split tokenization, mapped table reads, page faults and GPU prompt work. Separate first load, warm model with new input, changed suffix and continuation. Aim for ≥10% lower time to first correct answer at both sizes, passing all [four controls](ROUND7.md). Test prefetching only needed rows if I/O dominates. Otherwise profile the busiest prompt kernel.
+- [ ] **Resolve offer ranking.** Review valid alternatives for [py_offer](quality/edits_more/README.md), freeze a new development grader and rerun both orders. Preserve prior scores. Require all pairs scored, every High match retained and ≥20% less total wait each pass without new format errors or cutoffs.
+- [ ] **Improve conceptual search.** Freeze fresh file and line labels locally. Reserve one excerpt for a caller or definition only when exact hits leave room. Beat both top-four and required-line coverage at 10,000 bytes with no exact-match losses. Time cold and warm search and grade synthetic answers.
+
+## How to decide
+
+Follow [preflight, isolation and restoration](AGENTS.md#run-jetson-experiments-safely) and [privacy rules](PRIVACY.md). Declare the hypothesis, control, success threshold and rollback before running. Freeze tasks, sampling, output limits and cache state. Follow the [round procedure](ROUND7.md). Use one guarded workload at a time. Stop at ≥75 °C or below 1,200 MiB available. The live guard covers only its client. Restore the saved profile and serving state and check SSH and health.
+
+Alternate at least three matched pairs for performance claims. Pool tokens over summed generation seconds. Report wall time, first final text, acceptance, stops, edit correctness, solved tasks, format failures, peak temperature and minimum RAM. Check dispatch and bit parity before inference for transparent kernels. Never execute timing answers. Use [reviewed synthetic grading](quality/README.md) separately. Keep private workloads local and report aggregates only.
+
+## Completed work
+
+All entries below are from 12 December 2026. Early medians, standalone kernel timings and pooled long generation use different workloads. Compare numbers within each experiment. [Journal](JOURNAL.md) has settings, build failures and retries.
+
+### Model, drafting and routing
+
+- [x] **Keep IQ1_M.** [4K plain sweep](results/2026-12-12/summary.tsv) in IQ1_S / IQ1_M / IQ2_XXS order gave 16.43 / 15.85 / 14.93 mixed prose and code tokens/s, 10,212 / 11,200 / 12,160 MB peak system RAM and 4 / 6 / 4 of six short checks. All code replies hit the cap. [Four-prompt shortlist retest](results/2026-12-12/coding-02/summary.tsv) gave 32.31 / 33.02 / 31.68. All missed a JSON contract.
+- [x] **Keep Q8 mixed input, depth three.** [Native MTP](results/2026-12-12/summary.tsv) at depths 1–3 reached 25.71 / 26.82 / 26.17 mixed tokens/s. Stock Q4 DFlash2 at 4/6 reached 21.22 / 19.74. Mixed inputs lifted depth-four code from 23.50 to 34.43. Mixed Q8 at three reached 27.84 overall vs Q4 at 27.54. Q4 later lost on prose and wall rate. Native MTP two remains a fallback.
+- [x] **Keep sparse penalties and draft shortlist.** [Four-code median](results/2026-12-12/coding-02/summary.tsv) rose 31.14 → 32.40 → 33.02. Limiting draft projection to 65,536 IDs reduced acceptance from 74.4% to 72.0% while saving time. Target vocabulary stays intact.
+- [x] **Reject deeper defaults.** [Four and five proposals with cutoff on five](results/2026-12-12/coding-02/summary.tsv) slowed code. [T6 depth four](results/2026-12-12/lab-06/summary.tsv) improved short speed but matched only 3/8 replies. [Adaptive three/four](results/2026-12-12/lab-07/summary.tsv) fell from 44.51 to 43.31 on isolated short code and changed two answers.
+- [x] **Keep automatic edit lookup.** [Eight-token matches](BENCHMARKS.md) with up to 24 then 48 proposals cut two edits from 18.77 to 15.07 then 14.70 s. Always-on lookup slowed new code, even with stricter matching. [Routing](results/2026-12-12/auto-03/comparison.tsv) preserved 8/8 fixed outputs, with seven further turn checks. This routes edits independently of thinking mode.
+- [x] **Reject unsafe attention shortcut and forced brevity.** [Round two](JOURNAL.md#2026-12-12--coding-round-2) recorded an illegal CUDA access when skipping block ranking. No speed score. Concise prompts cut 43.12 to 24.09 s but produced incorrect edge cases.
+
+### CUDA and host work
+
+- [x] **Reject extra graph and thread settings.** [Graph optimization, requested backend sampling, whole graphs and two threads](results/2026-12-12/summary.tsv) failed to beat their respective controls. [T7 trace](jetson/round11/README.md) put direct inter-launch gaps at 0.10% and probable target verification at 84.44% of one sample. Keep 512-node chunks.
+- [x] **Keep compact greedy sampling.** [8K comparison](results/2026-12-12/tune-04/summary.tsv) improved short code 34.98 → 35.75. Conditional sampler copies reached only 35.06. [Full fallback](jetson/tune/SAMPLER.md) cost 1.97% in sampled CPU time. Defer budgeted compact sampling unless it clears the 5% screen.
+- [x] **Keep selective IQ2 kernels.** [IQ1_M](results/2026-12-12/coding-02/summary.tsv) gave 32.98 vs 33.02. [Broad IQ2](results/2026-12-12/tune-04/summary.tsv) slipped to 34.71 vs 34.98. T2 down reached 37.52, T2 plus compact 38.41, T3 plus compact 39.08 and fused T4 plus compact 40.80 live. All reproduced the earlier answers.
+- [x] **Keep T5 and selected T6 paths.** [Q4_K staging](results/2026-12-12/context-05/summary.tsv) improved isolated 32K short code 41.12 → 41.88. [T6](dot-experiment/round6/README.md) cut two down projection times 27.45% and 15.49%. Dropped the IQ2_S change after a 4.13% slowdown.
+- [x] **Keep T7.** [Packed selectors](dot-experiment/round7/README.md) saved 9.4–13.9% on three kernels with 958,464 outputs matching. Retained T6 for IQ2_XXS down. [Live sustained](results/2026-12-12/lab-07/summary.tsv) rose 43.69 → 45.03, edits slipped 60.28 → 59.63. All 11 replies matched, including two short cutoffs and a stock validation bug.
+- [x] **Reject separate Q4_K scratch space.** [Barrier removal](jetson/round8/README.md) matched every float but saved at most 0.212%, below 1%.
+- [x] **Candidate only.** [Shared selectors](dot-experiment/round11/README.md) cut fused time 4.83–7.65%. [Replay](dot-experiment/replay/README.md) slowed with adjacent columns but saved 7.43–9.41% with five-block launch bounds. [Matched isolated runs](jetson/round11/TRIAL.md) gave T7 44.97, shared 45.83, combined 46.04 sustained. All 33 replies matched. One run per long task per arm. Defer replay at only +0.45% over shared.
+
+- [x] **Defer shared selectors for deployment.** [Three alternating pairs](results/2026-12-12/lab-12/model/summary.json) improved original coding 45.06 → 45.81 and fresh coding 41.73 → 42.50. All 18 pairs matched. Both passed three edits and 2/3 JSON questions, but only 2/3 fresh function checks. The speed threshold passed and the overall screen failed.
+- [x] **Reject grouped IQ2 down across all sizes.** [Two positions](results/2026-12-12/lab-12/down12/probe.txt) saved about 10% with grouped warps but three and four slowed. Staged tables cost more. Retain T7 until a separately tested shape qualifies.
+- [x] **Reject general Q4_K stripe staging.** [Four variants](results/2026-12-12/lab-12/verify12/probe.txt) matched T5. Best large projection saving 4.63%, only 0.45% at 65,536 rows. None met 1% on every shape.
+- [x] **Candidate for depth four.** [Five-position kernels](results/2026-12-12/lab-12/five12/probe.txt) matched 368,640 outputs. Fused IQ2_XXS, IQ2_XS down and IQ2_S down saved 19.75%, 12.94% and 8.10% in isolation.
+
+### Context, memory and clients
+
+- [x] **Keep mapped embeddings and resident KV.** [8K allocations](QUALITY_AND_SSD.md) showed 160 MiB main KV, 40 MiB index and 11.25 MiB draft cache. Same-prefix reuse cut one answer from 8.05 to 1.09 s. No SSD KV implementation tested.
+- [x] **Keep 32K, batch 1,024 and r6 checkpoints.** [Batch alone](results/2026-12-12/lab-06/b1024/long.jsonl) improved the 28K first answer but slowed suffix changes. [T6 with r6](results/2026-12-12/lab-06/t6/long.jsonl) brought first answer 103.75 → 87.46 s, continuation 1.08 s, changed question 1.32 s and edit 2.59 s. Multiple changes contributed.
+- [x] **Keep 48K optional.** [40K and 48K](ROUND7.md) passed 4/4 each at batch 512. 44,006 source tokens took 165.15 s fresh and 1.10 s on continuation, minimum 1,793 MiB available.
+- [x] **Keep focused retrieval.** [Local sizing](project_context/README.md) estimated 105/108 matched pairs fit 32K. [Index search](results/2026-12-12/lab-06/search.jsonl) returned a correct synthetic answer from three files in 1.94 s vs 87.46 s for full source. Distinctive names helped. [Declaration tie-break](index/README.md) improved inclusion 0/3 → 3/3 at fixed budget.
+- [x] **Keep keywords first.** [Mixed expansion](index/README.md) improved tuning hits 2 → 16 of 23 but [fresh hits](chat/UNSEEN.md) fell 4 → 3 of 12. Keep mixed optional and reuse cached vocabulary only when valid.
+- [x] **Keep explicit project notes.** [Scoped fixes](memory/RECALL.md) improved expected recall 13/14 → 14/14 and removed 11 irrelevant recalls. A [stock rule retry](results/2026-12-12/lab-06/stock-note.jsonl) corrected the field on inspection. One changed prompt cannot establish a general gain.
+- [x] **Keep stage timings and optional gateway.** [Project Chat](chat/README.md) exposes preview, capacity and timing. [LAN](chat/LAN.md) passed mock loopback streaming and access tests. No live editor throughput claim.
+
+### Correctness and reasoning cost
+
+- [x] **Keep manual Off, Short and Full.** [Python](quality/README.md) went from 0/3 to 3/3 with thinking, mean wait 16.2 → 57.2 s. [Repair solves](quality/repairs/README.md) were 0/3/6 out of 12 respectively, with 10/4/3 format failures. Auto saved about 30% but lost two Full solves. [Retry replay](#what-to-skip-for-now) would solve 5/12 and cost more than Full.
+- [x] **Keep Low opt-in and penalty 1.5.** [Native Low](quality/effort/README.md) cut three line edits 16.34 → 6.63 s but lost one patch format and slowed patch choices. Zero penalty helped patches and slowed edits. Immediate grammar gave Full no final text. [Longer edits](quality/edits_more/README.md) saved about 27% total with Low, higher median and only 5/6 reviewed matches each.
+
+## Further experiments
+
+### Reversible profiling and implementation
+
+- [ ] **Measure draft acceptance by position.** Split new code, low-overlap edits, prose and multilingual cases. Measure verified tokens per step and draft cost. Compare full projection with shortlist, then native MTP one on prose. Only revisit depth or confidence with a new hypothesis and separate quality checks.
+- [ ] **Reduce GPU verification time.** Compare smaller warp groups by format and position count on fresh trials. Check repeated and skipped routes, padded strides and bitwise parity. Measure register pressure and each shape before a full model test. Separately check for repeated activation conversions.
+- [ ] **Time host preparation.** Instrument draft assembly, selector readback and target setup around the [two 32 KiB uploads](jetson/round11/README.md) on coding and thinking. Gaps totaled 3.12% in one trace. Only change transfers or synchronization if they cause measurable stalls.
+- [ ] **Benchmark edit lookup.** If supported by the pinned router, compare ngram-mod with ngram-simple at fixed depth three. Require faster wall time on high and low overlap edits with equivalent output and no new-code regression.
+- [ ] **Measure chat overhead.** Compare exact token counting with local estimates and exact boundary checks. Require identical fit decisions on Unicode, multi-turn, near-limit and profile changes. Keep exact counting if any underestimate can escape.
+- [ ] **Measure eight-turn reuse.** Count rebuilt draft-window tokens and prefix loss after edits before adding checkpoints. Compare fresh, cached and interleaved conversations. Repeat 48K memory checks.
+- [ ] **Broaden recall tests.** Compare scoped and unscoped fixes on symptom-only questions. Score missed and irrelevant notes. Preserve Preview, explicit Save and checkout isolation.
+- [ ] **Test final-only formatting.** Check transition out of reasoning on synthetic inputs before applying constraints. Grade invalid format, wrong code and truncation separately. Test larger output caps on fresh versions of the two cutoffs.
+- [ ] **Recheck reasoning tradeoffs.** After development screens, compare a 1,024 cap separately from Low. Test [sampling presets](UPSTREAM.md) against greedy with fixed seeds. Positive temperature bypasses compact sampling. Measure repeated identifiers, acceptance, solved tasks and total wait before reconsidering zero penalty. Any new Auto rule must retain every Full solve and save ≥20% in each fresh pass including retries.
+- [ ] **Reserve the [18 frozen edits](quality/edits/README.md).** Use only for a predeclared independent comparison after both development screens pass. Score format, changed lines and reviewed behavior separately. Preserve the Python regressions.
+- [ ] **Test realistic sessions.** Use disposable synthetic projects for launcher switching, editor streaming, tool round trips, cancellation, idle wake and single-slot queues. Separate client latency from server generation. Keep LAN opt-in.
 
 ## Larger engineering bets
 
-12. **Defer the budgeted compact sampler.** The [isolated profile](jetson/tune/SAMPLER.md) found fallback throughout Full but just 1.97% of generation time in counting and done CPU sampling. Revisit only on evidence of higher cost. Preserve full sampling for forced endings, grammars and unsupported states. Require token parity through natural stops, forced endings, partial UTF-8, draft rollback and ties without storing reasoning.
-13. **Speed up target verification.** The [CUDA timeline](jetson/round11/README.md) attributes 84.44% of one short generation sample to likely verification groups. The [shared expert selectors](dot-experiment/round11/README.md) and [replay specialization](dot-experiment/replay/README.md) each saved GPU time in standalone tests. Next test whether block-local selector tables also help the IQ2_XS and IQ2_S down projections at two through four positions. Preserve the existing arithmetic and require bitwise parity before inference.
-14. **Measure host work before draft and verification.** The [same trace](jetson/round11/summary.json) showed only 0.10% in gaps directly between graph launches. Keep 512-node chunks. Two repeated 32 KiB uploads followed gaps totaling 3.12% of the trace. Time batch preparation and selector processing before changing the transfer path. Repeat the analysis separately on thinking and coding.
-15. **Qualify upstream changes in isolation.** Compare the [pinned revision](snapshots/2026-12-12-boost/upstream) with one tagged candidate at a time. Check template, tokenizer, PLE, DFlash2 feature source, shortlist, cache reuse and SM87 dispatch using the [migration checklist](portability/README.md). Rebuild on a second board before public release, verify redistribution terms and choose a license. Keep binaries, model files and raw logs private.
-
-## Lightning mode · to test later
-
-Track [Super qualification and Lightning](PERFORMANCE.md#discussion-required) in the checklist. Both require discussion and explicit approval. Follow the [power and recovery design](POWER.md) before considering a one-request speed control.
+- [ ] **Recheck model quality.** Compare IQ1_M with IQ2_XXS on fresh reviewed coding tasks at equal settings that fit. Include load, swap, RAM, power, accepted drafts and correct completions per minute. Screen larger resident quants for memory first. Abliteration has no identified speed benefit.
+- [ ] **Test lower-precision KV only if capacity limits useful work.** Compare [Q8_0 with FP16](jetson/round7/CAPACITY.md) including index keys, retrieval, edit correctness and headroom before trying a window beyond 48K.
+- [ ] **Qualify upstream releases individually.** Check [migration requirements](portability/README.md), template, tokenizer, PLE, draft features, shortlist, cache and SM87 dispatch. Verify a clean second-board rebuild, rollback, redistribution rights and a license before distribution.
+- [ ] **Evaluate storage feasibility offline.** Estimate hot expert coverage, bytes missed per token and read latency from synthetic traces. At 50 tokens/s the entire token budget is 20 ms. Compare fixed residency, recency caching and predictive prefetch against that budget before building a streaming path.
+- [ ] **Budgeted compact sampling only if profiling warrants it.** Keep the [5% screen](jetson/tune/SAMPLER.md). Require token parity through natural stops, forced endings, partial UTF-8, draft rollback and ties. Keep full sampling for forced endings, grammars and unsupported states. Never store reasoning.
 
 ## What to skip for now
 
 - **Retrying every malformed answer.** Replaying [pass one](results/2026-12-12/lab-08/first.jsonl) and the [repeat](results/2026-12-12/lab-08/repeat.jsonl) with Off first and Full only after an invalid patch would solve 5/12 in 319.57 and 316.26 seconds. Full alone solved 6/12 in 316.95 and 313.98 seconds. These estimates add recorded request times and assume no cache benefit. A well-formed wrong answer never triggers a retry.
 - **Repeating rejected experiments unchanged.** [Adaptive drafting](jetson/round7/README.md) slowed coding and changed answers. [Separate Q4_K scratch space](jetson/round8/README.md) saved at most 0.212%. Keep both out of production.
-- **Reflashing for Super.** The current MAXN installation has a 918 MHz GPU ceiling. Use the read-only status panel. Reserve a [Super trial](POWER.md) for separate maintenance with local recovery and verified cooling. Require supervised round trips, restoration on failures and a Jetson-side thermal cutoff before considering any one-request control.
 
-## How to decide
+## Discussion required
 
-Use [the experiment rules](AGENTS.md) and [round procedure](ROUND7.md). Declare the comparison and rollback first. Freeze prompts and cases. Use one workload at a time with the one-second guard. Alternate at least three matched baseline/candidate pairs for performance claims. Pool generated tokens over summed generation seconds. Also report wall time, routes, edit correctness, cutoffs, peak temperature and minimum available RAM. Restore the prior profile and serving state after trials.
+**Hold all items below until discussed and explicitly approved.** A checkbox is planning only. Keep remote access and the working installation intact. [Hardware research](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal review](BARE_METAL.md) document the constraints.
 
-For private projects, keep all queries, labels and excerpts local. Use synthetic prompts on the Jetson. Review the [privacy checklist](PRIVACY.md) before sharing.
+- [ ] **Model or engine replacement.** If resident models fail important cases, discuss an isolated LookAtMyQuant 5.3 GB trial before the 3.5 GB split. Start with stock routing, measure misses, latency and quality, then vary hot cache size. Treat cache-biased routing, REAP50 and Tarkh Mobile pruning as separate accuracy risks. InferSSD and Colibri are research leads without local proof.
+- [ ] **Dedicated ARM64 engine.** Consider an orinfer-style Linux prototype only after isolating a bottleneck the existing libraries cannot address. Require a 16 GB fit, full correctness checks and reversible fallback. AGX and RTX numbers cannot predict NX speed.
+- [ ] **System services or storage changes.** The display manager was already inactive. No evidence justifies stripping services. MFlashKV concerns attention history and its reviewed hardware differs. Never give it the mounted system NVMe controller. Any SSD KV research needs a separate device and measured capacity need.
+- [ ] **Super maintenance.** Verify physical carrier, supply, 40 W cooling, off-device NVMe and QSPI backups, independent USB recovery, console and tested restore first. The [runtime snapshot](snapshots/2026-12-12-boost/README.md) alone cannot recover firmware. Only during approved on-site downtime consider a supported flash. Recheck SSH and compare 40 W then MAXN_SUPER with MAXN for sustained speed, quality, power, throttling and heat. A 1,173 MHz ceiling promises no specific gain.
+
+### Lightning mode · to test later
+
+- [ ] **Lightning control.** Only after supervised reboot-free round trips under load. Verify one-request browser and terminal on/off, immediate cancellation, exclusive slot, independent watchdog, thermal cutoff and automatic restoration on completion, disconnect, timeout, crash or power loss. Stop on failed restore. [Design](POWER.md)
+
+### Operating system replacement
+
+- [ ] **Minimal Linux or bare metal last.** The [earlier 93.5% GPU activity](BARE_METAL.md) included prompt work and cannot isolate OS overhead. The cited llm.asm comparison ran under Linux. Require measured OS cost, independent recovery and a separate test system before reconsidering loss of SSH, drivers or boot access.

@@ -57,12 +57,13 @@ def benchmark(log, keys):
             raise ValueError('Parity failure on '+row['case'])
 
 
-def trial(output, index):
+def trial(output, index, *, schedule=SCHEDULE, libraries=LIBS, measure=benchmark,
+          depth=3, min_prob=None):
     os.chdir(ROOT)
     sys.path.insert(0, str(ROOT))
-    arm, keys = SCHEDULE[index]
-    gpu = ROOT/'dot-experiment'/LIBS[arm]
-    if arm != 'A':
+    arm, keys = schedule[index]
+    gpu = ROOT/'dot-experiment'/libraries[arm]
+    if libraries[arm] != LIBS['A']:
         subprocess.run(['sha256sum','--quiet','-c','qualification.txt'],cwd=gpu,check=True)
     paths = [gpu/'candidate.so', ROOT/'tune/compact/libllama-common.so.1',
              ROOT/'router/r6/libllama-server-impl.so', ROOT/'coding-build/shortlist/libllama.so.1']
@@ -71,7 +72,9 @@ def trial(output, index):
     cmd = ['./serve','IQ1_M','0','32768','18094','-b','1024','-ub','1024','--temp','0',
            '--spec-ngram-simple-size-n','8','--spec-ngram-simple-size-m','48',
            '-md','models/dflash-Qwen4-35B-A3B-Q8_0.gguf','--spec-type','ngram-simple,draft-dflash2',
-           '--spec-draft-n-max','3']
+           '--spec-draft-n-max',str(depth)]
+    if min_prob is not None:
+        cmd.extend(['--spec-draft-p-min', str(min_prob)])
     log = output/f'{index}.server.log'
     with log.open('xb') as f:
         p = subprocess.Popen(cmd,env=env,stdout=f,stderr=subprocess.STDOUT)
@@ -93,7 +96,7 @@ def trial(output, index):
             raise ValueError('Unexpected backend or context')
         digest = subprocess.check_output(['sha256sum','candidate.so'],cwd=gpu,text=True).split()[0]
         print(f'{index} {arm} verified {digest}',file=sys.stderr,flush=True)
-        benchmark(log,keys)
+        measure(log,keys)
     finally:
         p.terminate()
         try:

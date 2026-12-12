@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Run from runtime root with idle boost still running.
+set -euo pipefail
+umask 077
+out=${1:?fresh output directory}
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+cmp profile profile.boost
+cp profile "$out/profile.before"
+sha256sum -c boost.sha256
+echo 'c88fa6ded1c122464a54466256d04aefb374377e51e147a18eb91e21926a67b5  coding-build/shortlist/libllama.so.1' | sha256sum -c -
+(cd dot-experiment/round11/t11 && sha256sum -c qualification.txt)
+if ss -lntH 'sport = :18094' | grep -q .; then exit 1; fi
+[[ $(pgrep -x llama-server) == "$(cat logs/server.pid)" ]]
+state=$(./qwen4 status | tail -1)
+case "$state" in
+  sleeping) ;;
+  awake)
+    curl -fsS --max-time 3 http://127.0.0.1:8094/slots |
+        python3 -B -c 'import json,sys; slots=json.load(sys.stdin); sys.exit(0 if len(slots)==1 and slots[0]["is_processing"] is False else 1)' ;;
+  *) exit 1 ;;
+esac
+if ss -ntH state established 'sport = :8094' | grep -q .; then exit 1; fi
+restore(){
+    rc=$?
+    trap - EXIT
+    cmp profile "$out/profile.before"
+    sha256sum -c boost.sha256
+    ./qwen4 start 9>&-
+    echo "$rc" >"$out/exit"
+    exit "$rc"
+}
+trap restore EXIT
+./qwen4 stop
+if pgrep -x llama-server; then exit 1; fi

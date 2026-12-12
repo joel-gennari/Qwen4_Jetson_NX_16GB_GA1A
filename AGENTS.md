@@ -4,7 +4,7 @@ Apply these instructions throughout this standalone repository. Work from its ro
 
 ## Start every task
 
-1. Run `git status -sb`. Preserve unrelated changes. Read the [overview](README.md), [current results](RESULTS.md) and [roadmap](ROADMAP.md). Choose the next test from the [performance and implementation checklist](PERFORMANCE.md). Check the latest [journal entries](JOURNAL.md) for rejected approaches. Discuss and obtain explicit approval before starting any [higher-risk work](PERFORMANCE.md#discussion-required).
+1. Run `git status -sb`. Preserve unrelated changes. Read the [overview](README.md), [current results](RESULTS.md) and [roadmap](ROADMAP.md). Choose a test from its [performance checklist](ROADMAP.md#next-tests). Check the latest [journal entries](JOURNAL.md) for rejected approaches. Discuss and obtain explicit approval before starting any [higher-risk work](ROADMAP.md#discussion-required).
 2. Choose the relevant guide below. Read [privacy rules](PRIVACY.md) before accessing real projects or collecting results. Use [setup](SETUP.md) for installation and launch commands. Historical plans and scripts describe specific runs. Check their paths and defaults before reuse.
 3. For experiments, state the hypothesis, comparison, success criteria and rollback before running. Prefer one change at a time. For documentation and local changes, leave the Jetson running as found.
 
@@ -38,7 +38,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done
@@ -58,6 +58,6 @@ done
 
 ## Finish the task
 
-Preserve [historical results](results/) and [snapshot hashes](snapshots/2026-12-12-boost/results.sha256). Append dated experiment decisions, settings, evidence paths and failures to [JOURNAL.md](JOURNAL.md). Record each completed trial, including failures, its effect, decision, evidence and next step in [PERFORMANCE.md](PERFORMANCE.md). Update [RESULTS.md](RESULTS.md), [ROADMAP.md](ROADMAP.md) and this guide when the baseline, priorities or instructions change.
+Preserve [historical results](results/) and [snapshot hashes](snapshots/2026-12-12-boost/results.sha256). Append dated experiment decisions, settings, evidence paths and failures to [JOURNAL.md](JOURNAL.md). Record each completed trial, including failures, its effect, decision, evidence and next step in [the roadmap](ROADMAP.md). Update [RESULTS.md](RESULTS.md) and this guide when the baseline, priorities or instructions change.
 
 Stage only intended files. Review `git diff --cached`, run `git diff --cached --check` and `python3 -B tools/audit.py`, then commit locally on `main`. The [audit](tools/audit.py) checks staged content. Add `--history` before sharing to include all commits reachable from HEAD. Inspect it manually too. Exclude raw logs, credentials, binaries, weights and private backups. Do not add a remote, push or publish unless explicitly requested. Follow the [release checklist](PRIVACY.md) before distribution.

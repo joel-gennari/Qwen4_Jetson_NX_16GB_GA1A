@@ -7,7 +7,9 @@
 | Which model fits? | [Initial sweeps](results/2026-12-12/summary.tsv) and [tradeoffs](QUALITY_AND_SSD.md) cover the three quants and early draft choices. |
 | Can editing reuse text? | [Coding experiments](results/2026-12-12/coding-02/) and [routing](results/2026-12-12/auto-03/) separate generation from copying existing text. |
 | What improved throughput? | [GPU and CPU experiments](results/2026-12-12/tune-04/), [32K](results/2026-12-12/context-05/), [T6](results/2026-12-12/lab-06/) and [T7](results/2026-12-12/lab-07/summary.tsv). Adaptive drafting regressed. Short editing slipped from 60.28 to 59.63 tokens/s. |
-| Can the current board go faster? | [Three builds at 918 MHz](jetson/round11/TRIAL.md) reached 44.97, 45.83 and 46.04 sustained tokens/s. All 33 replies matched T7. Repeat the shared selector build before deployment. |
+| Can the current board go faster? | [Three builds at 918 MHz](jetson/round11/TRIAL.md) reached 44.97, 45.83 and 46.04 sustained tokens/s. All 33 replies matched T7. The repeat below missed the full acceptance criteria. |
+| Do shared selectors help on new code? | [Round 12](jetson/round12/README.md) improved 45.06 → 45.81 on the original trio and 41.73 → 42.50 on three new requests. Both builds failed the quota function check. T7 stays selected. |
+| Which kernels qualified? | [Grouped down](dot-experiment/down12/README.md) and [striped Q4_K](dot-experiment/verify12/README.md) missed their timing criteria. [Five-position verification](dot-experiment/five12/README.md) improved three isolated operations by 8.10–19.75%. |
 | Do CUDA graph launches explain the gap? | [T7 timeline](jetson/round11/README.md) found only 0.10% of the trace in gaps directly between launches. Likely target verification groups covered 84.44%. |
 | Can longer inputs work? | [Capacity and speed](ROUND7.md). 44,006 source tokens fit in 48K, but the initial answer took 165 seconds. |
 | Does search help? | [Three retrieved files](results/2026-12-12/lab-06/search.jsonl) answered a synthetic inventory question in 1.94 seconds, versus 87.46 for the whole 28K input. Mixed semantic search lost a hit on [fresh queries](chat/UNSEEN.md). |

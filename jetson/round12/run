@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname "$0")/isolate"
+for i in {0..5}; do
+    python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$(dirname "$0")/pairs.py" "$out" "$i" >"$out/$i.jsonl"
+    echo 0 >"$out/$i.exit"
+    echo "Finished $i"
+done
