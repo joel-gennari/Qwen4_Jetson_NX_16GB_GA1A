@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Jetson runtime root. Native client, no HTTP listener.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+sha256sum --quiet -c "$d/manifest"
+source round12/isolate
+export LD_LIBRARY_PATH="$PWD/$d:$PWD/dot-experiment/group15/full:$PWD/llama.cpp/build/bin:/usr/local/cuda/lib64"
+export GGML_CUDA_GRAPH_CHUNK_SIZE=512 LLAMA_GRAPH_REUSE_DISABLE=1
+for start in ${PROBE_ARMS:-0 12 16 20}; do
+    sha256sum --quiet -c "$d/manifest"
+    prefix="$out/$start"
+    echo "Starting $start"
+    export PROBE_START="$start"
+    if ((start==28)); then
+        export ORIGINAL_LOOP=1 LD_LIBRARY_PATH="$PWD/lab-20-build:$LD_LIBRARY_PATH"
+    fi
+    python3 -B tune/monitor.py "$prefix.csv" timeout 600 python3 -B "$d/driver.py" "$d" "$prefix" >"$prefix.jsonl" 2>"$prefix.log" || { tail -12 "$prefix.log"; exit 1; }
+    if ((start==28)); then
+        grep -F "3 passes over layers [12, 28), LoopCD omega 0.000, 72 cache slots" "$prefix.log"
+    elif ((start)); then
+        grep -F "3 passes over layers [$start, $((start+8))), LoopCD omega 0.000, 56 cache slots" "$prefix.log"
+    else
+        ! grep -Fq 'passes over layers' "$prefix.log" || exit 1
+    fi
+    echo 0 >"$prefix.exit"
+done

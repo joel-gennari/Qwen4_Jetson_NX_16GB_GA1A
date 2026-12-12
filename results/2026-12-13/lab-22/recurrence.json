@@ -1,0 +1,74 @@
+{
+  "base": {
+    "selected": [
+      "0,0,0,0",
+      0
+    ],
+    "training_loss": [
+      2.059287
+    ],
+    "digits": 2,
+    "digit_loss": 2.594626,
+    "solved": 10,
+    "gained": [],
+    "lost": [],
+    "status": {
+      "pass": 10,
+      "wrong": 2
+    },
+    "code_s": 23.908,
+    "solves_hour": 1505.79,
+    "load_s": 17.7156,
+    "peak_C": 45.875,
+    "min_MiB": 4340
+  },
+  "fixed": {
+    "selected": [
+      "0,0,0,0",
+      0.25
+    ],
+    "training_loss": [
+      2.091975
+    ],
+    "digits": 2,
+    "digit_loss": 2.579707,
+    "solved": 10,
+    "gained": [],
+    "lost": [],
+    "status": {
+      "pass": 10,
+      "wrong": 2
+    },
+    "code_s": 24.512,
+    "solves_hour": 1468.65,
+    "load_s": 17.7156,
+    "peak_C": 45.875,
+    "min_MiB": 4340
+  },
+  "trained": {
+    "selected": [
+      "0,0.5,0.5,-0.5",
+      0.25
+    ],
+    "training_loss": [
+      2.051199
+    ],
+    "digits": 2,
+    "digit_loss": 2.569736,
+    "solved": 9,
+    "gained": [],
+    "lost": [
+      "odd_positions"
+    ],
+    "status": {
+      "pass": 9,
+      "wrong": 3
+    },
+    "code_s": 24.71,
+    "solves_hour": 1311.2,
+    "load_s": 17.7156,
+    "peak_C": 45.875,
+    "min_MiB": 4340
+  },
+  "fit_s": 13.824
+}

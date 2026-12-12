@@ -30,7 +30,16 @@
     <form id="question" action="/api" method="post" aria-label="Ask Qwen">
       <label for="ask" class="sr">Question</label>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
+      <div id="evidence" hidden>
+        <label for="outcomes">Reviewed tests · one result per line</label>
+        <textarea id="outcomes" rows="2" autocomplete="off" spellcheck="false" placeholder="FAIL pages(4) expected 2, got 1&#10;PASS pages(0) expected 1"></textarea>
+      </div>
       <div class="actions">
+        <label class="sr" for="repair">Response mode</label>
+        <select id="repair" autocomplete="off" aria-describedby="hint">
+          <option value="chat">Chat</option>
+          <option value="tests">Test repair</option>
+        </select>
         <label class="sr" for="mode">Project search</label>
         <select name="mode" id="mode"><option value="focus">Focused · 10 KB</option><option value="related">Related words · 10 KB</option><option value="wide">Wider · 46 KB</option><option value="off">No new files</option></select>
         <label class="sr" for="think">Thinking</label>

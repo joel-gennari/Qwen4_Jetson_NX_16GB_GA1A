@@ -6,6 +6,10 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Do extra checks improve fixes? | [Two and four visible examples](quality/probe22/README.md#failure-detection-on-boost) both reached 7/12 from 5. An exploratory small-input sweep raised this to 9 in 54 additional seconds. |
+| Which eight-layer region helped? | [12–19, 16–23 and 20–27](quality/probe22/README.md#eight-layer-placement) all scored 5/12 vs 4/12. All recovered the same cutoff and reduced fixes/hour. |
+| Do expert choices change? | [Original 12–27 adapter](quality/probe22/README.md#expert-selection) changed 165 of 704 generated-token sets between passes one and two. All zero-carry controls matched. |
+| Can we repeat just the routed experts? | [Four layers](quality/probe22/README.md#expert-only-recurrence) with a fixed second step tied 10/12. Fitting the routing adjustment lost one. No deployment. |
 | Is 256 enough for failed functions? | [12 fresh projects](results/2026-12-13/lab-21/summary.json) gave 9/12 initially, 9 with Off and 10 with either reasoning budget. The [secondary replay](results/2026-12-13/lab-21/history.json) lost two projects at 256, so keep 512. |
 | Can looping save reasoning on repairs? | [Three paired corrections](results/2026-12-13/lab-21/depth.json) passed at both depths. Three passes reduced estimated non-answer tokens 15% while requests and grading took 58% longer. Keep boost. |
 | Does repeating internal layers help? | [12 first-pass functions](quality/loop20/README.md) with thinking and drafting disabled. One, two and three passes solved 8, 7 and 7 in 128, 170 and 221 seconds. No promotion. |

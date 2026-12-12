@@ -1,0 +1,114 @@
+{
+  "0": {
+    "selected": [
+      0,
+      0
+    ],
+    "training_loss": [
+      2.059287
+    ],
+    "digits": 4,
+    "digit_loss": 2.497136,
+    "solved": 4,
+    "gained": [],
+    "lost": [],
+    "status": {
+      "wrong": 5,
+      "pass": 4,
+      "cutoff": 1,
+      "unsupported": 2
+    },
+    "code_s": 32.019,
+    "solves_hour": 449.73,
+    "load_s": 17.5876,
+    "peak_C": 45.281,
+    "min_MiB": 4298
+  },
+  "12": {
+    "selected": [
+      0.15,
+      0.8
+    ],
+    "training_loss": [
+      2.088618,
+      2.022979,
+      2.143655,
+      2.101746
+    ],
+    "digits": 4,
+    "digit_loss": 2.461608,
+    "solved": 5,
+    "gained": [
+      "noisy_reads"
+    ],
+    "lost": [],
+    "status": {
+      "wrong": 5,
+      "pass": 5,
+      "unsupported": 2
+    },
+    "code_s": 46.542,
+    "solves_hour": 386.74,
+    "load_s": 17.4425,
+    "peak_C": 45.75,
+    "min_MiB": 4260
+  },
+  "16": {
+    "selected": [
+      0.15,
+      0.8
+    ],
+    "training_loss": [
+      2.116101,
+      2.080671,
+      2.16445,
+      2.273249
+    ],
+    "digits": 4,
+    "digit_loss": 2.432365,
+    "solved": 5,
+    "gained": [
+      "noisy_reads"
+    ],
+    "lost": [],
+    "status": {
+      "wrong": 6,
+      "pass": 5,
+      "unsupported": 1
+    },
+    "code_s": 47.17,
+    "solves_hour": 381.6,
+    "load_s": 18.053,
+    "peak_C": 46.281,
+    "min_MiB": 4266
+  },
+  "20": {
+    "selected": [
+      0.15,
+      0.35
+    ],
+    "training_loss": [
+      2.069071,
+      2.079806,
+      2.228686,
+      2.662843
+    ],
+    "digits": 4,
+    "digit_loss": 2.462956,
+    "solved": 5,
+    "gained": [
+      "noisy_reads"
+    ],
+    "lost": [],
+    "status": {
+      "wrong": 6,
+      "pass": 5,
+      "unsupported": 1
+    },
+    "code_s": 46.868,
+    "solves_hour": 384.06,
+    "load_s": 18.1285,
+    "peak_C": 46.156,
+    "min_MiB": 4262
+  }
+}

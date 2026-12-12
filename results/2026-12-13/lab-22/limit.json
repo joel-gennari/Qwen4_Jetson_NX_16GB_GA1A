@@ -1,0 +1,35 @@
+{
+  "load_s": 17.6782,
+  "start": 0,
+  "peak_C": 44.593,
+  "min_MiB": 4367,
+  "selected": [
+    0,
+    0
+  ],
+  "code": [
+    {
+      "wall_s": 5.51526,
+      "prompt_tokens": 55,
+      "tokens": 76,
+      "digest": "e64888e0ec51a8a303a7c735f45bd2bf547f852bfb1da17117defa9b42f989df",
+      "cutoff": false,
+      "name": "noisy_reads",
+      "answer_sha256": "d774ea9e53ba31c07a2c6433ddbb29dc609409df1630d0efcd22aeb1bc637bf6",
+      "finish": "stop",
+      "status": "wrong",
+      "checks": [
+        "wrong",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "wrong",
+        "wrong",
+        "pass"
+      ],
+      "grade_s": 0.03682
+    }
+  ],
+  "matches_prefix": true
+}

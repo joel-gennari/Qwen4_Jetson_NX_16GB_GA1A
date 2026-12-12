@@ -83,6 +83,29 @@ let browser;
   }
   await page.getByText('Demo Warehouse').waitFor();
   check(await page.inputValue('#think')==='off','Thinking default');
+  if(!live){
+    await page.setViewportSize({width:375,height:740});
+    check(await page.inputValue('#repair')==='chat','Repair default');
+    await page.selectOption('#repair','tests');
+    await page.fill('#ask','Fix the rule. def pages(n): return n');
+    await page.fill('#outcomes','PASS pages(1) expected 1');
+    await page.click('#send');
+    check((await page.textContent('#status')).includes('All supplied'),'Unexpected retry');
+    await page.fill('#outcomes','PASS pages(1) expected 1\nPASS withheld\nFAIL pages(6) expected 2');
+    await page.selectOption('#think','short');
+    await page.click('#preview');
+    await page.waitForSelector('#inspect[open]');
+    const text=await page.textContent('#source');
+    check(text.includes('512') && text.includes('FAIL pages(6)') && text.includes('PASS pages(1)') &&
+      !text.includes('withheld'),'Test selection');
+    await page.click('#inspect button');
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Repair overflow');
+    await send();
+    check(await page.inputValue('#repair')==='chat' && !await page.inputValue('#outcomes'),'Repair did not reset');
+    await page.click('#reset');
+    await page.waitForSelector('#intro');
+    await page.setViewportSize({width:1150,height:760});
+  }
   await page.selectOption('#think','failure');
   check((await page.textContent('#hint')).includes('Bug:'),'Missing failure hint');
   await page.fill('#ask','Bug: first turn should stay fast.');

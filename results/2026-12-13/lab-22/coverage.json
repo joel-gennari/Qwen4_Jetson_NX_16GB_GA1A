@@ -1,0 +1,93 @@
+{
+  "first": {
+    "solves": 5,
+    "requests": 12,
+    "cutoffs": 0,
+    "tokens": 1742,
+    "false_passes": [
+      "peak_pages",
+      "plateaus_bonus",
+      "bounce_trips"
+    ],
+    "flagged": [
+      "distance_tiles",
+      "repeat_hours",
+      "wait_credits",
+      "occupied_spares"
+    ],
+    "component_status": {
+      "pass": 22,
+      "wrong": 12,
+      "resource-limit": 2
+    },
+    "request_s": 51.2473,
+    "grading_s": 4.99113,
+    "total_s": 56.2384,
+    "median_s": 4.5741,
+    "solves_hour": 320.07
+  },
+  "2": {
+    "solves": 7,
+    "requests": 18,
+    "cutoffs": 0,
+    "tokens": 5384,
+    "false_passes": [
+      "peak_pages",
+      "plateaus_bonus",
+      "repeat_hours",
+      "bounce_trips"
+    ],
+    "flagged": [
+      "distance_tiles"
+    ],
+    "component_status": {
+      "pass": 26,
+      "wrong": 14,
+      "resource-limit": 2
+    },
+    "request_s": 159.0824,
+    "grading_s": 5.32462,
+    "total_s": 164.407,
+    "median_s": 4.8234,
+    "solves_hour": 153.28,
+    "missed_initial": [
+      "peak_pages",
+      "plateaus_bonus",
+      "bounce_trips"
+    ],
+    "unnecessary_calls": 1
+  },
+  "4": {
+    "solves": 7,
+    "requests": 18,
+    "cutoffs": 0,
+    "tokens": 5384,
+    "false_passes": [
+      "peak_pages",
+      "plateaus_bonus",
+      "bounce_trips"
+    ],
+    "flagged": [
+      "distance_tiles",
+      "repeat_hours"
+    ],
+    "component_status": {
+      "pass": 26,
+      "wrong": 14,
+      "resource-limit": 2
+    },
+    "request_s": 159.0824,
+    "grading_s": 5.32646,
+    "total_s": 164.4089,
+    "median_s": 4.8234,
+    "solves_hour": 153.28,
+    "missed_initial": [
+      "peak_pages",
+      "plateaus_bonus",
+      "bounce_trips"
+    ],
+    "unnecessary_calls": 1
+  },
+  "gained": [],
+  "lost": []
+}

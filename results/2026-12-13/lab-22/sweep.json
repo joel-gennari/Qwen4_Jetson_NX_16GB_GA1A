@@ -1,0 +1,16 @@
+{
+  "checks": 1112,
+  "accepted": 8,
+  "additional_calls": 3,
+  "cutoffs": 0,
+  "extra_grade_s": 0.81118,
+  "extra_model_s": 53.1458,
+  "total_s": 218.3659,
+  "gained": [
+    "bounce_trips",
+    "plateaus_bonus"
+  ],
+  "lost": [],
+  "solves": 9,
+  "solves_hour": 148.37
+}

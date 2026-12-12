@@ -69,3 +69,17 @@ The [experimental selector](thinking.py) uses English action words and length in
 ## Saving decisions and fixes
 
 Choose **Decision** for standing project rules and **Verified fix** for a solution you have tested. Include the relevant symbol or symptom in the fix. Decisions win ties between equally relevant notes. A fix normally needs a keyword match. To narrow it to one symbol or module, enter a name such as `Billing.retry` or `jobs/queue.py` before saving. The current question must then mention that name with matching case. Preview shows the name and fix together. Saving identical text with a new name replaces the old name. To remove the filter, forget the fix and save it again without a name. [Matching examples](../memory/RECALL.md). Earlier conversation context still carries forward. Only **Save note** persists the text. The labels describe your assessment. The helper never runs a fix or automatically saves a reply.
+
+### Test repair
+
+Choose **Test repair** beside Thinking when you already have reviewed test results. Paste the intended behavior and failing function in the question box. Include outcomes like these in the new field.
+
+```text
+PASS pages(0) expected 1
+PASS pages(1) expected 1
+FAIL pages(4) expected 2, got 1
+```
+
+Use one line per result with PASS, FAIL or ERROR. **Preview** shows the first failure and first passing comparison, or another distinct failure if none passed. All-pass reports stay in the browser. Check the prompt, choose **Short · 512** for the budget used in the trial and press **Send**. Chat sends one request with your selected context and thinking budget. The response mode returns to Chat on completion. Thinking stays as selected. Test the revised function and caller before accepting. Stop after one failed correction and investigate.
+
+The [experiment](../quality/probe22/README.md) used a local reference implementation to check small inputs and sent two outcomes in a fresh prompt. Project Chat relies on results you supply. It cannot generate trusted expected values, execute code or verify that a repair works. Start a new chat with No new files for a standalone request. The browser workflow has separate mock coverage and does not reproduce the exact benchmark prompt.

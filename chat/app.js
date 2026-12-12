@@ -20,7 +20,7 @@ function inspect(title,text) {
   byId('source').textContent=text;
   byId('inspect').showModal();
 }
-function sources(ctx,preview) {
+function sources(ctx,preview,question) {
   byId('files').replaceChildren();
   byId('count').textContent=ctx.files.length || '';
   const summary=ctx.indexed ? ctx.indexed.toLocaleString()+' files indexed · '+ctx.seconds+' s' : 'No new project search';
@@ -36,7 +36,7 @@ function sources(ctx,preview) {
     const additions=ctx.files.filter(f=>!f.reused).map(f=>f.text).join('\n');
     const effort='Thinking · '+ctx.effort+(ctx.budget?' (up to '+ctx.budget.toLocaleString()+' tokens)':'')+'\n\n';
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
-    inspect('Context preview',effort+prior+[additions,ctx.notes,ask.value].filter(Boolean).join('\n\n'));
+    inspect('Context preview',effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -81,7 +81,7 @@ function render(node,answer){
     element('pre',part.replace(/^[a-z0-9_+.#-]*\n/i,'')) : document.createTextNode(part)));
 }
 let busy=false, previewDigest=null;
-async function run(data) {
+async function run({draft,repair:repairing,...data}) {
   if(busy)return;
   busy=true;
   for(const item of controls)item.disabled=true;
@@ -142,6 +142,9 @@ async function run(data) {
           }
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
+            outcomes.value='';
+            repair.value='chat';
+            updateMode();
             byId('messages').replaceChildren();byId('intro').hidden=false;
             byId('files').replaceChildren();byId('count').textContent='';
             byId('stats').textContent='Selected automatically for each question.';
@@ -159,7 +162,7 @@ async function run(data) {
         if(row.context) {
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
-          sources(row.context,data.op==='preview');
+          sources(row.context,data.op==='preview',data.question);
           status(data.op==='preview'?'Preview only · Model not called':'Checking context on the Jetson…');
         }
         if(row.tokens) {
@@ -182,6 +185,11 @@ async function run(data) {
         }
         if(row.done){
           completed=true;
+          if(repairing){
+            outcomes.value='';
+            repair.value='chat';
+            updateMode();
+          }
           const speed=row.rate?row.rate.toFixed(1)+' tokens/s · ':'';
           const selection=data.think==='auto'?'Auto → '+effort+' · ':
             data.think==='failure'?'On failure → '+effort+' · ':'';
@@ -192,7 +200,7 @@ async function run(data) {
     }
     if(data.op==='send'&&!completed)throw Error('Reply interrupted. Try again.');
   } catch(error) {
-    if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=data.question;}
+    if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=draft;}
     status(error.message,true);
   } finally {
     busy=false;
@@ -200,13 +208,38 @@ async function run(data) {
     if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
   }
 }
-const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
-const defaultHint=byId('hint').textContent;
-byId('think').onchange=()=>{
-  byId('hint').textContent=byId('think').value==='failure'
-    ? 'Starts fast. Paste a failing test or start a follow-up with “Bug:” for Short. Chat cannot run tests.'
-    : defaultHint;
-};
+const repair=byId('repair'), outcomes=byId('outcomes');
+const defaultHint=byId('hint').textContent, defaultPrompt=ask.placeholder;
+function updateMode(){
+  const active=repair.value==='tests';
+  byId('evidence').hidden=!active;
+  ask.placeholder=active?'Describe the rule and paste the failing function…':defaultPrompt;
+  byId('hint').textContent=active
+    ? 'Preview the first failure and a comparison. One request. Short · 512 may help but takes longer. Run tests yourself.'
+    : byId('think').value==='failure'
+      ? 'Starts fast. Paste a failing test or start a follow-up with “Bug:” for Short. Chat cannot run tests.'
+      : defaultHint;
+}
+byId('think').onchange=updateMode;
+repair.onchange=()=>{previewDigest=null;updateMode();};
+function question(op){
+  let question=ask.value;
+  const active=repair.value==='tests';
+  if(active){
+    if(!question.trim())return status('Describe the rule and paste the failing function.',true);
+    const lines=outcomes.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(!lines.length||lines.some(s=>!/^(PASS|FAIL|ERROR)\s+\S/i.test(s))){
+      return status('Start each result with PASS, FAIL or ERROR followed by the input and expected result.',true);
+    }
+    const failed=lines.find(s=>!/^PASS\s/i.test(s));
+    if(!failed)return status('All supplied checks pass. Try independent boundary cases before retrying.');
+    const other=lines.find(s=>/^PASS\s/i.test(s))||lines.find(s=>s!==failed);
+    if(!other)return status('Add a second, distinct example for comparison.',true);
+    question=['Bug: Correct the function below using these reviewed test results.',question,failed,other,
+      'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
+  }
+  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
+}
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};
 byId('kind').onchange=()=>{byId('scope-box').hidden=byId('kind').value!=='fix';};

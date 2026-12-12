@@ -1,0 +1,18 @@
+{
+  "peak_C": 44.468,
+  "min_MiB": 4344,
+  "arms": {
+    "fixed": {
+      "positions": 844,
+      "changed": 618,
+      "replaced": 832,
+      "mean": 0.9858
+    },
+    "trained": {
+      "positions": 844,
+      "changed": 714,
+      "replaced": 1506,
+      "mean": 1.7844
+    }
+  }
+}

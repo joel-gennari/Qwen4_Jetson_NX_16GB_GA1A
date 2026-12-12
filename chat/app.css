@@ -87,3 +87,11 @@ dialog::backdrop{background:#10281f66}
 .plain aside,.plain #mode{display:none}
 .plain .layout{grid-template-columns:minmax(0,1fr)}
 .plain #think{margin-right:auto}
+#evidence{margin-top:8px;font-size:13px}
+#outcomes{margin-top:4px}
+#repair{margin-right:0}
+@media(max-width:600px){
+  #question .actions{display:grid;grid-template-columns:1fr 1fr}
+  #question select{width:100%}
+  #mode{grid-column:1/-1;grid-row:1}
+}
