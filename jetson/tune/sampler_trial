@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# From ~/qwen4 under tune/monitor.py, isolated boost equivalent with one arm per process.
+set -euo pipefail
+umask 077
+out=${1:?fresh output directory}
+build=${2:?profile build name}
+arm=${3:?off or full}
+[[ $out =~ ^[a-z0-9_]+$ && $build =~ ^probe_[a-z0-9_]+$ && $arm =~ ^(off|full)$ ]]
+mkdir "$out"
+pid=
+cleanup() {
+    rc=$?
+    trap - EXIT
+    set +e
+    if [[ -n $pid ]]; then
+        kill -TERM "$pid" 2>/dev/null
+        wait "$pid" || rc=1
+    fi
+    grep -E '^q4_sampler path=[a-z0-9_]+ calls=[0-9]+ cpu_ns=[0-9]+ errors=[0-9]+$' \
+        "$out/server.log" >"$out/sampler.txt" || rc=1
+    if grep -Eq 'path=unknown|errors=[1-9]' "$out/sampler.txt"; then rc=1; fi
+    echo "$rc" >"$out/exit"
+    exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' TERM INT
+exec 9>>runs/lock
+flock -n 9
+if pgrep -x llama-server >/dev/null || ss -lntH 'sport = :18094' | grep -q .; then exit 1; fi
+cmp profile profile.boost
+sha256sum -c boost.sha256
+sha256sum "tune/$build/libllama-common.so.1" >"$out/library"
+export QWEN4_MIXED=1 QWEN4_BUILD=shortlist GGML_CUDA_GRAPH_CHUNK_SIZE=512
+export LD_LIBRARY_PATH="$PWD/dot-experiment/round7/t7:$PWD/tune/$build:$PWD/router/r6"
+./serve IQ1_M 0 32768 18094 -b 1024 -ub 1024 --temp 0 \
+    --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48 \
+    -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 \
+    --spec-draft-n-max 3 >"$out/server.log" 2>&1 &
+pid=$!
+for _ in {1..120}; do
+    kill -0 "$pid" || exit 1
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        for lib in dot-experiment/round7/t7 "tune/$build" router/r6 coding-build/shortlist; do
+            grep -Fq "$PWD/$lib/" "/proc/$pid/maps"
+            echo "Verified $lib"
+        done
+        grep -q 'n_ctx_slot = 32768' "$out/server.log"
+        python3 -B - "$arm" >"$out/requests.jsonl" <<'PY'
+import json, sys, time
+sys.path.insert(0, "quality/effort")
+import trial
+
+trial.BASE = 'http://127.0.0.1:18094/'
+arm = sys.argv[1]
+for task, text in trial.TASKS.items():
+    body = trial.payload(trial.INSTRUCTION + text, arm)
+    start = time.monotonic()
+    with trial.request('v1/chat/completions', body) as stream:
+        result = trial.measure(stream, start, trial.KEY[task])
+    print(json.dumps(dict(task=task, arm=arm, **result)), flush=True)
+PY
+        grep -oE 'qwen4_route=(coding|edits)' "$out/server.log" >"$out/routes"
+        test "$(wc -l <"$out/routes")" -eq "$(wc -l <"$out/requests.jsonl")"
+        exit 0
+    fi
+    sleep 1
+done
+exit 1

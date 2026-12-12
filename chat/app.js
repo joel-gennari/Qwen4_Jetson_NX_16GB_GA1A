@@ -68,7 +68,7 @@ function notes(rows) {
   byId('notes').replaceChildren();
   for(const row of rows) {
     const div=element('div',row.text,'note');
-    if(row.kind)div.prepend(element('strong',row.kind==='fix'?'Verified fix':'Decision','note-type'));
+    if(row.kind)div.prepend(element('strong',row.kind==='fix'?'Verified fix'+(row.scope?' · '+row.scope:''):'Decision','note-type'));
     const b=element('button','Forget');
     b.type='button';
     b.onclick=()=>{ if(confirm('Forget this note and clear the open conversation?')) run({op:'forget',id:row.id}); };
@@ -122,6 +122,9 @@ async function run(data) {
           if(row.auto_trial && !byId('think').querySelector('option[value="auto"]')){
             byId('think').add(new Option('Auto · Trial','auto'));
           }
+          if(row.low_trial && !byId('think').querySelector('option[value="low"]')){
+            byId('think').add(new Option('Low · Trial','low'));
+          }
           byId('project').textContent=row.name;
           document.title=row.name+' · Qwen4';
           notes(row.notes);
@@ -146,6 +149,8 @@ async function run(data) {
              (data.op==='dismiss' && reviewing===data.text)) {
             if(data.op==='save'||byId('note').value===reviewing)byId('note').value='';
             byId('kind').value='note';
+            byId('scope').value='';
+            byId('scope-box').hidden=true;
             reviewing=null;
           }
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
@@ -196,7 +201,13 @@ async function run(data) {
 const question=op=>run({op,question:ask.value,mode:byId('mode').value,think:byId('think').value,preview:previewDigest});
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};
-byId('remember').onsubmit=e=>{e.preventDefault();run({op:'save',kind:byId('kind').value,text:byId('note').value,original:reviewing});};
+byId('kind').onchange=()=>{byId('scope-box').hidden=byId('kind').value!=='fix';};
+byId('remember').onsubmit=e=>{
+  e.preventDefault();
+  const kind=byId('kind').value;
+  const scope=kind==='fix'?byId('scope').value.trim()||undefined:undefined;
+  run({op:'save',kind,scope,text:byId('note').value,original:reviewing});
+};
 byId('reset').onclick=()=>run({op:'reset'});
 ask.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229) {

@@ -175,12 +175,49 @@ class TestChat(unittest.TestCase):
                 self.act('send',think=bad,**self.q)
         post.assert_not_called()
 
+    @patch.object(server,'post',side_effect=mock_model)
+    def test_native_low_only_when_explicit(self,post):
+        with patch.dict(os.environ,QWEN4_EXPERIMENTAL_LOW='0'):
+            self.chat=server.Chat(self.root)
+        self.assertFalse(self.act('state')['low_trial'])
+        with self.assertRaises(ValueError):
+            self.act('send',think='low',**self.q)
+        post.assert_not_called()
+        with patch.dict(os.environ,QWEN4_EXPERIMENTAL_LOW='1',QWEN4_EXPERIMENTAL_AUTO='0'):
+            self.chat=server.Chat(self.root)
+        self.assertTrue(self.act('state')['low_trial'])
+        self.assertFalse(self.act('state')['auto_trial'])
+        preview=self.act('preview',think='low',**self.q)['context']
+        self.assertEqual((preview['effort'],preview['budget']),('low',1536))
+        self.act('send',think='low',**self.q)
+        low=post.call_args.args[1]
+        self.assertTrue(low['chat_template_kwargs']['enable_thinking'])
+        self.assertEqual((low['reasoning_budget_tokens'],low['max_tokens']),(1536,3072))
+        self.assertEqual(low['reasoning_effort'],'low')
+        self.assertNotIn('presence_penalty',low)
+        for mode in ('full','short','off'):
+            self.act('send',think=mode,**self.q)
+            self.assertNotIn('reasoning_effort',post.call_args.args[1])
+
     def test_explicit_fix_recall(self):
         self.act('save',kind='fix',text='Retry reserve only after clearing the lease.')
         self.act('reset')
         self.assertEqual(self.act('state')['notes'][0]['kind'],'fix')
         self.assertIn('Verified fix',self.act('preview',**self.q)['context']['notes'])
         self.assertFalse(self.act('preview',mode='off',question='Show labels')['context']['notes'])
+
+    @patch.object(server,'post',side_effect=mock_model)
+    def test_scoped_fix_preview_send(self,post):
+        text='Cancel the timer before retry.'
+        self.act('save',kind='fix',text=text,scope='Billing.retry')
+        self.assertNotIn(text,self.act('preview',mode='off',question='Mail.retry')['context']['notes'])
+        q=dict(mode='off',question='Check Billing.retry')
+        preview=self.act('preview',**q)['context']
+        self.assertIn(text,preview['notes'])
+        done=self.act('send',preview=preview['digest'],**q)
+        self.assertIn(text,post.call_args.args[1]['messages'][0]['content'])
+        self.assertLessEqual(done['stages']['first_final_s'],done['stages']['total_s'])
+        self.assertIsNone(done['stages']['prompt_ms'])
 
     def test_loopback(self):
         with server.serve(self.root) as http:

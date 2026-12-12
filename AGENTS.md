@@ -14,7 +14,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - Aim for **50 sustained generation tokens/s** while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
 - Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
-- Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately. Check the [native effort and sampling plan](ROADMAP.md#first-experiments--low-effort) before changing reasoning caps.
+- Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately. Keep [native Low](quality/effort/README.md) opt-in. Neither Low nor zero penalty passed both development screens. Preserve the [held-out edits](quality/edits/README.md) for a predeclared comparison.
 
 ## Known working baseline · 2026-12-12
 
@@ -38,7 +38,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done
@@ -51,7 +51,7 @@ done
 ## Run Jetson experiments safely
 
 1. Use key-based `ssh jetson` and `~/qwen4`. Check `ssh jetson '~/qwen4/qwen4 status'`, other jobs, memory, temperature and free space. Keep chat on loopback 8094 through SSH and isolated tests on 18094. Preserve Linux, networking, boot, clocks, power and cooling settings.
-2. Save the active profile and verify library hashes. Run one model workload at a time. Stop only idle Qwen4 chat for an isolated trial. Never interrupt another job. Use a fresh output directory on both machines. The [trial](jetson/round7/trial), [live suite](jetson/round7/live_suite) and [collector](collect_round7.sh) contain historical destinations.
+2. Save the active profile and verify library hashes. Run one model workload at a time. Stop only idle Qwen4 chat for an isolated trial. Close the experiment lock descriptor when restoring chat (`9>&-`) so it cannot pass to the server. Never interrupt another job. Use a fresh output directory on both machines. The [trial](jetson/round7/trial), [live suite](jetson/round7/live_suite) and [collector](collect_round7.sh) contain historical destinations.
 3. Follow [ROUND7.md](ROUND7.md). Launch detached with `nohup`, redirected logs and `</dev/null &`. Use the [one-second guard](jetson/tune/monitor.py) for isolated jobs. It stops the child at ≥75 °C or below 1,200 MiB available RAM. During live checks it guards the client only. Inspect dispatch logs, exit files, loaded libraries and telemetry before proceeding.
 4. Check kernel parity, routes and answers before accepting speed gains. Alternate at least three matched baseline/candidate pairs for performance claims. Hold prompts, sampling, token limits and cache conditions fixed. Divide total generated tokens by summed generation seconds. Also record wall time, edit results, peak temperature and minimum available RAM.
 5. Restore the prior profile and running state after trials. Verify SSH and, if previously serving, chat health. Promote a change only when it meets the declared criteria. Document regressions and remaining uncertainties.

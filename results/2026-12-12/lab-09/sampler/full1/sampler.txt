@@ -1,0 +1,2 @@
+q4_sampler path=counting calls=952 cpu_ns=549874432 errors=0
+q4_sampler path=done calls=9 cpu_ns=5295712 errors=0

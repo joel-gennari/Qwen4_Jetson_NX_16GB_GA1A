@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# From the Jetson runtime root. Copy this file, trial.py into a new run directory.
+set -euo pipefail
+umask 077
+out=$(dirname "$0")
+phase=${1:?phase required}
+[[ $phase =~ ^(probe|off|penalty|effort|format)$ ]]
+set -C
+trap 'echo $? >"$out/$phase.exit"' EXIT
+cmp profile profile.boost
+sha256sum -c boost.sha256
+pid=$(cat logs/server.pid)
+test "$(pgrep -x llama-server)" = "$pid"
+for lib in dot-experiment/round7/t7 tune/compact router/r6 coding-build/shortlist; do
+    grep -Fq "$PWD/$lib/" "/proc/$pid/maps"
+    echo "Verified $lib"
+done
+exec 9>>runs/lock
+flock -n 9
+curl -fsS http://127.0.0.1:8094/health
+python3 -B tune/monitor.py "$out/$phase.csv" python3 -B "$out/trial.py" "$phase" >"$out/$phase.jsonl"

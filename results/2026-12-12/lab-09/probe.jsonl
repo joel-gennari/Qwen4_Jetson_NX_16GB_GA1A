@@ -1,0 +1,1 @@
+{"presence_penalty": 1.5, "context": 32768, "counts": {"off": 31, "full": 30, "high": 30, "low": 30}, "default_high": true, "distinct_controls": true, "low_differs": true}

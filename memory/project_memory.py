@@ -42,6 +42,23 @@ def _id(text):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
+def _check_scope(kind, scope):
+    if (kind != 'fix' or not isinstance(scope, str) or len(scope.encode()) > 128 or
+            not re.fullmatch(r'[\w$]+(?:(?:::|[./-])[\w$]+)*', scope)):
+        raise ValueError("Use a symbol or relative module name of up to 128 bytes for a verified fix")
+
+
+def _mentions(query, scope):
+    # Keep case and qualification intact. Do not treat a path suffix or a
+    # backup extension like queue.py.bak as a mention of jobs/queue.py.
+    if scope not in query:
+        return False
+    if '/' in scope:
+        return re.search(r'(?<![\w$/.-])(?:\./)?' + re.escape(scope) +
+                         r'(?![\w$/-]|\.[\w$])', query)
+    return re.search(r'(?<![\w$])' + re.escape(scope) + r'(?![\w$])', query)
+
+
 # Suggestions come only from a raw user turn. Fail closed on common sensitive
 # markers anywhere in that turn, even if a value is split across sentences.
 _PRIVATE = re.compile(
@@ -158,6 +175,8 @@ def _read(fd, name):
                 _note(n['text']) != n['text'] or n.get('id') != _id(n['text']) or
                 not isinstance(n.get('saved'), str) or n.get('kind', 'note') not in tuple(KINDS)):
             raise ValueError("Invalid project note")
+        if 'scope' in n:
+            _check_scope(n.get('kind'), n['scope'])
         datetime.fromisoformat(n['saved'])
     return notes
 
@@ -183,19 +202,27 @@ def _save(fd, name, notes):
     os.fsync(fd)
 
 
-def remember(root: Path, text: str, kind: str = 'note') -> None:
+def remember(root: Path, text: str, kind: str = 'note', *, scope=None) -> None:
     """Explicitly save one user-provided note, refreshing exact duplicates."""
     if not isinstance(kind, str) or kind not in KINDS:
         raise ValueError('Choose a note type')
+    if scope is not None:
+        _check_scope(kind, scope)
     text = _note(text)
     name = _filename(root)
     with _directory(True) as fd:
-        notes = [n for n in _read(fd, name) if n['text'] != text]
+        notes = _read(fd, name)
+        if kind == 'fix' and scope is None:
+            # Refreshing a fix in a client without a scope field preserves it.
+            scope = next((n.get('scope') for n in notes if n['text'] == text), None)
+        notes = [n for n in notes if n['text'] != text]
         if len(notes) >= MAX_NOTES:
             raise ValueError("Project memory is full. Forget obsolete notes first.")
         entry = dict(id=_id(text), saved=datetime.now(timezone.utc).isoformat(), text=text)
         if kind != 'note':
             entry['kind'] = kind
+        if scope is not None:
+            entry['scope'] = scope
         _save(fd, name, [entry, *notes])
 
 
@@ -244,7 +271,10 @@ def recent(root: Path, query: str, budget: int = 3600) -> str:
     ranked = []
     for note in list_notes(root):
         kind = note.get('kind', 'note')
-        hits = len(_keywords(note['text']) & terms)
+        scoped = 'scope' in note
+        if scoped and not _mentions(query, note['scope']):
+            continue
+        hits = len(_keywords(note['text']) & terms) + int(scoped)
         if kind == 'fix' and not hits:
             continue
         ranked.append(((-hits, kind != 'decision'), note))
@@ -257,6 +287,8 @@ def recent(root: Path, query: str, budget: int = 3600) -> str:
     for n in notes:
         text = json.dumps(n['text'], ensure_ascii=False).replace('~', r'\u007e')
         label = KINDS[n['kind']] + ' ' if 'kind' in n else ''
+        if 'scope' in n:
+            label += f"[{n['scope']}] "
         line = f"{label}{n['saved'][:10]} {text}\n"
         size = len(line.encode())
         if size <= left:
@@ -269,8 +301,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path, help='Project root')
     commands = parser.add_subparsers(dest='command', required=True)
-    commands.add_parser('remember', help='Save one note from standard input').add_argument(
-        '--kind', choices=KINDS, default='note')
+    save = commands.add_parser('remember', help='Save one note from standard input')
+    save.add_argument('--kind', choices=KINDS, default='note')
+    save.add_argument('--scope', help='Require this exact symbol or module in the question (fixes only)')
     commands.add_parser('list', help='Print notes and identifiers as JSON')
     commands.add_parser('forget').add_argument('id')
     commands.add_parser('clear').add_argument('--yes', action='store_true', required=True)
@@ -279,7 +312,8 @@ def main():
     recall.add_argument('--budget', type=int, default=3600, help='UTF-8 bytes including the frame')
     args = parser.parse_args()
     if args.command == 'remember':
-        remember(args.root, input('Project note > ') if sys.stdin.isatty() else sys.stdin.read(), args.kind)
+        text = input('Project note > ') if sys.stdin.isatty() else sys.stdin.read()
+        remember(args.root, text, args.kind, scope=args.scope)
         print('Note saved.')
     elif args.command == 'list':
         print(json.dumps(list_notes(args.root), indent=2, ensure_ascii=False))

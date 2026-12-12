@@ -1,0 +1,3 @@
+{"task": "py_tail", "arm": "full", "observed": true, "finish": "stop", "valid": true, "patch": "BAC", "failed": 0, "solved": true, "first_s": 9.783, "wall_s": 9.86, "generated": 283, "generation_ms": 8275.033, "prompt_tokens": 157, "cached": 0}
+{"task": "cpp_range", "arm": "full", "observed": true, "finish": "stop", "valid": true, "patch": "CBA", "failed": 0, "solved": true, "first_s": 3.061, "wall_s": 3.061, "generated": 63, "generation_ms": 1739.866, "prompt_tokens": 196, "cached": 0}
+{"task": "js_lookup", "arm": "full", "observed": true, "finish": "stop", "valid": true, "patch": "ACB", "failed": 0, "solved": true, "first_s": 19.409, "wall_s": 19.486, "generated": 615, "generation_ms": 18199.776, "prompt_tokens": 190, "cached": 0}

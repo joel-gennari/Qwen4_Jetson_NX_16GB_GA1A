@@ -63,6 +63,9 @@ dialog::backdrop{background:#10281f66}
 #think{margin-right:0}
 #question .actions,#remember .actions{flex-wrap:wrap}
 #kind-help{margin-top:10px}
+#scope-box{margin-top:12px}
+#scope{width:100%;font:inherit;color:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:600px){#scope{font-size:16px}}
 .note-type{display:block;color:var(--green);font-size:13px}
 @media(max-width:600px){
   #mode{width:100%}

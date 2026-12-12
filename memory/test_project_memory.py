@@ -12,6 +12,41 @@ from unittest.mock import patch
 import project_memory as memory
 
 
+# Predeclared in RECALL.md. Both variants use identical text and prompt budgets.
+NOTES = {
+    'A': ('Cancel the timer before retry.', 'fix', 'Billing.retry'),
+    'B': ('Reopen the socket before retry.', 'fix', 'Mail.retry'),
+    'C': ('Check the generation after a timeout.', 'fix', 'jobs/queue.py'),
+    'D': ('Use integer cents.', 'decision', None),
+    'E': ('Close the file on overflow.', 'fix', None),
+}
+QUERIES = {
+    'Why does Billing.retry() repeat?': 'AD',
+    'Check Mail.retry on timeout.': 'BD',
+    'Why is jobs/queue.py stuck?': 'CD',
+    'Compare Billing.retry with Mail.retry.': 'ABD',
+    'Investigate Logging.retry on timeout.': 'D',
+    'Is Billing.retryLater related to overflow?': 'DE',
+    'Show the timer in PreBilling.retry.': 'D',
+    'Why does jobs/queue.pyx timeout?': 'D',
+}
+
+
+def compare_recall(root, scoped):
+    for text, kind, scope in NOTES.values():
+        if scoped and scope:
+            memory.remember(root, text, kind, scope=scope)
+        else:
+            memory.remember(root, text, kind)
+    relevant, irrelevant = set(), set()
+    for query, expected in QUERIES.items():
+        block = memory.recent(root, query, budget=3600)
+        for key, (text, _, _) in NOTES.items():
+            if text in block:
+                (relevant if key in expected else irrelevant).add((query, key))
+    return relevant, irrelevant
+
+
 class ProjectMemoryTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -101,6 +136,66 @@ class ProjectMemoryTests(unittest.TestCase):
         self.assertEqual(memory.list_notes(self.a)[0]['kind'],'decision')
         with self.assertRaises(ValueError):
             memory.remember(self.a,'Bad','unknown')
+
+    def test_scoped_comparison(self):
+        old_hits, old_extra = compare_recall(self.a, False)
+        hits, extra = compare_recall(self.b, True)
+        self.assertEqual((len(old_hits), len(old_extra)), (13, 11))
+        self.assertTrue(old_hits <= hits)
+        self.assertEqual(len(hits), sum(map(len, QUERIES.values())))
+        self.assertEqual(extra, set())
+
+    def test_scope_refresh_rename_and_retirement(self):
+        text = 'Discard stale results.'
+        self.cli('remember', '--kind', 'fix', '--scope', 'jobs::load', note=text)
+        memory.remember(self.a, text, 'fix')
+        original, = memory.list_notes(self.a)
+        self.assertEqual(original['scope'], 'jobs::load')
+        self.assertIn(text, self.cli('recall', 'Call jobs::load().').stdout)
+        self.assertEqual(memory.recent(self.a, 'Jobs::load stale results'), '')
+        memory.remember(self.b, 'Keep stale results.', 'fix', scope='jobs::load')
+        memory.remember(self.a, text, 'fix', scope='jobs::refresh')
+        renamed, = memory.list_notes(self.a)
+        self.assertEqual(original['id'], renamed['id'])
+        self.assertEqual(memory.recent(self.a, 'jobs::load'), '')
+        self.assertIn(text, memory.recent(self.a, 'jobs::refresh'))
+        self.assertTrue(memory.forget(self.a, original['id']))
+        self.assertEqual(memory.recent(self.a, 'jobs::refresh'), '')
+        self.assertIn('Keep stale', memory.recent(self.b, 'jobs::load'))
+        memory.remember(self.a, 'Prefer cached results.', 'decision')
+        self.assertIn('Prefer cached', memory.recent(self.a, 'jobs::refresh'))
+        self.assertNotIn(text, memory.recent(self.a, 'jobs::refresh'))
+        self.assertTrue(memory.forget(self.a, memory.list_notes(self.a)[0]['id']))
+        memory.remember(self.a, 'Use live results.', 'decision')
+        block = memory.recent(self.a, 'cached results')
+        self.assertIn('Use live', block)
+        self.assertNotIn('Prefer cached', block)
+
+    def test_scope_boundaries_and_budget(self):
+        scope = 'src/引数.py'
+        memory.remember(self.a, 'Reset timer.', 'fix', scope=scope)
+        block = memory.recent(self.a, './src/引数.py:12')
+        self.assertIn(f'[{scope}]', block)
+        size = len(block.encode())
+        self.assertEqual(memory.recent(self.a, scope, size), block)
+        self.assertEqual(memory.recent(self.a, scope, size-1), '')
+        for query in ('timer', 'src/引数.py.bak', 'other/src/引数.py', 'src/引数.pyx'):
+            self.assertEqual(memory.recent(self.a, query), '')
+
+    def test_invalid_scope(self):
+        for bad in ('', '../src', '/etc', 'one two', '~~~', 'x\n', 'é'*65, 7):
+            with self.assertRaises(ValueError):
+                memory.remember(self.a, 'Example', 'fix', scope=bad)
+        with self.assertRaises(ValueError):
+            memory.remember(self.a, 'Example', 'decision', scope='Example')
+        self.assertFalse(self.store.exists())
+        memory.remember(self.a, 'Example', 'fix', scope='Test')
+        file, = self.store.iterdir()
+        data = json.loads(file.read_text())
+        data['notes'][0]['scope'] = None
+        file.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            memory.recent(self.a, 'Example')
 
     def test_complete_fences_and_byte_limit(self):
         memory.remember(self.a, '~~~~~ edit or create 🚀')

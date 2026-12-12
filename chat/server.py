@@ -40,6 +40,7 @@ class Chat:
     def __init__(self,root):
         self.root=root
         self.auto_trial=os.environ.get("QWEN4_EXPERIMENTAL_AUTO")=="1"
+        self.low_trial=os.environ.get("QWEN4_EXPERIMENTAL_LOW")=="1"
         self.history=[]
         self.lock=threading.Lock()
         self.source={}
@@ -48,7 +49,8 @@ class Chat:
 
     def state(self):
         return dict(name=self.root.name if self.root else 'Chat',project=self.root is not None,
-                    auto_trial=self.auto_trial,notes=memory.list_notes(self.root) if self.root else [],
+                    auto_trial=self.auto_trial,low_trial=self.low_trial,
+                    notes=memory.list_notes(self.root) if self.root else [],
                     turns=len(self.history)//2,transcript=self.transcript,proposals=self.proposals)
 
     def plan(self,question,mode,think=False):
@@ -56,7 +58,10 @@ class Chat:
             raise ValueError('Enter a question under 16 KiB.')
         if think=='auto' and not self.auto_trial:
             raise ValueError('Automatic thinking is experimental. Select a manual budget.')
-        selected=thinking.select(question,think)
+        if think=='low' and not self.low_trial:
+            raise ValueError('Native Low is experimental. Select a manual budget.')
+        # Native effort is independent of the cap. Leave the frozen selector intact.
+        selected=thinking.select(question,'full' if think=='low' else think)
         sizes={'focus':(10000,4),'wide':(46000,8),'related':(10000,4),'off':(0,0)}
         if mode not in sizes or (self.root is None and mode!='off'): raise ValueError('Choose a search size.')
         budget,limit=sizes[mode]
@@ -70,14 +75,16 @@ class Chat:
         # Pack only new excerpts into the next user turn. Keep prior turns byte-stable.
         body='\n'.join(f['text'] for f in files if not f['reused'])
         msg='\n\n'.join(x for x in [body,notes,question] if x)
-        meta=dict(effort=selected,budget=thinking.BUDGETS[selected],files=files,
+        meta=dict(effort='low' if think=='low' else selected,budget=thinking.BUDGETS[selected],files=files,
                   indexed=result.get('indexed_files'),seconds=result.get('seconds'),
                   semantic=result.get('semantic'),related=result.get('semantic_added',0),
                   notes=notes,bytes=len(msg.encode()),digest=hashlib.sha256(msg.encode()).hexdigest())
         return msg,meta
 
     def ask(self,question,mode,emit,preview=None,think=False):
+        begun=time.monotonic()
         msg,meta=self.plan(question,mode,think)
+        planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
         emit(dict(context=meta))
@@ -85,9 +92,12 @@ class Chat:
         messages=[*self.history,dict(role='user',content=msg)]
         # Count with the deployed tokenizer before generation. Reserve template overhead
         # and the reply allowance. Never silently discard conversation turns.
+        counting=time.monotonic()
         with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
             total=len(json.load(response)['tokens'])+64*len(messages)+128
+        counted=time.monotonic()
         limit=capacity()
+        checked=time.monotonic()
         cap=3072 if meta['budget'] else 2048
         if total>limit-cap:
             raise ValueError('Context full. Start a new chat or switch to focused search.')
@@ -101,7 +111,10 @@ class Chat:
         payload['chat_template_kwargs']={'enable_thinking':bool(meta['budget'])}
         if meta['budget']:
             payload['reasoning_budget_tokens']=meta['budget']
+        if meta['effort']=='low':
+            payload['reasoning_effort']='low'
         observed=False
+        first=None
         with post('v1/chat/completions',payload) as stream:
             for raw in stream:
                 if not raw.startswith(b'data: '): continue
@@ -116,6 +129,8 @@ class Chat:
                         emit(dict(thinking=True))
                     delta=chunk.get('content')
                     if delta:
+                        if first is None and delta.strip():
+                            first=round(time.monotonic()-begun,3)
                         output.append(delta)
                         emit(dict(delta=delta))
                     stop=choice.get('finish_reason') or stop
@@ -124,7 +139,11 @@ class Chat:
         self.transcript.append([question,''.join(output)])
         self.source.update({f['path']: f['key'] for f in meta['files']})
         self.proposals=candidates
-        emit(dict(done=stop,thought=observed,proposals=candidates,elapsed=round(time.monotonic()-start,2),rate=timings.get('predicted_per_second'),
+        end=time.monotonic()
+        stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
+                    capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
+                    first_final_s=first,total_s=round(end-begun,3))
+        emit(dict(done=stop,thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
 
     def action(self,data,emit):
@@ -144,7 +163,7 @@ class Chat:
             self.transcript=[]
             self.proposals=[]
         elif op=='save':
-            memory.remember(self.root,data['text'],data.get('kind','note'))
+            memory.remember(self.root,data['text'],data.get('kind','note'),scope=data.get('scope'))
             self.proposals=[s for s in self.proposals if s!=data['text'] and s!=data.get('original')]
         elif op=='forget':
             memory.forget(self.root,data['id'])

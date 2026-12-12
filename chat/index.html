@@ -71,7 +71,12 @@
         </select>
         <button type="submit">Save note</button>
       </div>
-      <p id="kind-help">Decisions take priority on ties. Include a symbol or symptom in a verified fix so it appears on matching questions.</p>
+      <div id="scope-box" hidden>
+        <label for="scope">Symbol or module (optional)</label>
+        <input id="scope" autocomplete="off" spellcheck="false" placeholder="Billing.retry or jobs/queue.py" maxlength="128" aria-describedby="scope-help">
+        <p id="scope-help">When set, the question must mention this exact name, including case.</p>
+      </div>
+      <p id="kind-help">Decisions take priority on ties. Leave the symbol blank to match a fix by keywords.</p>
     </form>
     <div id="notes"></div>
   </section>

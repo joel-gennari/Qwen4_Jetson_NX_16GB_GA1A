@@ -10,6 +10,7 @@ import tempfile,os,pathlib,server,test_server,socket,lan
 with tempfile.TemporaryDirectory() as td:
     home=pathlib.Path(td).resolve()
     os.environ['HOME']=str(home)
+    os.environ['QWEN4_EXPERIMENTAL_LOW']='${trial?'1':'0'}'
     os.environ['QWEN4_EXPERIMENTAL_AUTO']='${trial?'1':'0'}'
     root=${plain?'None':'test_server.fixture(home)'}
     ${live?'':'server.post=test_server.mock_model; server.capacity=lambda:32768'}
@@ -65,7 +66,14 @@ let browser;
   await page.getByText('Demo Warehouse').waitFor();
   check(await page.inputValue('#think')==='off','Thinking default');
   check(await page.locator('#think option[value="auto"]').count()===(trial?1:0),'Trial visibility');
+  check(await page.locator('#think option[value="low"]').count()===(trial?1:0),'Low visibility');
   if(trial){
+    await page.selectOption('#think','low');
+    await page.fill('#ask','Review my edit.');
+    await page.click('#preview');
+    await page.waitForSelector('#inspect[open]');
+    check((await page.textContent('#source')).includes('Thinking · low'),'Low preview');
+    await page.click('#inspect button');
     await page.selectOption('#think','auto');
     await page.fill('#ask','Diagnose a race condition.');
     await page.click('#preview');
@@ -116,9 +124,16 @@ let browser;
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile overflow');
   await page.fill('#note','LeaseTimer resets on retry.');
   await page.selectOption('#kind','fix');
+  await page.fill('#scope','Billing.LeaseTimer');
   await page.click('#remember button');
-  await page.locator('.note-type',{hasText:'Verified fix'}).waitFor();
+  await page.locator('.note-type',{hasText:'Verified fix · Billing.LeaseTimer'}).waitFor();
+  check(!await page.isVisible('#scope'),'Stale scope field');
   await page.fill('#ask','Where is LeaseTimer?');
+  await page.click('#preview');
+  await page.waitForSelector('#inspect[open]');
+  check(!(await page.textContent('#source')).includes('LeaseTimer resets'),'Unrelated fix recalled');
+  await page.click('#inspect button');
+  await page.fill('#ask','Where is Billing.LeaseTimer?');
   await page.click('#preview');
   await page.waitForSelector('#inspect[open]');
   check((await page.textContent('#source')).includes('LeaseTimer resets'),'Fix recall');

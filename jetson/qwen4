@@ -89,7 +89,7 @@ case "${1:-status}" in
         esac
         log="logs/server-$(date +%Y%m%d-%H%M%S).log"
         nohup ./serve "$quant" "$draft" "$context" 8094 "${args[@]}" \
-            >"$log" 2>&1 </dev/null 8>&- &
+            >"$log" 2>&1 </dev/null 8>&- 9>&- &
         pid=$!
         echo "$pid" >logs/server.pid
         echo "$log" >logs/latest

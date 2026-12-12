@@ -31,9 +31,8 @@ def server():
     assert text.count('smpl_save') == 2
     return src, text
 
-def sampler():
-    src = repo/'common/sampling.cpp'
-    text = '#include "compact.hpp"\n' + src.read_text()
+def sampler_patch(source, profile=False):
+    text = '#include "compact.hpp"\n' + source
     anchor = '            cur.resize(n_vocab);'
     text = once(text,anchor,'''            if (!grmr && !rbudget && qwen4_compact::eligible(params)) {
                 int32_t suppressed = 0;
@@ -44,12 +43,33 @@ def sampler():
                 }
             }
 ''' + anchor)
-    return src,text
+    if not profile:
+        return text
+
+    # Time one entire sample, even when grammar rejection rebuilds candidates.
+    text = '#include "sampler_profile.hpp"\n' + text
+    text = once(text, 'void set_logits(struct llama_context * ctx, int idx) {',
+                'void set_logits(struct llama_context * ctx, int idx, qwen4_profile::sample & trace) {')
+    call = '    gsmpl->set_logits(ctx, idx);'
+    if text.count(call) != 2:
+        raise ValueError('Unexpected sampling calls')
+    text = text.replace(call, '    qwen4_profile::sample trace;\n' + call, 1)
+    text = text.replace(call, '    gsmpl->set_logits(ctx, idx, trace);')
+    text = once(text, '                    cur_p = {cur.data(), cur.size(), -1, false};',
+                '                    trace.route = qwen4_profile::compact;\n'
+                '                    cur_p = {cur.data(), cur.size(), -1, false};')
+    return once(text, anchor, '''            trace.route = grmr ? qwen4_profile::grammar :
+                !qwen4_compact::eligible(params) ? qwen4_profile::unsupported :
+                rbudget ? qwen4_profile::budget(rbudget) : qwen4_profile::collect_failed;
+''' + anchor)
 
 def main(kind, name):
     if not re.fullmatch('[a-z0-9_-]+',name): raise ValueError(name)
+    if kind == 'sampler-profile' and not re.fullmatch('probe_[a-z0-9_]+',name):
+        raise ValueError('Use a fresh probe_ name')
     os.chdir(repo/'build')
-    assert router.run(['git','rev-parse','HEAD'])==router.pin
+    if router.run(['git','rev-parse','HEAD']) != router.pin:
+        raise RuntimeError('Unexpected llama.cpp revision')
     sp.run(['git','diff','--exit-code','HEAD','--','../tools/server','../common'],check=True)
     dest = home/name
     dest.mkdir()
@@ -57,8 +77,9 @@ def main(kind, name):
         src, text = server()
         (dest/'actions.hpp').write_text(router.actions())
         lib = 'libllama-server-impl.so'
-    elif kind == 'sampler':
-        src, text = sampler()
+    elif kind in ('sampler', 'sampler-profile'):
+        src = repo/'common/sampling.cpp'
+        text = sampler_patch(src.read_text(), profile=kind == 'sampler-profile')
         lib = 'libllama-common.so.1'
     else: raise ValueError(kind)
     changed = dest/src.name
