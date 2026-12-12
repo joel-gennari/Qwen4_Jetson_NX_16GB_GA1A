@@ -24,12 +24,15 @@ const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts'
 let lab='off', labAvailable=false;
 function displayLab(){
   const expanded=lab==='k16'||lab==='k16_alpha';
-  for(const [id,active] of [['direct',lab==='direct'],['loop',lab==='loop'],['experts',expanded],['calibrate',lab==='k16_alpha']]){
+  for(const [id,active] of [['direct-switch',lab==='direct'],['direct',lab==='direct'],['loop',lab==='loop'],['experts',expanded],['calibrate',lab==='k16_alpha']]){
     const button=byId(id);
     button.disabled=busy||!labAvailable||(id==='calibrate'&&!expanded);
     button.setAttribute('aria-checked',String(active));
   }
   byId('lab-unavailable').hidden=labAvailable;
+  byId('direct-setup').hidden=labAvailable;
+  about.setAttribute('aria-describedby','direct-result direct-delay'+(labAvailable?'':' direct-setup'));
+  byId('direct-cost').hidden=lab!=='direct';
   byId('options-summary').textContent=labLabels[lab];
   byId('options-summary').hidden=lab==='off';
 }
@@ -38,7 +41,19 @@ function setLab(value){
   displayLab();
 }
 byId('options').onclick=()=>byId('response-options').showModal();
-byId('direct').onclick=()=>setLab(lab==='direct'?'off':'direct');
+const help=byId('direct-help'), about=byId('direct-about'), tip=byId('direct-tip');
+function showHelp(open){
+  tip.hidden=!open;
+  about.setAttribute('aria-expanded',String(open));
+}
+help.onpointerenter=e=>{if(e.pointerType==='mouse')showHelp(true);};
+help.onpointerleave=e=>{if(e.pointerType==='mouse')showHelp(false);};
+about.onfocus=()=>showHelp(true);
+about.onblur=()=>showHelp(false);
+about.onclick=()=>showHelp(true);
+document.addEventListener('pointerdown',e=>{if(!help.contains(e.target))showHelp(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')showHelp(false);});
+byId('direct-switch').onclick=byId('direct').onclick=()=>setLab(lab==='direct'?'off':'direct');
 byId('loop').onclick=()=>setLab(lab==='loop'?'off':'loop');
 byId('experts').onclick=()=>setLab(lab==='k16'||lab==='k16_alpha'?'off':'k16');
 byId('calibrate').onclick=()=>setLab(lab==='k16_alpha'?'k16':'k16_alpha');

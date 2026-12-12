@@ -57,10 +57,23 @@
           <option value="short">Short · 512</option>
           <option value="full">Full · 1,536</option>
         </select>
+        <div class="direct-control">
+          <button id="direct-switch" type="button" role="switch" aria-checked="false" aria-describedby="direct-result direct-delay" disabled>Direct decoding</button>
+          <span id="direct-help">
+            <button id="direct-about" type="button" aria-label="About Direct decoding" aria-describedby="direct-result direct-delay" aria-controls="direct-tip" aria-expanded="false">?</button>
+            <span id="direct-tip" role="tooltip" hidden>
+              <strong>One reply without a draft model</strong>
+              <span id="direct-result">May help with difficult repairs. With Short thinking and the same tests, one replay solved 12/12 projects vs 10/12 on boost. It took 71% longer.</span>
+              <span id="direct-delay">Uses a 4K session and pauses normal chat for about 50 seconds plus generation. Thinking stays as selected.</span>
+              <span id="direct-setup">On a configured Mac, start with ./Qwen4.command --lab to enable this switch.</span>
+            </span>
+          </span>
+        </div>
         <button id="preview" type="button">Preview</button>
         <button id="send" class="primary" type="submit">Send ↑</button>
       </div>
     </form>
+    <footer id="direct-cost" hidden>Next reply only · 4K context · Normal chat pauses for about 50 seconds plus generation.</footer>
     <footer id="hint" aria-live="polite">Enter to send · Shift + Enter for a new line</footer>
   </div>
  </main>

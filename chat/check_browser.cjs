@@ -50,7 +50,7 @@ let browser;
   const check=(ok,label)=>{if(!ok)throw Error(label);};
   if(!live){
     // Never switch the actual model during browser tests. Use a separate synthetic tab.
-    const lab=await browser.newPage({ignoreHTTPSErrors:lan});
+    const lab=await browser.newPage({ignoreHTTPSErrors:lan,hasTouch:true});
     lab.setDefaultTimeout(6000);
     await lab.setViewportSize({width:320,height:660});
     const requests=[];
@@ -75,6 +75,10 @@ let browser;
     const done=()=>lab.getByRole('button',{name:'Done',exact:true}).click();
     const enabled=id=>lab.getAttribute('#'+id,'aria-checked').then(v=>v==='true');
     await lab.goto(url);
+    await lab.tap('#direct-about');
+    check(await lab.isDisabled('#direct-switch')&&await lab.isVisible('#direct-setup'),'Missing lab launch help');
+    await lab.tap('.brand');
+    check(await lab.isHidden('#direct-tip'),'Outside tap did not dismiss help');
     await openOptions();
     check(await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#direct')&&await lab.isDisabled('#loop')&&
       await lab.isDisabled('#experts')&&await lab.isDisabled('#calibrate'),'Unsupported switches active');
@@ -83,13 +87,30 @@ let browser;
     await lab.reload();
     await lab.fill('#ask','Review this function.');
     await lab.selectOption('#think','short');
+    await lab.hover('#direct-about');
+    const tip=lab.locator('#direct-tip');
+    check(await tip.isVisible()&&await lab.isHidden('#direct-setup')&&
+      (await tip.textContent()).includes('71%')&&await tip.evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        return box.left>=0&&box.right<=innerWidth&&box.top>=0;
+      }),'Missing or clipped direct help');
+    await lab.hover('.brand');
+    check(!await tip.isVisible(),'Hover help remained open');
+    await lab.focus('#direct-about');
+    check(await tip.isVisible(),'Missing keyboard help');
+    await lab.keyboard.press('Escape');
+    check(!await tip.isVisible()&&!await enabled('direct-switch'),'Escape or default state');
+    await lab.tap('#direct-switch');
+    check(await enabled('direct')&&await lab.isVisible('#direct-cost'),'Shortcut did not select direct mode');
     await openOptions();
     check(!await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#calibrate'),'Calibration dependency');
     check(!await enabled('loop')&&!await enabled('experts')&&!await enabled('calibrate'),'Lab default');
-    await lab.getByRole('switch',{name:'Direct decoding'}).click();
+    await lab.locator('#response-options').getByRole('switch',{name:'Direct decoding'}).click();
+    check(!await enabled('direct-switch')&&await lab.isHidden('#direct-cost'),'Shortcut stayed active');
+    await lab.click('#direct');
     check(await enabled('direct')&&!await enabled('loop')&&!await enabled('experts'),'Direct absent');
     await lab.getByRole('switch',{name:'Looping'}).click();
-    check(!await enabled('direct'),'Direct not cleared');
+    check(!await enabled('direct')&&!await enabled('direct-switch'),'Direct not cleared');
     check(await enabled('loop')&&!await enabled('experts'),'Looping absent');
     await done();
     await lab.click('#preview');
@@ -125,6 +146,18 @@ let browser;
     check(requests.at(-1).lab==='k16_alpha'&&requests.at(-1).think==='short','Calibrated send');
     check(!await lab.isVisible('#options-summary')&&await lab.inputValue('#think')==='short','One-turn reset');
     await lab.setViewportSize({width:1150,height:760});
+    await lab.fill('#ask','Check this repair.');
+    await lab.click('#direct-switch');
+    await lab.click('#preview');
+    await lab.waitForSelector('#inspect[open]');
+    check((await lab.textContent('#source')).includes('Direct decoding')&&requests.at(-1).lab==='direct',
+      'Shortcut preview');
+    await lab.click('#inspect button');
+    await lab.click('#send');
+    await lab.locator('#status').filter({hasText:'Direct decoding · Thinking used'}).waitFor();
+    check(requests.at(-1).lab==='direct'&&requests.at(-1).think==='short'&&!await enabled('direct-switch')&&
+      !await enabled('direct')&&await lab.isHidden('#direct-cost')&&await lab.inputValue('#think')==='short',
+      'Direct send or one-turn reset');
     await openOptions();
     check(await lab.isDisabled('#calibrate')&&!await enabled('experts'),'Stale calibration');
     await lab.click('#experts');

@@ -4,7 +4,7 @@ Run **Qwen4-35B-A3B** on a headless Jetson and use it from a browser, a coding e
 
 **49.71 generation tokens/s** across six longer coding requests · **46.91 tokens/s** including request overhead · **32K** default context · **48K** optional
 
-[Set up the board](SETUP.md#rebuilding-on-another-jetson) · [Browser and API](chat/LAN.md) · [Cline](chat/CLINE.md) · [Coding quality](quality/IMPROVING.md) · [Measurements](RESULTS.md) · [Roadmap](ROADMAP.md)
+[Set up the board](SETUP.md#rebuilding-on-another-jetson) · [Browser and API](chat/LAN.md) · [Cline](chat/CLINE.md) · [Coding performance](#coding-performance) · [Coding quality](quality/IMPROVING.md) · [Measurements](RESULTS.md) · [Roadmap](ROADMAP.md)
 
 GA1A is an independent build for one user and one inference slot. It includes CUDA source, build scripts, a browser helper and the benchmark history. **Starting from a new Jetson?** The [build runbook](CODING_RUNBOOK.md) requires separate model downloads and a pinned llama.cpp build. We tested the existing deployment. A clean rebuild on a second board remains unverified.
 
@@ -32,9 +32,31 @@ Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before 
 
 **What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. Live model tool choice, full IDE sessions and LAN performance remain unverified. The measurements below used the Jetson directly.
 
+## Coding performance
+
+**Direct decoding helped on two difficult repairs in one replay.** With identical tests, the same nine correction prompts and Short thinking, boost solved **10/12** projects in **233 seconds**. Direct decoding solved **12/12** in **398 seconds**. That’s 165 seconds more across the batch, or **71% longer**, before model switching. Boost still completed more verified fixes per hour, 155 versus 109.
+
+**Thinking** controls how much reasoning the model can do before answering. **Direct decoding** changes how it generates tokens. The main model produces them without a speculative draft model in a separate 4K session. You can choose either setting independently. The switch applies to one reply. It never runs tests or sends more requests on its own.
+
+### First attempts and repairs on the same 12 projects
+
+Each synthetic Python project required two functions and their caller to pass all 110 checks. Every row starts with the same 12 first answers on boost with Thinking off. The later rows include the cost of those answers, all selected corrections and grading. Times exclude manual review, model loading and restoration. Only the final row uses Direct decoding, and only for the corrections.
+
+| Workflow | Extra requests | Projects solved | Batch time |
+| --- | ---: | ---: | ---: |
+| [First answers only](results/2026-12-13/lab-23/search/summary.json) | 0 | 4/12 | 57 s |
+| [Short thinking on visible failures](quality/search23/README.md#measured-result) | 7 | 8/12 | 203 s |
+| Add small-input checks and repair the new failure | 8 | 9/12 | 222 s |
+| [Add a wider range of inputs](quality/search23/README.md#exploratory-wider-values), still on boost | 9 | 10/12 | 233 s |
+| [Same checks and Short repairs with Direct decoding](quality/norm23/README.md#direct-decoding-fallback) | 9 | 12/12 | 398 s |
+
+The roughly **sevenfold** increase from 57 to 398 seconds covers the whole test-and-repair process. The last two rows are the closest comparison for the switch itself. We chose the wider inputs after seeing a missed bug and replayed previously tested repairs. The isolated session also changed routing, context, batch size and library. These results don’t establish how often Direct decoding helps on new questions.
+
+**What does thinking alone change?** In a [separate paired test](#when-thinking-earns-the-wait) on three Python tasks, each mode got one attempt per task. Thinking off solved 0/3 in an average of 16.2 seconds per task. Full thinking solved 3/3 in 57.2 seconds per task. Those averages come from a different task set and profile. We haven’t measured Full thinking alone on the 12 projects above.
+
 ## Choose how much work to spend on an answer
 
-Start with **Thinking off** and ordinary boost. For code that passes the examples, try **Options → Small inputs**. If you find a failure, send the reviewed pair with **Test repair** and **Short**. On [12 new two-file projects](quality/search23/README.md), the extra checks found one of two missed bugs. One additional request raised the total from 8 to 9 complete repairs. The batch took 222 seconds instead of 203, excluding review time. An [exploratory follow-up](quality/search23/README.md#exploratory-wider-values) using two distinct positive values exposed the remaining hidden error and raised the score to 10/12 in 233 seconds. We designed that search after inspecting the miss.
+Start with **Thinking off** and ordinary boost. Try **Options → Small inputs** to check examples against a trusted reference. If you find a failure, select **Test repair** and **Short**. For a difficult repair, turn on **Direct decoding** beside Thinking before you send. Hover over, focus or tap **?** for the tradeoff. Verify the returned code yourself.
 
 These controls are in the [GA1A browser helper](chat/README.md#response-options). On a Mac with the experimental runtime installed, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a repository. For a trusted single-user gateway on the Jetson, use `QWEN4_EXPERIMENTAL_LAB=1 python3 -B chat/lan.py "$LAN_IP"` from the updated source checkout. Ordinary launches keep the model switches disabled. The stock llama.cpp page and editor API are unchanged.
 
