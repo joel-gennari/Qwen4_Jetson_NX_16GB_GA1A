@@ -40,7 +40,7 @@ Read the [promotion comparison](jetson/round16/README.md) and [independent check
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done
