@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run from an idle T7 boost installation, never from a live candidate.
+set -euo pipefail
+d=$(dirname "$0")
+mode=${2:-compare}
+case $mode in
+    screen) ids=(1) ;;
+    compare) ids=(0 1 2 3 4 5) ;;
+    *) exit 1 ;;
+esac
+gpu=dot-experiment/group15/full
+(cd "$gpu" && sha256sum -c qualification.txt)
+echo "b7f778a555eda9da8934b5388cf967559e2fe87ca9dc456d1027deab43851b6a  $gpu/candidate.so" | sha256sum -c -
+cmp profile profile.boost
+grep -Fxq 'IQ1_M q8-3 32768 512 0 shortlist boost' profile
+python3 -B "$d/trial16.py" --preflight
+source "$d/isolate"
+echo "$mode" >"$out/mode"
+if [[ $mode == compare && -e "$d/holdout.py" ]]; then
+    echo "15e5ec333e968988ee0e0e4fe8b5af0364633ba8e90db60059e7a4e3b6d6740f  $d/holdout.py" >"$out/holdout.sha256"
+    sha256sum -c "$out/holdout.sha256"
+fi
+sha256sum "$d/contract.jinja" >"$out/template.sha256"
+for i in "${ids[@]}"; do
+    sha256sum --quiet -c boost.sha256
+    sha256sum --quiet -c "$out/template.sha256"
+    (cd "$gpu" && sha256sum --quiet -c qualification.txt)
+    python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$d/trial16.py" "$out" "$i" >"$out/$i.jsonl"
+    echo 0 >"$out/$i.exit"
+    echo "Finished $i"
+done

@@ -35,7 +35,7 @@ ssh jetson '~/qwen4/qwen4 status'
 python3 -B projects.py list
 ```
 
-The server remembers its last profile. To change, stop the idle server with `./Qwen4.command stop` and select `./Qwen4.command --boost` for 32K, `--wide` for 48K or `--fast` for the prior 32K implementation. Stopping affects the shared inference process. No background service or reboot is needed. See the [chat guide](chat/README.md).
+The server remembers its last profile. To change, stop the idle server with `./Qwen4.command stop` and select `./Qwen4.command --boost` for 32K, `--t7` for the previous 32K build, `--wide` for T7 at 48K or `--fast` for T6 at 32K. Stopping affects the shared inference process. No background service or reboot is needed. See the [chat guide](chat/README.md).
 
 ## Private workload registry
 
@@ -55,7 +55,7 @@ This snapshot targets the Orin NX 16 GB, SM87 and the [recorded software version
 
 1. Provision `~/qwen4` on the remote account. Create `.venv` there with Python and Ninja, or export `QWEN4_VENV` to select a compatible environment. Use the original CMake flags from [build.sh](results/2026-12-12/build.sh). That historical command cloned the latest source at the time. Check out the [pinned commit](snapshots/2026-12-12-boost/upstream) before configuration.
 2. Copy the contents of [jetson](jetson/) into that remote directory and the [CUDA experiments](dot-experiment/) under its dot-experiment directory. Obtain the GGUF shards and matching Q8 draft from their upstream providers. See [quality and storage](QUALITY_AND_SSD.md), the [download scripts](results/2026-12-12/), and [active checksums](snapshots/2026-12-12-boost/weights.sha256). Keep the files in models/.
-3. Follow the [build runbook](CODING_RUNBOOK.md) in order, then [round seven](ROUND7.md). Each stage relies on earlier objects, including T4 through T6. Review and qualify a different compiler or library build before pinning its digests. Never turn off the integrity check just to get the launcher running.
+3. Follow the [build runbook](CODING_RUNBOOK.md) through [round seven](ROUND7.md), then rebuild and verify the [new boost profile](CODING_RUNBOOK.md#boost-with-four-draft-proposals). Each stage relies on earlier objects, including T4 through T6. Review and qualify a different compiler or library build before pinning its digests. Never turn off the integrity check just to get the launcher running.
 4. Verify loaded library paths, correct answers, temperature, memory and speed on synthetic tasks first. Preserve the previous profile and keep the device reachable. See [future model checks](portability/README.md).
 
 This release was tested with the existing deployment. A clean installation on a second board has not been verified.

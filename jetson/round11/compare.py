@@ -58,7 +58,7 @@ def benchmark(log, keys):
 
 
 def trial(output, index, *, schedule=SCHEDULE, libraries=LIBS, measure=benchmark,
-          depth=3, min_prob=None, common=None):
+          depth=3, min_prob=None, common=None, template=None):
     os.chdir(ROOT)
     sys.path.insert(0, str(ROOT))
     arm, keys = schedule[index]
@@ -73,6 +73,8 @@ def trial(output, index, *, schedule=SCHEDULE, libraries=LIBS, measure=benchmark
            '--spec-ngram-simple-size-n','8','--spec-ngram-simple-size-m','48',
            '-md','models/dflash-Qwen4-35B-A3B-Q8_0.gguf','--spec-type','ngram-simple,draft-dflash2',
            '--spec-draft-n-max',str(depth)]
+    if template is not None:
+        cmd.extend(['--chat-template-file', str(template)])
     if min_prob is not None:
         cmd.extend(['--spec-draft-p-min', str(min_prob)])
     log = output/f'{index}.server.log'

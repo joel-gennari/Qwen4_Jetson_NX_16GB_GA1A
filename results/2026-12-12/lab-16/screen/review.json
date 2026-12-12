@@ -1,0 +1,12 @@
+{
+  "case": "quota",
+  "sha256": "8425ee13ddcb3a8eecdc0ae55f889d783504c5ee270d07a431f9a95cebc2db10",
+  "method": "manual review only",
+  "passed": true,
+  "checks": [
+    "Top-level allowed(events, limit, window) with a boolean per event and six tests",
+    "Separate histories, accepted events only, excludes the lower boundary",
+    "Positive limits and windows, global ordering, unchanged input"
+  ],
+  "scope": "List input as annotated. The second pass for ordering needs a replayable input."
+}

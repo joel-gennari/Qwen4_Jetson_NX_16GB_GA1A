@@ -1,0 +1,4 @@
+{"case": "check_calendar", "route": "coding", "sha256": "498c099661527f458a7bdf3c026fa40920fd21fe06bce424e2da5116f159d7d1", "tokens": 10, "wall_s": 1.4788, "verified": true}
+{"case": "quota", "route": "coding", "sha256": "8425ee13ddcb3a8eecdc0ae55f889d783504c5ee270d07a431f9a95cebc2db10", "tokens": 778, "wall_s": 17.8305, "verified": true}
+{"case": "rename_key", "route": "edits", "sha256": "097776c76468b3a9215f302b3b7eb246d79502999a67ad2e6bab6fa9da882a47", "tokens": 20, "wall_s": 1.6483, "verified": true}
+{"case": "json_rotate", "route": "coding", "sha256": "31bf56fef379bed672a3a7ebcb6e33e16238a06619e81519a0aba99e3dbe7633", "tokens": 16, "wall_s": 1.2036, "verified": true}

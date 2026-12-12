@@ -16,7 +16,7 @@ running() {
 case "${1:-status}" in
   start)
     case "${2:-}" in
-        ''|auto|tuned|project|fast|boost|wide|coding|edits) ;;
+        ''|auto|tuned|project|fast|boost|t7|wide|coding|edits) ;;
         *) echo "Unknown profile" >&2; exit 2 ;;
     esac
     if [[ -n "${2:-}" ]] && running && ! cmp -s "profile.$2" profile; then
@@ -28,8 +28,9 @@ case "${1:-status}" in
             echo 'Existing inference process or occupied port. Leaving it alone.' >&2
             exit 1
         fi
-        if [[ -n "${2:-}" ]]; then cp "profile.$2" profile; fi
-        read -r quant draft context graph threads build lookup <profile
+        selected=profile
+        if [[ -n "${2:-}" ]]; then selected="profile.$2"; fi
+        read -r quant draft context graph threads build lookup <"$selected"
         export GGML_CUDA_GRAPH_CHUNK_SIZE="${graph:-512}"
         args=(--sleep-idle-seconds 600 --temp 0)
         if [[ -n "${threads:-}" && "$threads" != 0 ]]; then args+=(-t "$threads"); fi
@@ -42,10 +43,10 @@ case "${1:-status}" in
                 spec=draft-dflash2
                 case "${lookup:-0}" in
                     0) ;;
-                    auto|tuned|project|fast|boost|wide|24|48)
-                        if [[ "$lookup" =~ ^(auto|tuned|project|fast|boost|wide)$ ]]; then
+                    auto|tuned|project|fast|boost|t7|wide|24|48)
+                        if [[ "$lookup" =~ ^(auto|tuned|project|fast|boost|t7|wide)$ ]]; then
                             router=r2
-                            if [[ "$lookup" =~ ^(fast|boost|wide)$ ]]; then router=r6; fi
+                            if [[ "$lookup" =~ ^(fast|boost|t7|wide)$ ]]; then router=r6; fi
                             test -r "$PWD/router/$router/libllama-server-impl.so" || {
                                 echo "Missing Qwen4 router. Build router/$router or start coding." >&2
                                 exit 1
@@ -53,9 +54,9 @@ case "${1:-status}" in
                             export LD_LIBRARY_PATH="$PWD/router/$router:${LD_LIBRARY_PATH:-}"
                             if [[ "$lookup" != auto ]]; then
                                 manifest=$lookup
-                                if [[ "$lookup" == wide ]]; then manifest=boost; fi
+                                if [[ "$lookup" == wide ]]; then manifest=t7; fi
                                 if ! sha256sum --quiet -c "$manifest.sha256"; then
-                                    echo "Library verification failed. Use --auto to restore the original routing profile." >&2
+                                    echo "Profile verification failed. Use --auto to restore the original routing profile." >&2
                                     exit 1
                                 fi
                                 backend=dot-experiment/iq2/t4
@@ -65,7 +66,10 @@ case "${1:-status}" in
                                 elif [[ "$lookup" == fast ]]; then
                                     backend=dot-experiment/round6/t6
                                     args+=(-b 1024 -ub 1024)
-                                elif [[ "$lookup" == boost || "$lookup" == wide ]]; then
+                                elif [[ "$lookup" == boost ]]; then
+                                    backend=dot-experiment/group15/full
+                                    args+=(-b 1024 -ub 1024 --chat-template-file "$PWD/contracts16/contract.jinja")
+                                elif [[ "$lookup" == t7 || "$lookup" == wide ]]; then
                                     backend=dot-experiment/round7/t7
                                     ubatch=1024
                                     if [[ "$lookup" == wide ]]; then ubatch=512; fi
@@ -87,6 +91,7 @@ case "${1:-status}" in
             [0-9]) export QWEN4_MIXED=0 ;;
             *) echo "Unknown draft profile" >&2; exit 2 ;;
         esac
+        if [[ "$selected" != profile ]]; then cp "$selected" profile; fi
         log="logs/server-$(date +%Y%m%d-%H%M%S).log"
         nohup ./serve "$quant" "$draft" "$context" 8094 "${args[@]}" \
             >"$log" 2>&1 </dev/null 8>&- 9>&- &

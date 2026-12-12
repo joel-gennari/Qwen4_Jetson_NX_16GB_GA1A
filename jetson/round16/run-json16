@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+(cd dot-experiment/group15/full && sha256sum -c qualification.txt)
+sha256sum --quiet -c boost.sha256
+cmp profile profile.boost
+python3 -B "$d/json16.py" --preflight
+source "$d/isolate"
+python3 -B tune/monitor.py "$out/guard.csv" python3 -B "$d/json16.py" "$out" > "$out/json16.private"

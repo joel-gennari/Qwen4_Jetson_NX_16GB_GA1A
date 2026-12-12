@@ -50,7 +50,8 @@ Manual profiles remain available if needed. The launcher remembers the last choi
 | Workload | After running `./Qwen4.command stop` |
 | --- | --- |
 | Boost 32K automatic (default) | `./Qwen4.command --boost` |
-| Wide 48K automatic | `./Qwen4.command --wide` |
+| Previous 32K automatic (T7) | `./Qwen4.command --t7` |
+| Wide 48K automatic (T7) | `./Qwen4.command --wide` |
 | Fast 32K automatic (T6) | `./Qwen4.command --fast` |
 | Project 32K automatic (previous) | `./Qwen4.command --project` |
 | Tuned 8K automatic | `./Qwen4.command --tuned` |

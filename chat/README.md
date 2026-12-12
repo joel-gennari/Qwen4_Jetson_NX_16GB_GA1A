@@ -28,7 +28,7 @@ The helper reports timings in the final response event under `stages`. Planning 
 
 ## Choosing context
 
-Start with 32K for everyday work. To deliberately load a long project, close the old Project Chat session, then run `./Qwen4.command stop` and `./Qwen4.command --wide` from the checkout. Relaunch Project Chat. The larger profile supports 49,152 tokens across prompts, source, history and replies. It uses smaller batches, so the initial read can be slower. Select `--boost` after stopping to restore the 32K default. The file search budgets stay small in either profile. They control new excerpts per question. Larger windows allow more history, and the ordinary Qwen chat also supports pasting longer bundles.
+Start with 32K for everyday work. To deliberately load a long project, close the old Project Chat session, then run `./Qwen4.command stop` and `./Qwen4.command --wide` from the checkout. Relaunch Project Chat. The larger profile supports 49,152 tokens across prompts, source, history and replies. It uses smaller batches, so the initial read can be slower. Select `--boost` after stopping to restore the 32K default, or `--t7` to restore the previous 32K model server. Boost adds [brief reminders](../jetson/contracts16/README.md) on some short first requests with thinking Off. Project excerpts, notes and follow-up turns normally bypass those rules. The file search budgets stay small in either profile. They control new excerpts per question. Larger windows allow more history, and the ordinary Qwen chat also supports pasting longer bundles.
 
 ## What carries across conversations
 

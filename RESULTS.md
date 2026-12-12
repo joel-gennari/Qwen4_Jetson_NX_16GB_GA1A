@@ -1,8 +1,8 @@
 # Results guide · 2026-12-12
 
-**The live 32K build generated 2,808 tokens at 45.03 tokens/s on three longer coding requests.** The same replies took 65.19 seconds from request to completion, or 43.07 tokens/s including prompt work. Individual rates ranged from 44.59 to 45.88. This is a single Jetson and workload, not a throughput guarantee.
+**The promoted 32K build generated 49.71 tokens/s across six longer coding requests, up 14.6% from 43.38 on T7.** The [paired comparison](results/2026-12-12/lab-16/confirmation/compare/summary.json) gave 51.37 on the original trio and 47.83 on the newer trio. Including request overhead, the combined rate was 46.91 tokens/s. These are isolated measurements of the deployed configuration. The [live verification](results/2026-12-12/lab-16/live/live.jsonl) checks outputs and routes.
 
-**[Round 15 experimental result](jetson/five12/README.md#reuse-result--12-december-2026)** — 51.32 tokens/s on the original three coding requests, 46.48 on three newer requests. At four proposals, reusing expert weights raised both rates by about 5% over a matched three-kernel control. All 18 pairs matched. The same quota and calendar failures kept this build out of service. The newer tasks have now been used for development.
+The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed both existing failures but lost a JSON solve. [Revised guidance](jetson/contracts16/README.md) passed the [confirmation criteria](jetson/round16/README.md). Compare to [the historical live T7 run](results/2026-12-12/lab-07/summary.tsv) only on like workloads. The longer answers changed with depth.
 
 | Question | Evidence and outcome |
 | --- | --- |
@@ -10,7 +10,7 @@
 | Can editing reuse text? | [Coding experiments](results/2026-12-12/coding-02/) and [routing](results/2026-12-12/auto-03/) separate generation from copying existing text. |
 | What improved throughput? | [GPU and CPU experiments](results/2026-12-12/tune-04/), [32K](results/2026-12-12/context-05/), [T6](results/2026-12-12/lab-06/) and [T7](results/2026-12-12/lab-07/summary.tsv). Adaptive drafting regressed. Short editing slipped from 60.28 to 59.63 tokens/s. |
 | Can the current board go faster? | [Three builds at 918 MHz](jetson/round11/TRIAL.md) reached 44.97, 45.83 and 46.04 sustained tokens/s. All 33 replies matched T7. The repeat below missed the full acceptance criteria. |
-| Do shared selectors help on new code? | [Round 12](jetson/round12/README.md) improved 45.06 → 45.81 on the original trio and 41.73 → 42.50 on three new requests. Both builds failed the quota function check. T7 stays selected. |
+| Do shared selectors help on new code? | [Round 12](jetson/round12/README.md) improved 45.06 → 45.81 on the original trio and 41.73 → 42.50 on three new requests. Both builds failed the quota function check. T7 stayed selected in that round. |
 | Which kernels qualified? | [Grouped down](dot-experiment/down12/README.md) and [striped Q4_K](dot-experiment/verify12/README.md) missed their timing criteria. [Five-position verification](dot-experiment/five12/README.md) improved three isolated operations by 8.10–19.75%. |
 | Does depth four help? | [Five-position CUDA](jetson/five12/README.md) lifted 44.51 → 47.30 and 40.26 → 42.80 tokens/s against the depth-four fallback. Both arms missed quota and calendar. Answers were longer overall than at depth three, with higher completion times. |
 | Could we improve draft acceptance? | [Presence penalty diagnostic](jetson/shadow13/README.md) put more accepted tokens at risk than it could immediately recover in each trio. A separate [expected-prefix calculation](jetson/prefix15/README.md) also missed its threshold. Both kept choices unchanged. |

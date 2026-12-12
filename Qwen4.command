@@ -19,6 +19,7 @@ if [[ "${1:-}" == stop ]]; then
 fi
 case "${1:-}" in
     --boost) ssh jetson '~/qwen4/qwen4 start boost' ;;
+    --t7) ssh jetson '~/qwen4/qwen4 start t7' ;;
     --wide) ssh jetson '~/qwen4/qwen4 start wide' ;;
     --fast) ssh jetson '~/qwen4/qwen4 start fast' ;;
     --project) ssh jetson '~/qwen4/qwen4 start project' ;;
@@ -27,7 +28,7 @@ case "${1:-}" in
     --edits)  ssh jetson '~/qwen4/qwen4 start edits' ;;
     --coding) ssh jetson '~/qwen4/qwen4 start coding' ;;
     --no-browser|'') ssh jetson '~/qwen4/qwen4 start' ;;
-    *) echo "Usage: Qwen4.command [--power-status|--boost|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|stop]" >&2; exit 2 ;;
+    *) echo "Usage: Qwen4.command [--power-status|--boost|--t7|--wide|--fast|--project|--tuned|--auto|--edits|--coding|--no-browser|stop]" >&2; exit 2 ;;
 esac
 if ! ssh -S "$socket" -O check jetson 2>/dev/null; then
     ssh -fNM -S "$socket" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \

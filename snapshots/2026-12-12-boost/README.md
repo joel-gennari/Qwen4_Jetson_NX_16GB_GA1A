@@ -1,6 +1,6 @@
 # Verified boost snapshot · 2026-12-12
 
-The live installation used IQ1_M, an IQ4_NL mapped table, Q8 DFlash2 at depth three, router r6, the compact sampler, shortlist and T7. The [default profile](../../jetson/profile.boost) uses one 32,768-token slot, batch 1,024 and 512-node CUDA graph chunks. [Wide](../../jetson/profile.wide) uses 49,152 and a physical batch of 512. Thinking defaults off.
+The live installation used IQ1_M, an IQ4_NL mapped table, Q8 DFlash2 at depth three, router r6, the compact sampler, shortlist and T7. The [equivalent T7 profile](../../jetson/profile.t7) uses one 32,768-token slot, batch 1,024 and 512-node CUDA graph chunks. [Wide](../../jetson/profile.wide) uses 49,152 and a physical batch of 512. Thinking defaults off.
 
 ## What was saved
 
@@ -11,7 +11,7 @@ The live installation used IQ1_M, an IQ4_NL mapped table, Q8 DFlash2 at depth th
 
 ## Recovery
 
-For ordinary rollback, stop idle chat and select --fast for T6, --project for T5 or --auto for 8K. Use --boost for T7.
+For ordinary rollback, stop idle chat and select --fast for T6, --project for T5 or --auto for 8K. Use `--t7` for T7 with the current launcher. Only the saved launcher below calls T7 boost. This snapshot predates the four-proposal build.
 
 For recovery on the same Jetson allow at least 26 GB free. Stop other inference processes before launching. Run on the Jetson:
 

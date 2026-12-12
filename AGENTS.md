@@ -19,11 +19,11 @@ Build a private, single-user coding assistant that can understand a large reposi
 ## Known working baseline · 2026-12-12
 
 - **Device** — Jetson Orin NX 16 GB shared RAM, SM87, JetPack 6.2.2, L4T R36.5.0, CUDA 12.6, NVMe. Verified **MAXN** with a 918 MHz GPU ceiling. MAXN_SUPER requires a different flash configuration. Use `./Qwen4.command --power-status` for a read-only check. Matching GPU masks alone do not qualify a live power switch. See [hardware](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal risks](BARE_METAL.md).
-- **Runtime** — [Pinned llama.cpp revision](snapshots/2026-12-12-boost/upstream), [Qwen4-35B-A3B IQ1_M, mapped IQ4_NL PLE and Q8_0 DFlash2 weights](snapshots/2026-12-12-boost/weights.sha256). Fixed draft depth 3, r6 routing, compact sampler, shortlist and [T7 libraries](jetson/boost.sha256). Thinking defaults off.
-- **Profiles** — [boost](jetson/profile.boost) uses one 32,768-token slot, physical batch 1,024 and 512-node CUDA graph chunks. [wide](jetson/profile.wide) opts into 49,152 tokens at batch 512. [fast](jetson/profile.fast) restores T6. Check actual state before benchmarking because the launcher remembers the last selection.
-- **Reference** — [Live T7 measurements](results/2026-12-12/lab-07/summary.tsv) pooled 2,808 tokens across three longer coding requests at 45.03 tokens/s, 43.07 including request overhead. Short edits had a separate median of 59.63 tokens/s. Matching prior output can reproduce known bugs. Test correctness independently.
+- **Runtime** — [Pinned llama.cpp revision](snapshots/2026-12-12-boost/upstream), [Qwen4-35B-A3B IQ1_M, mapped IQ4_NL PLE and Q8_0 DFlash2 weights](snapshots/2026-12-12-boost/weights.sha256). Q8 DFlash2 depth four, r6 routing, compact sampler, shortlist and [qualified CUDA and template files](jetson/boost.sha256). Thinking defaults off. Read the [limited first-turn guidance](jetson/contracts16/README.md) before changing the template.
+- **Profiles** — [boost](jetson/profile.boost) uses one 32,768-token slot, physical batch 1,024 and 512-node CUDA graph chunks. [t7](jetson/profile.t7) restores the previous 32K build at depth three, [wide](jetson/profile.wide) uses T7 at 49,152 tokens with batch 512 and [fast](jetson/profile.fast) restores T6. Check the remembered selection. Historical scripts assume a pre-promotion boost manifest.
+- **Reference** — [Round 16 paired measurements](results/2026-12-12/lab-16/confirmation/compare/summary.json) gave boost 51.37 and 47.83 tokens/s on the two development trios, 49.71 combined and 46.91 including request overhead. [Live replay](results/2026-12-12/lab-16/live/live.jsonl) checks deployment. Use fresh tasks for independent validation. Two short cutoffs remain. Timing success alone cannot establish correctness.
 
-[Round 15](jetson/five12/README.md#reuse-result--12-december-2026) is an isolated depth-four candidate. It reached 51.32 and 46.48 tokens/s on two long trios. It failed the overall quality screen. Keep boost on T7 and use new tasks for independent validation.
+Read the [promotion comparison](jetson/round16/README.md) and [independent checks](quality/round16/README.md) before adding more optimization trials. Reserve the [T7 snapshot](snapshots/2026-12-12-boost/README.md) for rollback. The current launcher uses `--t7` to select that inference path.
 
 ## Pick the right entry point
 
@@ -40,7 +40,7 @@ Build a private, single-user coding assistant that can understand a large reposi
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done

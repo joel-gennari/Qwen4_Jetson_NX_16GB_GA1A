@@ -125,4 +125,12 @@ The monitor samples once a second and stops the isolated child process group at 
 
 ## T7 32K and 48K · 2026-12-12
 
-Follow [round seven](ROUND7.md) after reproducing the T6 stack. The [boost manifest](jetson/boost.sha256) covers both T7 profiles. The only changes in wide are capacity and physical batch. From the checkout use `./Qwen4.command stop` then choose `./Qwen4.command --boost` for 32K or `./Qwen4.command --wide` for 48K. For the previous 32K T6 profile use `./Qwen4.command --fast` after stopping. An existing server keeps the loaded libraries until stopped. The experimental adaptive library stays out of these launch paths. Project Chat queries the running slot capacity every time you send.
+Follow [round seven](ROUND7.md) after reproducing the T6 stack. The [T7 manifest](jetson/t7.sha256) covers both T7 profiles. The only changes in wide are capacity and physical batch. From the checkout use `./Qwen4.command stop` then choose `./Qwen4.command --t7` for 32K or `./Qwen4.command --wide` for 48K. For the previous 32K T6 profile use `./Qwen4.command --fast` after stopping. An existing server keeps the loaded libraries until stopped. The experimental adaptive library stays out of these launch paths. Project Chat queries the running slot capacity every time you send.
+
+## Boost with four draft proposals
+
+The earlier trials expect a T7 runtime whose profile.boost, profile and boost.sha256 all describe T7. Reproduce them only in a private pre-promotion installation. Starting the current launcher with `--t7` restores the previous inference path but keeps the new boost manifest on disk.
+
+1. From the pinned T7 stack, follow the [five-position build and subsequent stages](jetson/five12/README.md), including the three-kernel build, the [down projection](dot-experiment/down14/README.md) and [grouped verification](dot-experiment/group15/README.md). Use the qualified, uninstrumented group15/full library. Keep the counter and profiler builds separate.
+2. Extract the stock template from T7 on loopback and follow [the builder instructions](jetson/contracts16/README.md). Install the generated file at `contracts16/contract.jinja` under the runtime root. Keep it private. Run `sha256sum -c boost.sha256` and `sha256sum -c t7.sha256` there.
+3. Follow the [guarded comparison](jetson/round16/README.md) before deployment. From the Mac, stop only idle chat and select `./Qwen4.command --boost`. This should load the [pinned files](jetson/boost.sha256), depth four, 32K and r6. Check the loaded paths and [live checks](jetson/promotion16/live.py). Stop idle chat and run `./Qwen4.command --t7` to revert to depth three without guidance. Verify SSH, health, profile, loaded libraries and the idle slot after either change.

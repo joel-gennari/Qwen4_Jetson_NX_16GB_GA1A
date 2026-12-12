@@ -2,7 +2,7 @@
 
 Connect **Qwen4-35B-A3B** to the coding tools you already use. A single Jetson Orin NX 16 GB runs the model on your local network. Work in your editor on Windows, Linux or macOS, build your own coding agent, or open a chat on your phone or iPad. No Mac or cloud inference service is required.
 
-**45.03 tokens/s sustained coding** · **59.63 tokens/s editing** · **32K everyday context** · **48K optional context**
+**49.71 tokens/s across six coding requests** · **57.53 tokens/s across three edits** · **32K everyday context** · **48K optional context**
 
 [Browser and API](chat/LAN.md) · [Setup](SETUP.md) · [Project Chat](chat/README.md) · [Measurements](RESULTS.md) · [Build and recovery](snapshots/2026-12-12-boost/README.md) · [Roadmap](ROADMAP.md)
 
@@ -71,21 +71,21 @@ On [six longer edits](quality/edits_more/README.md), Low cut total wait by **abo
 
 ## How fast is it in everyday use?
 
-The separate [speed suite](results/2026-12-12/lab-07/summary.tsv) used thinking off, one loaded model and one user.
+The [matched comparison](results/2026-12-12/lab-16/confirmation/compare/summary.json) used one loaded model, one user, thinking Off and fresh prompts. The new 32K boost profile uses four draft proposals and reuses expert weights. Rates pool generated tokens over summed generation time.
 
-| Workload | T6 tokens/s | T7 tokens/s | What was measured |
-| --- | ---: | ---: | --- |
-| Sustained coding | 43.69 | **45.03** | 2,808 tokens across three longer requests |
-| Short coding | 43.28 | **44.67** | Median of six requests, two reached the output limit |
-| Editing | 60.28 | **59.63** | Median of two edits that reuse much of the input |
+| Workload | T7 tokens/s | Boost tokens/s | Boost including overhead |
+| --- | ---: | ---: | ---: |
+| Original three longer requests | 45.07 | 51.37 | 48.41 |
+| Newer three longer requests | 41.73 | 47.83 | 45.21 |
+| All six longer requests | 43.38 | 49.71 | 46.91 |
+| Six short requests | 43.21 | 48.07 | 42.72 |
+| Three edits | 57.16 | 57.53 | 39.98 |
 
-Including prompt processing and request overhead, sustained coding reached **43.07 tokens/s**. Editing slipped slightly in the latest build. All 11 timing answers matched the previous build, including a known validation bug.
+The six longer answers took 120.37 seconds in total, down from 132.46. Output lengths changed. Both builds hit two short output limits and matched all three edits. The [quality checks](jetson/round16/README.md) are separate. These development tasks cannot predict speed or correctness across a new repository.
 
 Project Chat now [reports timing by stage](chat/README.md#keeping-it-fast), including token counting and time to first final text. A separate [CPU profile](jetson/tune/SAMPLER.md) found that Full bypassed compact sampling on every call, but sampling used just 0.56 seconds of thread CPU time during 28.21 seconds of generation.
 
-The [latest isolated comparison](jetson/five12/README.md#reuse-result--12-december-2026) reached **51.32 tokens/s** across three longer coding prompts and **46.48** across a second set of three at 918 MHz. It used four draft proposals and reused expert weights. The quota and JSON checks still failed. Live boost retains three proposals and T7.
-
-An [isolated 918 MHz comparison](jetson/round11/TRIAL.md) reached **45.83 tokens/s** with shared expert lookup tables and **46.04** with an additional change to recurrent state updates. The matched T7 control reached **44.97**. The extra change added only 0.45% over shared tables alone. T7 remains the everyday build.
+The [limited answer reminders](jetson/contracts16/README.md) apply to some plain first messages in English with thinking Off. They may reduce prefix reuse on the next turn. The previous 32K build is available with [`--t7`](SETUP.md).
 
 ### Orin NX Super and the speed target
 
@@ -93,7 +93,7 @@ Click **Power status** in Project Chat or run `./Qwen4.command --power-status` o
 
 The tested Orin NX 16 GB runs **MAXN at a 918 MHz GPU ceiling** on JetPack 6.2.2 and CUDA 12.6. It already uses the fastest GPU setting on this image. A [Super flash](POWER.md) would add 40 W and MAXN_SUPER, both with a 1,173 MHz GPU ceiling. The Super image has no standard MAXN entry. Its 25 W setting drops to 408 MHz. A per-request 25 W to 40 W switch needs verified cooling, automatic recovery and a tested reboot-free round trip first. No Super speeds have been measured here. Peak sampled temperature on the sustained MAXN run was **51.0 °C**.
 
-We haven't established the board's maximum speed. **50 sustained coding tokens/s** is the next target, with correct answers, responsive edits and enough free memory to keep serving. [Hardware](HARDWARE.md) · [Power modes and recovery](POWER.md)
+We haven't established the board's maximum speed. **50 sustained coding tokens/s on unseen work** remains the target, with correct answers, responsive edits and enough free memory to keep serving. [Hardware](HARDWARE.md) · [Power modes and recovery](POWER.md)
 
 ## What made the difference
 

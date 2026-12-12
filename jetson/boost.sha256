@@ -1,3 +1,5 @@
-3578fca9170e5dff281c1f3261f6ee7d44de0c6add0694f16c3e6fc58228d7b7  dot-experiment/round7/t7/libggml-cuda.so.1
+b7f778a555eda9da8934b5388cf967559e2fe87ca9dc456d1027deab43851b6a  dot-experiment/group15/full/libggml-cuda.so.1
 5bb8459060bf01f75af59307065f7970edddf2d293cbe80c03d20ed30ccee110  router/r6/libllama-server-impl.so
 8c85e6e4c0341a3530fc6633643b9e3f28bb558de9b096719d77c38c2760b2ea  tune/compact/libllama-common.so.1
+c88fa6ded1c122464a54466256d04aefb374377e51e147a18eb91e21926a67b5  coding-build/shortlist/libllama.so.1
+e9165772821a9afcdfbf177b32e0dcce2693e5161059effa867ed9ddafb1b976  contracts16/contract.jinja

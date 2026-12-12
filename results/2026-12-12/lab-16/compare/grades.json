@@ -1,0 +1,146 @@
+{
+  "A": {
+    "compact_runs": {
+      "sha256": "3d199e5f9b158a0d456ddcaa87fb69f75352acc3d20d942c3bf0b1c9ea1dd2e8",
+      "status": "pass",
+      "passed": 6,
+      "total": 6,
+      "solved": true,
+      "counts": {
+        "pass": 6
+      }
+    },
+    "row_peaks": {
+      "sha256": "4170e748a80d6493a28a40ead03619bca8209a8528ae274a34f20ce4c2b3eeb6",
+      "status": "pass",
+      "passed": 6,
+      "total": 6,
+      "solved": true,
+      "counts": {
+        "pass": 6
+      }
+    },
+    "net_changes": {
+      "sha256": "5d9831e773d096765044884d105d27c3f4a3d4413fd449cde52ec1b0a90bc736",
+      "status": "pass",
+      "passed": 6,
+      "total": 6,
+      "solved": true,
+      "counts": {
+        "pass": 6
+      }
+    },
+    "allowed": {
+      "sha256": "8b9dd8e84097493316a20789e3ccb0aa76c974631a6722f3aa38b66ce142aa59",
+      "status": "pass",
+      "passed": 14,
+      "total": 14,
+      "solved": true,
+      "counts": {
+        "pass": 14
+      }
+    },
+    "json_stride": {
+      "sha256": "06acc07b9118417770e4d7080d3414190f51f4e76a39ba9dd15f309eee48f814",
+      "status": "malformed_json",
+      "passed": 0,
+      "total": 1,
+      "solved": false,
+      "counts": {
+        "malformed_json": 1
+      }
+    },
+    "json_filter": {
+      "sha256": "8c4f5249e5ee0030454414c099f73fd54e498356eda330357b57acebd4c81c97",
+      "status": "wrong_json_value",
+      "passed": 0,
+      "total": 1,
+      "solved": false,
+      "counts": {
+        "wrong_json_value": 1
+      }
+    },
+    "json_rotate": {
+      "sha256": "31bf56fef379bed672a3a7ebcb6e33e16238a06619e81519a0aba99e3dbe7633",
+      "status": "pass",
+      "passed": 1,
+      "total": 1,
+      "solved": true,
+      "counts": {
+        "pass": 1
+      }
+    }
+  },
+  "B": {
+    "compact_runs": {
+      "sha256": "7a90ab0a4ef23dfacd08b2b9db83c45e29724a34d1e729f80c069bcfa82522b6",
+      "status": "pass",
+      "passed": 6,
+      "total": 6,
+      "solved": true,
+      "counts": {
+        "pass": 6
+      }
+    },
+    "row_peaks": {
+      "sha256": "4170e748a80d6493a28a40ead03619bca8209a8528ae274a34f20ce4c2b3eeb6",
+      "status": "pass",
+      "passed": 6,
+      "total": 6,
+      "solved": true,
+      "counts": {
+        "pass": 6
+      }
+    },
+    "net_changes": {
+      "sha256": "5d9831e773d096765044884d105d27c3f4a3d4413fd449cde52ec1b0a90bc736",
+      "status": "pass",
+      "passed": 6,
+      "total": 6,
+      "solved": true,
+      "counts": {
+        "pass": 6
+      }
+    },
+    "allowed": {
+      "sha256": "fe7274760a3129511c73d7eac80303a3488c7e98a5479301d70f27612deff6cb",
+      "status": "pass",
+      "passed": 14,
+      "total": 14,
+      "solved": true,
+      "counts": {
+        "pass": 14
+      }
+    },
+    "json_stride": {
+      "sha256": "d3e24a56380148f044f86dda0f49bc5ec4f62c2b7c68048490154893c67ca446",
+      "status": "pass",
+      "passed": 1,
+      "total": 1,
+      "solved": true,
+      "counts": {
+        "pass": 1
+      }
+    },
+    "json_filter": {
+      "sha256": "2f7f8c46c6df263fc1de118983089efbd4732adc1ee54b720f15b76b134ab8ab",
+      "status": "wrong_json_value",
+      "passed": 0,
+      "total": 1,
+      "solved": false,
+      "counts": {
+        "wrong_json_value": 1
+      }
+    },
+    "json_rotate": {
+      "sha256": "2208d4126214916629e8d4a4409973786c284662047a02ba047d6440782f24aa",
+      "status": "wrong_json_type",
+      "passed": 0,
+      "total": 1,
+      "solved": false,
+      "counts": {
+        "wrong_json_type": 1
+      }
+    }
+  }
+}
