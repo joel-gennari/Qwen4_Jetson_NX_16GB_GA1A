@@ -528,6 +528,7 @@ let browser;
     await page.fill('#ask','RELOAD MID REPLY');
     await page.press('#ask','Enter');
     await page.locator('.answer').filter({hasText:'First'}).waitFor();
+    check((await page.textContent('#status')).replace(/\D/g,'').includes('16384'),'Missing automatic reply limit');
     await page.reload();
     await page.locator('#status').filter({hasText:'Reconnected · Generating'}).waitFor();
     check(await page.isDisabled('#send')&&!await page.getByText('private',{exact:true}).count(),

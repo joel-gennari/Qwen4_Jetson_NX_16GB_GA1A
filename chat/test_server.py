@@ -149,6 +149,21 @@ class TestChat(unittest.TestCase):
             self.act('send',**self.q)
         self.assertEqual(len(self.chat.history),2)
 
+    @patch.object(server,'post',side_effect=mock_model)
+    def test_reply_limit_uses_remaining_context_without_dropping_history(self,post):
+        for used,expected in [(2000,16384),(16384,16384),(20000,12768),(29696,3072)]:
+            with patch.object(self.chat,'count',return_value=used):
+                history=list(self.chat.history)
+                self.act('send',question='More detail',mode='off',think='short')
+                payload=post.call_args.args[1]
+                self.assertEqual(payload['messages'][:-1],history)
+                self.assertEqual(payload['max_tokens'],expected)
+                self.assertEqual(payload['reasoning_budget_tokens'],512)
+                self.assertEqual(next(r for r in reversed(self.rows) if 'tokens' in r)['reply_limit'],expected)
+        with patch.object(self.chat,'count',return_value=29697),self.assertRaisesRegex(ValueError,'Context full'):
+            self.act('send',question='More detail',mode='off',think='short')
+        self.assertEqual(post.call_count,4)
+
     @patch.object(server,'retrieve',return_value={'selection':[]})
     def test_related_is_opt_in(self,search):
         for mode in ('focus','wide','related'):
@@ -162,7 +177,7 @@ class TestChat(unittest.TestCase):
         def fake(endpoint,payload):
             if endpoint=='tokenize': return mock_model(endpoint,payload)
             self.assertTrue(payload['chat_template_kwargs']['enable_thinking'])
-            self.assertEqual((payload['reasoning_budget_tokens'],payload['max_tokens']),(1536,3072))
+            self.assertEqual((payload['reasoning_budget_tokens'],payload['max_tokens']),(1536,16384))
             first=b'data: {"choices":[{"delta":{"reasoning_content":"private-fixture"}}]}\n\n'
             return io.BytesIO(first+mock_model(endpoint,payload).read())
         post.side_effect=fake
@@ -196,7 +211,7 @@ class TestChat(unittest.TestCase):
             self.act('send',**q)
             payload=post.call_args.args[1]
             self.assertEqual(payload['chat_template_kwargs']['enable_thinking'],expected!='off')
-            self.assertEqual(payload['max_tokens'],2048 if expected=='off' else 3072)
+            self.assertEqual(payload['max_tokens'],16384)
             self.assertEqual(payload.get('reasoning_budget_tokens'),{'off':None,'short':512,'full':1536}[expected])
         post.reset_mock()
         for bad in [1,{},'deep',None]:
@@ -221,7 +236,7 @@ class TestChat(unittest.TestCase):
         self.act('send',think='low',**self.q)
         low=post.call_args.args[1]
         self.assertTrue(low['chat_template_kwargs']['enable_thinking'])
-        self.assertEqual((low['reasoning_budget_tokens'],low['max_tokens']),(1536,3072))
+        self.assertEqual((low['reasoning_budget_tokens'],low['max_tokens']),(1536,16384))
         self.assertEqual(low['reasoning_effort'],'low')
         self.assertNotIn('presence_penalty',low)
         for mode in ('full','short','off'):

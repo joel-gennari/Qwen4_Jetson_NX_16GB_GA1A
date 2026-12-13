@@ -221,6 +221,13 @@ class CheckTask(unittest.TestCase):
         self.assertEqual(len(self.calls),3)
         self.assertEqual(self.chat.state()['turns'],1)
 
+    def test_long_answer_recounts_after_clarification(self):
+        with patch.object(self.chat,'count',side_effect=[19000,18500,19500]):
+            row=self.act('prepare')
+            self.act('confirm',ticket=row['ticket'],detail='Gross.')
+        self.assertEqual([call['max_tokens'] for call in self.calls],[768,13268])
+        self.assertEqual([call['reasoning_budget_tokens'] for call in self.calls],[256,512])
+
     def test_capacity_before_generation(self):
         with patch.object(server,'capacity',return_value=3000),self.assertRaisesRegex(ValueError,'Context full'):
             self.act('prepare')

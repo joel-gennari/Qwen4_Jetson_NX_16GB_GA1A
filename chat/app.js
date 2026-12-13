@@ -737,6 +737,7 @@ async function run({draft,repair:repairing,...data},understanding) {
   const follow=data.op==='state'||data.op==='send'||data.op==='confirm'||(background&&data.op==='prepare');
   const controller=new AbortController();
   let lastTick=Date.now(),reconnecting=false;
+  let allowance='';
   // A suspended laptop may leave a dead stream looking open after wake.
   const wakeTimer=follow?setInterval(()=>{
     if(Date.now()-lastTick>15000&&!document.hidden)controller.abort();
@@ -900,6 +901,7 @@ async function run({draft,repair:repairing,...data},understanding) {
         }
         if(row.tokens) {
           previewDigest=null;
+          allowance=row.reply_limit?' · Up to '+row.reply_limit.toLocaleString()+' reply tokens':'';
           status(!resident&&labLabels[data.lab]?'Preparing '+labLabels[data.lab]+' · Loading can take about 20 seconds…':
             'Reading about '+row.tokens.toLocaleString()+' of '+row.capacity.toLocaleString()+' tokens…');
           byId('intro').hidden=true;
@@ -921,7 +923,7 @@ async function run({draft,repair:repairing,...data},understanding) {
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           answer+=row.delta;
           render(body,answer);
-          status(!resident&&labLabels[data.lab]?'Generating · Normal chat takes about 30 seconds to restore afterward.':'Generating…');
+          status(!resident&&labLabels[data.lab]?'Generating · Normal chat takes about 30 seconds to restore afterward.':'Generating…'+allowance);
           if(stick)thread.scrollTop=thread.scrollHeight;
         }
         if(row.restoring)status('Answer received · Restoring normal chat…');

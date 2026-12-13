@@ -35,6 +35,11 @@ import power
 
 JETSON='http://127.0.0.1:8094/'
 local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+MAX_REPLY=16384
+
+def minimum_reply(budget):
+    # Keep the previous admission threshold and the isolated 4K lab allowance.
+    return 3072 if budget else 2048
 
 def post(endpoint,data):
     req=urllib.request.Request(JETSON+endpoint,json.dumps(data).encode(),{'Content-Type':'application/json'})
@@ -223,7 +228,7 @@ class Chat:
         limit=capacity(check_resident=True) if self.session is not None else capacity()
         answer_limit=4096 if meta.get('lab') and self.session is None else limit
         if (self.count(check['messages'])>limit-check['max_tokens'] or
-                self.count(messages)>answer_limit-(3072 if meta['budget'] else 2048)):
+                self.count(messages)>answer_limit-minimum_reply(meta['budget'])):
             raise ValueError('Context full. Use a smaller input or start a new chat.')
         emit(dict(preparing=True))
         start=time.monotonic()
@@ -301,8 +306,8 @@ class Chat:
         else:
             limit=4096 if isolated else capacity()
         checked=time.monotonic()
-        cap=3072 if meta['budget'] else 2048
-        if total>limit-cap:
+        minimum=minimum_reply(meta['budget'])
+        if total>limit-minimum:
             if isolated:
                 raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
@@ -317,14 +322,18 @@ class Chat:
             if hint:
                 enriched=[*messages[:-1],dict(role='user',content=msg+hint)]
                 size=self.count(enriched)
-                if size<=limit-cap:
+                if size<=limit-minimum:
                     total=size
                     answer_messages=enriched
+        # Size the actual reply after counting history, attachments and any
+        # eligible reference. A large ceiling must never evict user input.
+        cap=minimum if isolated else min(MAX_REPLY,limit-total)
         if not tentative:
             self.task_check=None
             self.draft=None
             self.pending_check=None
-            emit(dict(tokens=total,capacity=limit,confirmed=displayed if check_task or attachments else None))
+            emit(dict(tokens=total,capacity=limit,reply_limit=cap,
+                      confirmed=displayed if check_task or attachments else None))
         start=time.monotonic()
         payload=dict(model='qwen4',messages=answer_messages,cache_prompt=True,
                      max_tokens=cap,temperature=0,stream=True,seed=1)

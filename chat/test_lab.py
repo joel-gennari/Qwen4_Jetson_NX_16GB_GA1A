@@ -50,6 +50,7 @@ class Lab(unittest.TestCase):
             selected,body=completion.call_args.args
             self.assertEqual(selected,mode)
             self.assertEqual(body['reasoning_budget_tokens'],512)
+            self.assertEqual(body['max_tokens'],3072)
             self.assertEqual(post.call_args.args[0],'tokenize')
         self.assertEqual(completion.call_count,len(lab.MODES))
         self.assertEqual(len(self.chat.history),2*len(lab.MODES))

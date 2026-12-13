@@ -56,6 +56,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 ## Known working baseline · 2026-12-12
 
+- **Browser replies** · Since 13 December, ordinary browser answers use up to [16,384 tokens](chat/README.md#keeping-it-fast) including thinking, bounded by remaining context. Preserve separate planning, review, editor and isolated lab limits. Record actual output and cutoffs when comparing to earlier fixed budgets.
+
 - **Device** — Jetson Orin NX 16 GB shared RAM, SM87, JetPack 6.2.2, L4T R36.5.0, CUDA 12.6, NVMe. Verified **MAXN** with a 918 MHz GPU ceiling. MAXN_SUPER requires a different flash configuration. Use `./Qwen4.command --power-status` for a read-only check. Matching GPU masks alone do not qualify a live power switch. See [hardware](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal risks](BARE_METAL.md).
 - **Runtime** — [Pinned llama.cpp revision](snapshots/2026-12-12-boost/upstream), [Qwen4-35B-A3B IQ1_M, mapped IQ4_NL PLE and Q8_0 DFlash2 weights](snapshots/2026-12-12-boost/weights.sha256). Q8 DFlash2 depth four, r6 routing, compact sampler, shortlist and [qualified CUDA and template files](jetson/boost.sha256). The raw runtime defaults to thinking off. Read the [limited first-turn guidance](jetson/contracts16/README.md) before changing the template.
 - **Profiles** — [boost](jetson/profile.boost) uses one 32,768-token slot, physical batch 1,024 and 512-node CUDA graph chunks. [t7](jetson/profile.t7) restores the previous 32K build at depth three, [wide](jetson/profile.wide) uses T7 at 49,152 tokens with batch 512 and [fast](jetson/profile.fast) restores T6. Check the remembered selection. Historical scripts assume a pre-promotion boost manifest.
