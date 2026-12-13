@@ -274,6 +274,10 @@ dialog::backdrop{background:#10281f66}
 #report,#explanation{max-width:600px;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
 #report h2,#explanation h2{font-size:21px;letter-spacing:-.5px}
 #report .bar,#explanation .bar{gap:8px}
+#report>.bar:first-child{position:relative}
+#report .help{margin-right:auto}
+#report .help button{border:1px solid #c8d7cd}
+#report-help{left:0;width:min(410px,100%)}
 #report .switches{margin:16px 0}
 #monitor-info,.report-tools,#report-queue,.report-footer,#report-notice{font-size:13px;color:var(--muted)}
 #report .report-tools,.report-footer,.finding-actions{flex-wrap:wrap}

@@ -568,6 +568,27 @@ let browser;
     else await page.keyboard.press('Escape');
     check(await panel.isHidden()&&await about.evaluate(el=>el===document.activeElement),'About dismissal or focus');
     check(await page.inputValue('#ask')==='Keep this draft.','About changed draft');
+    await page.click('#review-button');
+    const help=page.getByRole('button',{name:'How to use Review'});
+    const tip=page.locator('#report-help');
+    if(width===1150)await help.hover();
+    else if(width===425)await help.focus();
+    else await help.click();
+    await tip.waitFor();
+    const instructions=await tip.innerText();
+    check(['Options → Idle review','Review this project while idle','Cline','/ga1a/v1','never edits files']
+      .every(part=>instructions.includes(part)),'Missing Review instructions');
+    check(await tip.evaluate(el=>{
+      const box=el.getBoundingClientRect(), bounds=el.closest('dialog').getBoundingClientRect();
+      return box.height>100&&box.left>=bounds.left&&box.right<=bounds.right&&box.bottom<=bounds.bottom&&
+        el.scrollWidth<=el.clientWidth;
+    }),'Review help clipped');
+    await page.keyboard.press('Escape');
+    check(await tip.isHidden()&&await page.isVisible('#report'),'Help closed Review');
+    check(plain?await page.isHidden('#monitor'):await page.getAttribute('#monitor','aria-checked')==='false',
+      'Opening help changed monitoring');
+    await page.keyboard.press('Escape');
+    check(await page.inputValue('#ask')==='Keep this draft.','Review help changed draft');
   }
   await page.setViewportSize({width:375,height:740});
   await page.getByRole('button',{name:'Jetson power status'}).click();

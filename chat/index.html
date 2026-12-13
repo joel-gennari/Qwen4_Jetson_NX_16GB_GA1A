@@ -388,6 +388,16 @@
 <dialog id="report" aria-labelledby="report-title" closedby="any">
   <div class="bar">
     <h2 id="report-title">Review</h2>
+    <span class="help">
+      <button type="button" aria-label="How to use Review" aria-describedby="report-help" aria-controls="report-help" aria-expanded="false">?</button>
+      <span id="report-help" role="tooltip" hidden>
+        <strong>What does the bell mean?</strong>
+        <span>The number counts unread results. Open Elaborate to see the evidence. Propose fix drafts a request for you to send. Review never edits files.</span>
+        <span><b>Latest answer</b> · Options → Idle review is on by default. After three quiet seconds Qwen checks the answer for possible mistakes.</span>
+        <span><b>Ongoing checks</b> · Open a Git checkout with Project Chat, then turn on Review this project while idle here. Share files in chat and leave the helper running. Qwen revisits flagged code when the Jetson is free.</span>
+        <span><b>Cline</b> · GA1A’s /ga1a/v1 bridge reviews completed tasks by default. Open its private review link for suggestions. Cline does not start project monitoring.</span>
+      </span>
+    </span>
     <form method="dialog"><button autofocus>Close</button></form>
   </div>
   <div id="project-monitor" hidden>

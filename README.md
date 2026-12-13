@@ -32,21 +32,55 @@ On [12 mixed questions](quality/stock35/README.md) with only three conflicts, st
 
 ## What made the difference
 
-| Change | Measured result |
-| --- | --- |
-| [Check task](chat/CHECK_TASK.md) · high value for ambiguous work | **5/10 → 8/10** on the conflicting project edits. Qwen shows its plan, asks when a decision matters and can draft privately while you decide. |
-| [Targeted repairs](quality/IMPROVING.md#two-file-repairs-on-boost) · high value after a failure | **22/52 → 36/52** complete fixes on separate two-file projects. Retrying with a failing example raised total time from 268 to 801 seconds. |
-| [Boost](jetson/round16/README.md) · high value for speed | **49.71 generation tokens/s** across six longer development prompts with thinking and Check task off. The 20-project comparison above measures coding with thinking on. |
-| [Independent Short review](quality/review27/README.md) · medium value | **5/12 → 9/12** on short repairs. A review also broke a correct solution on an earlier set. Keep the original. |
-| [Extra boundary checks](quality/search23/README.md) · medium value | **8/12 → 9/12** after targeted repairs. An extra 942 checks exposed one more bug. |
-| [Adaptive prompt batching](quality/adaptive29/README.md) · low value so far | **3/12 → 4/12** with drafting. Direct decoding tied overall and traded one solve for another. |
-| [Layer looping](quality/probe22/README.md#eight-layer-placement) · low value so far | **4/12 → 5/12** across three placements. All rescued the same truncated reply and reduced fixes per hour. |
+The biggest coding gains came from **asking for missing rules** and **retrying with evidence of a failure**. Value reflects the benefit we saw for each use case. Each row compares its own test set. The gains overlap and cannot be added together.
 
-### Working while you decide
+| Change | Value | What we measured and how it works |
+| --- | --- | --- |
+| [Check task](chat/CHECK_TASK.md) | **High** | **5/10 → 8/10** conflicting project edits. Qwen shows its plan and asks for a missing rule. Clear projects stayed at 10/10. |
+| [Targeted repair](quality/IMPROVING.md#two-file-repairs-on-boost) | **High** | **22/52 → 36/52** two-file projects. Retry only the failing function with test feedback and Short thinking. All 22 original successes survived. |
+| [Thinking](quality/repairs/README.md) | **High** | **0/12 Off, 3/12 Short, 6/12 Full** on patch selection across three languages. Ten Off answers missed the required format. |
+| [Boost](jetson/round16/README.md) | **High for speed** | **43.38 → 49.71 tokens/s** across six development prompts with thinking off. A draft model proposes tokens and Qwen verifies them. |
+| [Draft while asking](quality/overlap34/README.md) | **High for waiting time** | **19.49 → 7.40 s** combined wait after four confirmations. Qwen privately starts the likely answer while you decide. Changing direction raised the combined wait from 18.62 to 18.94 s. |
+| [Prompt caching](quality/clarify31/README.md#what-did-caching-buy) | **High for long inputs** | **21,517 of 22,092 tokens reused** on one long clarification. Reusing the original input saves a second read. The first read and task check still take time. |
+| [Check answer](quality/review27/README.md) | **Medium** | **5/12 → 9/12** repairs with a separate Short review. It added no solves on the 20 projects and broke a correct fix in another trial. |
+| [Small inputs](quality/search23/README.md) | **Medium** | **8/12 → 9/12** projects. Comparing 942 extra inputs with trusted results exposed another bug for targeted repair. |
+| [Direct decoding](quality/direct25/README.md) | **Low overall** | **17/30 → 19/30** with thinking off, **5/6 → 3/6** with Short. Skipping speculative drafts reached [12/12 vs 10/12](quality/norm23/README.md#direct-decoding-fallback) in a less controlled replay. |
+| [Adaptive prompt batching](quality/adaptive29/README.md) | **Low so far** | **3/12 → 4/12** repairs with drafting. Changing how many input tokens Qwen reads at once changed which answers passed. |
+| [Layer looping](quality/probe22/README.md#eight-layer-placement) | **Low** | **4/12 → 5/12** for layers 12–19, 16–23 and 20–27 separately. All rescued the same truncated answer. |
+| [Idle review](#idle-review) | **Unknown** | **4/4 planted bugs flagged** in a small replay. Qwen revisits questionable answers while the Jetson is idle and suggests corrections. The effect on verified fixes in real projects is still unknown. |
 
-On [four coding tasks](quality/overlap34/README.md), starting a private draft while the user considered a question cut the combined wait after confirmation from **19.49 to 7.40 seconds**. When the user chose the other rule, the combined wait rose from 18.62 to 18.94 seconds. All four answers passed either way.
+<details>
+<summary>More experiments, including mixed results and changes we left off</summary>
 
-[Prompt caching](quality/clarify31/README.md#what-did-caching-buy) helps when the input is long. GA1A reused **21,517 of 22,092 input tokens** on one long request. The checked answers in the 20-project test reused only 13 tokens each.
+| Experiment | Value | Result |
+| --- | --- | --- |
+| [Speculative decoding](BENCHMARKS.md#first-round--2026-12-12) | High for speed | **15.88 → 32.70 code tokens/s** in an early IQ1_M comparison with a Q8 draft model. Native multi-token prediction reached 30.41. |
+| [Reusing unchanged text](BENCHMARKS.md#coding-round-2--2026-12-12) | High for edits | **18.77 → 14.70 s** on two edits. Qwen checked copied spans against the source. Both edits matched the expected syntax trees. |
+| [Focused retrieval](RESULTS.md) | High for large inputs | **87.46 → 1.94 s** on one lookup using three files instead of a 28K prompt. [Exact declaration search](index/README.md#exact-declaration-coverage--2026-12-12) found 3/3 missing definitions. |
+| [Scoped project memory](memory/RECALL.md) | High for recall | **11 → 0 unrelated notes** across eight synthetic queries. Matching saved fixes to a symbol or module returned all 14 expected notes. |
+| [Resident switching](jetson/resident24/README.md) | High for repeated switches | **One load for six replies** moved about 49 seconds of setup and teardown to the session boundaries. |
+| [CUDA verification](jetson/five12/README.md#results--12-december-2026) | Medium for speed | **44.51 → 47.30 tokens/s** on one trio and **40.26 → 42.80** on another. Checking four proposed tokens together preserved all 18 answers, including errors. |
+| [Quantisation](BENCHMARKS.md#coding-round-2--2026-12-12) | Unknown for quality | **32.31, 33.02 and 31.68 tokens/s** with IQ1_S, IQ1_M and IQ2_XXS respectively. All three missed a slicing check. We still need larger quality comparisons. |
+| [Fresh rewrites](quality/repair18/README.md) | Medium | **10/24 → 14/24** after a failed one-line answer. On a [separate set](quality/round19/README.md), allowing a final full function raised 5/16 to 11/16. |
+| [Repair budget](quality/budget21/README.md) | Medium | **9/16 → 11/16** on earlier failures when raising the retry budget from 256 to 512 reasoning tokens. Both scored 10/12 on fresh projects. |
+| [Selective review](quality/fallback28/README.md) | Medium | **9/12 with six reviews** matched reviewing all 12 in a replay. The same selection rule cost one solve on another set. |
+| [Private component reuse](quality/components40/README.md) | Unknown | **3/3 with and without reuse.** Two corrections used a shared helper. [Reusing a rejected draft](quality/shared36/README.md) saved only 5% overall and remains disabled. |
+| [Automatic thinking](quality/repairs/README.md) | Low | **6/12 → 4/12** when a rule chose between Full and Short. [Native Low](quality/effort/README.md) sped up three edits but missed a patch format. |
+| [Prompt refinement](quality/refinement30/README.md) | Low | **5/12 original, 5/12 rewritten, 4/12 with a checklist.** Both automatic approaches changed requirements. |
+| [More visible tests](quality/probe22/README.md#failure-detection-on-boost) | Low | **7/12 either way** with two or four examples per function. Searching for counterexamples helped more. |
+| [Output constraints](quality/arrays17/README.md) | Low | **5/16 either way.** Enforcing JSON fixed two formatting errors while the values stayed wrong. [Patch menus](quality/feedback17/README.md) were sensitive to answer order. |
+| [Related words](chat/UNSEEN.md) | Low | **4/12 → 3/12** target files in the first four results with broader semantic matching. |
+| [Draft depth](quality/accuracy26/README.md) | Low for accuracy | **6, 4, 5 and 4 of 8** at depths one through four. A [one-token cap](quality/accuracy26/CAP.md) tied the default at 5/6 on fresh repairs. |
+| [Switching decoding mid-answer](quality/selective28/README.md) | Low | **2/4 → 1/4** when disabling drafting for just the reasoning or final answer. |
+| [Repeating layers 12–27](quality/loop20/README.md) | Low | **8/12 → 7/12** with two or three passes. [Three Short repairs](quality/budget21/README.md#can-layer-looping-shorten-a-correction) used 15% fewer estimated non-answer tokens but took 58% longer. |
+| [Expert selection](quality/probe22/README.md#expert-selection) | Unknown | **165/704** expert sets changed on the second pass. This shows routing changed. It does not establish a coding gain. |
+| [Expert-only recurrence](quality/probe22/README.md#expert-only-recurrence) | Low | **10/12 → 10/12** with a second expert pass and **9/12** with a fitted routing adjustment. |
+| [Expert count and calibration](quality/norm23/README.md) | Low | **8/12 with eight, 8/12 with sixteen, 6/12 with calibrated sixteen.** Reducing to four also lost solves on the development set. |
+| [Continuous project review](chat/README.md#project-review) | Unknown | Scripted checks verified pause, resume, alerts and rechecking edited files. Live project accuracy remains unmeasured. |
+
+The [results guide](RESULTS.md) covers the remaining runtime, quantisation, GPU kernel, search and coding trials. The [roadmap](ROADMAP.md#next-tests) records what we kept, rejected or deferred.
+
+</details>
 
 ### What can survive a change of plan?
 
@@ -56,13 +90,16 @@ In a [Three.js experiment](quality/scene38/README.md), the user changed “a chi
 
 ## Idle review
 
-**On by default.** After three quiet seconds, Qwen revisits the task, the answer and any concerns raised along the way. It tries counterexamples, challenges its predictions and suggests targeted corrections across languages. Look for 💡 in [browser chat](chat/README.md#idle-review) or [Cline’s private panel](chat/CLINE.md#idle-review). It never runs the code or changes files.
+**Last answer · on by default.** After three quiet seconds, Qwen revisits the task, visible warnings and delivered answer. It looks for counterexamples across programming languages, challenges its own predictions and suggests a fix and a regression check. The original Python and JSON checks now supply extra clues.
 
-In a [six-case Jetson replay](quality/review44/README.md), Qwen flagged all four planted bugs in JavaScript, SQL, CSS and TypeScript. It stayed quiet on two correct answers. These were development examples. One proposed CSS fix still missed fractional widths.
+In a [six-case Jetson replay](quality/review44/README.md), Qwen flagged bugs in **JavaScript, SQL, CSS and TypeScript**. It raised no warnings on the correct Go and Rust answers. These were detection results. One suggested CSS fix still missed fractional screen widths.
 
-A new request cancels the review. Switching took up to **3.05 extra seconds** in our test and can take longer on large inputs. You can ignore alerts. To switch them off, use **Options → Idle review** in the browser or `--no-idle-review` for Cline.
+- **[Browser](chat/README.md#idle-review)** · Change **Options → Idle review**. Look for the light bulb beside the answer or the **Review** bell at the top.
+- **[Cline](chat/CLINE.md#idle-review)** · GA1A’s `/ga1a/v1` bridge reviews completed XML tasks automatically. Open the private review link printed at startup. Use **Copy question for Cline** to follow up, or launch with `--no-idle-review` to disable it.
 
-**[Review](chat/README.md#project-review)** in the browser header shows a count of new results. Turn on **Review this project while idle** to revisit shared files as they change, even with the tab closed. Keep the helper running. Recheck one warning or all of them, open **Elaborate** to copy the evidence, or use **Propose fix** to draft a request. This optional queue has been tested with a simulated model.
+**Keep checking a project.** Open a Git checkout in [Project Chat](chat/README.md#start-a-session), then select **Review → Review this project while idle**. The **?** beside Review explains both modes. Cline alone does not populate this queue. Leave this optional switch on and keep the helper and Jetson running. Even with the tab closed, Qwen can work through flagged concerns, revisit files shared in subsequent browser answers and check later edits. The bell counts unread results. **Recheck** compares a warning with current code. **Elaborate** explains the evidence. **Propose fix** drafts a request for you to send. You decide which changes to apply in your editor.
+
+New work interrupts review. The [project queue](chat/README.md#project-review) resumes when idle. Switching added up to **3.05 seconds** in our answer review test. Review never executes code or edits files.
 
 ## Connect to a headless Jetson
 

@@ -41,6 +41,8 @@ The context limit covers system instructions, tools, history, source and output 
 
 To opt out, pass `--no-idle-review` to `chat/editor.py`, `chat/lan.py` or `chat/cline_session.py`. Browser chat has its own switch. The gateway’s raw `/v1` routes interrupt reviews but never start one. Direct connections to the model port bypass coordination. [Test results](../quality/IDLE_REVIEW.md#cline-and-browser-checks)
 
+**Ongoing file checks** are a separate [Project Chat setting](README.md#project-review). Open the checkout in Project Chat and turn on **Review → Review this project while idle**. Only files shared through Project Chat enter its queue. To follow up in Cline, open **Elaborate → Copy** and paste the warning into your editor.
+
 ## How decisions work
 
 The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block and can use relative filenames from the supplied inventory, with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results keep the selected answer setting without another planning call. The editor owns the conversation. Browser history, notes, file indexing and command execution stay outside the bridge.

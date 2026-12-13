@@ -115,7 +115,7 @@ Qwen sees the approved conversation, source excerpts, confirmed clarification an
 
 ## Project review
 
-Open **Review** in the header. On small screens look for the bell. The badge and tab title count unread results. Opening the list keeps them unread. **Elaborate** opens a warning and marks it read. The latest answer warning is temporary and follows the [Idle review](#idle-review) rules above.
+Open **Review** in the header. On small screens look for the bell. Hover over, focus or tap **?** beside the title for setup help, including how [Cline](CLINE.md#idle-review) handles the last answer. The badge and tab title count unread results. Opening the list keeps them unread. **Elaborate** opens a warning and marks it read. The latest answer warning is temporary and follows the [Idle review](#idle-review) rules above.
 
 With a Git checkout open, turn on **Review this project while idle** to keep a separate queue. This is optional for each project. From then on, completed browser answers with selected files add those files to the watch list. The helper can reread the selected ranges, including later edits, and send them to your Jetson. It can keep working after the tab closes. Keep the helper, model and any required tunnel running. Plain chat and Cline sessions do not add files to this queue.
 
