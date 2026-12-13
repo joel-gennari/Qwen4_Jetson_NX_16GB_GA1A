@@ -190,6 +190,18 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ## Further experiments
 
+### Can Qwen4 resolve ambiguity from the context it already has?
+
+- [ ] **Revisit later.** Test whether Qwen4 can find a decisive rule in the supplied files before coding and ask fewer questions without guessing what the user wants.
+
+**What we saw.** With scripted replies, Check task raised [repairs from 6/12 to 11/12](quality/clarify31/README.md) and [project edits from 15/20 to 18/20](quality/projects39/README.md). All net gains came from conflicting requirements. On [fully specified functions](quality/public32/README.md), both workflows solved 10/12 and checking added 104 seconds. [Rewriting the question](quality/refinement30/README.md) tied the original at 5/12 and a generated checklist slipped to 4/12. The evidence supports getting the missing decision. How much Qwen4 can work out independently remains open.
+
+**How to test it**
+
+1. Freeze fresh synthetic tasks and independent tests. Include clear requests, rules implied by a caller or example, and decisions only the user can make. For example, give one task a caller that requires the earliest match on ties and another with no evidence either way.
+2. Compare Short alone, current [Check task](chat/CHECK_TASK.md) and a revised check with the same budgets. Have Qwen4 identify the assumption that changes the answer, find supporting evidence and work through one edge case to establish what should pass. Ask one focused question if the evidence is missing or contradictory. Preserve the original request and files. Pass only a verified source excerpt or the user's confirmed rule alongside them.
+3. Score first attempts before any review or repair. Report each group separately, including unnecessary questions, unsupported guesses, missed constraints, format failures and cutoffs. Count checking, user replies and grading in verified fixes per hour. Keep the current workflow unless the revision improves that rate, preserves clear-task solves and avoids guessing user decisions.
+
 ### Reversible profiling and implementation
 
 - [ ] **Measure draft acceptance by position.** Split new code, low-overlap edits, prose and multilingual cases. Measure verified tokens per step and draft cost. Compare full projection with shortlist, then native MTP one on prose. Only revisit depth or confidence with a new hypothesis and separate quality checks.
