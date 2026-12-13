@@ -4,7 +4,7 @@
 
 GA1A runs Qwen4-35B-A3B as a private coding assistant on a headless Jetson. It uses the same model weights as stock. We changed how the Jetson generates code and how the assistant handles conflicting instructions.
 
-[Set up the Jetson](SETUP.md) · [Connect Cline](chat/CLINE.md) · [Browse the results](RESULTS.md) · [Roadmap](ROADMAP.md)
+[Set up the Jetson](SETUP.md) · [Connect Cline](chat/CLINE.md) · [Idle review](#idle-review) · [Browse the results](RESULTS.md) · [Roadmap](ROADMAP.md)
 
 ## Coding performance
 
@@ -50,6 +50,12 @@ In a [Three.js experiment](quality/scene38/README.md), the user changed “a chi
 
 [Automatic component reuse](quality/components40/README.md) now lets GA1A prepare an independent Python helper privately while a question is open. It can recheck that helper after a correction. Two of three corrections received a helper. Both approaches solved all three, so a broader benefit remains unproven. We tested this separately from the 20 projects.
 
+## Idle review
+
+**On by default.** Three quiet seconds after GA1A answers, a local check looks for simple Python or JSON mistakes without calling Qwen. A 💡 appears beside the answer in [browser chat](chat/README.md#idle-review) or in [Cline’s private review panel](chat/CLINE.md#idle-review). You can ignore it or turn off review in **Options** or with `--no-idle-review` for Cline. A new request cancels the previous check.
+
+In [limited testing](quality/idle42/README.md), Qwen fixed all four flagged JSON examples when asked. The checker missed all five errors in a separate set of project answers.
+
 ## Connect to a headless Jetson
 
 Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep your project there. The Jetson handles inference. The GA1A endpoint `/ga1a/v1` defaults to Short thinking and Check task with model `qwen4`. Choose `qwen4-off` to disable only answer thinking. We verified a live file read with Cline CLI. The VS Code extension still needs a full test.
@@ -57,10 +63,6 @@ Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep
 [Browser and API access](chat/LAN.md) · [Build instructions](CODING_RUNBOOK.md) · [Privacy](PRIVACY.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
 ## Further improvements
-
-**💡 [Idle review](chat/README.md#idle-review) is on by default.** Three quiet seconds after GA1A answers, the Jetson or workstation running the helper checks for simple Python or JSON mistakes without calling Qwen. Alerts appear in browser chat or the [private review panel for Cline](chat/CLINE.md#idle-review). Ignore them or switch off review in **Options** or with `--no-idle-review` for Cline. A new request cancels the previous check.
-
-In [limited testing](quality/idle42/README.md), Qwen fixed all four flagged JSON examples when asked. The checker missed all five errors in a separate set of project answers.
 
 **Bare metal is a longer-term experiment.** The [llm.asm project](https://github.com/alesha-pro/llm.asm) runs Qwen4 directly on an RTX 3090. A Jetson-specific engine could deliver a substantial speedup, but we haven’t measured how much time Linux costs on the Orin. Its integrated GPU and Arm CPU need a different implementation.
 
