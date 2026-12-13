@@ -267,3 +267,52 @@ dialog::backdrop{background:#10281f66}
 .idle-panel p{margin-top:5px;white-space:pre-wrap}
 .idle-panel .idle-evidence{font-family:ui-monospace,monospace;color:#493613}
 .idle-repair{margin:10px 0 2px;color:var(--green);font-weight:600}
+
+#review-button{position:relative;display:flex;align-items:center;gap:6px;color:var(--green)}
+#review-button:has(b:not([hidden])){color:#80400c;background:#fff6e5;border-color:#ecc17c}
+#review-count{font:650 12px/20px system-ui;min-width:20px;border-radius:16px;padding-inline:5px;color:white;background:#a54109}
+#report,#explanation{max-width:600px;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
+#report h2,#explanation h2{font-size:21px;letter-spacing:-.5px}
+#report .bar,#explanation .bar{gap:8px}
+#report .switches{margin:16px 0}
+#monitor-info,.report-tools,#report-queue,.report-footer,#report-notice{font-size:13px;color:var(--muted)}
+#report .report-tools,.report-footer,.finding-actions{flex-wrap:wrap}
+#report-queue summary{cursor:pointer;width:fit-content;color:var(--green)}
+#report-queue,#report-notice:not(:empty),#report-error:not(:empty){margin:10px 0}
+#report-error,#report-notice{color:#92451e}
+#report-empty{text-align:center;padding:28px 16px}
+.finding{margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.finding.new{background:#fff9ed;border-color:#f0d39f}
+.finding small{letter-spacing:.8px}
+.finding.new small{color:#92451e}
+.finding h3,#explanation h3{margin:5px 0;font-size:16px;line-height:1.4}
+.finding-actions{display:flex;align-items:center;gap:6px;margin-top:12px}
+.finding-actions button{color:var(--green);padding:6px 10px}
+.finding-actions button:last-child,#clear-report{color:var(--muted);background:transparent;border-color:transparent}
+.finding-actions button:last-child:hover,#clear-report:hover{background:#f6ece8;color:#872c19}
+.report-footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.report-footer p{flex:1 1 230px}
+#explain-body h3{margin:18px 0 5px;font-size:14px}
+#explain-body p{white-space:pre-wrap}
+#explain-body .evidence{font:13px/1.6 ui-monospace,monospace;padding:12px;background:#f1f6f2;border-radius:9px;color:inherit}
+@media(max-width:700px){
+  #about span,#power span{display:none}
+  #power svg{display:block;margin:auto}
+  header{gap:5px}
+  #review-button span{display:none}
+  #review-count{position:absolute;right:-5px;top:-9px;box-shadow:0 0 0 2px white}
+  #review-button{min-width:42px;justify-content:center}
+}
+@media(max-width:480px){
+  #reset span{display:none}
+  #report,#explanation{padding:16px}
+  .finding-actions button{flex:1 1 40%;min-height:40px}
+}
+@media(max-width:390px){
+  header strong{position:absolute;clip-path:inset(50%);width:1px;padding:0}
+  .brand{margin-right:auto}
+}
+@media(max-width:345px){
+  header .brand{font-size:14px}
+  header button,#review-button{min-width:38px}
+}

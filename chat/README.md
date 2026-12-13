@@ -113,6 +113,26 @@ Qwen sees the approved conversation, source excerpts, confirmed clarification an
 - **Stop**, typing, hiding the tab or sending another question cancels the check. A new chat or reload restores the default. Findings expire after ten minutes. No code runs and no files change.
 - Review uses the model slot even when answer thinking is off. Work can displace cached context. [Measured switching delay](../quality/review44/README.md) reached 3.05 seconds during a long prompt. Use the same gateway for [Cline](CLINE.md#idle-review) and API traffic so a new request can interrupt the active review.
 
+## Project review
+
+Open **Review** in the header. On small screens look for the bell. The badge and tab title count unread results. Opening the list keeps them unread. **Elaborate** opens a warning and marks it read. The latest answer warning is temporary and follows the [Idle review](#idle-review) rules above.
+
+With a Git checkout open, turn on **Review this project while idle** to keep a separate queue. This is optional for each project. From then on, completed browser answers with selected files add those files to the watch list. The helper can reread the selected ranges, including later edits, and send them to your Jetson. It can keep working after the tab closes. Keep the helper, model and any required tunnel running. Plain chat and Cline sessions do not add files to this queue.
+
+| Action | Result |
+| --- | --- |
+| **Recheck** or **Recheck all** | Reopen one or all project warnings against current code. A changed file retires earlier evidence. “Could not reproduce” still needs human verification. Recheck on the temporary answer repeats that answer’s check with its original context. |
+| **Elaborate** | View evidence and a proposed fix. For an active project warning Qwen can add impact, reproduction steps and assumptions. Use **Copy** inside this window for follow-up research. |
+| **Propose fix** | Prepare an unsent request in the composer. Check the context before sending. Project Chat cannot apply edits. |
+| **Clear** | Remove that warning. New evidence after an edit can raise it again. |
+| **Turn the switch off** | Pause model work and retain the queue. **Clear and stop** deletes the project report and watch list. New chat keeps them. |
+
+The [worker](project_review.py) waits for three quiet seconds and yields to new work and ordinary answer review. It saves progress after each model call. It checks for changes about every 30 seconds when caught up. Model use can displace cached context and delay the next task. Use one helper per project. Direct connections to the model bypass cancellation.
+
+Each group contains up to eight eligible tracked files from one selection. The worker limits each file to 1 MiB and shares a 16,000-byte excerpt budget across the group. It follows visible warning lines and review titles, checks up to three additional risks from a scan and asks Qwen to challenge concrete counterexamples before alerting. It keeps up to 24 groups and six findings per group. A full queue can miss new work. Three failed requests leave a check available for manual retry. A quiet report cannot establish correctness.
+
+[Queue tests](test_project_review.py) and [browser checks](check_browser.cjs) use disposable projects and scripted replies. Accuracy and time per verified fix still need live measurement.
+
 ## Check answer
 
 **Decide after seeing the answer.** Leave Check answer off, test the reply, then choose **Options → Review last answer · Short**. This button appears only for the most recent unchecked answer and makes one new request with a 512-token reasoning budget. You can use it once before sending another question. A stale tab cannot review a different turn. Your draft and any unsent test results stay out of the request. Use Test repair if you want to send evidence. [Measured tradeoffs](../quality/fallback28/README.md)

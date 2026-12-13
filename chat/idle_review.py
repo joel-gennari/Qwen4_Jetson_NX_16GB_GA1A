@@ -55,6 +55,7 @@ class Turn:
 class IdleReview:
     def __init__(self, root):
         self.root = root
+        self.project_review = None
         self.lock = threading.Lock()
         self.turn = None
 
@@ -103,7 +104,7 @@ class IdleReview:
                 return job
             self._drop()
 
-    def check(self, key):
+    def check(self, key, *, again=False):
         with self.lock:
             job = self._match(key)
             if not job:
@@ -113,6 +114,11 @@ class IdleReview:
                 return dict(state='expired')
             if job.state == 'checking':
                 return dict(state='checking')
+            if again:
+                if job.state != 'finding':
+                    return dict(state='expired')
+                job.state = 'queued'
+                job.finding = job.report = None
             scan = job.state == 'queued'
             if scan:
                 if time.monotonic()-job.created < QUIET:
@@ -145,6 +151,9 @@ class IdleReview:
                 return dict(state=job.report['state'] if job.report else 'inconclusive',**info)
             job.finding = finding
             job.state = 'finding'
+            if scan and self.project_review:
+                items = report['findings'] if job.request else []
+                self.project_review.add(job.files, [f['title'] for f in items] or [finding['title']])
             return dict(state='finding',finding=finding,**info)
 
     def take(self, key, answer):

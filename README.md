@@ -62,6 +62,8 @@ In a [six-case Jetson replay](quality/review44/README.md), Qwen flagged all four
 
 A new request cancels the review. Switching took up to **3.05 extra seconds** in our test and can take longer on large inputs. You can ignore alerts. To switch them off, use **Options → Idle review** in the browser or `--no-idle-review` for Cline.
 
+**[Review](chat/README.md#project-review)** in the browser header shows a count of new results. Turn on **Review this project while idle** to revisit shared files as they change, even with the tab closed. Keep the helper running. Recheck one warning or all of them, open **Elaborate** to copy the evidence, or use **Propose fix** to draft a request. This optional queue has been tested with a simulated model.
+
 ## Connect to a headless Jetson
 
 Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep your project there. The Jetson handles inference. The GA1A endpoint `/ga1a/v1` defaults to Short thinking and Check task with model `qwen4`. Choose `qwen4-off` to disable only answer thinking. We verified a live file read with Cline CLI. The VS Code extension still needs a full test.

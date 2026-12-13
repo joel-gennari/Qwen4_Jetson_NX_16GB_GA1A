@@ -48,6 +48,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - [Idle review](quality/IDLE_REVIEW.md) defaults on three seconds after a delivered browser answer or Cline XML completion. Revisit only approved visible work and signals, never rejected drafts or hidden reasoning. Use cancellable Short requests and give foreground traffic priority. The owner accepted a roughly three-second interruption cost in [Round 44](quality/review44/README.md). Preserve the original answer. No automatic execution or edits. Require an explicit action to request a replacement. Keep the [24 fixtures](quality/idle41/README.md), [repair replay](quality/idle42/README.md) and six Round 44 examples out of independent trials.
 
+- [Project review](chat/README.md#project-review) is separate and opt-in per checkout. Keep queue data private, monitor only shared tracked sources, invalidate stale evidence and yield to foreground and answer review. Never apply a proposed fix. Use [synthetic queue checks](chat/test_project_review.py) and browser fixtures for changes.
+
 - [Headless Cline](chat/CLINE.md) uses the opt-in `/ga1a/v1` text endpoint. Preserve raw `/v1`, explicit human decisions and separate browser history. Keep automated live editor tests isolated from private files and restrict any client tools to the synthetic fixture. [Stock comparison](quality/stock35/README.md), [scene reuse](quality/scene38/README.md), [project edits](quality/projects39/README.md) and [component reuse](quality/components40/README.md) are development evidence. Never execute generated scene code.
 
 ## Known working baseline · 2026-12-12

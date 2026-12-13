@@ -29,6 +29,7 @@ import answer_check
 import clarification
 import idle_review
 import review_session
+import project_review
 import shared_work
 import power
 
@@ -85,6 +86,8 @@ class Chat:
         self.lock=threading.Lock()
         self.idle=idle_review.IdleReview(root)
         self.review_gate=review_session.Gate(18094 if session is not None else 8094)
+        self.project_review=project_review.ProjectReview(root,self.review_gate) if root else None
+        self.idle.project_review=self.project_review
         self.source={}
         self.transcript=[]
         self.proposals=[]
@@ -322,6 +325,9 @@ class Chat:
         emit(dict(done=stop,idle_id=idle_id,draft_reused=reused,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
                   thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
+        if self.project_review and stop=='stop' and answer.strip():
+            flags=(line for line in answer.splitlines() if review_session.FLAG.search(line))
+            self.project_review.add(meta['files'], flags)
 
     def generate(self,payload,lab,isolated,adaptive,begun,emit,cancel=None):
         output=[]
@@ -362,17 +368,30 @@ class Chat:
         return answer,stop,timings,batch,observed,first
 
     def action(self,data,emit):
+        if data.get('op')=='project_review':
+            if not self.project_review or set(data)-{'op','action','id'}:
+                raise ValueError('Open a project to use project review.')
+            return emit(self.project_review.command(data.get('action'),data.get('id')))
+        if data.get('op') not in ('send','confirm','draft','prepare','review','idle_repair','idle_recheck'):
+            return self._action(data,emit)
+        self.review_gate.enter()
+        try:
+            return self._action(data,emit)
+        finally:
+            self.review_gate.leave()
+
+    def _action(self,data,emit):
         op=data.get('op')
         if op in ('send','confirm','draft','prepare','review'):
             self.review_gate.interrupt()
-        if op in ('idle_check','idle_stop'):
+        if op in ('idle_check','idle_stop','idle_recheck'):
             key=data.get('idle_id')
             if set(data)!={'op','idle_id'} or not isinstance(key,str) or not key:
                 raise ValueError('Invalid idle review.')
             if op=='idle_stop':
                 self.idle.cancel(key)
                 return emit(dict(state='stopped'))
-            return emit(self.idle.check(key))
+            return emit(self.idle.check(key,again=op=='idle_recheck'))
         if op in ('send','prepare','preview','confirm','draft','reset','forget','save','review'):
             self.idle.cancel()
         if op in ('discard','redirect'):
@@ -500,7 +519,7 @@ class Handler(BaseHTTPRequestHandler):
             body=json.loads(self.rfile.read(int(size)))
             chat=self.server.chat
             # Local idle checks and cancellation must never take the foreground slot.
-            if body.get('op') in ('discard','redirect','idle_check','idle_stop'):
+            if body.get('op') in ('discard','redirect','idle_check','idle_stop','idle_recheck','project_review'):
                 return chat.action(body,emit)
             lock=chat.power_lock if body.get('op')=='power_status' else chat.lock
             if not lock.acquire(False): return emit(dict(error='Another request is active.'))
@@ -516,6 +535,8 @@ class Handler(BaseHTTPRequestHandler):
 class ChatServer(ThreadingHTTPServer):
     def server_close(self):
         if hasattr(self,'chat'):
+            if self.chat.project_review:
+                self.chat.project_review.close()
             self.chat.review_gate.interrupt()
             self.chat.idle.cancel()
         super().server_close()
@@ -524,6 +545,8 @@ class ChatServer(ThreadingHTTPServer):
 def serve(root, *, power_reader=None, session=None):
     http=ChatServer(('127.0.0.1',0),Handler)
     http.chat=Chat(root,power_reader,session)
+    if http.chat.project_review:
+        http.chat.project_review.thread.start()
     http.key=secrets.token_urlsafe(32)
     http.host=f'127.0.0.1:{http.server_port}'
     http.origin='http://'+http.host

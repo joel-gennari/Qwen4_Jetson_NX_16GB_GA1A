@@ -44,7 +44,20 @@ with tempfile.TemporaryDirectory() as td:
     ${live?'':'server.post=mock_task; server.capacity=lambda:32768'}
     if ${live?'False':'True'}:
         import review_transport,json
+        if root:
+            with (root/'inventory.py').open('a') as out:
+                print('# Never return negative stock.', file=out)
         def review(self,prompt):
+            if 'PROJECT SCAN' in prompt:
+                return json.dumps(dict(concerns=['Check small stock']))
+            if 'PROJECT PROBE' in prompt:
+                return json.dumps(dict(probes=[dict(id=1,rule='Never return negative stock.',
+                    quote='return stock - 17',case='stock=0',expected='0',predicted='-17')]))
+            if 'PROJECT EXPLAIN' in prompt:
+                return json.dumps(dict(details=[dict(id=1,why='Negative availability <b>shown</b>',
+                    check='Try stock 0 and 17.',limits='Check the caller.')]))
+            if 'STAGE: VERIFY' in prompt and 'Read-only project review' in prompt:
+                return json.dumps(dict(findings=[dict(id=1,title='Negative reserve',suggestion='Clamp at zero.')]))
             if 'STAGE: SCAN' in prompt:
                 return json.dumps(dict(concerns=['Check age 18']))
             if 'STAGE: PROBE' in prompt:
@@ -504,6 +517,13 @@ let browser;
       await page.click('#send');
       await page.locator('.idle-panel.has-finding').filter({hasText:'Excluded boundary'}).waitFor();
       check((await page.textContent('.idle-evidence')).includes('untested'),'Missing model review evidence');
+      await page.click('#review-button');
+      check(await page.isHidden('#project-monitor')&&await page.isVisible('#review-count'),'Plain review alert');
+      await page.getByRole('button',{name:'Elaborate'}).click();
+      check(await page.isVisible('#copy-warning')&&await page.isHidden('#review-count'),'Last answer details');
+      await page.keyboard.press('Escape');
+      await page.locator('#report-latest button',{hasText:'Recheck'}).click();
+      await page.waitForSelector('#review-count');
       const queue=async()=>{
         await page.fill('#ask','Implement fee(n) in Python.\nassert fee(3) == 7');
         await page.click('#send');
@@ -729,6 +749,43 @@ let browser;
   await page.waitForFunction(()=>document.querySelectorAll('.note').length===1);
   await page.click('.note button');
   await page.waitForSelector('.note',{state:'detached'});
+  if(!live){
+    await page.click('#review-button');
+    await page.waitForSelector('#monitor[aria-checked="false"]:enabled');
+    await page.click('#monitor');
+    await page.waitForSelector('#monitor[aria-checked="true"]');
+    await page.keyboard.press('Escape');
+    await page.selectOption('#mode','focus');
+    await page.fill('#ask','Check calculate_reserve for empty stock.');
+    await send();
+    await page.waitForSelector('#review-count',{timeout:16000});
+    await page.reload();
+    await page.waitForSelector('#review-count');
+    check((await page.title()).startsWith('(1) '),'Missing persistent tab alert');
+    await page.setViewportSize({width:320,height:690});
+    await page.click('#review-button');
+    const card=page.locator('#report-list .finding').filter({hasText:'Negative reserve'});
+    await card.getByText('Elaborate').click();
+    await page.locator('#explain-body').filter({hasText:'Check the caller.'}).waitFor();
+    check(!await page.locator('#explain-body b').count()&&await page.isVisible('#copy-warning'),'Unsafe explanation');
+    check(await page.locator('#explanation').evaluate(el=>el.scrollWidth<=el.clientWidth),'Explanation overflow');
+    await page.click('#copy-warning');
+    await page.waitForFunction(()=>document.querySelector('#copy-status').textContent.length>0);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#review-count',{state:'hidden'});
+    await card.getByText('Recheck',{exact:true}).click();
+    await page.waitForSelector('#review-count');
+    await page.click('#recheck-all');
+    await card.getByText('Rechecking…',{exact:false}).waitFor();
+    await card.getByText('Propose fix').click();
+    check((await page.inputValue('#ask')).includes('Clamp at zero.')&&await page.isHidden('#report'),'Fix draft');
+    await page.click('#review-button');
+    await card.getByText('Clear',{exact:true}).click();
+    await card.waitFor({state:'detached'});
+    await page.click('#clear-report');
+    await page.waitForSelector('#monitor[aria-checked="false"]');
+    check((await page.inputValue('#ask')).includes('Clamp at zero.'),'Review erased draft');
+  }
   console.log('Preview, suggestion, reload, review, edited save, new chat, mobile and forget passed.', live?'Live recall passed.':'Mock responses.');
 })().catch(e=>{console.error(e.message.split(/https?:/)[0]);process.exitCode=1})
   .finally(async()=>{child.kill('SIGINT');if(browser)await browser.close()});

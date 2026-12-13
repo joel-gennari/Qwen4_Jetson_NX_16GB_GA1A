@@ -313,6 +313,8 @@ class Editor:
         return enriched
 
     def draft(self, pending, request):
+        if self.gate:
+            self.gate.enter()
         try:
             parts = []
             size = 0
@@ -340,6 +342,8 @@ class Editor:
             # An unavailable or truncated draft must be regenerated on confirmation.
             pass
         finally:
+            if self.gate:
+                self.gate.leave()
             pending.done.set()
 
     def handle(self, body):
@@ -474,6 +478,7 @@ class Handler(BaseHTTPRequestHandler):
         if not engine.busy.acquire(False):
             return self.error(409, 'Another request is active.')
         started = False
+        self.server.gate.enter()
         try:
             body = json.loads(self.rfile.read(int(size)))
             events = engine.handle(body)
@@ -518,6 +523,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.error(502, 'Model unavailable or check failed.')
         finally:
+            self.server.gate.leave()
             engine.busy.release()
 
 

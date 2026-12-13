@@ -11,6 +11,11 @@
 <header>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg><span>Qwen4<span class="brand-suffix">.GA1A</span></span></div>
   <strong id="project">Chat</strong>
+  <button id="review-button" type="button" aria-label="Review findings" aria-haspopup="dialog" aria-controls="report" title="Review findings">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7M10 20a2.5 2.5 0 0 0 4 0M12 2v1"/></svg>
+    <span>Review</span><b id="review-count" hidden></b>
+  </button>
+  <span class="sr" role="status" id="review-alert"></span>
   <button id="about" type="button" aria-label="About GA1A" aria-haspopup="dialog" aria-controls="about-panel">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg>
     <span>About</span>
@@ -379,6 +384,42 @@
     <button id="use-pair" class="primary" type="button" hidden>Use in Test repair</button>
   </div>
   <pre id="comparison" role="status"></pre>
+</dialog>
+<dialog id="report" aria-labelledby="report-title" closedby="any">
+  <div class="bar">
+    <h2 id="report-title">Review</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <div id="project-monitor" hidden>
+    <div class="switches">
+      <button id="monitor" role="switch" aria-checked="false" aria-label="Review this project while idle" aria-describedby="monitor-info" disabled>
+        <span><strong>Review this project while idle</strong><span id="monitor-info">Qwen checks files you share from now on, including later edits. Warnings stay on this host. Checks continue with the tab closed.</span></span>
+      </button>
+    </div>
+    <div class="bar report-tools">
+      <span id="report-progress"></span>
+      <button id="recheck-all" hidden>Recheck all</button>
+    </div>
+    <details id="report-queue" hidden><summary>In the queue</summary><ol></ol></details>
+    <p id="report-notice" role="status"></p>
+    <button id="retry-report" hidden>Retry interrupted checks</button>
+  </div>
+  <p id="report-error" role="alert"></p>
+  <div id="report-latest"></div>
+  <div id="report-list"></div>
+  <p id="report-empty">No warnings yet. A number on the bell means there’s something new to review.</p>
+  <div class="bar report-footer">
+    <p>Predictions can be wrong. No code runs or changes during review.</p>
+    <button id="clear-report" hidden>Clear and stop</button>
+  </div>
+</dialog>
+<dialog id="explanation" aria-labelledby="explain-title" closedby="any">
+  <div class="bar">
+    <h2 id="explain-title">Warning details</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </div>
+  <div id="explain-body"></div>
+  <div class="bar report-footer"><span id="copy-status" role="status"></span><button id="copy-warning" class="primary">Copy</button></div>
 </dialog>
 <dialog id="about-panel" aria-labelledby="about-title" closedby="any">
   <div class="bar">

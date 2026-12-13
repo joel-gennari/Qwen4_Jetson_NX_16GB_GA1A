@@ -127,11 +127,13 @@ def suggest(question: str, existing=()) -> list:
 
 
 @contextmanager
-def _directory(create):
+def private_directory(create, folder):
+    if folder not in ('memory', 'reviews'):
+        raise ValueError('Unknown private store')
     # Do not follow links below the home directory. A read with no notes is inert.
     fd = os.open(Path.home().resolve(strict=True), DIRECTORY)
     try:
-        for part in ('.local', 'share', 'qwen4', 'memory'):
+        for part in ('.local', 'share', 'qwen4', folder):
             if create:
                 try:
                     os.mkdir(part, mode=0o700, dir_fd=fd)
@@ -147,8 +149,8 @@ def _directory(create):
             s = os.fstat(fd)
             if s.st_uid != os.getuid() or (s.st_mode & 0o022):
                 raise PermissionError("Unsafe owner or write permissions on memory path")
-            if part == 'memory' and stat.S_IMODE(s.st_mode) != 0o700:
-                raise PermissionError("The project memory directory must have mode 0700")
+            if part == folder and stat.S_IMODE(s.st_mode) != 0o700:
+                raise PermissionError("The private directory must have mode 0700")
         # Serialize updates across processes even when the JSON file is replaced.
         fcntl.flock(fd, fcntl.LOCK_EX)
         yield fd
@@ -156,17 +158,30 @@ def _directory(create):
         os.close(fd)
 
 
-def _read(fd, name):
+def _directory(create):
+    return private_directory(create, 'memory')
+
+
+def read_private(fd, name):
     try:
         file = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
     except FileNotFoundError:
-        return []
+        return None
     with os.fdopen(file, 'r', encoding='utf-8') as stream:
         s = os.fstat(file)
         if (not stat.S_ISREG(s.st_mode) or s.st_uid != os.getuid() or
                 stat.S_IMODE(s.st_mode) != 0o600 or s.st_nlink != 1):
-            raise PermissionError("Expected a private, single-link 0600 memory file")
-        data = json.load(stream)
+            raise PermissionError("Expected a private, single-link 0600 data file")
+        value = json.load(stream)
+        if not isinstance(value, dict):
+            raise ValueError('Invalid private data')
+        return value
+
+
+def _read(fd, name):
+    data = read_private(fd, name)
+    if data is None:
+        return []
     if not isinstance(data, dict) or data.get('version') != 1 or not isinstance(data.get('notes'), list):
         raise ValueError("Unknown project memory format")
     notes = data['notes']
@@ -182,7 +197,11 @@ def _read(fd, name):
 
 
 def _save(fd, name, notes):
-    if not notes:
+    write_private(fd, name, {'version': 1, 'notes': notes} if notes else None)
+
+
+def write_private(fd, name, data):
+    if data is None:
         os.unlink(name, dir_fd=fd)
     else:
         temp = f'.{secrets.token_hex(16)}.tmp'
@@ -190,7 +209,7 @@ def _save(fd, name, notes):
         try:
             with os.fdopen(file, 'w', encoding='utf-8') as stream:
                 os.fchmod(file, 0o600)
-                json.dump({'version': 1, 'notes': notes}, stream, ensure_ascii=False)
+                json.dump(data, stream, ensure_ascii=False)
                 stream.flush()
                 os.fsync(file)
             os.replace(temp, name, src_dir_fd=fd, dst_dir_fd=fd)

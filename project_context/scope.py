@@ -28,9 +28,12 @@ def eligible(path):
                     and not SENSITIVE.search(p) for p in path.parts))
 
 
-def tracked(root):
+def tracked(root, paths=None):
     # Skip links, unmerged entries and submodules. Never descend through a link.
-    raw = subprocess.check_output(['git', '-C', str(root), 'ls-files', '--stage', '-z'])
+    command = ['git', '-C', str(root), '--literal-pathspecs', 'ls-files', '--stage', '-z']
+    if paths:
+        command.extend(['--', *paths])
+    raw = subprocess.check_output(command)
     files = {}
     for record in raw.split(b'\0'):
         if not record:

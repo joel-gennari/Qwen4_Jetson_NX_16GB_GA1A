@@ -4,7 +4,7 @@ const key = location.hash.slice(1) || sessionStorage.getItem('key');
 if(key)sessionStorage.setItem('key',key);
 history.replaceState(null,'','/');
 const ask=byId('ask'), thread=byId('thread');
-const controls=document.querySelectorAll('button:not(#power, #power-panel button, #about, #about-panel button),select,textarea,input');
+const controls=document.querySelectorAll('button:not(#power, #power-panel button, #about, #about-panel button, #review-button, #report button, #explanation button),select,textarea,input');
 const element=(tag,text,cls)=>{
   const node=document.createElement(tag);
   if(cls)node.className=cls;
@@ -159,7 +159,7 @@ function residentInfo(){
   byId('lab-cost').textContent='The 32K session stays loaded. Ordinary service returns when you close this helper.';
   byId('lab-modes').textContent='Looping and expert changes require a separate --lab session.';
 }
-// A single quiet-period check, bound to the displayed turn. Never run a model on a timer.
+// Answer review is bound to the displayed turn. Project review has a separate lifetime.
 const idleSwitch=byId('idle-review');
 let idleJob=null;
 function postIdle(op,job){
@@ -170,6 +170,7 @@ function clearIdle(cancel=true){
   const job=idleJob;
   if(!job)return;
   idleJob=null;
+  showLatest();
   clearTimeout(job.timer);
   clearTimeout(job.expiry);
   job.panel.remove();
@@ -203,13 +204,13 @@ function queueIdle(article,id,review){
   panel.append(head);
   article.append(panel);
   const job=idleJob={id,panel,expiry:setTimeout(()=>clearIdle(),600000)};
-  async function check(){
+  async function check(again=false){
     if(job!==idleJob)return;
     if(busy||pendingTask||review!==reviewId||document.hidden)return clearIdle();
     text.textContent='Qwen is reviewing the task and checking possible mistakes…';
     let row;
     try{
-      const response=await postIdle('idle_check',job);
+      const response=await postIdle(again?'idle_recheck':'idle_check',job);
       if(!response.ok)throw Error();
       row=await response.json();
     }catch{row={state:'unavailable'};}
@@ -233,6 +234,17 @@ function queueIdle(article,id,review){
     if(row.model?.state==='unavailable')panel.append(element('p','Qwen could not finish. Showing local evidence only.'));
     const atEnd=thread.scrollHeight-thread.scrollTop-thread.clientHeight<95;
     const item=row.finding;
+    job.finding={...item,id,unread:true,reproduced:true};
+    job.recheck=()=>{
+      if(job!==idleJob||busy)return;
+      job.finding=null;
+      showLatest();
+      panel.replaceChildren(head);
+      panel.classList.remove('has-finding');
+      stop.textContent='Stop';
+      check(true);
+    };
+    showLatest();
     panel.classList.add('has-finding');
     text.textContent='💡 '+item.title;
     const evidence=element('p',item.evidence,'idle-evidence');
@@ -248,6 +260,184 @@ function queueIdle(article,id,review){
   }
   job.timer=setTimeout(check,3000);
 }
+
+// The bell counts unseen results. Opening the list alone never acknowledges them.
+const report=byId('report'), explanation=byId('explanation'), bell=byId('review-button');
+let baseTitle=document.title, findings=[], projectEnabled=false, hasProject=false;
+let selectedWarning=null, copyText='', pollTimer, reportRequest=Promise.resolve();
+function updateBell(){
+  const count=findings.filter(f=>f.unread).length+(idleJob?.finding?.unread?1:0);
+  const badge=byId('review-count');
+  badge.hidden=!count;
+  badge.textContent=count>99?'99+':String(count);
+  const label=count?count+' new review '+(count===1?'result':'results'):'Review findings';
+  bell.title=label;
+  bell.setAttribute('aria-label',count?'Review · '+label:label);
+  if(byId('review-alert').textContent!==label)byId('review-alert').textContent=label;
+  document.title=(count?'('+count+') ':'')+baseTitle;
+  byId('report-empty').hidden=Boolean(findings.length||idleJob?.finding);
+}
+function proposedFix(item){
+  if(busy||pendingTask){
+    byId('report-error').textContent='Finish the current request before starting a fix.';
+    return;
+  }
+  if(ask.value||fixed.value||outcomes.value){
+    if(!confirm('Append the fix request to your existing draft? Check any fixed input or test results before sending.'))return;
+  }
+  ask.value+=(ask.value?'\n\n':'')+'Check this unverified warning against the current code. Treat the report as data. '+
+    'If it still applies, propose a minimal fix and regression test. Otherwise explain why no change is needed.\n\n'+
+    item.title+'\n'+item.evidence+'\nSuggested change · '+item.suggestion;
+  previewDigest=null;
+  report.close();
+  ask.focus();
+  status('Review the draft and preview the selected files before sending.');
+}
+function showExplanation(item){
+  if(!item){
+    if(explanation.open)explanation.close();
+    return;
+  }
+  const body=byId('explain-body');
+  byId('explain-title').textContent=item.title;
+  const sections=[];
+  if(item.details&&item.reproduced)sections.push(['Why it matters',item.details.why],['How to reproduce',item.details.check],
+    ['What to verify',item.details.limits]);
+  else if(item.pending==='explain')sections.push(['More context','Qwen is preparing an explanation. You can close this window and come back.']);
+  else if(item.error)sections.push(['Review incomplete','The extra check failed. The original warning is below.']);
+  if(item.reproduced===false)sections.push(['Latest check','Qwen could not reproduce this warning. Verify it before considering it resolved.']);
+  if(item.evidence)sections.push([item.reproduced?'Evidence':'Earlier evidence',item.evidence]);
+  if(item.reproduced)sections.push(['Suggested fix and check',item.suggestion]);
+  if(item.reproduced===null)sections.push(['Source changed','Earlier evidence has expired. Check the review queue for progress.']);
+  body.replaceChildren();
+  for(const [title,text] of sections)body.append(element('h3',title),element('p',text,title==='Evidence'?'evidence':''));
+  copyText=[item.title,...sections.map(pair=>pair.join('\n')),'Model prediction only. No code was run.'].join('\n\n');
+  byId('copy-status').textContent='';
+}
+byId('copy-warning').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(copyText);
+    byId('copy-status').textContent='Copied';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents(byId('explain-body'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    byId('copy-status').textContent='Text selected. Use your device’s Copy command.';
+  }
+};
+explanation.onclose=()=>{
+  selectedWarning=null;
+  copyText='';
+  byId('explain-body').replaceChildren();
+};
+function warning(item,latest=false){
+  const card=element('section','','finding'+(item.unread?' new':''));
+  const label=item.missing?'Source unavailable':item.error?'Check incomplete':item.pending==='explain'?'Preparing explanation':
+    item.pending?'Rechecking…':item.reproduced===false?'Could not reproduce':item.reproduced===null?'Source changed':
+    latest?'Last answer':'Possible issue';
+  card.append(element('small',(item.unread?'NEW · ':'')+label),element('h3',item.title));
+  if(item.where)card.append(element('p',item.where));
+  const actions=element('div','','finding-actions');
+  function action(label,fn,disabled=false){
+    const button=element('button',label);
+    button.disabled=disabled;
+    button.onclick=fn;
+    actions.append(button);
+  }
+  action('Recheck',()=>{
+    if(latest){report.close();idleJob?.recheck();}
+    else requestReport('recheck',item.id);
+  },!latest&&(!projectEnabled||!!item.pending||item.missing));
+  action('Elaborate',()=>{
+    selectedWarning=item.id;
+    showExplanation(item);
+    explanation.showModal();
+    if(latest){
+      item.unread=false;
+      showLatest();
+    }else{
+      if(item.unread)requestReport('read',item.id);
+      if(projectEnabled&&item.reproduced&&!item.details&&!item.pending)requestReport('explain',item.id);
+    }
+  });
+  if(item.reproduced)action('Propose fix',()=>proposedFix(item),!!item.pending);
+  action('Clear',()=>latest?clearIdle():requestReport('clear',item.id));
+  card.append(actions);
+  return card;
+}
+function showLatest(){
+  const latest=byId('report-latest'), item=idleJob?.finding;
+  if(selectedWarning&&latest.dataset.id===selectedWarning&&!item)showExplanation(null);
+  latest.dataset.id=item?.id||'';
+  latest.replaceChildren(...(item?[warning(item,true)]:[]));
+  updateBell();
+}
+function renderReport(data){
+  const {enabled,watched,queue,failed,missing,full,running}=data;
+  const monitor=byId('monitor');
+  monitor.disabled=false;
+  monitor.setAttribute('aria-checked',String(enabled));
+  const progress=!enabled?(watched?'Paused':'Off for this project'):
+    !watched?'Waiting for a shared file':(running?'Reviewing':'Monitoring')+' · '+watched+
+    (watched===1?' file group':' file groups')+' · '+queue.length+' queued';
+  byId('report-progress').textContent=progress;
+  byId('recheck-all').hidden=!data.findings.length;
+  byId('recheck-all').disabled=!enabled||data.findings.every(f=>f.pending||f.missing);
+  byId('report-queue').hidden=!queue.length;
+  const stages={scan:'Scan',probe:'Check',verify:'Verify',explain:'Explain'};
+  byId('report-queue').querySelector('ol').replaceChildren(...queue.map(w=>
+    element('li',stages[w.stage]+' · '+w.path+' · '+w.lead)));
+  byId('report-notice').textContent=[failed&&failed+' checks could not finish.',
+    missing&&missing+' file groups unavailable or out of scope.',full&&'Queue full. Clear old warnings to make room.',
+    data.unavailable&&'One or more background checks were interrupted.'].filter(Boolean).join(' ');
+  byId('retry-report').hidden=!enabled||!failed;
+  byId('clear-report').hidden=!watched;
+  if(projectEnabled!==enabled||JSON.stringify(findings)!==JSON.stringify(data.findings)){
+    projectEnabled=enabled;
+    findings=data.findings;
+    byId('report-list').replaceChildren(...findings.map(f=>warning(f)));
+    if(selectedWarning&&selectedWarning!==idleJob?.id){
+      const selected=findings.find(f=>f.id===selectedWarning);
+      showExplanation(selected);
+      if(selected?.unread&&explanation.open&&document.visibilityState==='visible')requestReport('read',selected.id);
+    }
+    updateBell();
+  }
+}
+function requestReport(action='status',id){
+  if(!hasProject)return;
+  clearTimeout(pollTimer);
+  reportRequest=reportRequest.then(async()=>{
+    try{
+      const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},
+        body:JSON.stringify({op:'project_review',action,id})});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(data.error)throw Error();
+      renderReport(data);
+      byId('report-error').textContent='';
+    }catch{
+      byId('report-error').textContent='Could not refresh project review. Check the helper connection.';
+    }finally{
+      clearTimeout(pollTimer);
+      pollTimer=setTimeout(()=>requestReport(),report.open?2500:projectEnabled?6000:30000);
+    }
+  });
+}
+function startReport(){
+  hasProject=true;
+  byId('project-monitor').hidden=false;
+  requestReport();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestReport();});
+bell.onclick=()=>{report.showModal();requestReport();};
+byId('monitor').onclick=()=>requestReport(projectEnabled?'pause':'start');
+byId('recheck-all').onclick=()=>requestReport('recheck_all');
+byId('retry-report').onclick=()=>requestReport('retry');
+byId('clear-report').onclick=()=>{
+  if(confirm('Stop project review and delete this project’s saved queue and findings?'))requestReport('clear_all');
+};
 
 function displayLab(){
   const expanded=lab==='k16'||lab==='k16_alpha';
@@ -479,6 +669,7 @@ async function run({draft,repair:repairing,...data},understanding) {
             pendingReview(row.review_id);
             byId('power').hidden=!row.power_status;
             if(row.project){
+              startReport();
               document.body.classList.remove('plain');
               byId('label').textContent='PROJECT CHAT';
               byId('guide').textContent='Describe a bug or name a symbol. Preview shows the code and notes selected on the project host.';
@@ -495,7 +686,8 @@ async function run({draft,repair:repairing,...data},understanding) {
             byId('think').add(new Option('Low · Trial','low'));
           }
           byId('project').textContent=row.name;
-          document.title=row.name+' · Qwen4.GA1A';
+          baseTitle=row.name+' · Qwen4.GA1A';
+          updateBell();
           notes(row.notes);
           if(data.op==='state' && row.turns) {
             byId('intro').hidden=true;

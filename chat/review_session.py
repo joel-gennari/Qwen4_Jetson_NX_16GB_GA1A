@@ -2,6 +2,7 @@
 import json
 import re
 import threading
+import time
 
 import model_review
 from review_transport import Request
@@ -15,18 +16,61 @@ class Gate:
         self.port = port
         self.lock = threading.Lock()
         self.request = None
+        self.project = None
+        self.active = 0
+        self.quiet_since = time.monotonic()
+
+    def _yield_project(self):
+        self.quiet_since = time.monotonic()
+        if self.project:
+            self.project.stop()
+            self.project = None
+
+    def enter(self):
+        with self.lock:
+            self.active += 1
+            self._yield_project()
+
+    def leave(self):
+        with self.lock:
+            self.active -= 1
+            self.quiet_since = time.monotonic()
+
+    def _available(self, quiet):
+        return (not self.active and not self.project and time.monotonic()-self.quiet_since >= quiet
+                and (not self.request or self.request.cancelled() or self.request.review_done))
+
+    def can_review(self, quiet):
+        with self.lock:
+            return self._available(quiet)
+
+    def try_project(self, quiet):
+        """Never displace a foreground turn or its scheduled answer review."""
+        with self.lock:
+            if not self._available(quiet):
+                return None
+            self.project = Request(self.port)
+            return self.project
+
+    def release_project(self, request):
+        with self.lock:
+            if self.project is request:
+                self.project = None
 
     def interrupt(self):
         with self.lock:
+            self._yield_project()
             if self.request:
                 self.request.stop()
                 self.request = None
 
     def reserve(self):
         with self.lock:
+            self._yield_project()
             if self.request:
                 self.request.stop()
             self.request = Request(self.port)
+            self.request.review_done = False
             return self.request
 
 
@@ -46,7 +90,10 @@ def leads(messages,answer,plan,local):
 
 def inspect(request,messages,answer,plan,local):
     signals = list(dict.fromkeys(leads(messages,answer,plan,local)))
-    return model_review.run(messages,answer,signals,request.infer,request.cancelled)
+    try:
+        return model_review.run(messages,answer,signals,request.infer,request.cancelled)
+    finally:
+        request.review_done = True
 
 
 def combine(local,report):
