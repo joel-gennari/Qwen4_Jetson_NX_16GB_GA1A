@@ -1,0 +1,40 @@
+{
+  "rewrite": {
+    "overtime": [],
+    "returns_due": [],
+    "promo": [],
+    "queue_peak": [],
+    "restart": [],
+    "payout": [],
+    "seating": [],
+    "alerts": [],
+    "bins_used": [
+      "changed",
+      "invented"
+    ],
+    "spread": [],
+    "campaign": [],
+    "visit_gap": [
+      "dropped"
+    ]
+  },
+  "checklist": {
+    "overtime": [
+      "changed",
+      "leakage"
+    ],
+    "returns_due": [
+      "changed"
+    ],
+    "promo": [],
+    "queue_peak": [],
+    "restart": [],
+    "payout": [],
+    "seating": [],
+    "alerts": [],
+    "bins_used": [],
+    "spread": [],
+    "campaign": [],
+    "visit_gap": []
+  }
+}

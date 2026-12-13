@@ -1,0 +1,140 @@
+{
+  "raw": {
+    "solved": [
+      "alerts",
+      "bins_used",
+      "campaign",
+      "overtime",
+      "payout"
+    ],
+    "gains": [],
+    "losses": [],
+    "final_status": {
+      "pass": 5,
+      "format": 1,
+      "wrong": 4,
+      "cutoff": 2
+    },
+    "different_answers": 0,
+    "prep_cutoffs": 0,
+    "fidelity": null,
+    "requests": 12,
+    "prep_s": 0,
+    "answer_s": 35.61441,
+    "grading_s": 0.674214,
+    "total_s": 36.28862,
+    "median_first_s": 1.36722,
+    "median_prompt_tokens": 215.0,
+    "tokens": 686,
+    "tokens_per_s": 35.84,
+    "fixes_per_hour": 496.02
+  },
+  "rewrite": {
+    "solved": [
+      "alerts",
+      "campaign",
+      "overtime",
+      "payout",
+      "returns_due"
+    ],
+    "gains": [
+      "returns_due"
+    ],
+    "losses": [
+      "bins_used"
+    ],
+    "final_status": {
+      "pass": 5,
+      "wrong": 5,
+      "format": 2
+    },
+    "different_answers": 10,
+    "prep_cutoffs": 0,
+    "fidelity": {
+      "dropped": 1,
+      "changed": 1,
+      "invented": 1,
+      "leakage": 0,
+      "format": 0
+    },
+    "requests": 24,
+    "prep_s": 40.01755,
+    "answer_s": 30.05432,
+    "grading_s": 0.760238,
+    "total_s": 70.83211,
+    "median_first_s": 4.64417,
+    "median_prompt_tokens": 235.0,
+    "tokens": 1452,
+    "tokens_per_s": 37.13,
+    "fixes_per_hour": 254.12,
+    "advance": false
+  },
+  "checklist": {
+    "solved": [
+      "alerts",
+      "bins_used",
+      "campaign",
+      "payout"
+    ],
+    "gains": [],
+    "losses": [
+      "overtime"
+    ],
+    "final_status": {
+      "wrong": 5,
+      "cutoff": 1,
+      "format": 2,
+      "pass": 4
+    },
+    "different_answers": 9,
+    "prep_cutoffs": 0,
+    "fidelity": {
+      "dropped": 0,
+      "changed": 2,
+      "invented": 0,
+      "leakage": 1,
+      "format": 0
+    },
+    "requests": 24,
+    "prep_s": 48.23865,
+    "answer_s": 36.96145,
+    "grading_s": 0.679951,
+    "total_s": 85.88005,
+    "median_first_s": 5.55373,
+    "median_prompt_tokens": 326.0,
+    "tokens": 1963,
+    "tokens_per_s": 37.94,
+    "fixes_per_hour": 167.68,
+    "advance": false
+  },
+  "edited": {
+    "solved": [
+      "alerts",
+      "campaign",
+      "overtime",
+      "payout"
+    ],
+    "gains": [],
+    "losses": [
+      "bins_used"
+    ],
+    "final_status": {
+      "pass": 4,
+      "wrong": 6,
+      "format": 2
+    },
+    "different_answers": 10,
+    "prep_cutoffs": 0,
+    "fidelity": null,
+    "requests": 12,
+    "prep_s": 0,
+    "answer_s": 27.66102,
+    "grading_s": 0.755369,
+    "total_s": 28.41639,
+    "median_first_s": 1.31699,
+    "median_prompt_tokens": 205.5,
+    "tokens": 463,
+    "tokens_per_s": 39.46,
+    "fixes_per_hour": 506.75
+  }
+}

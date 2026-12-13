@@ -1,0 +1,47 @@
+{
+  "prior_reading": "9007199254740995",
+  "increments": [
+    1,
+    0,
+    2
+  ],
+  "expected": [
+    1,
+    0,
+    1
+  ],
+  "rows": {
+    "edited": {
+      "answer_sha256": "f32cdd711c5d0ef1bcb2476e4f983c1f8087782b7e29551889c172e6af11fb40",
+      "checks": [
+        "wrong",
+        "pass",
+        "pass"
+      ]
+    },
+    "raw": {
+      "answer_sha256": "b84dc3f10020d05796f038eb1ef3b487f0dee280c9c5015512de4c1f3b31e127",
+      "checks": [
+        "wrong",
+        "pass",
+        "pass"
+      ]
+    },
+    "checklist": {
+      "answer_sha256": "f32cdd711c5d0ef1bcb2476e4f983c1f8087782b7e29551889c172e6af11fb40",
+      "checks": [
+        "wrong",
+        "pass",
+        "pass"
+      ]
+    },
+    "rewrite": {
+      "answer_sha256": "f32cdd711c5d0ef1bcb2476e4f983c1f8087782b7e29551889c172e6af11fb40",
+      "checks": [
+        "wrong",
+        "pass",
+        "pass"
+      ]
+    }
+  }
+}

@@ -91,6 +91,23 @@ In [12 new two-file Python repairs](quality/adaptive29/README.md) with drafting 
 
 Fixed 128 gained a second repair on a longer input, but median prompt processing for the four longer cases rose from 2.80 to 4.51 seconds. Adaptive kept it at 2.78 seconds. With Direct decoding, all three settings solved 4/12 and the smaller batches traded one correct answer for another. This is a small experiment, so batching remains optional. The fixed settings are available through the [private API](quality/adaptive29/README.md#what-changes-on-one-turn).
 
+### Should Qwen rewrite your request first?
+
+**Prompt refinement changes the wording.** One [shipping request](quality/refinement30/prompts.py) said to pack a duplicate order only once. Qwen's rewrite told the developer to pack each one separately. Even keeping the original and adding a checklist can create conflicting instructions. One checklist applied a 40-hour overtime threshold to each day instead of each pay period.
+
+[Qwen’s processor](https://huggingface.co/Qwen/Qwen4-35B-A3B#thinking-control) formats messages for the model and supports reasoning controls. GA1A [adds selected files and notes](chat/server.py) to your question. A separate call to restate the requirements costs extra time. We tested two versions of the proposed workflow. [Rephrase and Respond](https://arxiv.org/abs/2311.04205) studies a related approach.
+
+**Keep the original wording.** On [12 new two-file Python repairs](quality/refinement30/README.md) with Thinking off and ordinary drafting, Qwen's rewrite recovered one format failure and broke one correct answer. Two rewrites and two checklists changed or lost a rule. We left automatic refinement out of chat.
+
+| Request | Passed all 82 checks | Total time | Median wait for answer text |
+| --- | ---: | ---: | ---: |
+| Original | 5/12 | 36.29 s | 1.37 s |
+| Replaced by Qwen rewrite | 5/12 | 70.83 s | 4.64 s |
+| Original plus Qwen checklist | 4/12 | 85.88 s | 5.55 s |
+| Edited by Codex before testing | 4/12 | 28.42 s | 1.32 s |
+
+Times include Qwen preparation, answers and automated grading. The last row excludes the time to prepare the offline edits. Every passing answer survived 7,763 extra small inputs. A [later large-integer check](quality/refinement30/SECONDARY.md) exposed the same rounding error in all four versions of one task, leaving **4, 4, 3 and 3** surviving repairs. These were short, single-line changes. The trial leaves open whether asking a user to resolve a genuinely ambiguous requirement would help.
+
 ### What Direct decoding changed
 
 **Leave drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.

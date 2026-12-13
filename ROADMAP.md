@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 29
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 30
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -65,6 +65,8 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · Defer costly retries · keep manual.** [Replaying visible failures](quality/fallback28/README.md) with Direct reached 18/30 vs 19 always. Selective Short reviews reached 20 vs 21 on 30 and retained 9/12 in 139 vs 227 s on the later set. Offer a manual last-reply check. Confirm savings including human time on unseen work.
 - [ ] **Compare the same reasoning budget on larger patches.** Short on the first attempt and on a second request tied at 5/6 but solved different problems. Freeze unseen multi-function tasks and compare verified fixes/hour including review.
 - [x] **13 December · Test prompt batching with the draft model present · keep opt-in.** [Twelve fresh repairs](quality/adaptive29/README.md) moved from 3 to 4 with adaptive and 5 with fixed 128 while drafting, in 39.54, 38.38 and 42.96 s. Direct stayed at four with one regression. Adaptive reproduced the chosen fixed setting on 24/24 calls.
+- [x] **13 December · Refine the prompt before coding · reject automatic use.** [12 unseen repairs](quality/refinement30/README.md) gave 5/5/4 solves on original, rewrite and original plus checklist, in 36/71/86 s. Offline edits gave 4. Each automatic method altered the requirements in two tasks. A [precision check](quality/refinement30/SECONDARY.md) exposed a false pass in each condition.
+- [ ] **Test clarification when requirements conflict.** Compare the original with one focused question and a supplied user answer on fresh tasks with genuine ambiguity. Include clear controls. Measure unnecessary interruptions, time to clarify, exact requirement preservation and complete fixes. Include large-integer boundaries where appropriate.
 - [ ] **Replicate prompt batching.** Use new multi-function repairs across input lengths with ordinary drafting. Compare automatic, fixed 128 and unchanged controls. Include cached prefixes and check whether the extra first-token latency is worthwhile.
 - [ ] **Confirm Direct decoding independently on full functions.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.
 - [ ] **Extend test domains.** On fresh projects freeze threshold, empty-input and longer sequence checks separately from exhaustive short lists. Measure false passes, time spent preparing the reviewed pair, regressions and marginal fixes per hour.
