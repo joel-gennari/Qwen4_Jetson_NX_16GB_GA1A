@@ -1,6 +1,8 @@
 # Results guide · 2026-12-13
 
-**Coding accuracy on boost** rose from **22/52 first patches to 36/52 with Short corrections** across [four sets of synthetic two-file Python repairs](quality/IMPROVING.md#two-file-repairs-on-boost). Model and grading time rose from 268 to 801 seconds. The [comparison with Claude](README.md#qwen4-and-claude-on-coding-benchmarks) covers upstream Qwen4. The Jetson has no matched score on those benchmarks.
+**[Stock vs GA1A](quality/stock35/README.md)** · 7/12 each on matched Short requests in 400 vs 160 s (15.76 vs 41.50 generation tokens/s). With three conflicts open, stock solved 6 in 437 s, GA1A with Check task 6 in 262 s and adding Short review 9 in 441 s. Two stock solves regressed.
+
+**Coding accuracy on boost** rose from **22/52 first patches to 36/52 with Short corrections** across [four sets of synthetic two-file Python repairs](quality/IMPROVING.md#two-file-repairs-on-boost). Model and grading time rose from 268 to 801 seconds. The [earlier Check task + Short workflow](README.md#qwen4-and-claude-on-coding-benchmarks) solved **10/12 public functions**. The [published upstream scores](UPSTREAM.md#published-coding-benchmarks) exclude GA1A.
 
 **The promoted 32K build generated 49.71 tokens/s across six longer coding requests, up 14.6% from 43.38 on T7.** The [paired comparison](results/2026-12-12/lab-16/confirmation/compare/summary.json) gave 51.37 on the original trio and 47.83 on the newer trio. Including request overhead, the combined rate was 46.91 tokens/s. These are isolated measurements of the deployed configuration. The [live verification](results/2026-12-12/lab-16/live/live.jsonl) checks outputs and routes.
 
@@ -8,10 +10,13 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can I use the workflow from VS Code? | The [GA1A editor endpoint](chat/CLINE.md) supported a guarded live Cline CLI file read. Confirmations and corrections were tested separately. Output format errors remain. |
+| Can reusable parts reduce waiting? | [Kite to light](quality/scene38/README.md) kept 21 parts, taking 12.98 vs 33.75 s to generate a correction. The earlier split added 21.16 s. Both methods needed repairs. |
 | Will a question resolve a conflict? | [Check task](quality/clarify31/README.md) found six explicit conflicts, with one extra question. Simulated replies raised 6/12 to 11/12 in 188 → 252 s excluding user time. No gains on clear tasks. [Browser default](chat/CHECK_TASK.md) with Short thinking. |
 | Does a plan help on public functions? | [12 HumanEval prompts](quality/public32/README.md) gave 10/12 with Short and 10/12 with Check task. Adding six preselected Short reviews fixed one error for 11/12. One check cut off. |
 | What did the web models solve? | [Ten matched sessions](quality/comparison32/README.md) scored Qwen Short 8, checked with six reviews 9, Sonnet 5 Medium 9 and Opus 5 Medium 7. Code alone passed 10 and 9 for Claude. Local checks only. |
-| Can Qwen draft before confirmation? | [Three conflicts](quality/draft33/README.md) gave 3/3 usable proposals and 6/6 correct values across both choices. The clear control drew a needless question. Keep opt-in. |
+| Can Qwen draft before confirmation? | [Automatic drafting](quality/overlap34/README.md) saved 12.09 s across four confirmations after 3 s each. No lost solves. Changing course added up to 2.52 s on larger prompts. The [earlier planner](quality/draft33/README.md) questioned a clear control. |
+| Can a rejected draft help? | [Four completed functions](quality/shared36/README.md) shared 11/15 body lines when supplied for reference. Correction time fell 5% overall and rose on two tasks. Keep the rejected text out of production. |
 | Should Qwen refine the question? | [12 new repairs](quality/refinement30/README.md) gave 5 original, 5 rewritten and 4 with a checklist in 36, 71 and 86 s. Offline edits gave 4. A [later rounding probe](quality/refinement30/SECONDARY.md) exposed one shared false pass. Keep the original. |
 | Can prompt chunks change the answer? | [12 fresh repairs](quality/adaptive29/README.md) with drafting solved 3 at standard, 4 at adaptive and 5 at fixed 128. Total time 39.54, 38.38 and 42.96 s. Direct tied at 4 with a gain and a loss. Keep adaptive opt-in. |
 | Does Direct for only one phase help? | [Four selected Short repairs](quality/selective28/README.md) gave 2 solves in 72 s on automatic. Direct answer, Direct reasoning and full Direct each solved one, in 82/146/157 s. No phase controls in chat. |

@@ -72,7 +72,6 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 | --- | --- | --- |
 | Thinking | Gives Qwen a reasoning budget before the reply. Larger budgets can take longer. | Change the selector or reload the tab. |
 | [Check task](CHECK_TASK.md) | Show the goal and plan. Ask if a decision is missing. | Starts on. Stays as selected until reload, New chat or Forget. |
-| [Draft while asking](CHECK_TASK.md#draft-while-asking) | Begin a private answer for a proposed rule. Confirm before use. | Starts off. Reset on reload, New chat, Forget, disabling Check task or switching decoding or batching. |
 | [Check answer](#check-answer) | One more request for a second opinion using this question and the original answer. | After one completed reply or New chat. |
 | Think while checking | Allow 512 reasoning tokens for the review only. Requires Check answer. | With Check answer. |
 | Test repair | Includes a reported failure and a second result you reviewed. Run and verify tests yourself. | After one completed reply or New chat. |
@@ -90,7 +89,7 @@ Select Direct decoding, Looping or More experts. Turning one on clears the other
 
 [Check task](CHECK_TASK.md) starts on. The switch and **?** are beside Options. Use up to 16 KiB for your question and 48 KiB for optional **Fixed input**, subject to context limits. Browser text fields can normalize line endings. Preview shows selected files, notes and text without calling the model.
 
-The check uses up to 256 thinking tokens. Clear tasks proceed with the goal and plan visible. If Qwen asks a question, respond with a complete rule (up to 4 KiB) or go back to edit. The original request and data remain intact. **Draft while asking** can prepare a private answer using the proposed rule while you decide. Only the confirmed rule and final exchange enter history. The displayed plan is temporary and can be wrong.
+The check uses up to 256 thinking tokens. Clear tasks proceed with the goal and plan visible. If Qwen asks a question, respond with a complete rule (up to 4 KiB) or go back to edit. The original request and data remain intact. With standard decoding and batching, [private drafting](CHECK_TASK.md#draft-while-asking) starts automatically if Qwen proposes a rule. Confirm to use that work or type a correction to start again. A correction can take a few extra seconds. Only the confirmed rule and final exchange enter history. The displayed plan is temporary and can be wrong.
 
 The helper checks the task, fixed data, selected context and options again before accepting a one-use confirmation. Changed files, a newer check in another tab or a reset can require a fresh check. An incomplete plan stops before the answer. Hidden reasoning is never shown or added to chat history. Fixed input stays out of the project note suggestion step.
 

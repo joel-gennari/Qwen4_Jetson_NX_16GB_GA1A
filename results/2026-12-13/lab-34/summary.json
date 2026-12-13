@@ -1,0 +1,62 @@
+{
+  "clarification": {
+    "detected": 4,
+    "unnecessary": 0,
+    "invalid": 0,
+    "conflict_s": 25.9717,
+    "total_s": 64.46694,
+    "mixed_s": 111.066
+  },
+  "early": {
+    "detected": 4,
+    "unnecessary": 0,
+    "invalid": 0,
+    "conflict_s": 30.51165,
+    "total_s": 65.86187,
+    "mixed_s": 108.39
+  },
+  "wait": {
+    "solved": 4,
+    "first_s": 14.7804,
+    "wait_s": 19.486,
+    "decision_s": 12.0124,
+    "grade_s": 0.5121
+  },
+  "accept": {
+    "solved": 4,
+    "first_s": 7.4008,
+    "wait_s": 7.401,
+    "decision_s": 12.0122,
+    "grade_s": 0.3502
+  },
+  "wait_change": {
+    "solved": 4,
+    "first_s": 14.9948,
+    "wait_s": 18.6152,
+    "decision_s": 9.0093,
+    "grade_s": 0.4183
+  },
+  "interrupt": {
+    "solved": 4,
+    "first_s": 15.3089,
+    "wait_s": 18.9442,
+    "decision_s": 9.0092,
+    "grade_s": 0.3857
+  },
+  "restart": {
+    "solved": 4,
+    "first_s": 14.2359,
+    "wait_s": 17.8441,
+    "decision_s": 19.3232,
+    "grade_s": 0.387
+  },
+  "salvage": {
+    "solved": 4,
+    "first_s": 12.6732,
+    "wait_s": 16.947,
+    "decision_s": 19.3205,
+    "grade_s": 0.5433
+  },
+  "worst_change_delta_s": 0.4349,
+  "max_cancel_s": 0.4935
+}

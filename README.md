@@ -2,11 +2,11 @@
 
 Run **Qwen4-35B-A3B** privately on a headless Jetson from a browser, coding editor or API client. Connect from Windows, Linux, macOS, a phone or a tablet. Inference runs on the board.
 
+**Stock Qwen4 vs GA1A** · [12 new questions, same 16 GB Jetson](#stock-qwen4-vs-ga1a). With the same information both solved **7/12**. GA1A took **160 s vs 400 s**. With three rules left open, stock solved **6/12** in 437 s and GA1A with clarification and answer review solved **9/12** in 441 s.
+
 **Biggest coding wins** · [Check task](chat/CHECK_TASK.md) plus user clarification raised **6/12 → 11/12** repairs when half the tasks had conflicting requirements. On [52 separate projects](quality/IMPROVING.md#two-file-repairs-on-boost), targeted Short retries raised **22/52 → 36/52**. [What made the difference](#what-made-the-difference)
 
-**How close is it to Claude?** On [ten public Python tasks](quality/comparison32/README.md), Qwen solved **8/10** with Short thinking and **9/10** with Check task and six extra reviews. Sonnet 5 solved **9/10** and Opus 5 **7/10** under the function-only rule. Scoring code alone gave Sonnet **10/10** and Opus **9/10**. This small sample cannot rank the models.
-
-**49.71 generation tokens/s** across six longer coding requests · **46.91 tokens/s** including request overhead · **32K** default context · **48K** optional
+**Engine throughput** · [49.71 generation tokens/s](#how-fast-is-it-in-everyday-use) across six longer coding requests with thinking and Check task off. **46.91 tokens/s** including request overhead · **48K** optional context.
 
 [Set up the board](SETUP.md#rebuilding-on-another-jetson) · [Browser and API](chat/LAN.md) · [Cline](chat/CLINE.md) · [Coding performance](#coding-performance) · [Coding quality](quality/IMPROVING.md) · [Measurements](RESULTS.md) · [Roadmap](ROADMAP.md)
 
@@ -17,11 +17,11 @@ GA1A is an independent build for one user and one inference slot. It includes CU
 | Where you work | Start here | Who selects the files? |
 | --- | --- | --- |
 | Browser on a desktop, tablet or phone | Open the [private HTTPS link](chat/LAN.md#open-the-browser-link). | Paste text, or enable [Project Chat](chat/README.md) to preview excerpts from a checkout on the gateway host. |
-| VS Code with Cline | Choose [OpenAI Compatible](chat/CLINE.md), model `qwen4` and a 32,768-token context on boost. | Cline reads the workstation checkout. Review its file changes and commands. |
+| VS Code with Cline | Use [GA1A for Cline](chat/CLINE.md) with `/ga1a/v1`, model `qwen4`, 32K context and XML tools. | Cline reads the workstation checkout. Review its file changes and commands. |
 | Continue or your own client | Use [OpenAI Chat Completions](chat/LAN.md#coding-clients) at `https://<host>:8443/v1`. | Your client supplies context and manages permissions. |
 | Terminal agent | See [Responses and Anthropic Messages examples](chat/LAN.md#editor-and-terminal-examples). | Your agent manages the project and conversation. |
 
-**One workstation** — Use the [SSH tunnel](SETUP.md#one-computer-over-ssh) for the runtime’s own web UI and local API at `http://127.0.0.1:8094/v1`. No gateway is needed.
+**One workstation** — Open the [SSH tunnel](SETUP.md#one-computer-over-ssh). In a second terminal run `python3 -B chat/editor.py` here. Use the printed key at `http://127.0.0.1:8095/ga1a/v1` for **Short thinking, Check task and private drafting**. The original raw API stays at `http://127.0.0.1:8094/v1`.
 
 **Several devices on a trusted LAN** — With Python 3.10+ and Caddy on the Jetson, run the following in Bash from this source checkout, separate from the installed `~/qwen4` runtime. Select the board’s private IPv4 address from the list.
 
@@ -34,28 +34,51 @@ python3 -B chat/lan.py "$LAN_IP"
 
 Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before connecting. The launcher prints a **private browser link** and a separate **API key**. Anyone with the link can access the shared conversation and any enabled project. Keep both credentials private. Control-C ends gateway access. Leave the model bound to loopback and keep both ports off the public internet.
 
-**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. Live model tool choice, full IDE sessions and LAN performance remain unverified. Our local coding trials used the Jetson directly.
+**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. In a guarded live test through the editor API, Qwen chose the correct file, Cline read it and the reply matched its contents. Full VS Code sessions and LAN performance remain unverified.
 
 ## Coding performance
 
+### Stock Qwen4 vs GA1A
+
+**With the same information, GA1A finished 60% sooner with the same number correct.** On [12 new tasks](quality/stock35/README.md) covering Python functions, code tracing, data and logic, stock generated **15.76 tokens/s** and GA1A **41.50 tokens/s**. Both solved 7/12 in a single attempt, in 400 and 160 seconds respectively. Both used the same IQ1_M weights, 32K context and 512 thinking tokens. Stock used unmodified llama.cpp without a draft model. We supplied all rules up front.
+
+**What if the user leaves a decision open?** We also ran the questions with three conflicting requirements unresolved. The table includes the time for any planning, corrections and reviews.
+
+| Same 12 original requests | Correct | Total wait |
+| --- | ---: | ---: |
+| Stock Qwen4 · Short | 6/12 | 437 s |
+| GA1A · Short alone | 5/12 | 178 s |
+| **GA1A browser defaults · Short + Check task** | **6/12** | **262 s** |
+| GA1A · above + Short answer review | **9/12** | **441 s** |
+
+Check task caught two conflicts. Each scripted clarification took three seconds and changed the proposed rule. One malformed check blocked a clear question. Reviews fixed three more answers. On just the nine clear tasks, the four rows scored **6, 5, 4 and 7**. The reviewed workflow lost two stock solves. This small trial measures the whole workflow, including extra information and computation. [Scoring, failures and timings](quality/stock35/README.md)
+
+**The GA1A browser default is Check task on with Short thinking.** Check task reads the request with up to 256 thinking tokens. Short allows another 512 for the answer. Check answer is a separate, optional review. The raw server defaults to thinking off. The [GA1A editor API](chat/CLINE.md) uses Short and Check task. Raw API clients choose their own settings.
+
 ### Qwen4 and Claude on coding benchmarks
 
-**On this Jetson**, Short solved 10/12 and Check task + Short also solved 10/12. One check hit the token limit. Adding Short reviews on six preselected functions fixed a prime-factor bug and brought the total to **11/12**. [Jetson results](quality/public32/README.md) · [Same-prompt comparison](quality/comparison32/README.md). Two Sonnet sessions retained earlier context, so the head-to-head above uses the ten fresh sessions. We used local checks on selected HumanEval prompts. These are unofficial scores.
+This earlier study used Check task before automatic private drafting.
 
-**Published benchmarks** use different workloads. Artificial Analysis tested these models with tools. Results checked 13 December 2026.
+| [Jetson Orin NX · 12 Python functions](quality/public32/README.md) | Check task | Answer review | Solved |
+| --- | --- | --- | ---: |
+| Short alone | Off | Off | 10/12 |
+| **Check task + Short** | **On** | **Off** | **10/12** |
+| Short with six preselected reviews | On | Short on six | **11/12** |
 
-| Model and reasoning effort | [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) | [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
+On these fully specified tasks, one check hit its token limit. The other eleven answers matched Short alone. A review corrected a prime-factor bug. [Clarifying conflicting rules](#when-should-qwen-ask-a-question-first) helped on a separate repair set.
+
+**How did Claude compare?** Ten of those tasks had fresh sessions on every system. We used the same prompts and local checks. The function-only rule rejects extra prose.
+
+| [Ten matched tasks](quality/comparison32/README.md) | As delivered | Code alone |
 | --- | ---: | ---: |
-| [Qwen4-35B-A3B](https://artificialanalysis.ai/models/qwen4-35b-a3b) · off | 7.4% | 0.5% |
-| Qwen4-35B-A3B · low | 16.9% | 11.6% |
-| Qwen4-35B-A3B · high (upstream default) | 15.9% | 11.1% |
-| Qwen4-35B-A3B · xhigh | 16.1% | 21.2% |
-| [Claude Sonnet 5](https://artificialanalysis.ai/models/claude-sonnet-5) · max | 17.6% | 14.6% |
-| [Claude Opus 5](https://artificialanalysis.ai/models/claude-opus-5) · max | 31.2% | 49.0% |
+| GA1A · Check task + Short | 8/10 | 8/10 |
+| GA1A · same plus six Short reviews | 9/10 | 9/10 |
+| Claude Sonnet 5 · Medium | 9/10 | 10/10 |
+| Claude Opus 5 · Medium | 7/10 | 9/10 |
 
-FrontierCode uses tests and a weighted rubric to grade 132 tasks in open-source repositories. Terminal-Bench measures how often an agent completes 66 terminal tasks. [Both average three attempts per task](https://artificialanalysis.ai/methodology/intelligence-benchmarking). Compare scores within a column. The ordering changes with the task and reasoning effort.
+These are selected public HumanEval prompts with local tests. The small sample and different request budgets limit comparisons. These ten prompts have no stock comparison. Full repository work remains untested. [Published upstream benchmarks](UPSTREAM.md#published-coding-benchmarks) use different tasks and exclude GA1A.
 
-**Where does the Jetson fit?** GA1A uses [IQ1_M weights](QUALITY_AND_SSD.md) with Short thinking in browser chat and thinking off by default in the underlying runtime. Short and Full cap reasoning at 512 and 1,536 tokens. Those caps differ from [Qwen’s native effort settings](https://huggingface.co/Qwen/Qwen4-35B-A3B#thinking-control). Our local tests supplied the files and a fixed caller. We haven’t measured how often this build can find a bug in an unfamiliar repository, edit the right files and run the tests on its own. [How to compare all four systems on the same bugs](quality/IMPROVING.md#comparing-models-on-the-same-bugs)
+**Reading the trials below** · Check task was off unless a trial explicitly includes it. “Drafting” in the decoding tests means DFlash2 proposing tokens during generation. [Draft while asking](chat/CHECK_TASK.md#draft-while-asking) starts a private answer while you decide.
 
 ### Can a second request catch mistakes?
 
@@ -97,6 +120,10 @@ Fixed 128 gained a second repair on a longer input, but median prompt processing
 
 **[Check task](chat/CHECK_TASK.md) is on by default.** Qwen shows the goal and plan, then answers automatically unless it needs a decision. In [12 repairs](quality/clarify31/README.md), simulated clarifications raised conflicting tasks from **1/6 to 6/6**. Clear tasks stayed at **5/6**. Qwen asked one unnecessary question.
 
+**While you decide**, standard settings let Qwen [draft privately](quality/overlap34/README.md) if it proposes a rule. Four confirmations after three seconds each saved **12.09 seconds** in total. Changing the rule added up to **2.52 seconds** on longer inputs. You must confirm or correct the rule before any answer appears.
+
+[Reusing rejected drafts](quality/shared36/README.md) saved just 5% across four short corrections. In a [three-minute kite-to-light test](quality/scene38/README.md), keeping the child saved 21 seconds after the change but preserved an arm error. Ordinary chat reuses cached input where possible and discards rejected text.
+
 **For other models**, cache the original question and data as a shared prefix. Append check instructions last so the answer can reuse the input. [One long prompt](chat/CHECK_TASK.md#reuse-the-original-prompt-on-other-models) reused **97.4%** of its tokens. Short prompts reused much less.
 
 ### Should Qwen rewrite your request first?
@@ -118,7 +145,7 @@ Times include Qwen preparation, answers and automated grading. The last row excl
 
 ### What Direct decoding changed
 
-**Leave drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.
+**Leave DFlash2 token drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.
 
 | Thinking | Ordinary drafting | Direct decoding | Ordinary → Direct fixes per hour |
 | --- | ---: | ---: | ---: |
@@ -157,11 +184,11 @@ The roughly **sevenfold** increase from 57 to 398 seconds covers the whole test-
 
 Browser chat starts with **Check task** and **Short** thinking. Turn both off for a quick reply. Hover, focus or tap **?** for help. Verify code independently.
 
-These controls are in the [GA1A browser helper](chat/README.md#response-options). On a Mac with the experimental runtime installed, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a repository. For a trusted single-user gateway on the Jetson, use `QWEN4_EXPERIMENTAL_LAB=1 python3 -B chat/lan.py "$LAN_IP"` from the updated source checkout. Ordinary launches keep the model switches disabled. The stock llama.cpp page and editor API are unchanged.
+These controls are in the [GA1A browser helper](chat/README.md#response-options). On a Mac with the experimental runtime installed, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a repository. For a trusted single-user gateway on the Jetson, use `QWEN4_EXPERIMENTAL_LAB=1 python3 -B chat/lan.py "$LAN_IP"` from the updated source checkout. Ordinary launches keep the model switches disabled. These model switches apply to the browser helper only.
 
 | Control | Value and observed result | What it does |
 | --- | --- | --- |
-| [Check task](chat/CHECK_TASK.md) | **High · 6/12 → 11/12** with user decisions | Shows the plan and asks about missing rules. |
+| [Check task](chat/CHECK_TASK.md) | **High · 6/12 → 11/12** with user decisions | Shows the plan, asks about missing rules and drafts privately while you decide. |
 | [Test repair](chat/README.md#test-repair) | **High · 22/52 → 36/52** with targeted Short retries | Supplies a failure and a comparison case. |
 | [Thinking](#when-thinking-earns-the-wait) | **High · 0/3 → 3/3** on interacting rules | Choose Off, Short, Full or On failure. |
 | [Think while checking](quality/review27/README.md) | **High · 5/12 → 9/12** with Short review | Adds reasoning to Check answer. Can introduce errors. |
@@ -169,7 +196,6 @@ These controls are in the [GA1A browser helper](chat/README.md#response-options)
 | [Small inputs](quality/search23/README.md) | **Medium · 8/12 → 9/12** after repair | Finds counterexamples using results you supply. |
 | [Direct decoding](quality/direct25/README.md) | **Medium · 17/30 → 19/30** with thinking off, **5/6 → 3/6** with Short | Skips draft proposals. |
 | [Adaptive prompt batching](quality/adaptive29/README.md) | **Medium · 3/12 → 4/12** | Reads short prompts in smaller chunks. |
-| [Draft while asking](chat/CHECK_TASK.md#draft-while-asking) | **Low · 3/3** overrides worked, one needless question | Starts a private answer while you decide. Opt-in. |
 | [Looping](quality/probe22/README.md#eight-layer-placement) | **Low · 4/12 → 5/12** on one screen | Repeats layers 16–23. |
 | [More experts](quality/norm23/README.md) | **Low · 8/12 → 8/12** | Routes to 16 experts per layer. |
 | [Token calibration](quality/norm23/README.md) | **Low · 8/12 → 6/12** | Rescales the 16 expert weights. |
@@ -194,7 +220,7 @@ In [three matched pairs](quality/switch24/README.md), all six answers were corre
 
 **On 16 more complex Python bugs, a full-function retry raised the score from 5/16 to 11/16** compared with the one-line workflow below. It took 119 seconds instead of 74 across the set. The extra room let Qwen track state in loops, including whether a comma appears inside a quoted field. All 11 fixes passed three extra checks each. [Try the full-function helper](quality/round19/README.md#try-one-full-function).
 
-**On 24 unseen Python bugs, one targeted retry raised the score from 10 to 14 complete fixes.** When the first answer failed an example or the reply rules, we started a fresh request with two examples and left out the broken expression. We stopped the retry at the first newline. All ten original solves survived. Including grading, time rose from 62 to 93 seconds. Three answers passed the examples and still failed independent tests. This trial covers single return expressions. [Try the prompts or generate the API body](quality/repair18/README.md#try-the-two-prompts). Chat defaults and weights are unchanged.
+**On 24 unseen Python bugs, one targeted retry raised the score from 10 to 14 complete fixes.** When the first answer failed an example or the reply rules, we started a fresh request with two examples and left out the broken expression. We stopped the retry at the first newline. All ten original solves survived. Including grading, time rose from 62 to 93 seconds. Three answers passed the examples and still failed independent tests. This trial covers single return expressions. [Try the prompts or generate the API body](quality/repair18/README.md#try-the-two-prompts). This trial used a separate repair harness.
 
 A search box sends two requests. The older one finishes last and overwrites the newer result. In a [JavaScript repair test](quality/repairs/tasks.py), Qwen with Full thinking chose the patch that ignored stale completions and kept the last good result when the current request failed. It also solved Python pagination with tied timestamps and C++ time bucketing before the Unix epoch. It missed duplicate webhook deliveries after retries.
 
@@ -236,9 +262,9 @@ In a separate [Python test](quality/README.md), Qwen wrote three functions from 
 
 Speed includes reasoning tokens. Thinking roughly tripled the number of tokens generated per answer. Each mode produced one answer per problem. The extra checks exercise more inputs on the same six answers.
 
-In [Project Chat](chat/README.md#thinking), select **On failure** to keep the first answer fast. When a test fails, paste the failure or start your follow-up with `Bug:` and include the expected and actual results. That message gets Short. Ordinary follow-ups go back to Off. Chat sends one request per turn. It cannot run tests or edit your files. Editor and API clients choose their own settings.
+In [Project Chat](chat/README.md#thinking), **On failure** starts with answer thinking off. When a test fails, paste the failure or start your follow-up with `Bug:` and include the expected and actual results. That message gets Short. Ordinary follow-ups go back to Off. Check task adds a planning call even when answer thinking is off. It cannot run tests or edit your files. The [GA1A editor API](chat/CLINE.md) uses Short and Check task. Raw API clients choose their own settings.
 
-Start with **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
+Browser chat starts on **Short**. Choose **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
 
 **Low · Trial** changes native reasoning effort while keeping Full’s 1,536-token cap. To try it, run `QWEN4_EXPERIMENTAL_LOW=1 python3 -B chat/lan.py "$LAN_IP"` on the gateway host and select Low for your next request. Restart without the variable to hide it.
 
@@ -293,7 +319,7 @@ The Jetson keeps the model and can reuse the beginning of a recent prompt in mem
 
 **Project Chat** builds a [search index](index/README.md) and stores [notes you explicitly save](memory/README.md) under `~/.local/share/qwen4` on the machine running the helper. Run the [gateway with a checkout on the Jetson](chat/LAN.md#optional-project-search-and-memory) to keep both there. These files are unencrypted. The browser receives the excerpts and notes it displays.
 
-Try “Why can an old request overwrite a newer result? Show a regression test.” Choose **Preview** to inspect the selection before **Send** calls the model. Use **Save note** for a decision or a verified fix. The helper can suggest code changes but has no file-writing or command tools. Direct API calls bypass this helper and its project memory.
+Try “Why can an old request overwrite a newer result? Show a regression test.” Choose **Preview** to inspect the selection before **Check task** or **Send** calls the model. Use **Save note** for a decision or a verified fix. The helper can suggest code changes but has no file-writing or command tools. Direct API calls bypass this helper and its project memory.
 
 When saving a **Verified fix**, enter a symbol such as `Billing.retry` or a module such as `jobs/queue.py` to require that exact name in future questions. This removed 11 irrelevant recalls on [eight synthetic questions](memory/RECALL.md). Leave the field blank if you may search by symptom alone.
 

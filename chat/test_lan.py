@@ -111,6 +111,11 @@ class GatewayTests(unittest.TestCase):
                     request('/v1/models', 401)
                     request('/v1/messages', 401, {'X-Api-Key': http.key}, b'{}')
                     request('/v1/responses', 401, browser, b'{}')
+                    request('/ga1a/v1/models', 401, browser)
+                    request('/ga1a/v1/chat/completions', 401, browser, b'{}')
+                    request('/ga1a/v1/responses', 404, api, b'{}')
+                    self.assertEqual(json.loads(request('/ga1a/v1/models', 200, api))['data'][0]['id'], 'qwen4')
+                    request('/ga1a/v1/chat/completions', 400, {'X-Api-Key': key}, b'{}')
                     for path in ('/props', '/slots', '/tokenize', '/v1/chat/completions/control', '/v1/models'):
                         request(path, 404, api, b'{}')
                     self.assertFalse(model.calls)

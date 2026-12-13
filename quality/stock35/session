@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+d=$(dirname "$0")
+engine=$1
+blocks=$2
+tag=$engine$blocks
+log="$d/$tag.log"
+unset LD_PRELOAD LD_LIBRARY_PATH QWEN4_MIXED QWEN4_BUILD GGML_CUDA_GRAPH_CHUNK_SIZE GGML_CUDA_GRAPH_OPT
+args=(IQ1_M 0 32768 18094 --temp 0)
+if [[ $engine == boost ]]; then
+    export QWEN4_MIXED=1 QWEN4_BUILD=shortlist GGML_CUDA_GRAPH_CHUNK_SIZE=512
+    export LD_LIBRARY_PATH="$PWD/dot-experiment/group15/full:$PWD/tune/compact:$PWD/router/r6"
+    args+=(-b 1024 -ub 1024 --chat-template-file "$PWD/contracts16/contract.jinja"
+           --spec-ngram-simple-size-n 8 --spec-ngram-simple-size-m 48
+           -md models/dflash-Qwen4-35B-A3B-Q8_0.gguf --spec-type ngram-simple,draft-dflash2 --spec-draft-n-max 4)
+else
+    [[ $engine == stock ]]
+fi
+./serve "${args[@]}" >"$log" 2>&1 &
+pid=$!
+cleanup(){
+    rc=$?
+    trap - EXIT
+    kill -TERM "$pid" 2>/dev/null || true
+    wait "$pid" || true
+    echo "$rc" >"$d/$tag.exit"
+    exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' TERM INT
+for _ in {1..180}; do
+    kill -0 "$pid"
+    if curl -fs --max-time 1 http://127.0.0.1:18094/health >/dev/null; then
+        awk -v p="$PWD/" 'index($NF,p)==1 {print substr($NF,length(p)+1)}' "/proc/$pid/maps" | sort -u >"$d/$tag.loaded"
+        if [[ $engine == boost ]]; then
+            while read -r hash lib; do
+                [[ $lib == *.jinja ]] || grep -Fxq "$(realpath --relative-to=. "$lib")" "$d/$tag.loaded"
+            done <boost.sha256
+        else
+            for lib in libggml-cuda.so libllama-common.so libllama-server-impl.so libllama.so; do
+                grep -Fq "llama.cpp/build/bin/$lib" "$d/$tag.loaded"
+            done
+            if grep -Eq '^(dot-experiment|tune|router|coding-build)/|dflash-' "$d/$tag.loaded"; then exit 1; fi
+        fi
+        for ((i=0;i<${#blocks};i++)); do
+            block=${blocks:i:1}
+            python3 -B "$d/client.py" "$d" "$engine" "$block" "$log" >"$d/$engine$block.jsonl"
+        done
+        exit 0
+    fi
+    sleep 1
+done
+exit 1

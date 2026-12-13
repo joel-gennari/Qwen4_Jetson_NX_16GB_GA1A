@@ -14,7 +14,7 @@ import tempfile,os,pathlib,server,test_server,socket,lan,io,json
 def mock_task(path,data):
     if path!='tokenize' and data.get('reasoning_budget_tokens')==256:
         question='Gross or net?' if 'UNCLEAR' in data['messages'][-1]['content'] else 'NONE'
-        if question!='NONE' and '| Assume:' in data['messages'][-1]['content']:
+        if question!='NONE' and 'choose' in data['messages'][-1]['content'] and '| Assume:' in data['messages'][-1]['content']:
             question+=' | Assume: Use <b>net</b> receipts.'
         delta=dict(content=chr(10).join(['Task: Check <b>fees</b>', 'Plan: Compare amounts.', 'Ask: '+question]),
                    reasoning_content='hidden test string')
@@ -74,7 +74,7 @@ let browser;
       const job=route.request().postDataJSON();
       requests.push(job);
       const state={name:'Experiment fixture',project:false,lab_available:available,resident,batch_available:batchAvailable,notes:[],turns:0};
-      const context={lab:job.lab,adaptive:job.adaptive,verify:job.verify,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
+      const context={lab:job.lab,adaptive:job.adaptive,verify:job.verify,check_task:job.check_task,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
       const events=job.op==='review'?[{checking:true},{reviewed:{status:'same',short:true,elapsed:2}}]:job.op==='send'||job.op==='preview'?[{context}]:[state];
       if(job.op==='send'){
@@ -329,6 +329,27 @@ let browser;
     check(await lab.isDisabled('#adaptive'),'Unqualified resident server allowed batching');
     batchAvailable=true;
     await lab.reload();
+    await lab.waitForSelector('#task-switch[aria-checked="true"]:enabled');
+    await lab.fill('#ask','Check the rule.');
+    const checkDrafting=async expected=>{
+      await lab.click('#preview');
+      await lab.waitForSelector('#inspect[open]');
+      const job=requests.at(-1);
+      check(job.op==='preview'&&job.check_task&&job.draft_ahead===expected,'Incorrect draft mode');
+      await lab.click('#inspect button');
+    };
+    await checkDrafting(true);
+    await lab.tap('#direct-switch');
+    await checkDrafting(false);
+    await lab.tap('#direct-switch');
+    await openOptions();
+    await lab.tap('#adaptive');
+    await done();
+    await checkDrafting(false);
+    await openOptions();
+    await lab.tap('#adaptive');
+    await done();
+    await checkDrafting(true);
     await skipTask(lab);
     await lab.fill('#ask','Change the function.');
     await lab.selectOption('#think','short');
@@ -406,10 +427,7 @@ let browser;
       !await page.locator('.task-outline b').count(),'Clear task did not show the plan and continue safely');
     await page.click('#reset');
     await page.waitForSelector('#messages article',{state:'detached'});
-    await page.click('#options');
-    check(await page.getAttribute('#draft-ahead','aria-checked')==='false','Early drafting must be opt-in');
-    await page.click('#draft-ahead');
-    await page.getByRole('button',{name:'Done',exact:true}).click();
+    check(!await page.locator('#draft-ahead').count(),'Unexpected separate drafting switch');
     const plan=async()=>{
       await page.fill('#ask','UNCLEAR choose receipts');
       await page.click('#send');
@@ -437,7 +455,7 @@ let browser;
       !(await page.textContent('#status')).includes('Confirmed draft'),'Correction reused wrong draft');
     await page.click('#reset');
     await page.waitForSelector('#messages article',{state:'detached'});
-    check(await page.getAttribute('#draft-ahead','aria-checked')==='false','Reset kept early draft');
+    check(await page.getAttribute('#task-switch','aria-checked')==='true','Check task missing after reset');
   }
   await skipTask(page);
   await page.fill('#ask','Keep this draft.');

@@ -12,12 +12,18 @@ Check task starts **on** in GA1A browser chat. Use the switch beside **?** to sk
 
 ### Draft while asking
 
-Enable **Options → Draft while asking** to let Qwen propose a likely rule and privately start one answer while you decide. It requires standard decoding and batching. If there is no usable proposal, answer the question yourself.
+With standard decoding and batching, **Check task** automatically starts one private answer in memory when Qwen proposes a rule. There’s no extra switch. With other settings or without a usable proposal, Qwen waits for your reply.
 
 - **Confirm this rule** uses the work already done. If generation is still running, the answer appears when it finishes.
 - **Enter a different rule** to discard the draft and answer from the original input plus your correction. **Back to draft** discards the pending answer and keeps your request.
 
-No provisional answer enters history, review or note suggestions. Chat cannot edit, save, commit or push project code. A wrong guess can add work. In a [small Jetson test](../quality/draft33/README.md) all six answers followed the selected rule, but Qwen also questioned one clear instruction. We have no measured time saving for this option.
+No provisional answer enters history, review or note suggestions. Chat cannot edit, save, commit or push project code. A wrong guess uses the model slot and can add work. Qwen can also [question a clear instruction](../quality/draft33/README.md).
+
+In [four Jetson trials](../quality/overlap34/README.md), confirming after three seconds cut the combined wait after confirmation from **19.49 to 7.40 seconds**. You can save up to the time you spend deciding, limited by the draft duration. With a different rule, cancellation took extra time on some prompts. The largest extra wait we measured was **2.52 seconds**. Larger inputs could take longer. Qwen can reuse cached input, but keeps the rejected answer out of the new request.
+
+**In VS Code**, the [GA1A editor endpoint](CLINE.md#how-decisions-work) asks through Cline. Use the reply commands shown in the question. The raw API skips this step.
+
+[Four short corrections](../quality/shared36/README.md) saved 5% in total when given the rejected draft. A [three-minute scene test](../quality/scene38/README.md) measured a different approach, keeping only the child and replacing the prop. Both remain experiments.
 
 ## Reuse the original prompt on other models
 

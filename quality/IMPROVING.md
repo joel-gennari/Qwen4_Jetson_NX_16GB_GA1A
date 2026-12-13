@@ -31,7 +31,7 @@ python3 -B -m quality.search23.workflow report
 
 ## Comparing models on the same bugs
 
-The [external scores](../README.md#qwen4-and-claude-on-coding-benchmarks) give context for upstream Qwen4. To measure the gap on our workload, use a paired comparison.
+The [external scores](../UPSTREAM.md#published-coding-benchmarks) give context for upstream Qwen4. To measure the gap on our workload, use a paired comparison.
 
 1. Freeze a new set of synthetic projects, visible examples, independent regression tests and a scoring script before collecting answers. Keep the 52 used projects and 18 reserved edits out. Give every model the same files, task text and output rules. Keep hidden cases local.
 2. Compare Jetson boost, the original Qwen4-35B-A3B checkpoint, Sonnet 5 and Opus 5. Record exact versions, precision, reasoning settings, output caps and time limits up front. For a precision comparison, match Qwen settings and decoding as closely as possible. Report runtime differences. Test Direct separately with only drafting switched on or off.

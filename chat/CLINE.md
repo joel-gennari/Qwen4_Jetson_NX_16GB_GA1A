@@ -4,20 +4,34 @@ Use the [OpenAI Compatible provider](https://github.com/cline/cline/blob/main/do
 
 ## Connect from VS Code
 
-For one workstation, start the [SSH tunnel](../SETUP.md#one-computer-over-ssh). For multiple devices on a trusted network, start the [HTTPS gateway](LAN.md#start-on-the-jetson) and [verify its public CA certificate](LAN.md#open-the-browser-link) first. The private browser link is for Project Chat only.
+For one workstation, start the [SSH tunnel](../SETUP.md#one-computer-over-ssh). In another terminal at the source root run `python3 -B chat/editor.py`. Keep it open. The listener stays on loopback and prints a temporary API key. For multiple devices on a trusted network, start the [HTTPS gateway](LAN.md#start-on-the-jetson) and [verify its public CA certificate](LAN.md#open-the-browser-link) first. The private browser link is for Project Chat only.
 
 | Cline setting | SSH on this computer | LAN gateway |
 | --- | --- | --- |
 | API Provider | OpenAI Compatible | OpenAI Compatible |
-| Base URL | `http://127.0.0.1:8094/v1` | `https://<gateway-ip>:8443/v1` |
-| API Key | Any placeholder if required, e.g. `local` | Printed API key, replaced each launch |
+| Base URL | `http://127.0.0.1:8095/ga1a/v1` | `https://<gateway-ip>:8443/ga1a/v1` |
+| API Key | Printed editor key | Printed API key, replaced each launch |
 | Model ID | `qwen4` | `qwen4` |
 | Context window | 32,768 on boost | 32,768 on boost |
-| Max output tokens | Start at 2,048 | Start at 2,048 |
+| Max output tokens | 3,072 | 3,072 |
 
-Use a private provider profile. If Plan and Act have separate model settings, configure **both** before opening private code. Check any fallback provider, telemetry, MCP integrations and automatic approvals. Keep image and computer use disabled for this text setup. Use Chat Completions with streaming. The client adds `/chat/completions` itself.
+Use a private provider profile. If Plan and Act have separate model settings, configure **both** before opening private code. Check any fallback provider, telemetry, MCP integrations and automatic approvals. Keep image and computer use disabled for this text setup. Use Chat Completions with streaming, text input and XML tools. Keep automatic approvals off. The client adds `/chat/completions` itself.
 
 The context limit covers system instructions, tools, history, source and output together. The CLI in our test assumed 128K. Set the actual window wherever the client allows it, or keep sessions short and check usage. Only use 49,152 if the board is running **wide**. The one slot serves one generation at a time.
+
+## How decisions work
+
+The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block separately with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results continue with Short without another planning call. The editor owns the conversation. No browser transcript, notes, index, command runner or automatic answer review is attached.
+
+Clear tasks start immediately after checking. On a conflict, look for a Cline follow-up question. A proposed rule starts one draft in gateway memory. Nothing from that draft reaches Cline until you decide.
+
+- Reply **Confirm proposal** exactly to use the draft. If it is still running, the reply waits for completion.
+- Reply **Rule: Use the latest matching index on ties.** with your own complete correction to discard the provisional answer. A new request uses the original messages plus the rule. Include the output format if needed.
+- Reply **Cancel** to discard. A question with no proposal requires a rule or cancellation. These choices never authorize a file change or command.
+
+A single decision is available for ten minutes. The client must preserve the original messages, settings and returned assistant question in order. Changed history, missing answers and stale confirmations can cause HTTP 409. An invalid plan blocks generation. Start a fresh task after expiry or restart the helper. Inspect the results even after clarification. Qwen can overlook a conflict.
+
+**Raw fallback** — Restore `http://127.0.0.1:8094/v1` over SSH or `https://<gateway-ip>:8443/v1` on the gateway for native function calls, schemas and client-controlled sampling. That path keeps engine optimizations and skips the editor planner and private drafting. Do not configure automatic fallback to another provider.
 
 ## Check it safely
 
@@ -31,4 +45,8 @@ For a certificate error, make sure the process running the extension trusts the 
 
 [check_cline.py](check_cline.py) uses **Cline CLI 2.14.0**, Caddy, Python and a temporary home on macOS. From this source root run `python3 -B chat/check_cline.py` with both executables on PATH. It creates a temporary certificate, key and synthetic folder. It launches a real CLI client against the loopback gateway and scripts two streamed replies in place of the model. Cline reads one file using its XML tool protocol and returns the marker on the second request. The test checks the API route, model ID, streaming flag, stripped authorization header, returned marker and final completion.
 
-This checks client and proxy behavior. Qwen’s ability to select tools, native JSON tool calls, the VS Code extension, longer sessions and live board throughput remain unverified. The browser's notes, context search and thinking menu do not apply to API clients. For a chat-first editor workflow, try [Continue](LAN.md#editor-and-terminal-examples).
+The fixture exercises raw and GA1A routes. GA1A must use the 256-token planner once and the 512-token answer budget twice. Separate tests exercise correction, confirmation, stale history, cancellation and hidden provisional tools.
+
+On a 16 GB Orin NX, the real Cline CLI through loopback GA1A and a guarded SSH connection asked to read a synthetic file and reported the exact marker. A test filter allowed only that read and completion. The planner took 6.83 s. The first answer processed 11,596 fresh tokens in a 40.19 s request. The follow-up reused 11,605 tokens and took 3.33 s. These are individual request times. The full VS Code extension workflow, general tool reliability, native tools and LAN throughput remain unverified.
+
+In separate live API checks the proposed theme was Birch (76). A simulated Cline correction asking for Cedar and its exact two-digit identifier returned 43. A less specific request for “code” prompted a request for files. One confirmation included unwanted prose. The model can follow a decision and still miss the format. The clarification replies in this test were scripted at the API, separate from the real CLI file read.

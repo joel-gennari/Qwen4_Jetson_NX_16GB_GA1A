@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Kite to light · GA1A</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f1e9;
+      color: #142c2b;
+      font-family: system-ui, sans-serif;
+    }
+    main {
+      max-width: 1220px;
+      padding: 4vh 4vw;
+      margin: auto;
+    }
+    header,
+    nav,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid #c5cdc3;
+      margin-bottom: 30px;
+    }
+    small {
+      font:
+        600 12px ui-monospace,
+        monospace;
+      letter-spacing: 1px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 4vw;
+      align-items: center;
+    }
+    h1 {
+      font:
+        normal clamp(40px, 4vw, 63px)/1.04 Georgia,
+        serif;
+      letter-spacing: -2px;
+      margin: 16px 0 22px;
+    }
+    p {
+      font-size: 16px;
+      line-height: 1.55;
+      margin: 12px 0;
+    }
+    article {
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(380px, 68vh, 735px);
+      border-radius: 23px;
+      touch-action: none;
+      cursor: grab;
+      background: linear-gradient(#79c8e3, #fcf5d6);
+    }
+    canvas.night {
+      background: radial-gradient(
+        ellipse at bottom,
+        #ad837b,
+        #273c6c 60%,
+        #121b34
+      );
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      min-height: 42px;
+      padding: 0 17px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button[aria-pressed="true"] {
+      background: #153531;
+      color: white;
+    }
+    .controls {
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .controls button {
+      padding: 0;
+      text-decoration: underline;
+    }
+    nav {
+      gap: 4px;
+      background: white;
+      padding: 5px;
+      border-radius: 32px;
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      translate: -50% 0;
+      width: max-content;
+      box-shadow: 0 2px 16px #0001;
+    }
+    label {
+      cursor: pointer;
+    }
+    input {
+      accent-color: #276457;
+    }
+    .rule {
+      height: 8px;
+      background: #d4dbd1;
+      border-radius: 5px;
+      margin: 9px 0 19px;
+    }
+    .rule div {
+      background: #10796d;
+      height: 100%;
+      border-radius: 5px;
+    }
+    .measure {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+    }
+    aside small {
+      color: #147563;
+    }
+    footer {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #c5cdc3;
+    }
+    #result {
+      font-weight: 600;
+    }
+    #numbers {
+      margin-top: 28px;
+    }
+    @media (max-width: 760px) {
+      section {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      main {
+        padding: 18px;
+      }
+      header {
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+      }
+      canvas {
+        height: 54vh;
+      }
+      button {
+        padding: 0 13px;
+      }
+      small {
+        font-size: 10px;
+      }
+      h1 {
+        margin: 10px 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>GA1A &nbsp; / &nbsp; 38</b><small>JETSON ORIN NX · 16 GB</small>
+    </header>
+    <section>
+      <article>
+        <canvas aria-label="Interactive 3D scene. Drag to rotate."></canvas>
+        <nav>
+          <button id="a">Kite</button><button id="b">Light</button
+          ><button id="c">Redraw</button>
+        </nav>
+        <div class="controls">
+          <label
+            ><input type="checkbox" id="join" checked /> Align arms and
+            string</label
+          ><span>Drag to rotate</span><button id="reset">Reset view</button>
+        </div>
+      </article>
+      <aside>
+        <small>03:00 · KITE → LIGHT</small>
+        <h1>Keep the child.<br />Change the prop.</h1>
+        <p id="result"></p>
+        <p id="explain"></p>
+        <div id="numbers"></div>
+        <footer>__NOTE__</footer>
+      </aside>
+    </section>
+  </main>
+  <script>
+    __SCRIPT__;
+  </script>
+</html>

@@ -1,6 +1,6 @@
 # Round 33 · Check a proposed decision
 
-**All three conflicts produced one useful proposal. The planner also asked an unnecessary question on the clear control.** The [test criterion](PLAN.md) required both. Keep speculative drafting opt-in and preserve the user's choice. Review the proposed rule before accepting it.
+**All three conflicts produced one useful proposal. The planner also asked an unnecessary question on the clear control.** The [test criterion](PLAN.md) required both. This trial kept speculative drafting opt-in. [Round 34](../overlap34/README.md) measured the wait and made it automatic for supported Check task requests. Review the proposed rule before accepting it.
 
 ## What happened
 

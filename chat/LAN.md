@@ -44,15 +44,16 @@ Anyone with the browser link can search that checkout, read excerpts, and read, 
 
 ## Coding clients
 
-Set the model to `qwen4`. Use the printed API key in the client's private credential store. Keep the browser link out of client settings. The API bypasses the browser transcript, index, notes and thinking controls. Your client is responsible for context, tool execution, approval prompts and any external services it uses.
+Set the model to `qwen4`. Use the printed API key in the client's private credential store. Keep the browser link out of client settings. Both APIs bypass the browser transcript, index and notes. The [GA1A editor route](CLINE.md#how-decisions-work) supplies thinking, a requirements check and automatic private drafting. The raw API leaves reasoning and the interaction loop to the client. Your client is responsible for context, tool execution, approval prompts and any external services it uses.
 
 | Client protocol | Base URL | Routes |
 | --- | --- | --- |
-| OpenAI Chat Completions | `https://<host>:8443/v1` | GET `/v1/models`, POST `/v1/chat/completions` and `/v1/chat/completions/input_tokens` |
+| GA1A text Chat Completions · Cline XML | `https://<host>:8443/ga1a/v1` | GET `/ga1a/v1/models`, POST `/ga1a/v1/chat/completions` |
+| Raw OpenAI Chat Completions | `https://<host>:8443/v1` | GET `/v1/models`, POST `/v1/chat/completions` and `/v1/chat/completions/input_tokens` |
 | OpenAI Responses | Same as above | POST `/v1/responses` and `/v1/responses/input_tokens` |
 | Anthropic Messages | `https://<host>:8443` | POST `/v1/messages` and `/v1/messages/count_tokens` |
 
-Use `Authorization: Bearer <key>` or `X-Api-Key: <key>`. The proxy strips both before forwarding. It preserves streaming and forwards only these model routes. Check with a synthetic question before opening a real project. The following Python example works on Windows, Linux and macOS with the public certificate copied to the current directory.
+Use `Authorization: Bearer <key>` or `X-Api-Key: <key>`. The gateway verifies the API key. No client credentials reach the model. It preserves streaming and forwards only these model routes. Check with a synthetic question before opening a real project. The following Python example works on Windows, Linux and macOS with the public certificate copied to the current directory.
 
 ```python
 import getpass, json, ssl
@@ -78,7 +79,7 @@ conn.close()
 
 These are starting points for a separate local client configuration. Verify that your client trusts the CA and supports a custom endpoint. Keep real credentials out of source files and workspace settings.
 
-- **[Cline](CLINE.md)**. Choose OpenAI Compatible, the printed base URL including `/v1`, model `qwen4` and the API key. Set 32,768 context on boost. See the guide for Plan and Act settings and the tested CLI path.
+- **[Cline](CLINE.md)**. Choose OpenAI Compatible, the printed GA1A base URL including `/ga1a/v1`, model `qwen4` and the API key. Set 32,768 context on boost. See the guide for Plan and Act settings and the tested CLI path.
 - **VS Code with [Continue](https://docs.continue.dev/customize/model-providers/top-level/openai)**. Set `provider` to `openai`, `apiBase` to the printed URL including `/v1`, `model` to `qwen4` and `apiKey` to the gateway key. Start with chat.
 - **[Codex](https://developers.openai.com/codex/config-reference)**. In a separate configuration, select the Responses provider below and supply the key through the `QWEN4_API_KEY` environment variable. Replace `<host>` with the actual address.
 - **[Claude Code](https://code.claude.com/docs/en/env-vars)**. In a separate shell set `ANTHROPIC_BASE_URL` to the HTTPS origin **without** `/v1`, `ANTHROPIC_AUTH_TOKEN` to the gateway key and `ANTHROPIC_MODEL` to `qwen4`. Check the client's selected model, authentication and policy before sending code.
@@ -98,7 +99,7 @@ The [pinned server](https://github.com/ggml-org/llama.cpp/blob/1f48d0c2dfbd2677b
 
 ## Performance and verification
 
-When the gateway is off, existing requests follow their original path. When enabled, Caddy handles TLS and forwards API traffic directly to the loopback model. Browser chat uses the Python helper. HTTPS, network latency and any on-board indexing add work. One model slot serves both paths. Use one active generation at a time, since parallel agent requests can queue or replace a cached prefix. No LAN throughput or Jetson memory result has been measured.
+When the gateway is off, existing requests follow their original path. When enabled, Caddy handles TLS. The GA1A route goes through a separate local editor helper. Raw API traffic goes directly to the loopback model. Browser chat uses the Python helper. HTTPS, network latency and any on-board indexing add work. One model slot serves both paths. Use one active generation at a time, since parallel agent requests can queue or replace a cached prefix. No LAN throughput or Jetson memory result has been measured.
 
 Run these checks from the source root with Caddy on PATH and Playwright and Chrome available. They use loopback, temporary certificates, a disposable checkout and synthetic responses. They do not exercise the deployed model.
 

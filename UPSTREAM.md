@@ -15,6 +15,21 @@ See [improving coding results](quality/IMPROVING.md) for execution feedback, ver
 | Thinking | 1.0 | 0.95 | 20 | 0 | 0 | 1.0 |
 | Off | 0.7 | 0.80 | 20 | 0 | 1.5 | 1.0 |
 
+## Published coding benchmarks
+
+**Artificial Analysis · 13 December 2026 snapshot.** These figures cover upstream models with tools. They exclude the quantised Jetson build, GA1A Check task, answer reviews and user clarifications. GA1A has no score on either benchmark. See the [local comparison](quality/comparison32/README.md) for the separate Python study.
+
+| Model and reasoning effort | [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) | [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
+| --- | ---: | ---: |
+| [Qwen4-35B-A3B](https://artificialanalysis.ai/models/qwen4-35b-a3b) · off | 7.4% | 0.5% |
+| Qwen4-35B-A3B · low | 16.9% | 11.6% |
+| Qwen4-35B-A3B · high (upstream default) | 15.9% | 11.1% |
+| Qwen4-35B-A3B · xhigh | 16.1% | 21.2% |
+| [Claude Sonnet 5](https://artificialanalysis.ai/models/claude-sonnet-5) · max | 17.6% | 14.6% |
+| [Claude Opus 5](https://artificialanalysis.ai/models/claude-opus-5) · max | 31.2% | 49.0% |
+
+FrontierCode uses tests and a weighted rubric to grade 132 tasks in open-source repositories. Terminal-Bench measures how often an agent completes 66 terminal tasks. [Both average three attempts per task](https://artificialanalysis.ai/methodology/intelligence-benchmarking). Compare scores within a column. The ordering changes with the task and reasoning effort.
+
 ## Inference and long prompts
 
 - **CPU sampling.** In the [pinned sampling code](https://github.com/ggml-org/llama.cpp/blob/1f48d0c2dfbd2677bfd728649b71ef49e93afa80/common/sampling.cpp#L583-L615), the budget operates on candidates after their creation. The [budget implementation](https://github.com/ggml-org/llama.cpp/blob/1f48d0c2dfbd2677bfd728649b71ef49e93afa80/common/reasoning-budget.cpp#L159-L177) only modifies scores in the forcing state. The [local fast path](jetson/tune/build.py#L38) excludes every budgeted request. This makes profiling the other states worthwhile. The difference in measured thinking speed has multiple possible causes.

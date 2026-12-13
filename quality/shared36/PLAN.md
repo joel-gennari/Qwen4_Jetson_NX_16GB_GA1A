@@ -1,0 +1,5 @@
+# Round 36 · Offline analysis of the longer-decisions question
+
+Hypothesis — if independently generated answers to opposite policies share meaningful work, doing that part first may reduce delay on changes of direction. Compare the accepted proposal with a fresh correction and with a correction given the rejected draft. Use only the four completed [Round 34](../overlap34/README.md) pairs and verify their hashes. Count matching initial lines of function bodies and matching lines anywhere in order, excluding signatures, comments, docstrings and blanks. Compare actual waits after correction and generated tokens. Show break-even costs as scenarios for longer decisions.
+
+A shared prefix on most tasks would warrant investigating code reuse. For a change to chat, require measured net time saved on fresh longer tasks including planning, no lost correct answers or unconfirmed output, and a reliable way to isolate shared work before a choice. Similar text alone cannot pass that test. This is static analysis only. No answer execution, new model calls or service changes. Rollback consists of dropping the analysis files.

@@ -1,0 +1,3 @@
+## Check cancellation during prompt processing
+
+The first short correction took about half a second to stop. Test whether a user choosing a different rule after 0.5 s can be stuck behind unprocessed data. Use three alternating matched pairs of 900, 1,850 and 2,900 filler tokens. Cold proposal planning and warm answer input in each arm. Use the actual plan if actionable and give the opposite decision on both arms. Otherwise record the issue and skip that pair. Require equal correct answers and unchanged data. Any delay over one second compared with waiting disqualifies unconditional early drafting. Preserve boost, stop only the guarded client on error.

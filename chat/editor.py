@@ -1,0 +1,353 @@
+"""Single-user GA1A Chat Completions for Cline XML and text clients."""
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import re
+import secrets
+import sys
+import threading
+import time
+import urllib.request
+
+import clarification
+import early
+
+BASE = '/ga1a/v1'
+PATH = 'v1/chat/completions'
+MAX_BYTES = 1024 * 1024
+MARKER = 'GA1A decision '
+CONFIRM = 'Confirm proposal'
+
+
+class Conflict(ValueError):
+    pass
+
+
+def text(message):
+    content = message['content']
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list) and all(isinstance(p, dict) and p.get('type') == 'text'
+                                         and isinstance(p.get('text'), str) for p in content):
+        return '\n'.join(p['text'] for p in content)
+    raise ValueError('Use text messages only.')
+
+
+def payload(body):
+    if not isinstance(body, dict) or body.get('model') != 'qwen4' or body.get('n', 1) != 1:
+        raise ValueError('Use model qwen4 and one completion.')
+    if body.get('tools') or body.get('functions') or body.get('response_format'):
+        raise ValueError('Use Cline XML tools or text chat. Use /v1 for native tools and schemas.')
+    messages = body.get('messages')
+    if not isinstance(messages, list) or not messages or any(
+            not isinstance(m, dict) or m.get('role') not in ('system','developer','user','assistant')
+            or not text(m).strip() or m.get('tool_calls') for m in messages):
+        raise ValueError('Expected a text conversation.')
+    if messages[-1]['role'] != 'user' or type(body.get('stream', False)) is not bool:
+        raise ValueError('Expected a final user message.')
+    limit = body.get('max_completion_tokens', body.get('max_tokens', 3072))
+    if type(limit) != int or limit < 513:
+        raise ValueError('Allow at least 513 tokens for Short thinking and output.')
+    # Forward only the supported controls. Keep the engine and reasoning path fixed.
+    result = dict(model='qwen4', messages=messages, temperature=0, seed=1, presence_penalty=1.5,
+                  stream=True, cache_prompt=True, max_tokens=min(3072, limit),
+                  chat_template_kwargs={'enable_thinking': True}, reasoning_budget_tokens=512)
+    if body.get('stop'):
+        result['stop'] = body['stop']
+    return result
+
+
+def fingerprint(request):
+    return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
+
+
+def clarified(request, rule):
+    *history, last = request['messages']
+    content = last['content']
+    if isinstance(content, list):
+        content = [*content, dict(type='text', text=clarification.confirmed('', rule))]
+    else:
+        content = clarification.confirmed(content, rule)
+    return dict(request, messages=[*history, dict(last, content=content)])
+
+
+def ask(plan, cline):
+    # Never embed literal XML, links or model-selected actions in the question.
+    def plain(s):
+        return re.sub(r'[<>\[\]`\x00-\x1f]', ' ', s)
+    lines = [MARKER + secrets.token_hex(12), plain(plan['task']), plain(plan['plan']), plain(plan['ask'])]
+    if plan.get('assumption'):
+        lines += ['Proposed rule — ' + plain(plan['assumption']), 'Reply “Confirm proposal” to accept.']
+    lines.append('To correct it, reply “Rule: ” followed by the full rule. Reply “Cancel” to discard.')
+    message = '\n'.join(lines)
+    if cline:
+        return '<ask_followup_question>\n<question>' + message + '</question>\n</ask_followup_question>'
+    return message
+
+
+def choice(message, cline):
+    answer = text(message).strip()
+    if cline:
+        # A tool result or surrounding editor metadata is never the decision.
+        matches = re.findall(r'<answer>(.*?)</answer>', answer, re.S)
+        if len(matches) != 1 or not re.match(r'^(?:\[ask_followup_question\b|<answer>)', answer):
+            raise Conflict('Expected an explicit Cline follow-up answer.')
+        answer = matches[0].strip()
+    if answer in (CONFIRM, 'Cancel'):
+        return answer, ''
+    if answer.startswith('Rule:') and answer[5:].strip() and len(answer[5:].encode()) <= 4096:
+        return 'change', answer[5:].strip()
+    raise Conflict('Reply Confirm proposal, Rule: followed by your choice, or Cancel.')
+
+
+@dataclass
+class Pending:
+    key: bytes
+    question: str
+    rule: str
+    cline: bool
+    cancel: threading.Event = field(default_factory=threading.Event)
+    done: threading.Event = field(default_factory=threading.Event)
+    result: tuple = ()
+    timer: threading.Timer = None
+
+
+class Editor:
+    """One volatile, expiring proposal. Never forward a draft to a client tool."""
+    def __init__(self, post, ttl=600):
+        self.post = post
+        self.ttl = ttl
+        self.pending = None
+        self.lock = threading.RLock()
+        self.busy = threading.Lock()
+
+    def discard(self, pending):
+        with self.lock:
+            if self.pending is pending and pending:
+                pending.cancel.set()
+                pending.timer.cancel()
+                pending.result = ()
+                self.pending = None
+
+    def close(self):
+        self.discard(self.pending)
+
+    def generate(self, request, cancel=None):
+        stop = None
+        thinking = False
+        with self.post(PATH, request) as stream:
+            for line in stream:
+                if cancel and cancel.is_set():
+                    return
+                if not line.startswith(b'data: '):
+                    continue
+                if line.strip() == b'data: [DONE]':
+                    break
+                event = json.loads(line[6:])
+                if event.get('error'):
+                    raise RuntimeError('Generation failed.')
+                for item in event.get('choices', []):
+                    delta = item.get('delta', {})
+                    thinking |= bool(delta.get('reasoning') or delta.get('reasoning_content'))
+                    if delta.get('tool_calls') or delta.get('function_call'):
+                        raise RuntimeError('Unsupported native tool response.')
+                    if delta.get('content'):
+                        if not thinking:
+                            raise RuntimeError('Thinking unconfirmed.')
+                        yield delta['content'], None
+                    stop = item.get('finish_reason') or stop
+        if not thinking or stop not in ('stop', 'length'):
+            raise RuntimeError('Incomplete answer.')
+        yield '', stop
+
+    def draft(self, pending, request):
+        try:
+            parts = []
+            size = 0
+            for part, stop in self.generate(clarified(request, pending.rule), pending.cancel):
+                size += len(part.encode())
+                if size > MAX_BYTES:
+                    return
+                parts.append(part)
+                if stop == 'stop':
+                    answer = ''.join(parts)
+                    with self.lock:
+                        if not pending.cancel.is_set() and answer.strip():
+                            pending.result = ((answer, None), ('', 'stop'))
+        except Exception:
+            # An unavailable or truncated draft must be regenerated on confirmation.
+            pass
+        finally:
+            pending.done.set()
+
+    def handle(self, body):
+        request = payload(body)
+        messages = request['messages']
+        last = text(messages[-1])
+        previous = text(messages[-2]).strip() if len(messages)>1 and messages[-2]['role']=='assistant' else ''
+        with self.lock:
+            pending = self.pending
+            if pending and fingerprint(request) == pending.key:
+                return [(pending.question, None), ('', 'stop')]
+            if pending or MARKER in previous:
+                if not pending or previous != pending.question or fingerprint(
+                        dict(request, messages=messages[:-2])) != pending.key:
+                    raise Conflict('Pending or stale decision. Use the original conversation or start fresh after expiry.')
+                action, rule = choice(messages[-1], pending.cline)
+                if action == CONFIRM and not pending.rule:
+                    raise Conflict('Supply a complete rule.')
+                pending.timer.cancel()
+                self.pending = None
+                if action != CONFIRM:
+                    pending.cancel.set()
+                    pending.result = ()
+        if pending:
+            if action == 'Cancel':
+                return [('Cancelled. No draft was released.', None), ('', 'stop')]
+            pending.done.wait()
+            original = dict(request, messages=messages[:-2])
+            if action == CONFIRM:
+                return pending.result or self.generate(clarified(original, pending.rule))
+            return self.generate(clarified(original, rule))
+
+        # Cline adds environment and tool instructions to the actual task. Keep
+        # those in the answer request, out of the three-line requirements check.
+        task = re.match(r'\s*<task>(.*?)</task>', last, re.S)
+        cline = bool(task) or any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
+        if cline and not task and previous:
+            # Do not re-plan every file read or tool result.
+            return self.generate(request)
+        if cline:
+            if not task or not task[1].strip():
+                raise Conflict('Missing Cline task.')
+            planning = [dict(role='user', content=task[1].strip())]
+        else:
+            planning = [dict(role=m['role'], content=text(m)) for m in messages]
+        plan = early.inspect(planning, self.post)
+        if not plan['ask']:
+            return self.generate(request)
+
+        rule = plan.get('assumption', '')
+        if re.search(r'[<>\[\]`\x00-\x1f]', rule):
+            rule = ''
+            plan.pop('assumption', None)
+        pending = Pending(fingerprint(request), ask(plan, cline), rule, cline)
+        with self.lock:
+            self.pending = pending
+            pending.timer = threading.Timer(self.ttl, self.discard, args=(pending,))
+            pending.timer.daemon = True
+            pending.timer.start()
+            if rule:
+                threading.Thread(target=self.draft, args=(pending, request), daemon=True).start()
+            else:
+                pending.done.set()
+        return [(pending.question, None), ('', 'stop')]
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def headers_for(self, code, kind='application/json'):
+        self.send_response(code)
+        self.send_header('Content-Type', kind)
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+
+    def error(self, code, message):
+        self.headers_for(code)
+        self.wfile.write(json.dumps(dict(error=dict(message=message, type='ga1a_error'))).encode())
+
+    def authorized(self):
+        return secrets.compare_digest(self.headers.get('Authorization','').encode(),
+                                      ('Bearer '+self.server.key).encode())
+
+    def do_GET(self):
+        if not self.authorized():
+            return self.error(401, 'API key required.')
+        if self.path != BASE+'/models':
+            return self.error(404, 'Unknown route.')
+        self.headers_for(200)
+        self.wfile.write(b'{"object":"list","data":[{"id":"qwen4","object":"model","created":0,"owned_by":"local"}]}')
+
+    def do_POST(self):
+        if not self.authorized():
+            return self.error(401, 'API key required.')
+        if self.path != BASE+'/chat/completions':
+            return self.error(404, 'Unknown route.')
+        size = self.headers.get('Content-Length', '')
+        if not size.isdecimal() or len(size)>8 or int(size)>MAX_BYTES:
+            return self.error(413, 'Expected a bounded JSON body.')
+        engine = self.server.engine
+        if not engine.busy.acquire(False):
+            return self.error(409, 'Another request is active.')
+        started = False
+        try:
+            body = json.loads(self.rfile.read(int(size)))
+            events = engine.handle(body)
+            common = dict(id='chatcmpl-'+secrets.token_hex(12), model='qwen4', created=int(time.time()))
+            if not body.get('stream'):
+                rows = list(events)
+                message = dict(role='assistant', content=''.join(part for part, _ in rows))
+                result = dict(common, object='chat.completion', choices=[
+                    dict(index=0, message=message, finish_reason=rows[-1][1])])
+                self.headers_for(200)
+                self.wfile.write(json.dumps(result).encode())
+                return
+            self.headers_for(200, 'text/event-stream')
+            started = True
+            def send(delta, stop):
+                chunk = dict(common, object='chat.completion.chunk', choices=[
+                    dict(index=0, delta=delta, finish_reason=stop)])
+                self.wfile.write(b'data: '+json.dumps(chunk).encode()+b'\n\n')
+                self.wfile.flush()
+            send(dict(role='assistant'), None)
+            for part, stop in events:
+                send(dict(content=part) if part else {}, stop)
+            self.wfile.write(b'data: [DONE]\n\n')
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as ex:
+            if started:
+                self.wfile.write(b'data: {"error":{"message":"Incomplete GA1A reply."}}\n\n')
+            elif isinstance(ex, Conflict):
+                self.error(409, str(ex))
+            elif isinstance(ex, (ValueError, KeyError, TypeError)):
+                self.error(400, 'Invalid request or incomplete check. Review the task and try again.')
+            else:
+                self.error(502, 'Model unavailable or check failed.')
+        finally:
+            engine.busy.release()
+
+
+@contextmanager
+def serve(key, port=0, model_port=8094):
+    local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    def post(path, body):
+        request = urllib.request.Request(f'http://127.0.0.1:{model_port}/'+path,
+                                         json.dumps(body).encode(), {'Content-Type':'application/json'})
+        return local.open(request, timeout=480)
+    with ThreadingHTTPServer(('127.0.0.1', port), Handler) as http:
+        http.key = key
+        http.engine = Editor(post)
+        threading.Thread(target=http.serve_forever, daemon=True).start()
+        try:
+            yield http
+        finally:
+            http.shutdown()
+            http.engine.close()
+
+
+if __name__ == '__main__':
+    if not sys.stdout.isatty():
+        sys.exit('Use an interactive terminal to keep the key out of logs.')
+    try:
+        with serve(secrets.token_urlsafe(32), 8095) as http:
+            print(f'GA1A API base   http://127.0.0.1:{http.server_port}{BASE}   Model qwen4')
+            print(f'API key         {http.key}')
+            print('Keep the key private. Press Control-C to close.')
+            threading.Event().wait()
+    except KeyboardInterrupt:
+        pass

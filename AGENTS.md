@@ -44,7 +44,9 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - [Round 31](quality/clarify31/README.md) tested [Check task](chat/CHECK_TASK.md), now on by default with Short in browser chat. Preserve the original question, separate input and user clarification. Never inject the generated summary as a substitute. Use unseen, less explicit ambiguities for confirmation.
 
-- [Round 32](quality/comparison32/README.md) used 12 public tasks. Keep formatting and behavior separate. [Draft while asking](quality/draft33/README.md) remains opt-in. Never publish a provisional reply, record it in history or review it before the user confirms a rule.
+- [Round 32](quality/comparison32/README.md) used 12 public tasks. Keep formatting and behavior separate. [Private drafting](quality/overlap34/README.md) is automatic with browser Check task, standard decoding and batching, and a proposed rule. Discard rejected drafts and reuse only the shared input prefix. Never publish a provisional reply, record it in history or review it before the user confirms a rule.
+
+- [Headless Cline](chat/CLINE.md) uses the opt-in `/ga1a/v1` text endpoint. Preserve raw `/v1`, explicit human decisions and separate browser history. Keep automated live editor tests isolated from private files and restrict any client tools to the synthetic fixture. [Stock comparison](quality/stock35/README.md) and [scene reuse](quality/scene38/README.md) are development evidence. Never execute generated scene code.
 
 ## Known working baseline · 2026-12-12
 
@@ -70,7 +72,7 @@ Read the [promotion comparison](jetson/round16/README.md) and [independent check
 Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
 
 ```sh
-for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17 quality/repair18 quality/round19 quality/loop20 quality/budget21 quality/probe22 quality/norm23 quality/search23 quality/switch24 quality/direct25 quality/accuracy26 quality/review27 quality/fallback28 quality/selective28 quality/adaptive29 quality/refinement30 quality/clarify31 quality/public32 quality/comparison32 quality/draft33
+for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17 quality/repair18 quality/round19 quality/loop20 quality/budget21 quality/probe22 quality/norm23 quality/search23 quality/switch24 quality/direct25 quality/accuracy26 quality/review27 quality/fallback28 quality/selective28 quality/adaptive29 quality/refinement30 quality/clarify31 quality/public32 quality/comparison32 quality/draft33 quality/overlap34 quality/stock35 quality/shared36 quality/scene38
 do
   python3 -B -m unittest discover -s "$suite" -p 'test_*.py' || exit 1
 done

@@ -16,6 +16,7 @@ import threading
 import time
 
 import server
+import editor
 import resident
 import power
 
@@ -42,7 +43,7 @@ def project(path):
     return root
 
 
-def configuration(http, ip, api_key, port=8443, model_port=8094):
+def configuration(http, ip, api_key, port=8443, model_port=8094, editor_port=8095):
     ip = address(ip)
     http.host = f'{ip}:{port}'
     http.origin = 'https://' + http.host
@@ -50,7 +51,7 @@ def configuration(http, ip, api_key, port=8443, model_port=8094):
     template = Template(Path(__file__).with_name('Caddyfile.template').read_text())
     return template.substitute(ip=ip, origin=http.origin, api_key=api_key,
                                browser_key=http.key, chat_port=http.server_port,
-                               model_port=model_port)
+                               model_port=model_port, editor_port=editor_port)
 
 
 def wait_ready(proxy, ip, port, ca):
@@ -73,7 +74,14 @@ def wait_ready(proxy, ip, port, ca):
 @contextmanager
 def gateway(http, ip, port=8443, model_port=8094):
     api_key = secrets.token_urlsafe(32)
-    config = configuration(http, ip, api_key, port, model_port)
+    with editor.serve(api_key, model_port=model_port) as api:
+        config = configuration(http, ip, api_key, port, model_port, api.server_port)
+        with proxy_server(http, ip, port, config) as (proxy, ca):
+            yield proxy, api_key, ca
+
+
+@contextmanager
+def proxy_server(http, ip, port, config):
     storage = Path.home() / '.local/share/qwen4/https'
     ca = storage / 'caddy/pki/authorities/local/root.crt'
     env = dict(os.environ, XDG_DATA_HOME=str(storage), XDG_CONFIG_HOME=str(storage))
@@ -84,7 +92,7 @@ def gateway(http, ip, port=8443, model_port=8094):
             proxy.stdin.write(config)
             proxy.stdin.close()
             wait_ready(proxy, ip, port, ca)
-            yield proxy, api_key, ca
+            yield proxy, ca
         finally:
             if proxy.poll() is None:
                 proxy.terminate()
@@ -115,7 +123,8 @@ def main():
                 gateway(http, args.ip, model_port=18094 if args.resident else 8094) as (proxy, key, ca):
             print(f'Public CA certificate  {ca}')
             print(f'Browser link           {http.origin}/#{http.key}')
-            print(f'API base               {http.origin}/v1   Model qwen4')
+            print(f'GA1A editor API        {http.origin}{editor.BASE}   Model qwen4')
+            print(f'Raw API base           {http.origin}/v1   Model qwen4')
             print(f'API key                {key}')
             print('Keep both credentials private. Press Control-C to end access.')
             if session is None:

@@ -23,8 +23,11 @@ function inspect(title,text) {
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
 let lab='off', labAvailable=false, resident=false, verify=false;
 let adaptive=false, batchAvailable=false;
-let draftAhead=false, checkTask=false, defaultedShort=false, pendingTask=null;
+let checkTask=false, defaultedShort=false, pendingTask=null;
 const taskPanel=byId('task-panel'), detail=byId('detail'), fixed=byId('fixed');
+function draftWhileAsking(){
+  return checkTask&&lab==='off'&&!adaptive;
+}
 function enableTask(on){
   if(on && byId('think').value==='off'){
     byId('think').value='short';
@@ -165,12 +168,8 @@ function displayLab(){
   byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
   byId('adaptive').disabled=busy||!batchAvailable;
   byId('adaptive').setAttribute('aria-checked',String(adaptive));
-  const canDraft=checkTask&&lab==='off'&&!adaptive;
-  if(!canDraft)draftAhead=false;
-  byId('draft-ahead').disabled=busy||!canDraft;
-  byId('draft-ahead').setAttribute('aria-checked',String(draftAhead));
-  byId('options-summary').textContent=[draftAhead?'Draft while asking':'',labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
-  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive&&!draftAhead;
+  byId('options-summary').textContent=[labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive;
 }
 function setLab(value){
   lab=value;
@@ -227,7 +226,6 @@ document.addEventListener('keydown',e=>{
     closeHelp();
   }
 });
-byId('draft-ahead').onclick=()=>{draftAhead=!draftAhead;displayLab();};
 byId('adaptive').onclick=()=>{
   adaptive=!adaptive;
   displayLab();
@@ -265,7 +263,7 @@ function sources(ctx,preview,question) {
     const second=ctx.verify?'Check answer · '+(ctx.verify==='short'?'Short (512) · ':'')+'One extra request with this turn and its answer. Earlier turns are excluded. No tests run.\n\n':'';
     const batching=ctx.adaptive?'Adaptive prompt batching · 128 at 129–512 tokens, otherwise 1,024. The server counts the full formatted conversation.\n\n':'';
     const check=ctx.check_task?'Check task · 256 thinking tokens before the answer. '+
-      (draftAhead?'Draft privately while awaiting clarification.':'Ask if a decision is missing.')+'\n\n':'';
+      (draftWhileAsking()?'Draft privately while awaiting clarification.':'Ask if a decision is missing.')+'\n\n':'';
     inspect('Context preview',check+trial+batching+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
@@ -409,7 +407,6 @@ async function run({draft,repair:repairing,...data},understanding) {
             previewDigest=null;
             pendingReview(null);
             fixed.value='';
-            draftAhead=false;
             enableTask(true);
             adaptive=false;
             verify=false;
@@ -639,7 +636,7 @@ function question(op){
       'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
   }
   if(checkTask&&op==='send')op='prepare';
-  return run({op,question,draft_ahead:draftAhead,check_task:checkTask,fixed:checkTask?fixed.value:'',draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
+  return run({op,question,draft_ahead:draftWhileAsking(),check_task:checkTask,fixed:checkTask?fixed.value:'',draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
 }
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};

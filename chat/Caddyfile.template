@@ -36,12 +36,23 @@ ${origin} {
 		path /v1/chat/completions /v1/responses /v1/messages /v1/messages/count_tokens /v1/responses/input_tokens /v1/chat/completions/input_tokens
 	}
 	@browser path / /app.css /app.js /api
+	@editor path /ga1a/v1/models /ga1a/v1/chat/completions
 	@invalidSession {
 		path /api
 		not header X-Session ${browser_key}
 	}
 	route {
 		respond @outside 403
+		route @editor {
+			respond @unauthorized 401
+			reverse_proxy 127.0.0.1:${editor_port} {
+				header_up Host {upstream_hostport}
+				header_up Authorization "Bearer ${api_key}"
+				header_up -X-Api-Key
+				header_up -Cookie
+				header_up -X-Session
+			}
+		}
 		route @models {
 			import model
 		}

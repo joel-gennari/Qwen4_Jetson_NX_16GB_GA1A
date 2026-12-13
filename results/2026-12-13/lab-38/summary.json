@@ -1,0 +1,39 @@
+{
+  "base": {
+    "calls": 1,
+    "passed": 1,
+    "unique_answers": 1,
+    "mean_s": 35.2221,
+    "tokens": 1349
+  },
+  "kite": {
+    "calls": 1,
+    "passed": 1,
+    "unique_answers": 1,
+    "mean_s": 20.9514,
+    "tokens": 723
+  },
+  "light": {
+    "calls": 3,
+    "passed": 0,
+    "unique_answers": 1,
+    "mean_s": 12.9773,
+    "tokens": 1299
+  },
+  "restart": {
+    "calls": 3,
+    "passed": 0,
+    "unique_answers": 1,
+    "mean_s": 33.7477,
+    "tokens": 3885
+  },
+  "whole": {
+    "calls": 1,
+    "passed": 1,
+    "unique_answers": 1,
+    "mean_s": 35.0189,
+    "tokens": 1283
+  },
+  "split_s": 56.1743,
+  "first_delivery_s": 193.1753
+}

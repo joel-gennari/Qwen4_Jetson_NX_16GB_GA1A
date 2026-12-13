@@ -1,0 +1,72 @@
+{
+  "tasks": {
+    "pack": {
+      "draft_lines": 3,
+      "restart": {
+        "lines": 3,
+        "prefix": 0,
+        "in_order": 0
+      },
+      "salvage": {
+        "lines": 3,
+        "prefix": 2,
+        "in_order": 2
+      }
+    },
+    "badge": {
+      "draft_lines": 9,
+      "restart": {
+        "lines": 9,
+        "prefix": 1,
+        "in_order": 5
+      },
+      "salvage": {
+        "lines": 9,
+        "prefix": 5,
+        "in_order": 8
+      }
+    },
+    "tally": {
+      "draft_lines": 1,
+      "restart": {
+        "lines": 1,
+        "prefix": 0,
+        "in_order": 0
+      },
+      "salvage": {
+        "lines": 1,
+        "prefix": 0,
+        "in_order": 0
+      }
+    },
+    "credit": {
+      "draft_lines": 2,
+      "restart": {
+        "lines": 3,
+        "prefix": 0,
+        "in_order": 0
+      },
+      "salvage": {
+        "lines": 2,
+        "prefix": 1,
+        "in_order": 1
+      }
+    }
+  },
+  "totals": {
+    "restart": {
+      "wait_s": 17.8441,
+      "tokens": 697,
+      "lines": 16,
+      "prefix": 1,
+      "in_order": 5
+    },
+    "salvage": {
+      "wait_s": 16.947,
+      "tokens": 556,
+      "lines": 15,
+      "prefix": 8,
+      "in_order": 11
+    }
+  }
+}

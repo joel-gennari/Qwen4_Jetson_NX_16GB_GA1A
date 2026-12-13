@@ -1,0 +1,9 @@
+2e3d2cb65cc593eeb40b29b13db90474552a1e9fe1187b5171504ff8864c0600  ./llama.cpp/build/bin/libggml-base.so.1.2.0
+c7f9ed48860a8d3349ee7e8f2c6085d97a7a42a9bed92697753cc1851a08fc32  ./llama.cpp/build/bin/libggml-cpu.so.1.2.0
+08f97efef5e654376381ba7e0a3bb911a6bde7f4d69a8b77ae7f980fb5136295  ./llama.cpp/build/bin/libggml-cuda.so.1.2.0
+3ae7457a55aa6747a6f2770670271d2cd7321a1cc0f6918524abf515a38d3d16  ./llama.cpp/build/bin/libggml.so.1.2.0
+f376bddf4e6236ea0c7cc20230bcbd8f84415bea8c8a0b5fe6beef434eebf875  ./llama.cpp/build/bin/libllama-common.so.1.1.1
+0effb735e93800f55c70692075c8f7e29c54407ec2e486ba0e587a9e57640f05  ./llama.cpp/build/bin/libllama-server-impl.so
+f23b022334605173591a31588137159c41c0ae605bccf6ba0daf191660834116  ./llama.cpp/build/bin/libllama.so.1.1.1
+9260e361c0d7db05ae489ee0ad6a068a8f21bcb50d125ca282c8ccb1b0ecd045  ./llama.cpp/build/bin/libmtmd.so.1.1.1
+7e57db7ca8960c4fd9c83fabc3378d48ca537d9346e3fd8463c454710f2de331  ./llama.cpp/build/bin/llama-server

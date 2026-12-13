@@ -26,9 +26,16 @@ class Fixture(BaseHTTPRequestHandler):
                 or request.get('stream') is not True or 'Authorization' in self.headers
                 or 'X-Api-Key' in self.headers):
             return self.send_error(400)
+        if self.server.optimized:
+            if request.get('reasoning_budget_tokens') not in (256, 512) or not request.get('cache_prompt'):
+                return self.send_error(400)
+            self.server.budgets.append(request['reasoning_budget_tokens'])
         found = MARKER in json.dumps(request['messages'])
         self.server.turns.append(found)
-        if self.server.turns == [False]:
+        if request.get('reasoning_budget_tokens') == 256:
+            reply = 'Task: Read the fixture\nPlan: Report the text\nAsk: NONE'
+            self.server.turns.pop()
+        elif self.server.turns == [False]:
             reply = '<read_file>\n<path>fixture.txt</path>\n</read_file>'
         elif self.server.turns == [False, True]:
             reply = f'<attempt_completion><result>{MARKER}</result></attempt_completion>'
@@ -37,7 +44,10 @@ class Fixture(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', 'text/event-stream')
         self.end_headers()
-        for delta, end in [({'role': 'assistant', 'content': reply}, None), ({}, 'stop')]:
+        start = dict(role='assistant', content=reply)
+        if self.server.optimized:
+            start.update(reasoning_content='fixture')
+        for delta, end in [(start, None), ({}, 'stop')]:
             chunk = dict(id='chatcmpl-fixture', object='chat.completion.chunk',
                          created=1710000000, model='qwen4',
                          choices=[dict(index=0, delta=delta, finish_reason=end)])
@@ -45,7 +55,7 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write(b'data: [DONE]\n\n')
 
 
-def check(home):
+def check(home, optimized=False):
     root = home / 'demo'
     root.mkdir()
     (root / 'fixture.txt').write_text(MARKER + '\n')
@@ -68,23 +78,29 @@ def check(home):
         port = sock.getsockname()[1]
     with server.serve(None) as http, ThreadingHTTPServer((IP, 0), Fixture) as model:
         model.turns = []
+        model.optimized = optimized
+        model.budgets = []
         threading.Thread(target=model.serve_forever, daemon=True).start()
         try:
             with lan.gateway(http, IP, port, model.server_port) as (_, key, ca):
                 env['NODE_EXTRA_CA_CERTS'] = str(ca)
                 # Only the throwaway loopback key is passed on the command line.
-                cline('auth', '-p', 'openai', '-b', http.origin + '/v1', '-k', key, '-m', 'qwen4')
+                base = '/ga1a/v1' if optimized else '/v1'
+                cline('auth', '-p', 'openai', '-b', http.origin + base, '-k', key, '-m', 'qwen4')
                 output = cline('--act', '--timeout', '15', '--json',
                                'Read fixture.txt and report its contents.')
                 events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
                 if model.turns != [False, True] or not any(
                         e.get('say') == 'completion_result' and e.get('text') == MARKER for e in events):
                     raise RuntimeError('Missing file read, follow-up or completion')
+                if optimized and model.budgets != [256,512,512]:
+                    raise RuntimeError('Expected one check followed by two Short replies.')
         finally:
             model.shutdown()
-    print('Cline CLI 2.14.0 passed two streaming turns and one local file read.')
+    print(f'Cline CLI 2.14.0 passed two streaming turns and one local file read on {base}.')
 
 
 if __name__ == '__main__':
-    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HOME=str(Path(tmp).resolve())):
-        check(Path.home())
+    for optimized in (False, True):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HOME=str(Path(tmp).resolve())):
+            check(Path.home(), optimized)

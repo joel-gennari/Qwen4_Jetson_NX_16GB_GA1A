@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Run detached from ~/qwen4. The outer shell owns the lock and the restore trap.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+test ! -e "$d/exit" && test ! -e "$d/profile.before"
+exec 9>runs/lock
+flock -n 9
+sha256sum --quiet -c "$d/manifest"
+sha256sum --quiet -c "$d/stock.sha256"
+sha256sum --quiet -c boost.sha256
+cmp profile profile.boost
+cmp snapshots/2026-12-12-boost/weights.sha256 "$d/weights.sha256"
+test "$(git -C llama.cpp rev-parse HEAD)" = "$(cat "$d/upstream")"
+test -z "$(git -C llama.cpp status --porcelain)"
+test -z "$(ss -lntH 'sport = :18094')"
+test "$(pgrep -x llama-server)" = "$(cat logs/server.pid)"
+cp profile "$d/profile.before"
+case "$(./qwen4 status | tail -1)" in
+  awake)
+    curl -fsS --max-time 4 http://127.0.0.1:8094/slots | python3 -B -c '
+import json,sys
+slot,=json.load(sys.stdin)
+assert slot["is_processing"] is False and slot["n_ctx"]==32768'
+    ;;
+  sleeping) ;;
+  *) exit 1 ;;
+esac
+test -z "$(ss -ntH state established 'sport = :8094')"
+restore(){
+    rc=$?
+    trap - EXIT
+    cmp profile "$d/profile.before"
+    sha256sum --quiet -c boost.sha256
+    ./qwen4 start 9>&-
+    cmp profile "$d/profile.before"
+    curl -fsS --max-time 4 http://127.0.0.1:8094/health
+    echo "$rc" >"$d/exit"
+    exit "$rc"
+}
+trap restore EXIT
+trap 'exit 130' INT TERM
+./qwen4 stop
+for section in boost:0 stock:01 boost:12 stock:2; do
+    tag=${section/:/}
+    test -z "$(ss -lntH 'sport = :18094')"
+    ! pgrep -x llama-server >/dev/null || exit 1
+    python3 -B tune/monitor.py "$d/$tag.csv" bash "$d/session" "${section%:*}" "${section#*:}" 9>&-
+    echo "Finished $tag"
+done
