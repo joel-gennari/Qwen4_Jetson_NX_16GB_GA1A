@@ -8,6 +8,8 @@ Open Project Chat in a browser on a computer, tablet or phone. The **helper host
 - **Editor on another computer** — Use the [API](LAN.md#coding-clients) with [Cline](CLINE.md) or Continue to work with files on that computer. API calls have their own context and bypass Project Chat.
 - **Optional macOS launcher** — Open [Project-Chat.command](../Project-Chat.command) and choose a checkout in Finder or run `./Project-Chat.command "/path/to/repo"`. It starts a local helper and uses the [SSH connection](../SETUP.md#on-a-mac-with-an-installed-jetson).
 
+The helper loads the browser interface at startup. After updating the checkout, copy any drafts or replies you want to keep, restart the helper and open its new private link. Refreshing the old tab keeps the same helper.
+
 ## Work with a project
 
 1. Ask a question. Include a function name, error text or distinctive phrase. **Preview** sends the question to the helper and returns the selected excerpts and notes to the browser. Review them for sensitive information before sending.

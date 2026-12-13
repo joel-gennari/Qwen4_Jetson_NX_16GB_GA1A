@@ -248,6 +248,28 @@ class TestChat(unittest.TestCase):
         self.assertLessEqual(done['stages']['first_final_s'],done['stages']['total_s'])
         self.assertIsNone(done['stages']['prompt_ms'])
 
+    def test_browser_files_stay_with_running_helper(self):
+        files={'/':'index.html','/app.js':'app.js','/app.css':'app.css'}
+        def update(version):
+            for name in files.values():
+                (self.home/name).write_text(version+name)
+
+        def check(http,version):
+            for path,name in files.items():
+                worker=threading.Thread(target=http.handle_request)
+                worker.start()
+                with server.local.open(http.origin+path,timeout=3) as response:
+                    self.assertEqual(response.read().decode(),version+name)
+                worker.join()
+
+        with patch.object(server,'HERE',self.home):
+            update('first ')
+            with server.serve(None) as original:
+                update('second ')
+                with server.serve(None) as current:
+                    check(original,'first ')
+                    check(current,'second ')
+
     def test_loopback(self):
         with server.serve(self.root) as http:
             thread=threading.Thread(target=http.serve_forever,daemon=True)

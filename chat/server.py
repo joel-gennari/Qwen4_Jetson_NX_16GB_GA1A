@@ -497,12 +497,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        files={'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/app.css':('app.css','text/css')}
-        if self.headers.get('Host')!=self.server.host or self.path not in files:
+        if self.headers.get('Host')!=self.server.host or self.path not in self.server.assets:
             return self.send_error(404)
-        filename,kind=files[self.path]
+        kind,content=self.server.assets[self.path]
         self.headers_for(kind)
-        self.wfile.write((HERE/filename).read_bytes())
+        self.wfile.write(content)
 
     def do_POST(self):
         if (self.path!='/api' or self.headers.get('Host')!=self.server.host or
@@ -543,7 +542,14 @@ class ChatServer(ThreadingHTTPServer):
 
 
 def serve(root, *, power_reader=None, session=None):
+    # A checkout update must not give this running API a newer browser client.
+    assets={
+        '/':('text/html',(HERE/'index.html').read_bytes()),
+        '/app.js':('text/javascript',(HERE/'app.js').read_bytes()),
+        '/app.css':('text/css',(HERE/'app.css').read_bytes()),
+    }
     http=ChatServer(('127.0.0.1',0),Handler)
+    http.assets=assets
     http.chat=Chat(root,power_reader,session)
     if http.chat.project_review:
         http.chat.project_review.thread.start()

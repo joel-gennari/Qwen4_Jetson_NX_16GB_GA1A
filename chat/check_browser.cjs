@@ -110,6 +110,7 @@ let browser;
     await lab.route('**/api',async route=>{
       const job=route.request().postDataJSON();
       requests.push(job);
+      if(job.op==='prepare')return route.fulfill({body:'{"error":"Unknown action"}\n'});
       const state={name:'Experiment fixture',project:false,lab_available:available,resident,batch_available:batchAvailable,notes:[],turns:0};
       const context={lab:job.lab,adaptive:job.adaptive,verify:job.verify,check_task:job.check_task,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
@@ -141,7 +142,13 @@ let browser;
       }),'Check task default or mobile help');
     await lab.keyboard.press('Escape');
     check(await lab.isHidden('#task-tip')&&await lab.inputValue('#ask')==='Keep this draft.'&&requests.length===beforeTask,'Task help side effects');
+    check(await lab.textContent('#send')==='Send ↑','Task switch replaced Send');
+    await lab.press('#ask','Enter');
+    await lab.locator('#status').filter({hasText:'reopen chat'}).waitFor();
+    check(await lab.inputValue('#ask')==='Keep this draft.'&&requests.length===beforeTask+1&&
+      requests.at(-1).op==='prepare','Old helper lost the draft or retried');
     await skipTask(lab);
+    check(await lab.textContent('#send')==='Send ↑','Send label changed with Check task off');
     const repairAbout=lab.getByRole('button',{name:'About Chat and Test repair'});
     const repairTip=lab.locator('#repair-tip');
     await lab.fill('#ask','Keep this draft.');
@@ -456,7 +463,9 @@ let browser;
       await page.getAttribute('#task-switch','aria-checked')==='true'&&
       !await page.inputValue('#fixed')&&!await page.isVisible('#fixed'),'Clarification or sticky task check failed');
     await page.fill('#ask','Use gross receipts.');
-    await page.click('#send');
+    await page.press('#ask','Shift+Enter');
+    check(await page.inputValue('#ask')==='Use gross receipts.\n','Shift+Enter should insert a line');
+    await page.press('#ask','Enter');
     await page.waitForSelector('.task-outline[open]');
     await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
     check(!await page.isVisible('#task-panel')&&await page.locator('#messages article').count()===4&&

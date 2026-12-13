@@ -41,7 +41,6 @@ function enableTask(on){
   previewDigest=null;
   byId('fixed-box').hidden=!on;
   byId('fixed-box').open=false;
-  byId('send').textContent=on?'Check task':'Send ↑';
   for(const id of ['task-switch','check-task'])byId(id).setAttribute('aria-checked',String(on));
 }
 byId('task-switch').onclick=byId('check-task').onclick=()=>{
@@ -131,7 +130,7 @@ taskPanel.onclose=async()=>{
     displayLab();
   }
   if(rule?.trim())return run({...pending.job,detail:rule});
-  status('Request kept. Check the task again when ready.');
+  status('Draft kept. Press Send when ready.');
 };
 byId('task-form').onsubmit=e=>{
   e.preventDefault();
@@ -654,6 +653,9 @@ async function run({draft,repair:repairing,...data},understanding) {
       buffer=lines.pop();
       for(const line of lines) {
         const row=JSON.parse(line);
+        if(row.error==='Unknown action'&&data.op==='prepare'){
+          throw Error('This helper is too old for Check task. Copy your draft and reopen chat from the launcher.');
+        }
         if(row.error)throw Error(row.error);
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
@@ -908,7 +910,7 @@ function updateMode(){
   byId('evidence').hidden=!active;
   ask.placeholder=active?'Describe the rule and paste the failing function…':defaultPrompt;
   byId('hint').textContent=checkTask
-    ? 'Check task uses Thinking first. The Thinking selector controls the final answer.'
+    ? defaultHint
     : verify
     ? 'Check answer adds a separate request. Include the complete problem in this turn.'
     : active
