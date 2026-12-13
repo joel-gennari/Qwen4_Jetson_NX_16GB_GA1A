@@ -1,0 +1,37 @@
+{
+  "max_C": 50.906,
+  "min_MiB": 2018,
+  "prompt": {
+    "min_s": 3.024,
+    "max_s": 3.049,
+    "within_one_second": 0
+  },
+  "generation": {
+    "min_s": 0.183,
+    "max_s": 0.186,
+    "within_one_second": 3
+  },
+  "review": {
+    "flagged_faults": [],
+    "flagged_controls": [],
+    "local_flags": 0,
+    "calls": 19,
+    "incomplete_calls": 0,
+    "unavailable": 4,
+    "seconds": 309.23
+  },
+  "replay": {
+    "flagged_faults": [
+      "css",
+      "js",
+      "sql",
+      "ts"
+    ],
+    "flagged_controls": [],
+    "local_flags": 0,
+    "calls": 16,
+    "incomplete_calls": 0,
+    "unavailable": 0,
+    "seconds": 177.93
+  }
+}

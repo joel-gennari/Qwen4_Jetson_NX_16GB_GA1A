@@ -1,0 +1,3 @@
+# Development replay
+
+The visible JavaScript diagnosis identified the right case, but a correct correction and proposed regression tests exceeded the 480-character field limit. Retain exact source matching, the strict parser and the limits for other fields. Permit up to 2,400 characters for the proposed correction. Do not weaken the evidence requirement. Try concise prompts to reduce speculative leads outside the stated contract and bound the work per request. Replay the six used examples in order with the original guard, settings, comparison, rollback and grading. Require at least two specific useful warnings and none on controls. This tests the combined revision, not attribution or general accuracy.

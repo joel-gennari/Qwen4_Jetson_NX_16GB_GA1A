@@ -102,7 +102,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_authenticated_status_for_both_response_modes(self):
         for stream in (True,False):
-            with self.subTest(stream=stream), editor.serve('fixture') as api:
+            with self.subTest(stream=stream), editor.serve('fixture') as api, \
+                 patch('review_transport.Request.infer',side_effect=['{"concerns":[]}','{"probes":[]}']):
                 def request(method,path,headers,body=None,code=200):
                     conn = HTTPConnection('127.0.0.1',api.server_port,timeout=2)
                     try:

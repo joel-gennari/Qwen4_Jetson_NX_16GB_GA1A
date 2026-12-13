@@ -28,6 +28,7 @@ import resident
 import answer_check
 import clarification
 import idle_review
+import review_session
 import shared_work
 import power
 
@@ -83,6 +84,7 @@ class Chat:
         self.draft=None
         self.lock=threading.Lock()
         self.idle=idle_review.IdleReview(root)
+        self.review_gate=review_session.Gate(18094 if session is not None else 8094)
         self.source={}
         self.transcript=[]
         self.proposals=[]
@@ -188,7 +190,7 @@ class Chat:
             result=clarification.inspect(messages,post)
         ticket=secrets.token_hex(16)
         # Keep the goal and plan out of the answer. A draft rule needs confirmation.
-        self.task_check=(ticket,meta['digest'],bool(result['ask']))
+        self.task_check=(ticket,meta['digest'],bool(result['ask']),{k:result.get(k,'') for k in ('plan','ask')})
         if draft and result['ask']:
             chain=shared_work.dependencies(question+'\n'+options.get('fixed',''),meta['files'])
             if result.get('assumption') or chain or work:
@@ -200,6 +202,7 @@ class Chat:
         begun=time.monotonic()
         msg,meta=self.plan(question,mode,think,lab,verify,adaptive,check_task,fixed)
         draft=self.draft
+        plan=None
         if check_task:
             if not self.task_check or self.task_check[:2]!=(ticket,meta['digest']):
                 raise ValueError('The task or context changed. Check the task again.')
@@ -217,6 +220,7 @@ class Chat:
                 detail=draft.rule
             if not isinstance(detail,str) or len(detail.encode())>4096:
                 raise ValueError('Keep your clarification within 4 KiB.')
+            plan=self.task_check[3]
             if self.task_check[2] and not detail.strip():
                 raise ValueError('Answer the clarification or edit your request.')
             msg=clarification.confirmed(msg,detail)
@@ -312,7 +316,9 @@ class Chat:
                     first_final_s=first,total_s=round(end-begun,3))
         idle_id=None
         if idle and self.pending_review and stop=='stop':
-            idle_id=self.idle.queue(clarification.confirmed(question,detail),answer,fixed,meta['files'])
+            idle_id=self.idle.queue(clarification.confirmed(question,detail),answer,fixed,meta['files'],
+                                    request=self.review_gate.reserve(),
+                                    messages=messages,plan=plan)
         emit(dict(done=stop,idle_id=idle_id,draft_reused=reused,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
                   thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
@@ -357,6 +363,8 @@ class Chat:
 
     def action(self,data,emit):
         op=data.get('op')
+        if op in ('send','confirm','draft','prepare','review'):
+            self.review_gate.interrupt()
         if op in ('idle_check','idle_stop'):
             key=data.get('idle_id')
             if set(data)!={'op','idle_id'} or not isinstance(key,str) or not key:
@@ -505,8 +513,16 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as ex:
             emit(dict(error=f'{type(ex).__name__}. Check your project, the index and the Jetson connection.'))
 
+class ChatServer(ThreadingHTTPServer):
+    def server_close(self):
+        if hasattr(self,'chat'):
+            self.chat.review_gate.interrupt()
+            self.chat.idle.cancel()
+        super().server_close()
+
+
 def serve(root, *, power_reader=None, session=None):
-    http=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    http=ChatServer(('127.0.0.1',0),Handler)
     http.chat=Chat(root,power_reader,session)
     http.key=secrets.token_urlsafe(32)
     http.host=f'127.0.0.1:{http.server_port}'

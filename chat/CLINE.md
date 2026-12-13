@@ -12,7 +12,7 @@ python3 -B /path/to/Qwen4/chat/cline_session.py
 
 It starts a loopback bridge, verifies **Plan and Act** use the GA1A provider and opens the interactive CLI in Plan mode. It uses a temporary home and profile. History and settings in that profile expire on exit. Your normal extension and CLI settings stay separate. Review tool requests and project integrations. Only launch in a trusted working directory.
 
-**Thinking defaults to Short.** Add `--no-thinking` to turn off answer reasoning. The model IDs below provide the same choice in the extension. Both keep the 256-token task check, prompt cache requests, clarification and automatic [private component reuse](CHECK_TASK.md#automatic-component-reuse). The Jetson supplies the active engine optimizations. Experimental decoding modes, test execution, browser notes and a second answer review are separate.
+**Thinking defaults to Short.** Add `--no-thinking` to turn off answer reasoning. The model IDs below provide the same choice in the extension. Both keep the 256-token task check, prompt cache requests, clarification and automatic [private component reuse](CHECK_TASK.md#automatic-component-reuse). The Jetson supplies the active engine optimizations. Both profiles include model-powered Idle review. Experimental decoding modes, test execution and browser notes are separate.
 
 ## Connect from VS Code
 
@@ -35,13 +35,11 @@ The context limit covers system instructions, tools, history, source and output 
 
 **On by default** for both GA1A model IDs. Use the updated bridge or gateway with the same `/ga1a/v1` provider settings. Open the **private Cline review link** printed at startup and keep that tab handy. It works alongside the VS Code extension or isolated CLI. The link grants access to the latest warning, which might contain a filename or example value. Keep it private.
 
-1. Three seconds after the bridge sends a complete Cline XML `attempt_completion` result, it checks the final text against the task locally. File reads, partial replies, tool commands, pending decisions and drafts are skipped. No extra model request runs.
-2. The review tab shows 💡 and the evidence for a possible mismatch. The standalone bridge and LAN gateway also print a short alert. **Copy question for Cline** lets you paste the evidence into Cline if you want a second look. Nothing is appended to the chat, sent as a tool instruction or applied to files.
-3. A new request to the same bridge cancels the timer and invalidates the finding immediately. An already running calculation may finish, but its result is discarded. The panel refreshes about once a second. Cline typing is invisible to the bridge until submission. The browser chat and raw API run separately.
+1. Three seconds after delivering a complete XML `attempt_completion` result, the bridge asks Qwen to review the task, confirmed decisions, visible actions, supplied tool results and final answer. It skips drafts, partial replies and intermediate tool calls. Both model IDs use Short thinking for review.
+2. Qwen probes potential errors across languages and challenges its predictions. The private tab shows 💡 with the evidence and a suggested correction. The standalone bridge and gateway also print a short alert. **Copy question for Cline** prepares a follow-up for you to paste. Nothing is automatically inserted into chat, executed or applied.
+3. A new request through the same bridge or gateway stops the review and discards stale results. The panel refreshes about once a second. The bridge sees Cline input only after submission. Review can displace cached context and cause a [short switching delay](../quality/review44/README.md).
 
-The [checker](../quality/idle41/README.md) looks for explicit Python examples, incompatible calls and JSON format or key mistakes. It cannot verify workspace edits, recover omitted requirements or judge most summaries. It uses the latest task and delivered result, excluding tool output. A complete replacement rule supersedes the task for this check. Follow-ups after an earlier completion require a fresh task to start another check.
-
-To opt out, pass `--no-idle-review` to `chat/editor.py`, `chat/lan.py` or `chat/cline_session.py`. The browser has its own switch. Raw `/v1` bypasses both. [Test results](../quality/IDLE_REVIEW.md#cline-and-browser-checks)
+To opt out, pass `--no-idle-review` to `chat/editor.py`, `chat/lan.py` or `chat/cline_session.py`. Browser chat has its own switch. The gateway’s raw `/v1` routes interrupt reviews but never start one. Direct connections to the model port bypass coordination. [Test results](../quality/IDLE_REVIEW.md#cline-and-browser-checks)
 
 ## How decisions work
 
@@ -69,7 +67,7 @@ For a certificate error, make sure the process running the extension trusts the 
 
 [check_cline.py](check_cline.py) uses **Cline CLI 2.14.0**, Caddy, Python and a temporary home on macOS. From this source root run `python3 -B chat/check_cline.py` with both executables on PATH. It creates a temporary certificate, key and synthetic folder. It launches a real CLI client against the loopback gateway and scripts two streamed replies in place of the model. Cline reads one file using its XML tool protocol and returns the marker on the second request. The test checks the API route, model ID, streaming flag, stripped authorization header, returned marker and final completion.
 
-The fixture exercises raw and GA1A routes. Both GA1A profiles verify the Plan and Act provider. The default used a 256-token check followed by two 512-token reply budgets. With `qwen4-off` the same check ran and both answers had thinking disabled. An interactive CLI run with a scripted model also asked a real follow-up and kept an independent helper across a typed correction. Separate tests exercise correction, confirmation, stale history, cancellation and hidden provisional tools.
+The fixture exercises raw and GA1A routes. Both GA1A profiles verify the Plan and Act provider. The default used a 256-token check followed by two 512-token reply budgets. With `qwen4-off` the same check ran and both answers had thinking disabled. The updated fixture also gives the final marker the wrong YAML format. With Idle review on, the scripted model flagged the mistake after three extra Short calls in either profile. Turning it off removed those calls. An interactive CLI run with a scripted model also asked a real follow-up and kept an independent helper across a typed correction. Separate tests exercise correction, confirmation, stale history, cancellation and hidden provisional tools.
 
 The [latest isolated session](../quality/components40/README.md) verified both Plan and Act configuration, read the exact marker on the live Jetson and reused 11,623 tokens on the follow-up. The live correction pilot used the editor handler with Cline-shaped messages. The actual extension must be configured separately.
 

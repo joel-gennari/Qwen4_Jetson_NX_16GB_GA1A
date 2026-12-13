@@ -66,6 +66,14 @@ ${origin} {
 			import model
 		}
 		route @inference {
+			respond @unauthorized 401
+			forward_auth 127.0.0.1:${editor_port} {
+				uri /ga1a/foreground
+				header_up Authorization "Bearer ${api_key}"
+				header_up -Cookie
+				header_up -X-Api-Key
+				header_up -X-Session
+			}
 			import model
 		}
 		respond @invalidSession 403

@@ -28,7 +28,7 @@ footer{font-size:.87rem;padding:1.1rem .1rem}
     <p id="detail"></p>
     <button id="copy" hidden>Copy question for Cline</button>
   </section>
-  <footer>Checks the latest completed answer for simple Python and JSON mistakes. No code runs or files change. A quiet check can still miss mistakes.</footer>
+  <footer>Qwen reviews the last task and revisits possible mistakes after 3 quiet seconds. A new task stops the review and may take a moment to start. No code runs or files change.</footer>
 </main>
 <script>
 'use strict';
@@ -40,7 +40,7 @@ const evidence=document.querySelector('#evidence'), copy=document.querySelector(
 const labels={
   waiting:['Waiting for a final answer','Tool calls and drafts are skipped. Keep this tab open while using Cline.'],
   queued:['Answer received','Checking after 3 quiet seconds…'],
-  checking:['Checking locally…',''],
+  checking:['Reviewing the task…','Qwen is checking possible mistakes.'],
   inconclusive:['No mismatch detected','Verify the answer against your requirements and tests.'],
   unavailable:['Check unavailable','Verify the answer yourself.'],
   off:['Idle review is off','Restart the bridge without --no-idle-review to enable it.'],
@@ -48,8 +48,8 @@ const labels={
   offline:['Bridge disconnected','Waiting to reconnect…']
 };
 let current='';
-function show(state,finding){
-  const id=JSON.stringify([state,finding]);
+function show(state,finding,model){
+  const id=JSON.stringify([state,finding,model]);
   if(current===id)return;
   current=id;
   const alert=state==='finding'&&!!finding;
@@ -59,6 +59,8 @@ function show(state,finding){
   evidence.hidden=copy.hidden=!alert;
   evidence.textContent=alert?finding.evidence:'';
   detail.textContent=alert?finding.suggestion:labels[state][1];
+  if(model?.omitted)detail.textContent+=' '+model.omitted+' concerns exceeded the review limit.';
+  if(alert&&model?.state==='unavailable')detail.textContent+=' Qwen could not finish. Showing local evidence only.';
   copy.textContent='Copy question for Cline';
 }
 copy.onclick=async()=>{
@@ -75,7 +77,7 @@ async function poll(){
     if(response.status===403)return show('expired');
     if(!response.ok)throw Error();
     const row=await response.json();
-    show(row.state,row.finding);
+    show(row.state,row.finding,row.model);
   }catch{show('offline');}
   setTimeout(poll,1000);
 }

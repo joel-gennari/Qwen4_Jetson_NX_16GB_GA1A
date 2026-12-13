@@ -1,0 +1,14 @@
+--- chat/model_review.py
++++ chat/model_review.py
+@@ -22 +22 @@
+-Add at most three new issues, under 120 characters each. Skip style issues, duplicates and hypothetical requirements. Return {"concerns":["brief issue", ...]} or {"concerns":[]}."""
++Skip style issues. Return {"concerns":["brief issue", ...]} or {"concerns":[]}."""
+@@ -28 +28 @@
+-Use the supplied integer ids. Keep each string under 160 characters. Copy rule and quote exactly. No mismatch: {"probes":[]}."""
++Use the supplied integer ids. Use strings for all other fields. No mismatch: {"probes":[]}."""
+@@ -34 +34 @@
+-and a regression check to try. Limit the suggestion to two short sentences. Never claim execution.
++and a regression check to try. Never claim execution.
+@@ -73 +73 @@
+-        values = {k:_text(row[k], 2400 if k=='suggestion' else 480) for k in fields}
++        values = {k:_text(row[k], 480) for k in fields}

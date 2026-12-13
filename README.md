@@ -37,6 +37,10 @@ On [12 mixed questions](quality/stock35/README.md) with only three conflicts, st
 | [Check task](chat/CHECK_TASK.md) · high value for ambiguous work | **5/10 → 8/10** on the conflicting project edits. Qwen shows its plan, asks when a decision matters and can draft privately while you decide. |
 | [Targeted repairs](quality/IMPROVING.md#two-file-repairs-on-boost) · high value after a failure | **22/52 → 36/52** complete fixes on separate two-file projects. Retrying with a failing example raised total time from 268 to 801 seconds. |
 | [Boost](jetson/round16/README.md) · high value for speed | **49.71 generation tokens/s** across six longer development prompts with thinking and Check task off. The 20-project comparison above measures coding with thinking on. |
+| [Independent Short review](quality/review27/README.md) · medium value | **5/12 → 9/12** on short repairs. A review also broke a correct solution on an earlier set. Keep the original. |
+| [Extra boundary checks](quality/search23/README.md) · medium value | **8/12 → 9/12** after targeted repairs. An extra 942 checks exposed one more bug. |
+| [Adaptive prompt batching](quality/adaptive29/README.md) · low value so far | **3/12 → 4/12** with drafting. Direct decoding tied overall and traded one solve for another. |
+| [Layer looping](quality/probe22/README.md#eight-layer-placement) · low value so far | **4/12 → 5/12** across three placements. All rescued the same truncated reply and reduced fixes per hour. |
 
 ### Working while you decide
 
@@ -52,9 +56,11 @@ In a [Three.js experiment](quality/scene38/README.md), the user changed “a chi
 
 ## Idle review
 
-**On by default.** Three quiet seconds after GA1A answers, a local check looks for simple Python or JSON mistakes without calling Qwen. A 💡 appears beside the answer in [browser chat](chat/README.md#idle-review) or in [Cline’s private review panel](chat/CLINE.md#idle-review). You can ignore it or turn off review in **Options** or with `--no-idle-review` for Cline. A new request cancels the previous check.
+**On by default.** After three quiet seconds, Qwen revisits the task, the answer and any concerns raised along the way. It tries counterexamples, challenges its predictions and suggests targeted corrections across languages. Look for 💡 in [browser chat](chat/README.md#idle-review) or [Cline’s private panel](chat/CLINE.md#idle-review). It never runs the code or changes files.
 
-In [limited testing](quality/idle42/README.md), Qwen fixed all four flagged JSON examples when asked. The checker missed all five errors in a separate set of project answers.
+In a [six-case Jetson replay](quality/review44/README.md), Qwen flagged all four planted bugs in JavaScript, SQL, CSS and TypeScript. It stayed quiet on two correct answers. These were development examples. One proposed CSS fix still missed fractional widths.
+
+A new request cancels the review. Switching took up to **3.05 extra seconds** in our test and can take longer on large inputs. You can ignore alerts. To switch them off, use **Options → Idle review** in the browser or `--no-idle-review` for Cline.
 
 ## Connect to a headless Jetson
 

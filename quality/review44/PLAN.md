@@ -1,0 +1,9 @@
+# Model review pilot · 13 December 2026
+
+Hypothesis. Reviewing the original contract and answer from several angles can surface specific cross-language mistakes that the local checker cannot see. Require a concrete counterexample consistent with the contract and a useful correction. Report incomplete reviews separately. Compare the same synthetic answers with local checks and the new model path. No answer execution. Count misleading alerts on controls. Treat this as development evidence only. Avoid default promotion until an independent study with user time, no lost solves and higher verified fixes per hour.
+
+First test interruption during a long prompt and during generation on the live single slot. Alternate three control and interrupted pairs per phase. Measure time from cancellation to observed idle and first foreground content, using a tiny fresh prompt. Require no rejected requests and at most one extra second per pair. A slow release, lost cache or uncoordinated direct clients preclude relying on cancellation for transparent background use.
+
+Use idle boost on the unchanged 32K server with one-second client guard, greedy sampling and synthetic data only. Stop the client for rollback. Verify original process, profile, hashes, slot and health. No service changes. Keep private responses outside Git.
+
+For the six fixed examples in pilot.py, look for age 18 wrongly excluded, zero-invoice accounts lost by inner join, inclusive CSS cutoff and zero timeout replaced by 30. Rust and Go are correct controls. Grade each by inspecting only visible suggestions, including relevance of the correction. Count an unavailable result as a miss. Aim to identify at least two of the four faults with useful fixes and avoid warnings on the two controls. This small feasibility screen cannot qualify automatic default behavior. Mixed use of supplied leads tests the workflow, not their independent effect.

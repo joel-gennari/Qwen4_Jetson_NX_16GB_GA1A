@@ -180,15 +180,13 @@
     <div class="switch-row">
       <button id="idle-review" type="button" role="switch" aria-checked="true" aria-labelledby="idle-label" aria-describedby="idle-info">
         <span><strong id="idle-label">Idle review</strong>
-          <span id="idle-info">After 3 quiet seconds, look for a mismatch in Python examples, calls or JSON. Show a light bulb beside the answer.</span>
+          <span id="idle-info">Check the last answer for possible mistakes while you read.</span>
         </span>
       </button>
       <span class="help">
         <button type="button" aria-label="About Idle review" aria-describedby="idle-help" aria-controls="idle-help" aria-expanded="false">?</button>
         <span id="idle-help" role="tooltip" hidden>
-          <strong>One local check while you read</strong>
-          <span>Uses only this reply and approved inputs. No code runs. Qwen gets a second request only if you ask. Valid JSON can still name the wrong files or values.</span>
-          <span>Typing or leaving the tab stops the check. Check answer takes precedence. New chat or reload restores the default (on).</span>
+          <span>After 3 quiet seconds, Qwen reviews the last task and revisits anything flagged as potentially incorrect. A new task stops the review. You may notice a short delay while Qwen switches tasks.</span>
         </span>
       </span>
     </div>

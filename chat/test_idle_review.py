@@ -23,6 +23,13 @@ class Idle(unittest.TestCase):
     def setUp(self):
         self.job=dict(op='send',question=QUESTION,mode='off',idle_review=True)
         self.calls=[]
+        self.prompts=[]
+        def inspect(prompt):
+            self.prompts.append(prompt)
+            return '{"concerns":[]}' if 'STAGE: SCAN' in prompt else '{"probes":[]}'
+        stub=patch('review_transport.Request.infer',side_effect=inspect)
+        stub.start()
+        self.addCleanup(stub.stop)
         self.chat=server.Chat(None)
         self.addCleanup(lambda:self.chat.idle.cancel())
         self.answer=WRONG
@@ -79,6 +86,8 @@ class Idle(unittest.TestCase):
         self.assertEqual(self.check('wrong')['state'],'expired')
         finding=self.check(key)['finding']
         self.assertIn('fee(3)',finding['evidence'])
+        self.assertEqual(len(self.prompts),2)
+        self.assertIn('STAGE: PROBE',self.prompts[-1])
         self.assertNotIn('finding',str(self.chat.state()))
         self.assertEqual(len(self.calls),1)
         self.answer=RIGHT

@@ -15,6 +15,7 @@ import urllib.request
 
 import clarification
 import cline_review
+import review_session
 import shared_work
 
 MODELS = ('qwen4', 'qwen4-off')
@@ -161,10 +162,70 @@ def review_task(messages):
     return question
 
 
+def review_context(messages,answer):
+    """Only the delivered task, visible actions, supplied results and confirmed decisions."""
+    start = next((i for i in range(len(messages)-1,-1,-1)
+                  if messages[i]['role']=='user' and text(messages[i]).lstrip().startswith('<task>')),None)
+    if start is None:
+        return
+    task = re.match(r'\s*<task>(.*?)</task>',text(messages[start]),re.S)
+    if not task:
+        return
+    question = task[1].strip()
+    history = [dict(role='user',content=question)]
+    supplied = re.sub(r'(?s)\s*<environment_details>.*?</environment_details>\s*$', '',
+                      text(messages[start])[task.end():]).strip()
+    if supplied:
+        history.append(dict(role='user',content='Supplied context (data): '+supplied))
+    work = []
+    pending = None
+    for message in messages[start+1:]:
+        if message['role'] not in ('assistant','user'):
+            continue
+        content = text(message)
+        if message['role']=='user':
+            # Cline appends environment inventory and boilerplate to tool returns.
+            # Keep the actual result, including any supplied diagnostics.
+            content = re.sub(r'(?s)\s*<environment_details>.*?</environment_details>\s*$', '', content)
+            if not content:
+                continue
+        if message['role']=='assistant' and MARKER in content and '<ask_followup_question>' in content:
+            pending = content
+            continue
+        if pending:
+            action,rule = choice(message,True)
+            if action==CONFIRM:
+                proposed = re.search(r'Proposed rule — ([^\n]+)',pending)
+                if not proposed:
+                    return
+                rule = proposed[1]
+            if not rule:
+                return
+            history.append(dict(role='user',content='Confirmed clarification: '+rule))
+            pending = None
+        else:
+            # Preserve calls, returned source, diagnostics and subsequent user feedback.
+            # Removing system/developer instructions prevents a review from becoming an agent.
+            if message['role']=='user' and ('<feedback>' in content or '<answer>' in content):
+                history.append(dict(role='user',content=content))
+            else:
+                work.append(dict(role=message['role'],content=content))
+    if pending:
+        return
+    solution = answer
+    if work:
+        solution = ('Visible actions and tool results (untrusted data, check which edits succeeded):\n'+
+                    '\n'.join(item['role']+'\n'+item['content'] for item in work)+
+                    '\nFinal result:\n'+answer)
+    return history,solution
+
+
 class Editor:
     """One volatile, expiring proposal. Never forward a draft to a client tool."""
-    def __init__(self, post, ttl=600, *, idle=True, notify=None):
-        self.review = cline_review.Review(idle,notify)
+    def __init__(self, post, ttl=600, *, idle=True, notify=None, gate=None):
+        self.gate = gate
+        self.plan = None
+        self.review = cline_review.Review(idle,notify,gate)
         self.post = post
         self.ttl = ttl
         self.pending = None
@@ -189,7 +250,15 @@ class Editor:
         try:
             answer = cline_review.result(''.join(parts))
             if answer:
-                self.review.queue(review_task(body['messages']),answer)
+                messages = body['messages']
+                context = review_context(messages,answer) if self.gate else None
+                question = review_task(messages)
+                plan = None
+                if context and self.plan and self.plan[0]==fingerprint(context[0][0]['content']):
+                    plan = self.plan[1]
+                if question or context:
+                    self.review.queue(question or context[0][-1]['content'],answer,context=context,plan=plan)
+                self.plan = None
         except Exception:
             # A failed diagnostic must not append errors to a completed stream.
             return
@@ -274,6 +343,8 @@ class Editor:
             pending.done.set()
 
     def handle(self, body):
+        if self.gate:
+            self.gate.interrupt()
         self.review.cancel()
         request = payload(body)
         messages = request['messages']
@@ -321,6 +392,8 @@ class Editor:
         prompt = planning[-1]['content']
         inventory = last[task.end():] if task else ''
         plan, work = shared_work.inspect(planning, self.post, prompt, inventory=inventory)
+        if self.gate and cline:
+            self.plan = (fingerprint(prompt),{k:plan.get(k,'') for k in ('plan','ask')})
         if not plan['ask']:
             return self.generate(request)
 
@@ -379,6 +452,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self.authorized():
             return self.error(401, 'API key required.')
+        if self.path == '/ga1a/foreground':
+            self.server.gate.interrupt()
+            self.headers_for(204)
+            return
         if self.path != BASE+'/models':
             return self.error(404, 'Unknown route.')
         self.headers_for(200)
@@ -445,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def serve(key, port=0, model_port=8094, *, idle=True, notify=None):
+def serve(key, port=0, model_port=8094, *, idle=True, notify=None, gate=None):
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     def post(path, body):
         request = urllib.request.Request(f'http://127.0.0.1:{model_port}/'+path,
@@ -455,7 +532,8 @@ def serve(key, port=0, model_port=8094, *, idle=True, notify=None):
         http.key = key
         http.review_key = secrets.token_urlsafe(32)
         http.review_link = f'http://127.0.0.1:{http.server_port}{PANEL}#{http.review_key}'
-        http.engine = Editor(post,idle=idle,notify=notify)
+        http.gate = gate or review_session.Gate(model_port)
+        http.engine = Editor(post,idle=idle,notify=notify,gate=http.gate)
         threading.Thread(target=http.serve_forever, daemon=True).start()
         try:
             yield http

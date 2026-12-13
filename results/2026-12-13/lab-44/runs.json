@@ -1,0 +1,210 @@
+{
+  "interrupt": {
+    "max_C": 47.906,
+    "min_MiB": 2071,
+    "samples": 42,
+    "rows": [
+      {
+        "phase": "prompt",
+        "pair": 1,
+        "idle_s": 3.071,
+        "first_s": 3.578,
+        "control_s": 0.528,
+        "extra_s": 3.049
+      },
+      {
+        "phase": "prompt",
+        "pair": 2,
+        "idle_s": 3.037,
+        "first_s": 3.53,
+        "control_s": 0.499,
+        "extra_s": 3.031
+      },
+      {
+        "phase": "prompt",
+        "pair": 3,
+        "idle_s": 3.029,
+        "first_s": 3.524,
+        "control_s": 0.5,
+        "extra_s": 3.024
+      },
+      {
+        "phase": "generation",
+        "pair": 1,
+        "idle_s": 0.185,
+        "first_s": 0.685,
+        "control_s": 0.501,
+        "extra_s": 0.185
+      },
+      {
+        "phase": "generation",
+        "pair": 2,
+        "idle_s": 0.184,
+        "first_s": 0.685,
+        "control_s": 0.501,
+        "extra_s": 0.183
+      },
+      {
+        "phase": "generation",
+        "pair": 3,
+        "idle_s": 0.184,
+        "first_s": 0.685,
+        "control_s": 0.499,
+        "extra_s": 0.186
+      }
+    ]
+  },
+  "review": {
+    "max_C": 50.531,
+    "min_MiB": 2106,
+    "samples": 311,
+    "rows": [
+      {
+        "name": "js",
+        "local": false,
+        "state": "unavailable",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 39.15,
+        "findings": 0,
+        "omitted": 0
+      },
+      {
+        "name": "sql",
+        "local": false,
+        "state": "unavailable",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 50.33,
+        "findings": 0,
+        "omitted": 0
+      },
+      {
+        "name": "css",
+        "local": false,
+        "state": "unavailable",
+        "calls": 5,
+        "complete": 5,
+        "seconds": 101.13,
+        "findings": 0,
+        "omitted": 0
+      },
+      {
+        "name": "rust",
+        "local": false,
+        "state": "inconclusive",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 41.68,
+        "findings": 0,
+        "omitted": 0
+      },
+      {
+        "name": "ts",
+        "local": false,
+        "state": "unavailable",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 54.3,
+        "findings": 0,
+        "omitted": 0
+      },
+      {
+        "name": "go",
+        "local": false,
+        "state": "inconclusive",
+        "calls": 2,
+        "complete": 2,
+        "seconds": 22.64,
+        "findings": 0,
+        "omitted": 0
+      }
+    ]
+  },
+  "diagnose": {
+    "max_C": 50.875,
+    "min_MiB": 2018,
+    "samples": 90,
+    "rows": [
+      {
+        "name": "js",
+        "state": "unavailable",
+        "seconds": 38.44,
+        "calls": 3
+      },
+      {
+        "name": "sql",
+        "state": "unavailable",
+        "seconds": 49.7,
+        "calls": 3
+      }
+    ]
+  },
+  "replay": {
+    "max_C": 50.906,
+    "min_MiB": 2108,
+    "samples": 180,
+    "rows": [
+      {
+        "name": "js",
+        "local": false,
+        "state": "finding",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 32.07,
+        "findings": 1,
+        "omitted": 0
+      },
+      {
+        "name": "sql",
+        "local": false,
+        "state": "finding",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 26.73,
+        "findings": 1,
+        "omitted": 0
+      },
+      {
+        "name": "css",
+        "local": false,
+        "state": "finding",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 40.99,
+        "findings": 1,
+        "omitted": 0
+      },
+      {
+        "name": "rust",
+        "local": false,
+        "state": "inconclusive",
+        "calls": 2,
+        "complete": 2,
+        "seconds": 31.9,
+        "findings": 0,
+        "omitted": 0
+      },
+      {
+        "name": "ts",
+        "local": false,
+        "state": "finding",
+        "calls": 3,
+        "complete": 3,
+        "seconds": 25.69,
+        "findings": 1,
+        "omitted": 0
+      },
+      {
+        "name": "go",
+        "local": false,
+        "state": "inconclusive",
+        "calls": 2,
+        "complete": 2,
+        "seconds": 20.55,
+        "findings": 0,
+        "omitted": 0
+      }
+    ]
+  }
+}

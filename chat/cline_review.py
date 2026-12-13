@@ -4,6 +4,7 @@ import threading
 import time
 
 import idle_checks
+import review_session
 from idle_review import QUIET, TTL
 
 
@@ -20,7 +21,9 @@ def result(reply):
 
 
 class Review:
-    def __init__(self, enabled=True, notify=None):
+    def __init__(self, enabled=True, notify=None, gate=None):
+        self.gate = gate
+        self.request = self.report = None
         self.enabled = enabled
         self.notify = notify
         self.lock = threading.Lock()
@@ -31,6 +34,9 @@ class Review:
         self.closed = False
 
     def _clear(self):
+        if self.request:
+            self.request.stop()
+        self.request = self.report = None
         if self.timer:
             self.timer.cancel()
         self.timer = None
@@ -45,12 +51,17 @@ class Review:
 
     def status(self):
         with self.lock:
+            if self.request and self.request.cancelled():
+                self._clear()
             if self.deadline and time.monotonic() >= self.deadline:
                 self._clear()
-            return dict(state=self.state, finding=self.finding)
+            status = dict(state=self.state, finding=self.finding)
+            if self.request:
+                status['model'] = self.report or {'state':'checking'}
+            return status
 
-    def queue(self, question, answer):
-        if not self.enabled or not question or not answer or len(question)>20000:
+    def queue(self, question, answer, *, context=None, plan=None):
+        if not self.enabled or not question or not answer or (not self.gate and len(question)>20000):
             return
         with self.lock:
             if self.closed:
@@ -58,7 +69,9 @@ class Review:
             self._clear()
             self.state = 'queued'
             self.deadline = time.monotonic()+TTL
-            timer = threading.Timer(QUIET, self._inspect, args=(question,answer))
+            if self.gate and context:
+                self.request = self.gate.reserve()
+            timer = threading.Timer(QUIET, self._inspect, args=(question,answer,context,plan))
             timer.daemon = True
             self.timer = timer
             try:
@@ -66,23 +79,32 @@ class Review:
             except RuntimeError:
                 self._clear()
 
-    def _inspect(self, question, answer):
+    def _inspect(self, question, answer, context, plan):
         worker = threading.current_thread()
         with self.lock:
             if worker is not self.timer:
                 return
+            request = self.request
+            if request and request.cancelled():
+                return self._clear()
             self.state = 'checking'
+        report = None
         try:
             finding = idle_checks.inspect_answer(question,answer)
-            state = 'finding' if finding else 'inconclusive'
+            if request:
+                messages,solution = context
+                report = review_session.inspect(request,messages,solution,plan,finding)
+                finding = review_session.combine(finding,report)
+            state = 'finding' if finding else (report['state'] if report else 'inconclusive')
         except Exception:
             finding, state = None,'unavailable'
         # Never block a new request on analysis. Drop any superseded result.
         with self.lock:
             if worker is not self.timer:
                 return
-            if time.monotonic() >= self.deadline:
+            if (request and request.cancelled()) or time.monotonic() >= self.deadline:
                 return self._clear()
+            self.report = review_session.summary(report) if report else None
             self.finding, self.state = finding,state
             # Release both input strings when this thread finishes.
             self.timer = threading.Timer(self.deadline-time.monotonic(), self.cancel_if_current)

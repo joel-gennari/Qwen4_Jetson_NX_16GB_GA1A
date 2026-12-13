@@ -105,13 +105,13 @@ Preview describes the rule. Send reports the actual limit and number of chunks a
 
 ## Idle review
 
-**Idle review is on by default.** Turn it off in **Options → Idle review**. Three quiet seconds after the final reply, the chat helper checks it locally while the tab is visible. Check answer takes precedence. This works alongside Check task, including after you confirm a clarification. It skips drafts and truncated replies.
+**On by default.** Use **Options → Idle review** to turn it off. Three quiet seconds after an unchecked final answer, the visible tab asks Qwen to revisit the task. Check answer takes precedence. Provisional drafts and truncated replies are skipped.
 
-A 💡 shows one possible mismatch and the evidence. For example, if you supplied `assert fee(3) == 7` and Qwen returned `def fee(n): return n * 2`, the check shows that the expression gives 6. It can also catch incompatible call arguments, malformed JSON objects and missing keys in an explicit list. **If the queued check disappears without a warning, you still need to verify the answer.** It can miss wrong values and file choices. [Detection limits](../quality/idle41/README.md) · [Jetson trial](../quality/idle42/README.md)
+Qwen sees the approved conversation, source excerpts, confirmed clarification and final answer. It revisits the Check task plan, visible warnings, reported failures and possible omissions. Simple Python and JSON checks provide extra evidence. The [reviewer](../quality/IDLE_REVIEW.md) works across languages and challenges its own counterexamples. Model predictions are untested. A quiet review can miss a bug.
 
-- **Ask Qwen to recheck · Short** sends one request with the confirmed question, approved inputs, original answer and evidence. It uses up to 512 reasoning tokens and can displace cached context. A different answer appears separately with a local recheck. Follow-ups keep the original. Check the suggestion yourself.
-- **Stop** or **Dismiss** clears the check. Typing, hiding the tab or starting another turn cancels it. Findings expire after ten minutes. A new chat or reload restores the default (on).
-- Automatic checks never run generated code, call the model or edit files. [Cline uses its own review panel](CLINE.md#idle-review). Raw API responses are unchanged.
+- A 💡 shows the concern, evidence and suggested fix. **Ask Qwen to recheck · Short** requests one alternative with that evidence. The original remains in history. Verify changes with your own tests.
+- **Stop**, typing, hiding the tab or sending another question cancels the check. A new chat or reload restores the default. Findings expire after ten minutes. No code runs and no files change.
+- Review uses the model slot even when answer thinking is off. Work can displace cached context. [Measured switching delay](../quality/review44/README.md) reached 3.05 seconds during a long prompt. Use the same gateway for [Cline](CLINE.md#idle-review) and API traffic so a new request can interrupt the active review.
 
 ## Check answer
 

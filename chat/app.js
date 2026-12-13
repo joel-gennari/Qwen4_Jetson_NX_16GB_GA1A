@@ -206,7 +206,7 @@ function queueIdle(article,id,review){
   async function check(){
     if(job!==idleJob)return;
     if(busy||pendingTask||review!==reviewId||document.hidden)return clearIdle();
-    text.textContent='Checking the reply locally…';
+    text.textContent='Qwen is reviewing the task and checking possible mistakes…';
     let row;
     try{
       const response=await postIdle('idle_check',job);
@@ -214,16 +214,23 @@ function queueIdle(article,id,review){
       row=await response.json();
     }catch{row={state:'unavailable'};}
     if(job!==idleJob)return;
-    if(row.state==='expired'||row.state==='inconclusive')return clearIdle(false);
+    if(row.state==='expired'||row.state==='cancelled')return clearIdle(false);
+    if(row.state==='inconclusive'&&!row.model?.omitted)return clearIdle(false);
     if(row.state==='queued'||row.state==='checking'){
       job.timer=setTimeout(check,500);
       return;
     }
     stop.textContent='Dismiss';
+    if(row.model?.omitted)panel.append(element('p',row.model.omitted+' additional concerns exceeded the review limit.'));
+    if(row.state==='inconclusive'){
+      text.textContent='Partial review · Verify the remaining concerns.';
+      return;
+    }
     if(row.state!=='finding'||!row.finding){
       text.textContent='Idle review unavailable.';
       return;
     }
+    if(row.model?.state==='unavailable')panel.append(element('p','Qwen could not finish. Showing local evidence only.'));
     const atEnd=thread.scrollHeight-thread.scrollTop-thread.clientHeight<95;
     const item=row.finding;
     panel.classList.add('has-finding');
@@ -236,7 +243,7 @@ function queueIdle(article,id,review){
       if(job!==idleJob||busy||review!==reviewId)return;
       run({op:'idle_repair',idle_id:id,review_id:review});
     };
-    panel.append(evidence,tip,repair,element('p','One model request with this evidence. The original answer stays visible.'));
+    panel.append(evidence,tip,repair,element('p','Ask for a targeted correction. No code ran. The original answer stays visible.'));
     if(atEnd)thread.scrollTop=thread.scrollHeight;
   }
   job.timer=setTimeout(check,3000);

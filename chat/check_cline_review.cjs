@@ -1,7 +1,8 @@
 // Disposable loopback bridge and synthetic notifications. Never touches the real model.
 const {chromium}=require('playwright');
 const child=require('child_process').spawn('python3',['-B','-u','-c',`
-import editor,secrets,sys
+import editor,secrets,sys,review_transport
+review_transport.Request.infer=lambda self,prompt: '{"concerns":[]}' if 'STAGE: SCAN' in prompt else '{"probes":[]}'
 with editor.serve(secrets.token_urlsafe(32)) as api:
     print(api.review_link,flush=True)
     for line in sys.stdin:

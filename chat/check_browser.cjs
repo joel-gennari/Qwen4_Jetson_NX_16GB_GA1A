@@ -26,9 +26,12 @@ def mock_task(path,data):
         return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
     if path!='tokenize' and 'assert fee(3) == 7' in data['messages'][-1]['content']:
         content='def fee(n): return n * 2'
-        if 'Local review evidence' in data['messages'][-1]['content']:
+        if 'Local review evidence' in data['messages'][-1]['content'] or 'Revisit the original task' in data['messages'][-1]['content']:
             content+=' + 1'
         row=dict(choices=[dict(delta=dict(content=content,reasoning_content='private'),finish_reason='stop')])
+        return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
+    if path!='tokenize' and 'Check membership' in data['messages'][-1]['content']:
+        row=dict(choices=[dict(delta=dict(content='const ok = age => age > 18;',reasoning_content='private'),finish_reason='stop')])
         return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
     return test_server.mock_model(path,data)
 with tempfile.TemporaryDirectory() as td:
@@ -39,6 +42,17 @@ with tempfile.TemporaryDirectory() as td:
     os.environ['QWEN4_EXPERIMENTAL_LAB']='${experiment?'1':'0'}'
     root=${plain?'None':'test_server.fixture(home)'}
     ${live?'':'server.post=mock_task; server.capacity=lambda:32768'}
+    if ${live?'False':'True'}:
+        import review_transport,json
+        def review(self,prompt):
+            if 'STAGE: SCAN' in prompt:
+                return json.dumps(dict(concerns=['Check age 18']))
+            if 'STAGE: PROBE' in prompt:
+                if 'Check membership' not in prompt:
+                    return json.dumps(dict(probes=[]))
+                return json.dumps(dict(probes=[dict(id=1,rule='Include age 18',quote='18',case='age 18',expected='accepted',predicted='excluded')]))
+            return json.dumps(dict(findings=[dict(id=1,title='Excluded boundary',suggestion='Use >= 18')]))
+        review_transport.Request.infer=review
     def power_status():
         return dict(mode='MAXN',ceiling='918 MHz',thermal='Junction 48.2 °C',modes=['MAXN · 918 MHz','25W · 408 MHz'],
                     same_mask=['MAXN','25W'],notes=['Super is absent from the active power table.'])
@@ -475,6 +489,9 @@ let browser;
     if(plain){
       await page.click('#options');
       check(await page.getAttribute('#idle-review','aria-checked')==='true','Idle review default');
+      await page.getByRole('button',{name:'About Idle review'}).click();
+      check(await page.isVisible('#idle-help')&&(await page.textContent('#idle-help')).includes('short delay'),'Review help');
+      await page.keyboard.press('Escape');
       await page.click('#idle-review');
       await page.click('#response-options form button');
       await page.fill('#ask','Implement fee(n) in Python.\nassert fee(3) == 7');
@@ -483,6 +500,10 @@ let browser;
       check(!await page.locator('.idle-panel').count(),'Disabled idle review');
       await page.click('#reset');
       await page.waitForSelector('#messages article',{state:'detached'});
+      await page.fill('#ask','Check membership in JavaScript. Include age 18.');
+      await page.click('#send');
+      await page.locator('.idle-panel.has-finding').filter({hasText:'Excluded boundary'}).waitFor();
+      check((await page.textContent('.idle-evidence')).includes('untested'),'Missing model review evidence');
       const queue=async()=>{
         await page.fill('#ask','Implement fee(n) in Python.\nassert fee(3) == 7');
         await page.click('#send');

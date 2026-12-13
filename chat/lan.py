@@ -74,7 +74,9 @@ def wait_ready(proxy, ip, port, ca):
 @contextmanager
 def gateway(http, ip, port=8443, model_port=8094, *, idle=True, notify=None):
     api_key = secrets.token_urlsafe(32)
-    with editor.serve(api_key, model_port=model_port, idle=idle, notify=notify) as api:
+    gate = http.chat.review_gate
+    gate.port = model_port
+    with editor.serve(api_key, model_port=model_port, idle=idle, notify=notify,gate=gate) as api:
         config = configuration(http, ip, api_key, port, model_port, api.server_port)
         with proxy_server(http, ip, port, config) as (proxy, ca):
             http.review_link = f"{http.origin}{editor.PANEL}#{api.review_key}"

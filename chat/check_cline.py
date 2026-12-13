@@ -24,8 +24,21 @@ class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def send_json(self,value):
+        self.send_response(200)
+        self.send_header('Content-Type','application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps(value).encode())
+
+    def do_GET(self):
+        if self.path=='/slots':
+            return self.send_json([dict(is_processing=False,n_ctx=32768)])
+        self.send_error(404)
+
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.path=='/tokenize':
+            return self.send_json(dict(tokens=[1]))
         if (self.path != '/v1/chat/completions' or request.get('model') != 'qwen4'
                 or request.get('stream') is not True or 'Authorization' in self.headers
                 or 'X-Api-Key' in self.headers):
@@ -36,9 +49,25 @@ class Fixture(BaseHTTPRequestHandler):
                     request['chat_template_kwargs']['enable_thinking'] != bool(budget)):
                 return self.send_error(400)
             self.server.budgets.append(budget)
+        prompt = request['messages'][0]['content']
+        stage = None
+        if isinstance(prompt,str) and 'STAGE: ' in prompt:
+            stage = prompt.split('STAGE: ')[-1].splitlines()[0]
+            if self.server.turns!=[False,True] or 'fixture.txt' not in prompt or MARKER not in prompt:
+                return self.send_error(400)
         found = MARKER in json.dumps(request['messages'])
         self.server.turns.append(found)
-        if request.get('reasoning_budget_tokens') == 256:
+        if stage:
+            self.server.turns.pop()
+            if stage=='PROBE' and json.loads(prompt.splitlines()[-1])[0]['id']!=1:
+                return self.send_error(400)
+            reply = json.dumps({
+                'SCAN':dict(concerns=['Check mapping format']),
+                'PROBE':dict(probes=[dict(id=1,rule='YAML mapping',quote=MARKER,case='parse output',
+                                          expected='mapping',predicted='scalar')]),
+                'VERIFY':dict(findings=[dict(id=1,title='Missing mapping',suggestion='Add the key and parse the result.')])
+            }[stage])
+        elif request.get('reasoning_budget_tokens') == 256:
             reply = 'Task: Read the fixture\nPlan: Report the text\nAsk: NONE'
             self.server.turns.pop()
         elif self.server.turns == [False]:
@@ -99,10 +128,10 @@ def check(home, optimized=False, thinking=True, idle=True):
                 else:
                     cline('auth', '-p', 'openai', '-b', http.origin + base, '-k', key, '-m', 'qwen4')
                 # The second scripted reply returns the marker as plain text, violating
-                # the JSON requirement on purpose. No model retry should be generated.
+                # a YAML requirement. Only the model review can catch it.
                 question = 'Read fixture.txt and report its contents.'
                 if optimized:
-                    question += ' Return only a JSON object with exactly these keys: marker.'
+                    question += ' Return a YAML mapping with the key marker.'
                 output = cline('--act', '--timeout', '15', '--json',question)
                 events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
                 if model.turns != [False, True] or not any(
@@ -122,12 +151,12 @@ def check(home, optimized=False, thinking=True, idle=True):
                     if row['state']!='off':
                         raise RuntimeError('Disabled review was active.')
                 elif optimized:
-                    if row['state']!='finding' or row['finding']['title']!='JSON format mismatch':
-                        raise RuntimeError('Expected an idle warning after the final Cline result.')
+                    if row['state']!='finding' or row['finding']['title']!='Missing mapping':
+                        raise RuntimeError(f'Idle warning missing. Review {row.get("model")}, state {row["state"]}, budgets {model.budgets}.')
                 elif row['state']!='waiting':
                     raise RuntimeError('Raw route reached Cline review.')
-                if optimized and model.budgets != [256]+[512 if thinking else 0]*2:
-                    raise RuntimeError('Expected one check and the selected effort on both replies.')
+                if optimized and model.budgets != [256]+[512 if thinking else 0]*2+([512]*3 if idle else []):
+                    raise RuntimeError('Unexpected answer or idle review budgets.')
         finally:
             model.shutdown()
     print(f'Cline CLI 2.14.0 passed two streaming turns and one local file read on {base} with budgets {model.budgets}. Idle review {row["state"]}.')

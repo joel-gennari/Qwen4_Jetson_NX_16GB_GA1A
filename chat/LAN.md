@@ -24,6 +24,10 @@ The launcher prints the path to a public CA certificate, a private browser link,
 
 **To keep the extra work off the Jetson**, run the same launcher on a trusted Linux or Mac host with the [SSH tunnel](../SETUP.md#one-computer-over-ssh) open. Use that host's LAN address. The gateway always contacts the model through its own loopback port 8094.
 
+### Foreground priority
+
+[Idle review](../quality/IDLE_REVIEW.md) uses the Jetson while you read. Browser chat, Cline and authenticated raw inference requests through this gateway interrupt the current review before asking the model for new work. Direct clients on port 8094 and independent gateways cannot signal this helper. Route clients through the same gateway for cancellation. Raw clients receive their normal streams and never start automatic review.
+
 ## Open the browser link
 
 1. On first use, copy **only** the printed `root.crt` from the host using a trusted channel such as SSH. Verify it against the host copy. Configure the browser or client to trust that certificate. Prefer per-client trust when available. A trusted CA can issue certificates for other sites. Protect its private keys under `~/.local/share/qwen4/https/`. Never copy that directory or bypass TLS warnings. See [Caddy local HTTPS](https://caddyserver.com/docs/automatic-https#local-https) and [Apple certificate trust](https://support.apple.com/en-us/102390).

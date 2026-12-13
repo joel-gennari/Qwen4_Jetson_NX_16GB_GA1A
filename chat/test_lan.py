@@ -118,11 +118,13 @@ class GatewayTests(unittest.TestCase):
                     request('/api', 403, {**browser, 'X-Session': key}, state)
                     request('/api', 403, {**browser, 'Origin': 'https://example.org'}, state)
                     self.assertEqual(json.loads(request('/api', 200, browser, state))['name'], http.chat.root.name)
+                    waiting = http.chat.review_gate.reserve()
                     request('/v1/models', 401)
                     request('/v1/messages', 401, {'X-Api-Key': http.key}, b'{}')
                     request('/v1/responses', 401, browser, b'{}')
                     request('/ga1a/v1/models', 401, browser)
                     request('/ga1a/v1/chat/completions', 401, browser, b'{}')
+                    self.assertFalse(waiting.cancelled())
                     request('/ga1a/v1/responses', 404, api, b'{}')
                     self.assertEqual(json.loads(request('/ga1a/v1/models', 200, api))['data'][0]['id'], 'qwen4')
                     request('/ga1a/v1/chat/completions', 400, {'X-Api-Key': key}, b'{}')
@@ -134,7 +136,9 @@ class GatewayTests(unittest.TestCase):
                                  'responses/input_tokens', 'chat/completions/input_tokens'):
                         auth = {'X-Api-Key': key} if path.startswith('messages') else api
                         body = b'{"model":"qwen4","stream":true}'
+                        queued = http.chat.review_gate.reserve()
                         request('/v1/' + path, 200, auth, body)
+                        self.assertTrue(queued.cancelled(),path)
                         route, _, received = model.calls[-1]
                         self.assertEqual((route, received), ('/v1/' + path, body))
                     for _, headers, _ in model.calls:
