@@ -202,3 +202,16 @@ dialog::backdrop{background:#10281f66}
   #direct-switch::before{content:"Off"}
   #direct-switch[aria-checked=true]::before{content:"On"}
 }
+
+#fixed-box{margin:4px 0 10px;font-size:13px;color:var(--green)}
+#fixed{margin-top:4px;max-height:15vh;font-family:ui-monospace,monospace;background:#f7faf8}
+#task-panel{max-width:545px;overflow-wrap:anywhere;line-height:1.5}
+#task-panel h2{font-size:19px;letter-spacing:-.4px}
+#task-panel h3,#task-prompt{display:block;margin:16px 0 4px;font-size:14px;color:var(--green);font-weight:620}
+#task-panel details{margin-top:14px;font-size:13px;color:var(--muted)}
+#task-panel summary{cursor:pointer}
+#task-original{max-height:26vh}
+#task-time,#task-note{font-size:13px;color:var(--muted)}
+#task-note{margin-top:10px}
+#task-panel .actions{justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+@media(max-height:690px){.compose:has(#fixed-box:not([hidden])){max-height:70dvh;overflow:auto}}

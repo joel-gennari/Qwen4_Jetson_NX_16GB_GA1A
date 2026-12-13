@@ -91,6 +91,19 @@ In [12 new two-file Python repairs](quality/adaptive29/README.md) with drafting 
 
 Fixed 128 gained a second repair on a longer input, but median prompt processing for the four longer cases rose from 2.80 to 4.51 seconds. Adaptive kept it at 2.78 seconds. With Direct decoding, all three settings solved 4/12 and the smaller batches traded one correct answer for another. This is a small experiment, so batching remains optional. The fixed settings are available through the [private API](quality/adaptive29/README.md#what-changes-on-one-turn).
 
+### When should Qwen ask a question first?
+
+Use **[Options → Check task](chat/README.md#check-task)** if the answer depends on a decision only you can make. Put the question in the message box and, optionally, paste the source or numbers into **Fixed input**. The Jetson thinks for up to 256 tokens, shows what it understood and how it plans to proceed, and waits. Answer any question with a complete rule, correct the plan or go back to the draft. The final request keeps the original text and adds only your clarification.
+
+| [12 new coding repairs](quality/clarify31/README.md) | Conflicting requirements | Clear requirements | Total solved | Time including grading |
+| --- | ---: | ---: | ---: | ---: |
+| Short thinking | 1/6 | 5/6 | 6/12 | 188 s |
+| Check task + user decision + Short thinking | 6/6 | 5/6 | **11/12** | 252 s |
+
+All six conflicts explicitly described two alternatives. A simulated user supplied the missing rule when asked. **All five gains came from those decisions.** The model also asked one unnecessary question and misinterpreted a sensor threshold. Each solution needed all 82 checks. Timings exclude human review and typing. Median planning time was 8.5 seconds. Keep this option off for routine work.
+
+**Can the Jetson avoid reading the data twice?** In [one long-input check](quality/clarify31/README.md#what-did-caching-buy), it reused 21,517 of 22,092 tokens. After the user decision, answering took 3.23 seconds versus 61.66 seconds for a fresh answer with the decision already supplied. The initial read and plan took 67.06 seconds, so the two model calls together took 70.29 seconds. The short coding tasks reused only 13 tokens each. Reuse depends on the input, model settings and whether another request displaced the cache.
+
 ### Should Qwen rewrite your request first?
 
 **Prompt refinement changes the wording.** One [shipping request](quality/refinement30/prompts.py) said to pack a duplicate order only once. Qwen's rewrite told the developer to pack each one separately. Even keeping the original and adding a checklist can create conflicting instructions. One checklist applied a 40-hour overtime threshold to each day instead of each pay period.
@@ -155,6 +168,7 @@ These controls are in the [GA1A browser helper](chat/README.md#response-options)
 | --- | --- | --- |
 | Thinking | Off answers directly. Short allows 512 reasoning tokens and Full allows 1,536. On failure selects Short for recognized follow-up failures. | Independent of the other options. [Longer reasoning can help with interacting rules](#when-thinking-earns-the-wait). |
 | Small inputs | Generates integer or short-list inputs in the tab. Compares expected and actual integer results you paste. | No model call. Use your own trusted reference and test harness. |
+| [Check task](chat/README.md#check-task) | Review the goal and plan. Supply a missing decision before the answer. | One extra thinking pass and a pause for you. Off by default. |
 | [Check answer](chat/README.md#check-answer) | Ask the same model for a second opinion on a self-contained question. See any suggested change beside the original. | Off by default. Adds one fresh request, even for a cut-off answer if it fits. Neither answer has been tested. |
 | Think while checking | Allow 512 reasoning tokens in the second request. Requires Check answer. | Much slower. A review can introduce a new bug. |
 | Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One initial request when you press Send. Verify the returned code and caller yourself. |

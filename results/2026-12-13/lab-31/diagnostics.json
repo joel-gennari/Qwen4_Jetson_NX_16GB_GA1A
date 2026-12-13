@@ -1,0 +1,179 @@
+{
+  "pilot": {
+    "health": {
+      "samples": 21,
+      "max_C": 50.906,
+      "min_MiB": 1673
+    },
+    "rows": [
+      {
+        "stage": "check",
+        "asked": true,
+        "elapsed": 14.21,
+        "bytes": 6032
+      },
+      {
+        "stage": "warm",
+        "prompt_n": 1031,
+        "cache_n": 2061,
+        "prompt_ms": 3501.848,
+        "wall_s": 4.196,
+        "correct": true,
+        "thought": true,
+        "finish": "stop",
+        "unchanged": true
+      }
+    ]
+  },
+  "followup": {
+    "health": {
+      "samples": 21,
+      "max_C": 50.343,
+      "min_MiB": 1749
+    },
+    "rows": [
+      {
+        "prompt_n": 214,
+        "prompt_ms": 1393.924,
+        "cache_n": 0,
+        "predicted_n": 537,
+        "predicted_ms": 17123.38,
+        "route": "edits",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 17.97596,
+        "wall_s": 18.52075,
+        "answer_sha256": "3cb02bd077cd3aa52330bce3e585610761b54a5d2e53d8050157e9f7f816e326",
+        "prompt_sha256": "1b711400b694d04e5240244f9677da4793e059538efaf00dcb262f653eaf3b8f",
+        "status": "pass",
+        "checks": [
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "grade_s": 0.062459
+      }
+    ]
+  },
+  "long": {
+    "health": {
+      "samples": 134,
+      "max_C": 52.0,
+      "min_MiB": 1631
+    },
+    "rows": [
+      {
+        "stage": "check",
+        "asked": true,
+        "elapsed": 67.06,
+        "bytes": 44032
+      },
+      {
+        "stage": "warm",
+        "prompt_n": 575,
+        "cache_n": 21517,
+        "prompt_ms": 2386.588,
+        "wall_s": 3.228,
+        "correct": true,
+        "thought": true,
+        "finish": "stop",
+        "unchanged": true
+      },
+      {
+        "prompt_n": 22092,
+        "prompt_ms": 60838.184,
+        "cache_n": 0,
+        "predicted_n": 31,
+        "predicted_ms": 799.353,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 61.65999,
+        "wall_s": 61.66049,
+        "answer_sha256": "6a4bb0c33be315e5e095564a3e41488d597f30c3aadc323da106beedf09c403c",
+        "prompt_sha256": "bb212d844f0a8f2601da1b902ce4223a130f08e87e9c891d52add7c015c8ba3d",
+        "stage": "cold",
+        "correct": true
+      }
+    ]
+  }
+}

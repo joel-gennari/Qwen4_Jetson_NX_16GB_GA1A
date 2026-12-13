@@ -23,6 +23,71 @@ function inspect(title,text) {
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
 let lab='off', labAvailable=false, resident=false, verify=false;
 let adaptive=false, batchAvailable=false;
+let checkTask=false, defaultedShort=false, pendingTask=null;
+const taskPanel=byId('task-panel'), detail=byId('detail'), fixed=byId('fixed');
+function enableTask(on){
+  if(on && byId('think').value==='off'){
+    byId('think').value='short';
+    defaultedShort=true;
+  }
+  if(!on && defaultedShort){
+    byId('think').value='off';
+    defaultedShort=false;
+  }
+  checkTask=on;
+  previewDigest=null;
+  byId('fixed-box').hidden=!on;
+  byId('send').textContent=on?'Check task':'Send ↑';
+  byId('check-task').setAttribute('aria-checked',String(on));
+}
+byId('check-task').onclick=()=>{
+  if(checkTask&&fixed.value){
+    if(!confirm('Turn off Check task and remove the fixed input from this draft?'))return;
+    fixed.value='';
+  }
+  enableTask(!checkTask);
+  displayLab();
+  updateMode();
+};
+function showTask(row,job){
+  pendingTask={...job,op:'confirm',ticket:row.ticket};
+  const {task,plan,ask:question}=row.understanding;
+  byId('task-summary').textContent=task;
+  byId('task-plan').textContent=plan;
+  byId('task-original').textContent=withFixed(job);
+  byId('task-time').textContent=row.elapsed+' s';
+  byId('task-prompt').textContent=question||'Add a correction or detail (optional)';
+  byId('confirm-task').textContent=question?'Answer and continue':'Continue';
+  detail.required=!!question;
+  detail.placeholder=question?'State the rule in full, e.g. “Use the latest match.”':'Optional extra requirements…';
+  detail.value='';
+  detail.setCustomValidity('');
+  taskPanel.querySelector('details').open=false;
+  taskPanel.showModal();
+  taskPanel.scrollTop=0;
+}
+detail.oninput=()=>detail.setCustomValidity('');
+byId('edit-task').onclick=()=>taskPanel.close();
+taskPanel.onclose=()=>{
+  pendingTask=null;
+  detail.value='';
+  for(const id of ['task-original','task-summary','task-plan','task-prompt'])byId(id).textContent='';
+  if(!busy)status('Draft kept. Check the task again when ready.');
+};
+byId('task-form').onsubmit=e=>{
+  e.preventDefault();
+  if(!pendingTask||busy)return;
+  if(detail.required&&!detail.value.trim()){
+    detail.setCustomValidity('Please answer the question.');
+    return detail.reportValidity();
+  }
+  const job={...pendingTask,detail:detail.value};
+  taskPanel.close();
+  run(job);
+};
+function withFixed(job){
+  return job.question+(job.fixed?'\n\nFixed input data (preserve exactly):\n'+job.fixed:'');
+}
 function residentInfo(){
   byId('direct-tip').querySelector('strong').textContent='One reply without draft proposals';
   byId('direct-result').textContent='In 32K tests, Direct solved 19/30 vs 17/30 with Thinking off and 3/6 vs 5/6 with Short. Slower on every pair.';
@@ -53,8 +118,8 @@ function displayLab(){
   byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
   byId('adaptive').disabled=busy||!batchAvailable;
   byId('adaptive').setAttribute('aria-checked',String(adaptive));
-  byId('options-summary').textContent=[labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
-  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive;
+  byId('options-summary').textContent=[checkTask?'Check task':'',labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive&&!checkTask;
 }
 function setLab(value){
   lab=value;
@@ -147,7 +212,8 @@ function sources(ctx,preview,question) {
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
     const second=ctx.verify?'Check answer · '+(ctx.verify==='short'?'Short (512) · ':'')+'One extra request with this turn and its answer. Earlier turns are excluded. No tests run.\n\n':'';
     const batching=ctx.adaptive?'Adaptive prompt batching · 128 at 129–512 tokens, otherwise 1,024. The server counts the full formatted conversation.\n\n':'';
-    inspect('Context preview',trial+batching+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
+    const check=ctx.check_task?'Check task · 256 thinking tokens before the answer. Review the plan first.\n\n':'';
+    inspect('Context preview',check+trial+batching+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -228,6 +294,7 @@ async function run({draft,repair:repairing,...data}) {
       sessionStorage.removeItem('key');
       throw Error('Open the full private link from the launcher.');
     }
+    if(response.status===413)throw Error('This request is too large. Shorten the input and try again.');
     if(!response.ok)throw Error('Chat unavailable. Check the connection.');
     const reader=response.body.getReader();
     const decoder=new TextDecoder();
@@ -288,6 +355,8 @@ async function run({draft,repair:repairing,...data}) {
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
             pendingReview(null);
+            fixed.value='';
+            enableTask(false);
             adaptive=false;
             verify=false;
             setLab('off');
@@ -310,11 +379,17 @@ async function run({draft,repair:repairing,...data}) {
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
         }
         if(row.context) {
-          if(!!row.context.adaptive!==!!data.adaptive||(row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
+          if(!!row.context.check_task!==!!data.check_task||!!row.context.adaptive!==!!data.adaptive||(row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
-          sources(row.context,data.op==='preview',data.question);
+          sources(row.context,data.op==='preview',withFixed(data));
           status(data.op==='preview'?'Preview only · Model not called':'Checking context on the Jetson…');
+        }
+        if(row.preparing)status('Thinking about your request and checking for missing details…');
+        if(row.understanding&&data.op==='prepare'){
+          completed=true;
+          status('Review the task before continuing.');
+          showTask(row,{...data,draft,repair:repairing});
         }
         if(row.tokens) {
           previewDigest=null;
@@ -324,7 +399,7 @@ async function run({draft,repair:repairing,...data}) {
           article=element('article','');
           body=element('div','','answer');
           article.append(element('div','QWEN4','label'),body);
-          byId('messages').append(element('article',data.question,'user'),article);
+          byId('messages').append(element('article',row.confirmed||data.question,'user'),article);
           ask.value='';
           thread.scrollTop=thread.scrollHeight;
         }
@@ -352,6 +427,8 @@ async function run({draft,repair:repairing,...data}) {
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           showReview(article,row.review);
           if(stick&&row.review)article.lastElementChild.scrollIntoView({block:'nearest'});
+          fixed.value='';
+          enableTask(false);
           adaptive=false;
           verify=false;
           setLab('off');
@@ -374,7 +451,8 @@ async function run({draft,repair:repairing,...data}) {
       }
     }
     if(data.op==='review'&&!completed)throw Error('Review interrupted. Reload to check the last reply.');
-    if(data.op==='send'&&!completed)throw Error('Reply interrupted. Check the Jetson connection.');
+    if(data.op==='prepare'&&!completed)throw Error('Task check interrupted. Your draft is unchanged.');
+    if((data.op==='send'||data.op==='confirm')&&!completed)throw Error('Reply interrupted. Check the Jetson connection.');
   } catch(error) {
     if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=draft;}
     status(error.message,true);
@@ -462,7 +540,9 @@ function updateMode(){
   const active=repair.value==='tests';
   byId('evidence').hidden=!active;
   ask.placeholder=active?'Describe the rule and paste the failing function…':defaultPrompt;
-  byId('hint').textContent=verify
+  byId('hint').textContent=checkTask
+    ? 'Check task uses Thinking first. The Thinking selector controls the final answer.'
+    : verify
     ? 'Check answer adds a separate request. Include the complete problem in this turn.'
     : active
     ? 'Preview the first failure and a comparison. One request. Short · 512 may help but takes longer. Run tests yourself.'
@@ -470,7 +550,7 @@ function updateMode(){
       ? 'Starts fast. Paste a failing test or start a follow-up with “Bug:” for Short. Chat cannot run tests.'
       : defaultHint;
 }
-byId('think').onchange=updateMode;
+byId('think').onchange=()=>{defaultedShort=false;updateMode();};
 repair.onchange=()=>{previewDigest=null;updateMode();};
 function question(op){
   let question=ask.value;
@@ -488,7 +568,8 @@ function question(op){
     question=['Bug: Correct the function below using these reviewed test results.',question,failed,other,
       'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
   }
-  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
+  if(checkTask&&op==='send')op='prepare';
+  return run({op,question,check_task:checkTask,fixed:checkTask?fixed.value:'',draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
 }
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};

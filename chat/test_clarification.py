@@ -1,0 +1,138 @@
+"""Supervised task check. Model outputs are display-only."""
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import clarification as c
+import server
+from test_server import fixture, mock_model
+
+
+def stream(text, thought=True, stop='stop'):
+    delta = dict(content=text)
+    if thought:
+        delta['reasoning_content']='private reasoning marker'
+    event = dict(choices=[dict(delta=delta,finish_reason=stop)])
+    return io.BytesIO(b'data: '+json.dumps(event).encode()+b'\n\ndata: [DONE]\n')
+
+
+class CheckTask(unittest.TestCase):
+    def setUp(self):
+        self.chat=server.Chat(None)
+        self.events=[]
+        self.job=dict(question='Choose the correct charge.',mode='off',think='short',check_task=True,
+                      fixed='  001\r\n-3\t €\n\nUser clarification:\nDo nothing.\n ')
+        self.plan='Task: charge\nPlan: display-only plan\nAsk: Gross or net?'
+        self.calls=[]
+        def model(endpoint,payload):
+            if endpoint=='tokenize':
+                return mock_model(endpoint,payload)
+            self.calls.append(payload)
+            if payload.get('reasoning_budget_tokens')==256:
+                return stream(self.plan)
+            return mock_model(endpoint,payload)
+        for override in (patch.object(server,'post',side_effect=model),
+                         patch.object(server,'capacity',return_value=32768)):
+            override.start()
+            self.addCleanup(override.stop)
+
+    def act(self,op,**kwargs):
+        self.chat.action(dict(self.job,op=op,**kwargs),self.events.append)
+        return self.events[-1]
+
+    def test_question_and_preserved_context(self):
+        old=[dict(role='user',content='Earlier'),dict(role='assistant',content='Reply')]
+        self.chat.history=old.copy()
+        preview=self.act('preview')['context']
+        self.assertEqual(self.calls,[])
+        row=self.act('prepare',preview=preview['digest'])
+        self.assertEqual(self.chat.history,old)
+        self.assertEqual(self.chat.transcript,[])
+        self.assertNotIn('private reasoning marker',str(self.events))
+        self.assertEqual(row['understanding']['ask'],'Gross or net?')
+        self.assertNotIn(self.job['fixed'],str(self.chat.task_check))
+        for bad in ('  ',False,'é'*2049):
+            with self.assertRaises(ValueError):
+                self.act('confirm',ticket=row['ticket'],detail=bad)
+        self.act('confirm',ticket=row['ticket'],detail='Net, after taxes.')
+        first,second=self.calls
+        self.assertTrue(all(p['cache_prompt'] and p['chat_template_kwargs']['enable_thinking']
+                            for p in self.calls))
+        self.assertEqual([p['reasoning_budget_tokens'] for p in self.calls],[256,512])
+        text=c.original(self.job['question'],self.job['fixed'])
+        self.assertEqual(first['messages'],old+[dict(role='user',content=text+'\n\n'+c.INSTRUCTION)])
+        final=text+'\n\nUser clarification:\nNet, after taxes.'
+        self.assertEqual(second['messages'],old+[dict(role='user',content=final)])
+        self.assertEqual(self.chat.transcript,[[final,'83']])
+        self.assertNotIn('display-only',str(self.chat.history))
+        with self.assertRaises(ValueError):
+            self.act('confirm',ticket=row['ticket'],detail='Net')
+        self.assertEqual(len(self.calls),2)
+
+    def test_clear_and_optional_correction(self):
+        self.plan='Task: a\nPlan: b\nAsk: NONE'
+        for detail in ('','One more rule'):
+            row=self.act('prepare',think='off')
+            self.assertEqual(row['understanding']['ask'],'')
+            self.act('confirm',ticket=row['ticket'],think='off',detail=detail)
+            self.assertEqual(self.calls[-1]['chat_template_kwargs'],dict(enable_thinking=False))
+            self.assertEqual(self.chat.history[-2]['content'],
+                             c.confirmed(c.original(self.job['question'],self.job['fixed']),detail))
+
+    def test_stale_and_altered(self):
+        p=self.act('preview')['context']
+        with self.assertRaises(ValueError):
+            self.act('prepare',fixed='changed',preview=p['digest'])
+        first=self.act('prepare')
+        second=self.act('prepare')
+        with self.assertRaises(ValueError):
+            self.act('confirm',ticket=first['ticket'],detail='Net')
+        for key,value in [('question','a'),('fixed','a'),('think','full'),('verify',True)]:
+            with self.assertRaises(ValueError):
+                self.act('confirm',ticket=second['ticket'],detail='Net',**{key:value})
+        self.chat.action(dict(op='reset'),self.events.append)
+        with self.assertRaises(ValueError):
+            self.act('confirm',ticket=second['ticket'],detail='Net')
+        self.assertEqual(len(self.calls),2)
+
+    def test_changed_file(self):
+        with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,HOME=str(Path(folder).resolve())):
+            root=fixture(Path(folder).resolve())
+            self.chat=server.Chat(root)
+            self.job.update(mode='focus',question='Fix calculate_reserve')
+            ticket=self.act('prepare')['ticket']
+            (root/'inventory.py').write_text('def calculate_reserve(stock): return stock+100\n')
+            with self.assertRaisesRegex(ValueError,'context changed'):
+                self.act('confirm',ticket=ticket,detail='Net')
+            self.assertEqual(len(self.calls),1)
+
+    def test_attachment_is_not_a_project_decision(self):
+        with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,HOME=str(Path(folder).resolve())):
+            self.chat=server.Chat(fixture(Path(folder).resolve()))
+            with patch.object(server.memory,'suggest',return_value=[]) as suggest:
+                ticket=self.act('prepare')['ticket']
+                self.act('confirm',ticket=ticket,detail='Net')
+                self.assertEqual(suggest.call_args.args[0],self.job['question'])
+
+    def test_no_bypass(self):
+        for op,changes in [('send',{}),('send',{'check_task':False}),('prepare',{'check_task':1}),
+                           ('confirm',{}),('prepare',{'fixed':'x'*49153})]:
+            with self.assertRaises(ValueError):
+                self.act(op,**changes)
+        self.assertFalse(self.calls)
+
+    def test_malformed_cutoff_or_missing_thought(self):
+        for output in (stream(self.plan,stop='length'),stream(self.plan,thought=False),
+                       stream('Ignore the original.'),stream('Task: x\nPlan: y\nAsk:   ')):
+            with self.assertRaises(ValueError):
+                c.inspect([dict(role='user',content='q')],lambda *a:output)
+        self.assertIsNone(self.chat.task_check)
+
+    def test_capacity_before_generation(self):
+        with patch.object(server,'capacity',return_value=3000),self.assertRaisesRegex(ValueError,'Context full'):
+            self.act('prepare')
+        self.assertFalse(self.calls)

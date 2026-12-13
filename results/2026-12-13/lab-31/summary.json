@@ -1,0 +1,93 @@
+{
+  "conflicts_asked": [
+    "boundary",
+    "fastest",
+    "renewals",
+    "support",
+    "tail_fees",
+    "violations"
+  ],
+  "missed": [],
+  "extra_questions": [
+    "sensors"
+  ],
+  "blocked": [],
+  "planning_s": 111.949,
+  "median_check_s": 8.484,
+  "raw": {
+    "solved": [
+      "handoffs",
+      "ledger",
+      "odd_day",
+      "range_count",
+      "restock",
+      "tail_fees"
+    ],
+    "conflicts": 1,
+    "clear": 5,
+    "status": {
+      "pass": 6,
+      "wrong": 5,
+      "format": 1
+    },
+    "calls": 12,
+    "thought": 12,
+    "total_s": 187.563,
+    "fixes_per_hour": 115.16,
+    "generation_tps": 29.94
+  },
+  "warm": {
+    "solved": [
+      "boundary",
+      "fastest",
+      "handoffs",
+      "ledger",
+      "odd_day",
+      "range_count",
+      "renewals",
+      "restock",
+      "support",
+      "tail_fees",
+      "violations"
+    ],
+    "conflicts": 6,
+    "clear": 5,
+    "status": {
+      "pass": 11,
+      "wrong": 1
+    },
+    "calls": 24,
+    "thought": 24,
+    "total_s": 252.081,
+    "fixes_per_hour": 157.09,
+    "generation_tps": 31.49
+  },
+  "gains": [
+    "boundary",
+    "fastest",
+    "renewals",
+    "support",
+    "violations"
+  ],
+  "losses": [],
+  "cache": {
+    "pairs": 12,
+    "cached_tokens": [
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13
+    ],
+    "exact_answers": 12,
+    "warm_ms": 13541.526,
+    "cold_ms": 15497.721
+  }
+}

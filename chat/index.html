@@ -38,6 +38,10 @@
     <form id="question" action="/api" method="post" aria-label="Ask Qwen">
       <label for="ask" class="sr">Question</label>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
+      <div id="fixed-box" hidden>
+        <label for="fixed">Fixed input · Optional</label>
+        <textarea id="fixed" rows="2" autocomplete="off" spellcheck="false" placeholder="Paste code, records or values to keep unchanged…"></textarea>
+      </div>
       <div id="evidence" hidden>
         <label for="outcomes">Reviewed tests · one result per line</label>
         <textarea id="outcomes" rows="2" autocomplete="off" spellcheck="false" placeholder="FAIL pages(4) expected 2, got 1&#10;PASS pages(0) expected 1"></textarea>
@@ -127,6 +131,26 @@
   </section>
  </aside>
 </div>
+<dialog id="task-panel" aria-labelledby="task-title">
+  <div class="bar"><h2 id="task-title">Check my understanding</h2><span id="task-time"></span></div>
+  <h3>What you need</h3>
+  <p id="task-summary"></p>
+  <h3>How I’ll approach it</h3>
+  <p id="task-plan"></p>
+  <details>
+    <summary>Original request and fixed input</summary>
+    <pre id="task-original"></pre>
+  </details>
+  <form id="task-form">
+    <label id="task-prompt" for="detail"></label>
+    <textarea id="detail" rows="2" autocomplete="off" aria-describedby="task-note"></textarea>
+    <p id="task-note">Check for mistakes. Write a complete clarification. The answer uses your original request, data and clarification. This summary and question stay out.</p>
+    <div class="actions">
+      <button id="edit-task" type="button">Back to draft</button>
+      <button class="primary" id="confirm-task" type="submit">Continue</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="response-options" aria-labelledby="options-title">
   <div class="bar">
     <h2 id="options-title">Response options</h2>
@@ -146,6 +170,25 @@
           <strong>Review after checking the first reply</strong>
           <span>Uses the original question and answer with 512 reasoning tokens. No new test results or draft text are sent.</span>
           <span>Reviewing only visible failures would have saved 88 seconds across 12 repairs. This can miss hidden bugs. Run your own tests.</span>
+        </span>
+      </span>
+    </div>
+  </div>
+  <h3>Before answering · Next reply only</h3>
+  <div class="switches">
+    <div class="switch-row">
+      <button id="check-task" type="button" role="switch" aria-checked="false" aria-labelledby="task-label" aria-describedby="task-info">
+        <span><strong id="task-label">Check task</strong>
+          <span id="task-info">Think first, show a plan and ask about unclear requirements. Waits for you before answering.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="About Check task" aria-describedby="task-help" aria-controls="task-help" aria-expanded="false">?</button>
+        <span id="task-help" role="tooltip" hidden>
+          <strong>Review before solving</strong>
+          <span>One extra request uses up to 256 thinking tokens. Put exact values or code in Fixed input. Check for missed details and answer any question.</span>
+          <span>With six explicit conflicts in 12 coding tasks, user decisions helped raise solves from 6 to 11. One extra question on a clear task. Median planning time was 8.5 seconds.</span>
+          <span>Starts the answer on Short if Thinking was off. You can change it. Cache reuse varies.</span>
         </span>
       </span>
     </div>

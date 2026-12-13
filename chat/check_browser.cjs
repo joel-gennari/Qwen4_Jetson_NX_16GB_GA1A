@@ -10,7 +10,15 @@ if(experiment!==undefined&&(!live||!plain||!['direct','loop','k16','k16_alpha'].
   throw Error('Experimental smoke checks require --live --plain and a single supported --lab= mode.');
 }
 const child=require('child_process').spawn('python3',['-B','-u','-c',`
-import tempfile,os,pathlib,server,test_server,socket,lan
+import tempfile,os,pathlib,server,test_server,socket,lan,io,json
+def mock_task(path,data):
+    if path!='tokenize' and data.get('reasoning_budget_tokens')==256:
+        question='Gross or net?' if 'UNCLEAR' in data['messages'][-1]['content'] else 'NONE'
+        delta=dict(content=chr(10).join(['Task: Check <b>fees</b>', 'Plan: Compare amounts.', 'Ask: '+question]),
+                   reasoning_content='hidden test string')
+        row=dict(choices=[dict(delta=delta,finish_reason='stop')])
+        return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
+    return test_server.mock_model(path,data)
 with tempfile.TemporaryDirectory() as td:
     home=pathlib.Path(td).resolve()
     os.environ['HOME']=str(home)
@@ -18,7 +26,7 @@ with tempfile.TemporaryDirectory() as td:
     os.environ['QWEN4_EXPERIMENTAL_AUTO']='${trial?'1':'0'}'
     os.environ['QWEN4_EXPERIMENTAL_LAB']='${experiment?'1':'0'}'
     root=${plain?'None':'test_server.fixture(home)'}
-    ${live?'':'server.post=test_server.mock_model; server.capacity=lambda:32768'}
+    ${live?'':'server.post=mock_task; server.capacity=lambda:32768'}
     def power_status():
         return dict(mode='MAXN',ceiling='918 MHz',thermal='Junction 48.2 °C',modes=['MAXN · 918 MHz','25W · 408 MHz'],
                     same_mask=['MAXN','25W'],notes=['Super is absent from the active power table.'])
@@ -335,6 +343,50 @@ let browser;
   };
   await page.goto(url);
   await page.setViewportSize({width:375,height:740});
+  if(!live){
+    await page.click('#options');
+    await page.click('#check-task');
+    await page.click('#response-options form button');
+    check(await page.inputValue('#think')==='short','Task check should suggest Short');
+    await page.fill('#ask','UNCLEAR fee request');
+    const fixed='  001 <img>\n-40  ';
+    await page.fill('#fixed',fixed);
+    await page.click('#preview');
+    await page.waitForSelector('#inspect[open]');
+    check((await page.textContent('#source')).includes(fixed)&&!await page.isVisible('#task-panel'),'Task preview');
+    await page.click('#inspect button');
+    await page.click('#send');
+    await page.waitForSelector('#task-panel[open]');
+    check(await page.textContent('#task-prompt')==='Gross or net?'&&
+      (await page.textContent('#task-original')).includes(fixed)&&
+      !await page.locator('#task-panel b,#task-panel img').count()&&
+      !await page.locator('#messages article').count(),'Premature reply or unsafe task rendering');
+    check(await page.evaluate(()=>document.querySelector('#task-panel').scrollWidth<=document.querySelector('#task-panel').clientWidth),'Task panel overflow');
+    await page.click('#confirm-task');
+    check(await page.isVisible('#task-panel'),'Skipped a required clarification');
+    await page.click('#edit-task');
+    check(await page.inputValue('#fixed')===fixed,'Editing dropped supplied data');
+    await page.click('#send');
+    await page.waitForSelector('#task-panel[open]');
+    await page.fill('#detail','Net only.');
+    await page.click('#confirm-task');
+    await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    const text=await page.textContent('#messages');
+    check(text.includes(fixed)&&text.includes('Net only.')&&!text.includes('Compare amounts')&&
+      !text.includes('hidden test string')&&await page.inputValue('#think')==='off'&&
+      !await page.isVisible('#fixed'),'Clarification or reset failed');
+    await page.click('#options');
+    await page.click('#check-task');
+    await page.click('#response-options form button');
+    await page.fill('#ask','Use gross receipts.');
+    await page.click('#send');
+    await page.waitForSelector('#task-panel[open]');
+    check(!await page.locator('#detail').evaluate(e=>e.required),'Clear task blocked');
+    await page.click('#confirm-task');
+    await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    await page.click('#reset');
+    await page.waitForSelector('#messages article',{state:'detached'});
+  }
   await page.fill('#ask','Keep this draft.');
   await page.getByRole('button',{name:'Jetson power status'}).click();
   await page.waitForSelector('#power-panel[open]');

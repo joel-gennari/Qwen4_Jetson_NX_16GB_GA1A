@@ -71,6 +71,7 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 | Control | What changes | When it resets |
 | --- | --- | --- |
 | Thinking | Gives Qwen a reasoning budget before the reply. Larger budgets can take longer. | Change the selector or reload the tab. |
+| [Check task](#check-task) | Review the goal and plan before answering. Resolve any missing decision. One extra call with Thinking on. | After one completed reply or New chat. |
 | [Check answer](#check-answer) | One more request for a second opinion using this question and the original answer. | After one completed reply or New chat. |
 | Think while checking | Allow 512 reasoning tokens for the review only. Requires Check answer. | With Check answer. |
 | Test repair | Includes a reported failure and a second result you reviewed. Run and verify tests yourself. | After one completed reply or New chat. |
@@ -83,6 +84,19 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 Select Direct decoding, Looping or More experts. Turning one on clears the other two. Thinking stays independent. **Preview** shows your selection and context without starting the experiment. Keep the question short and consider **No new files** in a fresh conversation to fit the smaller window.
 
 **Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
+
+## Check task
+
+Choose **Options → Check task** for a request where two different interpretations could change the answer. This optional step takes extra time. It pauses even on clear requests so you can spot a missed detail.
+
+1. Put your goal in the usual message box. Paste exact values, source or examples into **Fixed input** if that helps separate them from the instructions. You can also leave the whole request in the message box. The helper preserves your text. It never asks Qwen to reconstruct it. Browser text fields can normalize line endings. Use up to 16 KiB for the request and 48 KiB for the optional input, subject to context limits.
+2. Use **Preview** to inspect selected files, notes and text without model inference. Press **Check task** to make one planning call with up to 256 reasoning tokens. The answer selector moves from Off to Short when you enable the switch. Choose a different answer budget if you prefer. Explicit changes persist. Otherwise it returns to Off after the turn.
+3. Read the goal and plan. Expand **Original request and fixed input** to compare. Answer any question in a self-contained sentence, such as “Use the latest matching index on ties.” A bare “yes” can be ambiguous because the model’s question stays out of the answer request. You can also correct a plan that seems wrong or choose **Back to draft** to edit without generating an answer.
+4. **Continue** sends the original context and any clarification you wrote (up to 4 KiB). Only the confirmed user input and final answer enter chat history. The plan is advisory. It can misunderstand the task. Verify code before use.
+
+The helper checks the task, fixed data, selected context and options again before accepting a one-use confirmation. Changed files, a newer check in another tab or a reset can require a fresh check. An incomplete plan stops before the answer. Hidden reasoning is never shown or added to chat history. Fixed input stays out of the project note suggestion step.
+
+The helper requests prefix reuse on the same server. The actual token count appears after generation. Other traffic can evict the cached prefix. Direct decoding and small adaptive batches disable answer reuse. A separate 4K lab cannot share the ordinary server's cache. Answer options, including Check answer, apply after the task check. [Trial and caveats](../quality/clarify31/README.md).
 
 ## Adaptive prompt batching
 

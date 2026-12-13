@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 30
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 31
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -66,7 +66,9 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [ ] **Compare the same reasoning budget on larger patches.** Short on the first attempt and on a second request tied at 5/6 but solved different problems. Freeze unseen multi-function tasks and compare verified fixes/hour including review.
 - [x] **13 December · Test prompt batching with the draft model present · keep opt-in.** [Twelve fresh repairs](quality/adaptive29/README.md) moved from 3 to 4 with adaptive and 5 with fixed 128 while drafting, in 39.54, 38.38 and 42.96 s. Direct stayed at four with one regression. Adaptive reproduced the chosen fixed setting on 24/24 calls.
 - [x] **13 December · Refine the prompt before coding · reject automatic use.** [12 unseen repairs](quality/refinement30/README.md) gave 5/5/4 solves on original, rewrite and original plus checklist, in 36/71/86 s. Offline edits gave 4. Each automatic method altered the requirements in two tasks. A [precision check](quality/refinement30/SECONDARY.md) exposed a false pass in each condition.
-- [ ] **Test clarification when requirements conflict.** Compare the original with one focused question and a supplied user answer on fresh tasks with genuine ambiguity. Include clear controls. Measure unnecessary interruptions, time to clarify, exact requirement preservation and complete fixes. Include large-integer boundaries where appropriate.
+- [x] **13 December · Test clarification when requirements conflict · keep optional.** [Check task](quality/clarify31/README.md) identified six explicit conflicts with one additional question. Simulated responses raised 6/12 to 11/12 in 188 → 252 s excluding human time. Both solved five of six complete requests. A separate sensor clarification passed 82 checks after the trial.
+- [x] **13 December · Reuse checked inputs · keep best effort.** [Cache diagnostics](quality/clarify31/README.md#what-did-caching-buy) showed 13 tokens reused on short prompts, 2,061/3,092 in the pilot and 21,517/22,092 on one long request. First long preflight stopped on an existing connection. Fresh retry took 67.06 + 3.23 s vs 61.66 s with the decision supplied up front. Preserve cache policy. Repeat on varied long inputs before generalizing.
+- [ ] **Test implicit ambiguity.** Use fresh complete controls and issues with an unstated convention. Measure missed and irrelevant questions, plan fidelity, review and typing time, cache reuse and complete fixes. Compare the same decision supplied up front against an interactive reply.
 - [ ] **Replicate prompt batching.** Use new multi-function repairs across input lengths with ordinary drafting. Compare automatic, fixed 128 and unchanged controls. Include cached prefixes and check whether the extra first-token latency is worthwhile.
 - [ ] **Confirm Direct decoding independently on full functions.** Freeze unseen two-file projects, both probe domains and all correction prompts before comparing. Keep a no-draft control at matching context and batch to separate the effects of routing and speculation. Count transitions, review time, failed retests and lost solves.
 - [ ] **Extend test domains.** On fresh projects freeze threshold, empty-input and longer sequence checks separately from exhaustive short lists. Measure false passes, time spent preparing the reviewed pair, regressions and marginal fixes per hour.

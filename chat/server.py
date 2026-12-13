@@ -26,6 +26,7 @@ import reported_failure
 import lab as experiments
 import resident
 import answer_check
+import clarification
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -76,6 +77,7 @@ class Chat:
         self.history=[]
         self.reviews={}
         self.pending_review=None
+        self.task_check=None
         self.lock=threading.Lock()
         self.source={}
         self.transcript=[]
@@ -90,7 +92,11 @@ class Chat:
                     review_id=self.pending_review[0] if self.pending_review else None,
                     turns=len(self.history)//2,transcript=self.transcript,reviews=self.reviews,proposals=self.proposals)
 
-    def plan(self,question,mode,think=False,lab='off',verify=False,adaptive=False):
+    def plan(self,question,mode,think=False,lab='off',verify=False,adaptive=False,check_task=False,fixed=''):
+        if type(check_task) is not bool or not isinstance(fixed,str) or (fixed and not check_task):
+            raise ValueError('Fixed input requires Check task.')
+        if len(fixed.encode())>49152:
+            raise ValueError('Keep fixed input within 48 KiB.')
         if not isinstance(adaptive,bool) or (adaptive and not self.batch_available):
             raise ValueError('Adaptive batching requires the updated 32K resident session.')
         if not isinstance(verify,bool) and verify!='short':
@@ -125,7 +131,7 @@ class Chat:
         notes=memory.recent(self.root,question) if self.root else ''
         # Pack only new excerpts into the next user turn. Keep prior turns byte-stable.
         body='\n'.join(f['text'] for f in files if not f['reused'])
-        msg='\n\n'.join(x for x in [body,notes,question] if x)
+        msg='\n\n'.join(x for x in [body,notes,clarification.original(question,fixed)] if x)
         meta=dict(effort='low' if think=='low' else selected,budget=thinking.BUDGETS[selected],files=files,
                   indexed=result.get('indexed_files'),seconds=result.get('seconds'),
                   semantic=result.get('semantic'),related=result.get('semantic_added',0),
@@ -140,11 +146,52 @@ class Chat:
         if adaptive:
             meta['adaptive']=True
             meta['digest']=hashlib.sha256(('adaptive\0'+meta['digest']).encode()).hexdigest()
+        if check_task:
+            meta['check_task']=True
+            # Bind both fields separately so moving text across a delimiter invalidates approval.
+            key=json.dumps([meta['digest'],question,fixed,mode,think,lab,verify,adaptive])
+            meta['digest']=hashlib.sha256(key.encode()).hexdigest()
         return msg,meta
 
-    def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False):
+    def count(self,messages):
+        with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
+            return len(json.load(response)['tokens'])+64*len(messages)+128
+
+    def prepare_task(self,question,mode,emit,preview,options):
+        self.task_check=None
+        msg,meta=self.plan(question,mode,**options)
+        if preview and preview!=meta['digest']:
+            raise ValueError('The context changed. Preview again before sending.')
+        emit(dict(context=meta))
+        messages=[*self.history,dict(role='user',content=msg)]
+        check=clarification.planning(messages)
+        limit=capacity(check_resident=True) if self.session is not None else capacity()
+        answer_limit=4096 if meta.get('lab') and self.session is None else limit
+        if (self.count(check['messages'])>limit-check['max_tokens'] or
+                self.count(messages)>answer_limit-(3072 if meta['budget'] else 2048)):
+            raise ValueError('Context full. Use a smaller input or start a new chat.')
+        emit(dict(preparing=True))
+        start=time.monotonic()
+        result=clarification.inspect(messages,post)
+        ticket=secrets.token_hex(16)
+        # Nothing from the model's prose is stored or injected into the answer.
+        self.task_check=(ticket,meta['digest'],bool(result['ask']))
+        emit(dict(understanding=result,ticket=ticket,elapsed=round(time.monotonic()-start,2)))
+
+    def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False,
+            check_task=False,fixed='',ticket=None,detail=''):
         begun=time.monotonic()
-        msg,meta=self.plan(question,mode,think,lab,verify,adaptive)
+        msg,meta=self.plan(question,mode,think,lab,verify,adaptive,check_task,fixed)
+        if check_task:
+            if not self.task_check or self.task_check[:2]!=(ticket,meta['digest']):
+                raise ValueError('The task or context changed. Check the task again.')
+            if not isinstance(detail,str) or len(detail.encode())>4096:
+                raise ValueError('Keep your clarification within 4 KiB.')
+            if self.task_check[2] and not detail.strip():
+                raise ValueError('Answer the clarification or edit your request.')
+            msg=clarification.confirmed(msg,detail)
+            meta['bytes']=len(msg.encode())
+        displayed=clarification.confirmed(clarification.original(question,fixed),detail)
         planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
@@ -154,8 +201,7 @@ class Chat:
         # Count with the deployed tokenizer before generation. Reserve template overhead
         # and the reply allowance. Never silently discard conversation turns.
         counting=time.monotonic()
-        with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
-            total=len(json.load(response)['tokens'])+64*len(messages)+128
+        total=self.count(messages)
         counted=time.monotonic()
         isolated=lab!='off' and self.session is None
         if adaptive:
@@ -170,7 +216,8 @@ class Chat:
             if isolated:
                 raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
-        emit(dict(tokens=total,capacity=limit))
+        self.task_check=None
+        emit(dict(tokens=total,capacity=limit,confirmed=displayed if check_task else None))
         start=time.monotonic()
         output=[]
         timings={}
@@ -225,7 +272,7 @@ class Chat:
         self.pending_review=(secrets.token_hex(16),stop) if (
             not verify and stop in ('stop','length') and answer.strip()) else None
         self.history=messages+[dict(role='assistant',content=answer)]
-        self.transcript.append([question,answer])
+        self.transcript.append([displayed,answer])
         self.source.update({f['path']: f['key'] for f in meta['files']})
         self.proposals=candidates
         end=time.monotonic()
@@ -257,12 +304,22 @@ class Chat:
             self.pending_review=None
             self.reviews[len(self.transcript)-1]=result
             return emit(dict(reviewed=result))
-        if op in ('preview','send'):
+        if op in ('preview','send','prepare','confirm'):
             options=dict(think=data.get('think',False),lab=data.get('lab','off'),
-                         verify=data.get('verify',False),adaptive=data.get('adaptive',False))
+                         verify=data.get('verify',False),adaptive=data.get('adaptive',False),
+                         check_task=data.get('check_task',False),fixed=data.get('fixed',''))
+            if op!='preview' and options['check_task'] != (op in ('prepare','confirm')):
+                raise ValueError('Check the task before requesting an answer.')
+            if op=='prepare':
+                return self.prepare_task(data['question'],data['mode'],emit,data.get('preview'),options)
+            if op=='confirm':
+                return self.ask(data['question'],data['mode'],emit,ticket=data.get('ticket'),
+                                detail=data.get('detail',''),**options)
             if op=='send':
                 return self.ask(data['question'],data['mode'],emit,data.get('preview'),**options)
             return emit(dict(context=self.plan(data['question'],data['mode'],**options)[1]))
+        if op in ('reset','forget','save'):
+            self.task_check=None
         if op in ('reset','forget'): clear_cache()
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]

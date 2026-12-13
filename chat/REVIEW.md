@@ -4,7 +4,7 @@ The [live check](check_review.py) tests dispatch on a qualified idle boost serve
 
 Follow the [live client procedure](../AGENTS.md#run-jetson-experiments-safely) and copy the [guarded launcher](../quality/review27/run) as run and the check as client.py into a new private directory under the runtime root. Include only these source dependencies, retaining their relative paths.
 
-- The chat modules are server.py, lab.py, resident.py, answer_check.py, thinking.py, reported_failure.py and power.py.
+- The chat modules are server.py, lab.py, resident.py, clarification.py, answer_check.py, thinking.py, reported_failure.py and power.py.
 - The plain chat import dependencies are project_context/scope.py, index/retrieval.py, index/semantic.py and memory/project_memory.py.
 
 From the runtime root in Bash, set d to that fresh relative directory. Hash all files before launch. No project checkout, notes or credentials are required. Never send real project data.
