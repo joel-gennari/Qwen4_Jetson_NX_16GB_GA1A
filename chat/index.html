@@ -28,6 +28,18 @@
   <div class="compose">
     <div class="bar composer-bar">
       <div id="status" role="status"></div>
+      <div class="task-control">
+        <button type="button" id="task-switch" role="switch" aria-checked="true" aria-describedby="task-purpose">Check task</button>
+        <span class="help">
+          <button type="button" id="task-about" aria-label="About checking your task" aria-describedby="task-tip" aria-controls="task-tip" aria-expanded="false">?</button>
+          <span id="task-tip" role="tooltip" hidden>
+            <strong>Check the goal before answering</strong>
+            <span id="task-purpose">Qwen thinks first, shows its goal and plan, then starts answering automatically. If it spots a conflict or a missing decision, it asks you before showing an answer.</span>
+            <span>Clarifying the rule can prevent a wrong answer. Qwen keeps your original request and adds only your clarification.</span>
+            <span>The check takes an extra pass. Qwen can reuse cached parts of your prompt to avoid reading them twice.</span>
+          </span>
+        </span>
+      </div>
       <button id="options" type="button" aria-haspopup="dialog" aria-controls="response-options">
         <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/>
@@ -38,10 +50,11 @@
     <form id="question" action="/api" method="post" aria-label="Ask Qwen">
       <label for="ask" class="sr">Question</label>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
-      <div id="fixed-box" hidden>
-        <label for="fixed">Fixed input · Optional</label>
+      <details id="fixed-box" hidden>
+        <summary>Fixed input · Optional</summary>
+        <label class="sr" for="fixed">Fixed input</label>
         <textarea id="fixed" rows="2" autocomplete="off" spellcheck="false" placeholder="Paste code, records or values to keep unchanged…"></textarea>
-      </div>
+      </details>
       <div id="evidence" hidden>
         <label for="outcomes">Reviewed tests · one result per line</label>
         <textarea id="outcomes" rows="2" autocomplete="off" spellcheck="false" placeholder="FAIL pages(4) expected 2, got 1&#10;PASS pages(0) expected 1"></textarea>
@@ -143,11 +156,17 @@
   </details>
   <form id="task-form">
     <label id="task-prompt" for="detail"></label>
-    <textarea id="detail" rows="2" autocomplete="off" aria-describedby="task-note"></textarea>
+    <div id="assumption-box" hidden>
+      <strong>Proposed rule</strong>
+      <p id="assumption"></p>
+      <p id="draft-progress" role="status"></p>
+      <button type="button" id="accept-rule">Confirm this rule</button>
+    </div>
+    <textarea id="detail" required placeholder="State the rule in full, e.g. “Use the latest match.”" rows="2" autocomplete="off" aria-describedby="task-note"></textarea>
     <p id="task-note">Check for mistakes. Write a complete clarification. The answer uses your original request, data and clarification. This summary and question stay out.</p>
     <div class="actions">
       <button id="edit-task" type="button">Back to draft</button>
-      <button class="primary" id="confirm-task" type="submit">Continue</button>
+      <button class="primary" id="confirm-task" type="submit">Answer and continue</button>
     </div>
   </form>
 </dialog>
@@ -174,21 +193,36 @@
       </span>
     </div>
   </div>
-  <h3>Before answering · Next reply only</h3>
+  <h3>Before answering</h3>
   <div class="switches">
     <div class="switch-row">
-      <button id="check-task" type="button" role="switch" aria-checked="false" aria-labelledby="task-label" aria-describedby="task-info">
+      <button id="check-task" type="button" role="switch" aria-checked="true" aria-labelledby="task-label" aria-describedby="task-info">
         <span><strong id="task-label">Check task</strong>
-          <span id="task-info">Think first, show a plan and ask about unclear requirements. Waits for you before answering.</span>
+          <span id="task-info">On by default. Show the goal and plan, then answer automatically unless Qwen needs clarification.</span>
         </span>
       </button>
       <span class="help">
         <button type="button" aria-label="About Check task" aria-describedby="task-help" aria-controls="task-help" aria-expanded="false">?</button>
         <span id="task-help" role="tooltip" hidden>
-          <strong>Review before solving</strong>
-          <span>One extra request uses up to 256 thinking tokens. Put exact values or code in Fixed input. Check for missed details and answer any question.</span>
+          <strong>Clarify missing details</strong>
+          <span>One extra request uses up to 256 thinking tokens. Put exact values or code in Fixed input. Qwen reuses cached input when available.</span>
           <span>With six explicit conflicts in 12 coding tasks, user decisions helped raise solves from 6 to 11. One extra question on a clear task. Median planning time was 8.5 seconds.</span>
-          <span>Starts the answer on Short if Thinking was off. You can change it. Cache reuse varies.</span>
+          <span>Starts the answer on Short if Thinking was off. You can change it.</span>
+        </span>
+      </span>
+    </div>
+    <div class="switch-row">
+      <button id="draft-ahead" type="button" role="switch" aria-checked="false" aria-labelledby="draft-label" aria-describedby="draft-info">
+        <span><strong id="draft-label">Draft while asking</strong>
+          <span id="draft-info">Try a likely rule while you decide. No answer appears until you confirm. Requires Check task and standard decoding and batching.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="About Draft while asking" aria-describedby="draft-tip" aria-controls="draft-tip" aria-expanded="false">?</button>
+        <span id="draft-tip" role="tooltip" hidden>
+          <strong>Experimental · Off by default</strong>
+          <span>Confirm the proposed rule to use work already done. Give a different rule or go back to discard the draft. A wrong guess can add work.</span>
+          <span>Drafts stay out of chat history until confirmed. Chat never edits files.</span>
         </span>
       </span>
     </div>

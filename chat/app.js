@@ -23,7 +23,7 @@ function inspect(title,text) {
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
 let lab='off', labAvailable=false, resident=false, verify=false;
 let adaptive=false, batchAvailable=false;
-let checkTask=false, defaultedShort=false, pendingTask=null;
+let draftAhead=false, checkTask=false, defaultedShort=false, pendingTask=null;
 const taskPanel=byId('task-panel'), detail=byId('detail'), fixed=byId('fixed');
 function enableTask(on){
   if(on && byId('think').value==='off'){
@@ -37,10 +37,11 @@ function enableTask(on){
   checkTask=on;
   previewDigest=null;
   byId('fixed-box').hidden=!on;
+  byId('fixed-box').open=false;
   byId('send').textContent=on?'Check task':'Send ↑';
-  byId('check-task').setAttribute('aria-checked',String(on));
+  for(const id of ['task-switch','check-task'])byId(id).setAttribute('aria-checked',String(on));
 }
-byId('check-task').onclick=()=>{
+byId('task-switch').onclick=byId('check-task').onclick=()=>{
   if(checkTask&&fixed.value){
     if(!confirm('Turn off Check task and remove the fixed input from this draft?'))return;
     fixed.value='';
@@ -49,41 +50,87 @@ byId('check-task').onclick=()=>{
   displayLab();
   updateMode();
 };
+async function draftRequest(data){
+  try{
+    const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},
+      body:JSON.stringify(data)});
+    return response.ok&&(await response.json()).ready===true;
+  }catch{
+    return false;
+  }
+}
+window.addEventListener('pagehide',()=>{
+  if(pendingTask?.work){
+    fetch('/api',{method:'POST',keepalive:true,headers:{'X-Session':key,'Content-Type':'application/json'},
+      body:JSON.stringify({op:'discard',ticket:pendingTask.job.ticket})}).catch(()=>{});
+  }
+});
 function showTask(row,job){
-  pendingTask={...job,op:'confirm',ticket:row.ticket};
+  const {assumption}=row.understanding;
+  const pending=pendingTask={job:{...job,op:'confirm',ticket:row.ticket},assumption};
+  byId('assumption-box').hidden=!assumption;
+  byId('accept-rule').disabled=false;
+  if(assumption){
+    byId('assumption').textContent=assumption;
+    const progress=byId('draft-progress');
+    progress.textContent='Drafting privately. Nothing will be sent to chat until you confirm.';
+    const {draft,repair,...request}=pending.job;
+    pending.work=draftRequest({...request,op:'draft'}).then(ready=>{
+      if(pending===pendingTask)progress.textContent=ready?
+        'Draft ready. Confirm this rule or enter a different one below.':
+        'Draft unavailable. Confirm a rule to start the answer.';
+    });
+  }
   const {task,plan,ask:question}=row.understanding;
   byId('task-summary').textContent=task;
   byId('task-plan').textContent=plan;
   byId('task-original').textContent=withFixed(job);
   byId('task-time').textContent=row.elapsed+' s';
-  byId('task-prompt').textContent=question||'Add a correction or detail (optional)';
-  byId('confirm-task').textContent=question?'Answer and continue':'Continue';
-  detail.required=!!question;
-  detail.placeholder=question?'State the rule in full, e.g. “Use the latest match.”':'Optional extra requirements…';
+  byId('task-prompt').textContent=question;
   detail.value='';
   detail.setCustomValidity('');
   taskPanel.querySelector('details').open=false;
   taskPanel.showModal();
   taskPanel.scrollTop=0;
 }
-detail.oninput=()=>detail.setCustomValidity('');
+detail.oninput=()=>{
+  detail.setCustomValidity('');
+  byId('accept-rule').disabled=!!detail.value.trim();
+};
 byId('edit-task').onclick=()=>taskPanel.close();
-taskPanel.onclose=()=>{
+byId('accept-rule').onclick=()=>{
+  if(pendingTask?.assumption&&!detail.value.trim())taskPanel.close('accept');
+};
+taskPanel.onclose=async()=>{
+  const pending=pendingTask;
   pendingTask=null;
+  const choice=taskPanel.returnValue;
+  taskPanel.returnValue='';
+  const rule=choice==='accept'?pending.assumption:choice==='submit'?detail.value:'';
   detail.value='';
-  for(const id of ['task-original','task-summary','task-plan','task-prompt'])byId(id).textContent='';
-  if(!busy)status('Draft kept. Check the task again when ready.');
+  for(const id of ['task-original','task-summary','task-plan','task-prompt','assumption','draft-progress'])byId(id).textContent='';
+  if(pending.work){
+    busy=true;
+    for(const item of controls)item.disabled=true;
+    const discard=choice!=='accept';
+    status(discard?'Discarding draft…':'Finishing the confirmed draft…');
+    if(discard)await draftRequest({op:'discard',ticket:pending.job.ticket});
+    await pending.work;
+    busy=false;
+    for(const item of controls)item.disabled=false;
+    displayLab();
+  }
+  if(rule?.trim())return run({...pending.job,detail:rule});
+  status('Request kept. Check the task again when ready.');
 };
 byId('task-form').onsubmit=e=>{
   e.preventDefault();
   if(!pendingTask||busy)return;
-  if(detail.required&&!detail.value.trim()){
+  if(!detail.value.trim()){
     detail.setCustomValidity('Please answer the question.');
     return detail.reportValidity();
   }
-  const job={...pendingTask,detail:detail.value};
-  taskPanel.close();
-  run(job);
+  taskPanel.close('submit');
 };
 function withFixed(job){
   return job.question+(job.fixed?'\n\nFixed input data (preserve exactly):\n'+job.fixed:'');
@@ -118,8 +165,12 @@ function displayLab(){
   byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
   byId('adaptive').disabled=busy||!batchAvailable;
   byId('adaptive').setAttribute('aria-checked',String(adaptive));
-  byId('options-summary').textContent=[checkTask?'Check task':'',labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
-  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive&&!checkTask;
+  const canDraft=checkTask&&lab==='off'&&!adaptive;
+  if(!canDraft)draftAhead=false;
+  byId('draft-ahead').disabled=busy||!canDraft;
+  byId('draft-ahead').setAttribute('aria-checked',String(draftAhead));
+  byId('options-summary').textContent=[draftAhead?'Draft while asking':'',labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive&&!draftAhead;
 }
 function setLab(value){
   lab=value;
@@ -176,6 +227,7 @@ document.addEventListener('keydown',e=>{
     closeHelp();
   }
 });
+byId('draft-ahead').onclick=()=>{draftAhead=!draftAhead;displayLab();};
 byId('adaptive').onclick=()=>{
   adaptive=!adaptive;
   displayLab();
@@ -212,7 +264,8 @@ function sources(ctx,preview,question) {
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
     const second=ctx.verify?'Check answer · '+(ctx.verify==='short'?'Short (512) · ':'')+'One extra request with this turn and its answer. Earlier turns are excluded. No tests run.\n\n':'';
     const batching=ctx.adaptive?'Adaptive prompt batching · 128 at 129–512 tokens, otherwise 1,024. The server counts the full formatted conversation.\n\n':'';
-    const check=ctx.check_task?'Check task · 256 thinking tokens before the answer. Review the plan first.\n\n':'';
+    const check=ctx.check_task?'Check task · 256 thinking tokens before the answer. '+
+      (draftAhead?'Draft privately while awaiting clarification.':'Ask if a decision is missing.')+'\n\n':'';
     inspect('Context preview',check+trial+batching+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
@@ -282,11 +335,11 @@ function showReview(article,review){
   article.append(panel);
 }
 let busy=false, previewDigest=null;
-async function run({draft,repair:repairing,...data}) {
+async function run({draft,repair:repairing,...data},understanding) {
   if(busy)return;
   busy=true;
   for(const item of controls)item.disabled=true;
-  let article,body,answer='',completed=false,effort='off';
+  let article,body,prepared,answer='',completed=false,effort='off';
   status(data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
     const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -356,7 +409,8 @@ async function run({draft,repair:repairing,...data}) {
             previewDigest=null;
             pendingReview(null);
             fixed.value='';
-            enableTask(false);
+            draftAhead=false;
+            enableTask(true);
             adaptive=false;
             verify=false;
             setLab('off');
@@ -387,9 +441,8 @@ async function run({draft,repair:repairing,...data}) {
         }
         if(row.preparing)status('Thinking about your request and checking for missing details…');
         if(row.understanding&&data.op==='prepare'){
+          prepared=row;
           completed=true;
-          status('Review the task before continuing.');
-          showTask(row,{...data,draft,repair:repairing});
         }
         if(row.tokens) {
           previewDigest=null;
@@ -398,6 +451,12 @@ async function run({draft,repair:repairing,...data}) {
           byId('intro').hidden=true;
           article=element('article','');
           body=element('div','','answer');
+          if(understanding){
+            const plan=element('details','','task-outline');
+            plan.open=true;
+            plan.append(element('summary','Goal and plan'),element('p',understanding.task),element('p',understanding.plan));
+            article.append(plan);
+          }
           article.append(element('div','QWEN4','label'),body);
           byId('messages').append(element('article',row.confirmed||data.question,'user'),article);
           ask.value='';
@@ -428,7 +487,8 @@ async function run({draft,repair:repairing,...data}) {
           showReview(article,row.review);
           if(stick&&row.review)article.lastElementChild.scrollIntoView({block:'nearest'});
           fixed.value='';
-          enableTask(false);
+          byId('fixed-box').open=false;
+          previewDigest=null;
           adaptive=false;
           verify=false;
           setLab('off');
@@ -446,7 +506,8 @@ async function run({draft,repair:repairing,...data}) {
           const batch=row.prompt_batch;
           const dispatch=batch?'Prompt batch '+batch.limit.toLocaleString()+' · '+batch.chunks+' chunk'+(batch.chunks===1?'':'s')+' · ':'';
           const label=dispatch+used+selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
-          status(label+speed+row.elapsed+' s · '+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
+          const timing=row.draft_reused?'Confirmed draft · ':speed+row.elapsed+' s · ';
+          status(label+timing+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
         }
       }
     }
@@ -456,11 +517,20 @@ async function run({draft,repair:repairing,...data}) {
   } catch(error) {
     if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=draft;}
     status(error.message,true);
+    return;
   } finally {
     busy=false;
     for(const item of controls)item.disabled=false;
     displayLab();
     if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
+  }
+  if(prepared){
+    const job={...data,draft,repair:repairing};
+    if(prepared.understanding.ask===''){
+      return run({...job,op:'confirm',ticket:prepared.ticket},prepared.understanding);
+    }
+    status('Qwen needs a clarification.');
+    showTask(prepared,job);
   }
 }
 const repair=byId('repair'), outcomes=byId('outcomes');
@@ -569,7 +639,7 @@ function question(op){
       'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
   }
   if(checkTask&&op==='send')op='prepare';
-  return run({op,question,check_task:checkTask,fixed:checkTask?fixed.value:'',draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
+  return run({op,question,draft_ahead:draftAhead,check_task:checkTask,fixed:checkTask?fixed.value:'',draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
 }
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};
@@ -613,6 +683,8 @@ ask.onkeydown=e=>{
     e.preventDefault();byId('question').requestSubmit();
   }
 };
+enableTask(true);
+updateMode();
 if(key)run({op:'state'});
 else {
   byId('privacy').textContent='Open the full private link from the launcher to start chatting.';

@@ -14,6 +14,8 @@ import tempfile,os,pathlib,server,test_server,socket,lan,io,json
 def mock_task(path,data):
     if path!='tokenize' and data.get('reasoning_budget_tokens')==256:
         question='Gross or net?' if 'UNCLEAR' in data['messages'][-1]['content'] else 'NONE'
+        if question!='NONE' and '| Assume:' in data['messages'][-1]['content']:
+            question+=' | Assume: Use <b>net</b> receipts.'
         delta=dict(content=chr(10).join(['Task: Check <b>fees</b>', 'Plan: Compare amounts.', 'Ask: '+question]),
                    reasoning_content='hidden test string')
         row=dict(choices=[dict(delta=delta,finish_reason='stop')])
@@ -56,6 +58,11 @@ let browser;
   page.setDefaultTimeout(9000);
   page.on('dialog',d=>d.accept());
   const check=(ok,label)=>{if(!ok)throw Error(label);};
+  const skipTask=async tab=>{
+    await tab.waitForSelector('#task-switch[aria-checked="true"]:enabled');
+    await tab.click('#task-switch');
+    check(await tab.getAttribute('#check-task','aria-checked')==='false'&&await tab.isHidden('#fixed-box'),'Task controls out of sync');
+  };
   if(!live){
     // Never switch the actual model during browser tests. Use a separate synthetic tab.
     const lab=await browser.newPage({ignoreHTTPSErrors:lan,hasTouch:true});
@@ -86,6 +93,18 @@ let browser;
     const done=()=>lab.getByRole('button',{name:'Done',exact:true}).click();
     const enabled=id=>lab.getAttribute('#'+id,'aria-checked').then(v=>v==='true');
     await lab.goto(url);
+    await lab.fill('#ask','Keep this draft.');
+    const beforeTask=requests.length;
+    await lab.tap('#task-about');
+    check(await enabled('task-switch')&&await enabled('check-task')&&await lab.isVisible('#task-tip')&&
+      await lab.locator('#task-tip').evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth&&
+          el.innerText.includes('conflict')&&el.innerText.includes('automatically')&&el.innerText.includes('cached');
+      }),'Check task default or mobile help');
+    await lab.keyboard.press('Escape');
+    check(await lab.isHidden('#task-tip')&&await lab.inputValue('#ask')==='Keep this draft.'&&requests.length===beforeTask,'Task help side effects');
+    await skipTask(lab);
     const repairAbout=lab.getByRole('button',{name:'About Chat and Test repair'});
     const repairTip=lab.locator('#repair-tip');
     await lab.fill('#ask','Keep this draft.');
@@ -141,6 +160,7 @@ let browser;
     requests.length=0;
     available=true;
     await lab.reload();
+    await skipTask(lab);
     await lab.fill('#ask','Review this function.');
     await lab.selectOption('#think','short');
     await lab.hover('#direct-about');
@@ -238,6 +258,7 @@ let browser;
     await done();
     await lab.click('#reset');
     await lab.waitForSelector('#options-summary',{state:'hidden'});
+    await skipTask(lab);
     const before=requests.length;
     await openOptions();
     await lab.click('#small-inputs');
@@ -288,6 +309,7 @@ let browser;
     resident=true;
     available=false;
     await lab.reload();
+    await skipTask(lab);
     await lab.fill('#ask','Resident check.');
     await lab.click('#direct-switch');
     check((await lab.textContent('#direct-cost')).includes('32K'),'Resident cost');
@@ -307,6 +329,7 @@ let browser;
     check(await lab.isDisabled('#adaptive'),'Unqualified resident server allowed batching');
     batchAvailable=true;
     await lab.reload();
+    await skipTask(lab);
     await lab.fill('#ask','Change the function.');
     await lab.selectOption('#think','short');
     await openOptions();
@@ -344,10 +367,8 @@ let browser;
   await page.goto(url);
   await page.setViewportSize({width:375,height:740});
   if(!live){
-    await page.click('#options');
-    await page.click('#check-task');
-    await page.click('#response-options form button');
-    check(await page.inputValue('#think')==='short','Task check should suggest Short');
+    check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
+    await page.click('#fixed-box summary');
     await page.fill('#ask','UNCLEAR fee request');
     const fixed='  001 <img>\n-40  ';
     await page.fill('#fixed',fixed);
@@ -373,20 +394,52 @@ let browser;
     await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
     const text=await page.textContent('#messages');
     check(text.includes(fixed)&&text.includes('Net only.')&&!text.includes('Compare amounts')&&
-      !text.includes('hidden test string')&&await page.inputValue('#think')==='off'&&
-      !await page.isVisible('#fixed'),'Clarification or reset failed');
-    await page.click('#options');
-    await page.click('#check-task');
-    await page.click('#response-options form button');
+      !text.includes('hidden test string')&&await page.inputValue('#think')==='short'&&
+      await page.getAttribute('#task-switch','aria-checked')==='true'&&
+      !await page.inputValue('#fixed')&&!await page.isVisible('#fixed'),'Clarification or sticky task check failed');
     await page.fill('#ask','Use gross receipts.');
     await page.click('#send');
-    await page.waitForSelector('#task-panel[open]');
-    check(!await page.locator('#detail').evaluate(e=>e.required),'Clear task blocked');
-    await page.click('#confirm-task');
+    await page.waitForSelector('.task-outline[open]');
     await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    check(!await page.isVisible('#task-panel')&&await page.locator('#messages article').count()===4&&
+      (await page.textContent('.task-outline')).includes('Check <b>fees</b>Compare amounts.')&&
+      !await page.locator('.task-outline b').count(),'Clear task did not show the plan and continue safely');
     await page.click('#reset');
     await page.waitForSelector('#messages article',{state:'detached'});
+    await page.click('#options');
+    check(await page.getAttribute('#draft-ahead','aria-checked')==='false','Early drafting must be opt-in');
+    await page.click('#draft-ahead');
+    await page.getByRole('button',{name:'Done',exact:true}).click();
+    const plan=async()=>{
+      await page.fill('#ask','UNCLEAR choose receipts');
+      await page.click('#send');
+      await page.locator('#draft-progress').filter({hasText:'Draft ready'}).waitFor();
+      check(!await page.locator('#assumption b').count()&&!await page.locator('#messages article').count(),
+        'Draft or markup leaked before confirmation');
+    };
+    await plan();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#send:enabled');
+    check(!await page.locator('#messages article').count(),'Escape published draft');
+    await plan();
+    await page.click('#accept-rule');
+    await page.locator('#status').filter({hasText:'Confirmed draft'}).waitFor();
+    check((await page.textContent('#messages')).includes('Use <b>net</b> receipts.'),'Confirmed rule missing');
+    await page.fill('#ask','UNCLEAR choose again');
+    await page.click('#send');
+    await page.waitForSelector('#assumption-box');
+    await page.fill('#detail','Gross receipts only.');
+    check(await page.isDisabled('#accept-rule'),'Typed correction can be ignored');
+    await page.click('#confirm-task');
+    await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    const corrected=await page.locator('#messages .user').last().textContent();
+    check(corrected.includes('Gross receipts only.')&&!corrected.includes('net')&&
+      !(await page.textContent('#status')).includes('Confirmed draft'),'Correction reused wrong draft');
+    await page.click('#reset');
+    await page.waitForSelector('#messages article',{state:'detached'});
+    check(await page.getAttribute('#draft-ahead','aria-checked')==='false','Reset kept early draft');
   }
+  await skipTask(page);
   await page.fill('#ask','Keep this draft.');
   await page.getByRole('button',{name:'Jetson power status'}).click();
   await page.waitForSelector('#power-panel[open]');
@@ -448,7 +501,7 @@ let browser;
     return;
   }
   await page.getByText('Demo Warehouse').waitFor();
-  check(await page.inputValue('#think')==='off','Thinking default');
+  check(await page.inputValue('#think')==='off','Thinking after task opt-out');
   if(!live){
     await page.setViewportSize({width:375,height:740});
     check(await page.inputValue('#repair')==='chat','Repair default');
@@ -470,6 +523,7 @@ let browser;
     check(await page.inputValue('#repair')==='chat' && !await page.inputValue('#outcomes'),'Repair did not reset');
     await page.click('#reset');
     await page.waitForSelector('#intro');
+    await skipTask(page);
     await page.setViewportSize({width:1150,height:760});
   }
   await page.selectOption('#think','failure');
@@ -517,6 +571,7 @@ let browser;
   check(!await page.locator('.proposal').count(),'Stale proposal');
   await page.click('#reset');
   await page.waitForSelector('#intro');
+  await skipTask(page);
   await page.selectOption('#mode','off');
   await page.fill('#ask','What is our warehouse label? Reply with just the name.');
   const answer=await send();
@@ -524,6 +579,7 @@ let browser;
   if(live){
     await page.click('#reset');
     await page.waitForSelector('#intro');
+    await skipTask(page);
     await page.selectOption('#think','full');
     await page.fill('#ask','What is 17 times 23? Reply with just the integer.');
     check((await send()).includes('391'),'Thinking arithmetic');

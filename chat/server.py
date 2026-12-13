@@ -27,6 +27,7 @@ import lab as experiments
 import resident
 import answer_check
 import clarification
+import early
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -78,6 +79,7 @@ class Chat:
         self.reviews={}
         self.pending_review=None
         self.task_check=None
+        self.draft=None
         self.lock=threading.Lock()
         self.source={}
         self.transcript=[]
@@ -157,7 +159,8 @@ class Chat:
         with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
             return len(json.load(response)['tokens'])+64*len(messages)+128
 
-    def prepare_task(self,question,mode,emit,preview,options):
+    def prepare_task(self,question,mode,emit,preview,options,draft=False):
+        self.draft=None
         self.task_check=None
         msg,meta=self.plan(question,mode,**options)
         if preview and preview!=meta['digest']:
@@ -172,19 +175,27 @@ class Chat:
             raise ValueError('Context full. Use a smaller input or start a new chat.')
         emit(dict(preparing=True))
         start=time.monotonic()
-        result=clarification.inspect(messages,post)
+        result=(early if draft else clarification).inspect(messages,post)
         ticket=secrets.token_hex(16)
-        # Nothing from the model's prose is stored or injected into the answer.
+        # Keep the goal and plan out of the answer. A draft rule needs confirmation.
         self.task_check=(ticket,meta['digest'],bool(result['ask']))
+        if result.get("assumption"):
+            self.draft=early.Draft(ticket,result["assumption"])
         emit(dict(understanding=result,ticket=ticket,elapsed=round(time.monotonic()-start,2)))
 
     def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False,
-            check_task=False,fixed='',ticket=None,detail=''):
+            check_task=False,fixed='',ticket=None,detail='',tentative=False):
         begun=time.monotonic()
         msg,meta=self.plan(question,mode,think,lab,verify,adaptive,check_task,fixed)
+        draft=self.draft
         if check_task:
             if not self.task_check or self.task_check[:2]!=(ticket,meta['digest']):
                 raise ValueError('The task or context changed. Check the task again.')
+            if tentative:
+                if not draft or draft.ticket!=ticket or draft.started or draft.cancelled.is_set():
+                    raise ValueError('Draft no longer available.')
+                draft.started=True
+                detail=draft.rule
             if not isinstance(detail,str) or len(detail.encode())>4096:
                 raise ValueError('Keep your clarification within 4 KiB.')
             if self.task_check[2] and not detail.strip():
@@ -195,8 +206,9 @@ class Chat:
         planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
-        emit(dict(context=meta))
-        candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)]) if self.root else []
+        if not tentative:
+            emit(dict(context=meta))
+        candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)]) if self.root and not tentative else []
         messages=[*self.history,dict(role='user',content=msg)]
         # Count with the deployed tokenizer before generation. Reserve template overhead
         # and the reply allowance. Never silently discard conversation turns.
@@ -216,12 +228,11 @@ class Chat:
             if isolated:
                 raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
-        self.task_check=None
-        emit(dict(tokens=total,capacity=limit,confirmed=displayed if check_task else None))
+        if not tentative:
+            self.task_check=None
+            self.draft=None
+            emit(dict(tokens=total,capacity=limit,confirmed=displayed if check_task else None))
         start=time.monotonic()
-        output=[]
-        timings={}
-        stop=None
         payload=dict(model='qwen4',messages=messages,cache_prompt=True,
                      max_tokens=cap,temperature=0,stream=True,seed=1)
         payload['chat_template_kwargs']={'enable_thinking':bool(meta['budget'])}
@@ -229,15 +240,58 @@ class Chat:
             payload['reasoning_budget_tokens']=meta['budget']
         if meta['effort']=='low':
             payload['reasoning_effort']='low'
-        observed=False
-        first=None
         if self.session is not None and lab=='direct':
             payload.update(qwen4_depth=0,cache_prompt=False)
         if adaptive:
             payload['qwen4_prompt_batch']='auto'
+        if tentative:
+            # Never stream provisional text or touch history, sources, notes or reviews.
+            if not draft.cancelled.is_set():
+                result=self.generate(payload,lab,isolated,adaptive,begun,lambda row: None,draft.cancelled)
+                if result and result[0].strip() and result[1]=='stop' and not draft.cancelled.is_set():
+                    draft.result=result
+            return emit(dict(ready=bool(draft.result) and not draft.cancelled.is_set()))
+        saved=draft.result if draft else None
+        reused=bool(saved and check_task and draft.ticket==ticket and detail==draft.rule
+                    and not draft.cancelled.is_set())
+        if reused:
+            answer,stop,timings,batch,observed,_=saved
+            first=round(time.monotonic()-begun,3)
+            emit(dict(delta=answer))
+        else:
+            answer,stop,timings,batch,observed,first=self.generate(
+                payload,lab,isolated,adaptive,begun,emit)
+        result=None
+        if verify:
+            if stop in ('stop','length') and answer.strip():
+                emit(dict(checking=True))
+            result=answer_check.review(msg,answer,stop,post,capacity,short=verify=='short')
+            self.reviews[len(self.transcript)]=result
+        self.pending_review=(secrets.token_hex(16),stop) if (
+            not verify and stop in ('stop','length') and answer.strip()) else None
+        self.history=messages+[dict(role='assistant',content=answer)]
+        self.transcript.append([displayed,answer])
+        self.source.update({f['path']: f['key'] for f in meta['files']})
+        self.proposals=candidates
+        end=time.monotonic()
+        stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
+                    capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
+                    first_final_s=first,total_s=round(end-begun,3))
+        emit(dict(done=stop,draft_reused=reused,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
+                  thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
+                  prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
+
+    def generate(self,payload,lab,isolated,adaptive,begun,emit,cancel=None):
+        output=[]
+        timings={}
+        stop=None
+        observed=False
+        first=None
         request=(experiments.completion(lab,payload) if isolated else post('v1/chat/completions',payload))
         with request as stream:
             for raw in stream:
+                if cancel is not None and cancel.is_set():
+                    return None
                 if not raw.startswith(b'data: '): continue
                 if raw.strip()==b'data: [DONE]':
                     if isolated:
@@ -263,28 +317,16 @@ class Chat:
         if not output or not stop: raise RuntimeError('Incomplete response. Retry your request.')
         batch=prompt_batch(timings) if adaptive else None
         answer=''.join(output)
-        result=None
-        if verify:
-            if stop in ('stop','length') and answer.strip():
-                emit(dict(checking=True))
-            result=answer_check.review(msg,answer,stop,post,capacity,short=verify=='short')
-            self.reviews[len(self.transcript)]=result
-        self.pending_review=(secrets.token_hex(16),stop) if (
-            not verify and stop in ('stop','length') and answer.strip()) else None
-        self.history=messages+[dict(role='assistant',content=answer)]
-        self.transcript.append([displayed,answer])
-        self.source.update({f['path']: f['key'] for f in meta['files']})
-        self.proposals=candidates
-        end=time.monotonic()
-        stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
-                    capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
-                    first_final_s=first,total_s=round(end-begun,3))
-        emit(dict(done=stop,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
-                  thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
-                  prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
+        return answer,stop,timings,batch,observed,first
 
     def action(self,data,emit):
         op=data.get('op')
+        if op=='discard':
+            # Can run concurrently with generation. Invalidate only this ticket.
+            draft=self.draft
+            if draft and data.get('ticket')==draft.ticket:
+                draft.discard()
+            return emit(dict(discarded=True))
         if op=='power_status':
             if self.power_reader is None or set(data)!={'op'}:
                 raise ValueError('Power status is unavailable or the request is invalid.')
@@ -304,22 +346,26 @@ class Chat:
             self.pending_review=None
             self.reviews[len(self.transcript)-1]=result
             return emit(dict(reviewed=result))
-        if op in ('preview','send','prepare','confirm'):
+        if op in ('preview','send','prepare','confirm','draft'):
             options=dict(think=data.get('think',False),lab=data.get('lab','off'),
                          verify=data.get('verify',False),adaptive=data.get('adaptive',False),
                          check_task=data.get('check_task',False),fixed=data.get('fixed',''))
-            if op!='preview' and options['check_task'] != (op in ('prepare','confirm')):
+            if op!='preview' and options['check_task'] != (op in ('prepare','confirm','draft')):
                 raise ValueError('Check the task before requesting an answer.')
             if op=='prepare':
-                return self.prepare_task(data['question'],data['mode'],emit,data.get('preview'),options)
-            if op=='confirm':
+                draft=data.get('draft_ahead',False)
+                if type(draft) is not bool or (draft and (options['lab']!='off' or options['adaptive'])):
+                    raise ValueError('Draft while asking requires standard decoding and batching.')
+                return self.prepare_task(data['question'],data['mode'],emit,data.get('preview'),options,draft)
+            if op in ('confirm','draft'):
                 return self.ask(data['question'],data['mode'],emit,ticket=data.get('ticket'),
-                                detail=data.get('detail',''),**options)
+                                detail=data.get('detail',''),tentative=op=='draft',**options)
             if op=='send':
                 return self.ask(data['question'],data['mode'],emit,data.get('preview'),**options)
             return emit(dict(context=self.plan(data['question'],data['mode'],**options)[1]))
         if op in ('reset','forget','save'):
             self.task_check=None
+            self.draft=None
         if op in ('reset','forget'): clear_cache()
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]
@@ -379,7 +425,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body=json.loads(self.rfile.read(int(size)))
             chat=self.server.chat
-            # Board telemetry reads no conversation state and stays available during generation.
+            # Only cancellation and board telemetry may interrupt an active request.
+            if body.get('op')=='discard':
+                return chat.action(body,emit)
             lock=chat.power_lock if body.get('op')=='power_status' else chat.lock
             if not lock.acquire(False): return emit(dict(error='Another request is active.'))
             try: chat.action(body,emit)

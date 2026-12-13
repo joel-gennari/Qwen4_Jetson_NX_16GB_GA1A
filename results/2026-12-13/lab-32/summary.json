@@ -1,0 +1,182 @@
+{
+  "health": {
+    "samples": 591,
+    "max_C": 51.5,
+    "min_MiB": 2195
+  },
+  "requests": 41,
+  "route_counts": {
+    "coding": 41
+  },
+  "valid_questions": [],
+  "blocked": [
+    124
+  ],
+  "check_s": 128.781,
+  "raw": {
+    "tasks": 12,
+    "calls": 12,
+    "solved": [
+      18,
+      40,
+      68,
+      109,
+      114,
+      119,
+      129,
+      147,
+      154,
+      158
+    ],
+    "status": {
+      "pass": 10,
+      "behavior": 2
+    },
+    "cutoffs": 0,
+    "thought": 12,
+    "wall_s": 184.072,
+    "median_wall_s": 14.044,
+    "max_wall_s": 29.942,
+    "grading_s": 0.451,
+    "total_s": 184.523,
+    "solves_per_hour": 195.1,
+    "generated": 7304,
+    "generation_tps": 44.65
+  },
+  "checked": {
+    "tasks": 12,
+    "calls": 23,
+    "solved": [
+      18,
+      40,
+      68,
+      109,
+      114,
+      119,
+      129,
+      147,
+      154,
+      158
+    ],
+    "status": {
+      "pass": 10,
+      "behavior": 1,
+      "blocked": 1
+    },
+    "cutoffs": 1,
+    "thought": 23,
+    "wall_s": 288.126,
+    "median_wall_s": 22.638,
+    "max_wall_s": 42.59,
+    "grading_s": 0.405,
+    "total_s": 288.531,
+    "solves_per_hour": 124.77,
+    "generated": 9928,
+    "generation_tps": 40.25
+  },
+  "comparison": {
+    "gains": [],
+    "losses": [],
+    "ties": 12
+  },
+  "matched_cache": {
+    "matched": 11,
+    "reused": 143,
+    "prompt_tokens": 3639,
+    "identical": 11,
+    "cold_read_s": 18.474,
+    "warm_read_s": 16.342
+  },
+  "before_review": {
+    "tasks": 6,
+    "calls": 12,
+    "solved": [
+      18,
+      109,
+      119,
+      129,
+      154
+    ],
+    "status": {
+      "pass": 5,
+      "behavior": 1
+    },
+    "cutoffs": 0,
+    "thought": 12,
+    "wall_s": 153.202,
+    "median_wall_s": 24.302,
+    "max_wall_s": 42.59,
+    "grading_s": 0.197,
+    "total_s": 153.399,
+    "solves_per_hour": 117.34,
+    "generated": 5241,
+    "generation_tps": 39.79
+  },
+  "after_review": {
+    "tasks": 6,
+    "calls": 18,
+    "solved": [
+      18,
+      59,
+      109,
+      119,
+      129,
+      154
+    ],
+    "status": {
+      "pass": 6
+    },
+    "cutoffs": 0,
+    "thought": 18,
+    "wall_s": 271.182,
+    "median_wall_s": 40.679,
+    "max_wall_s": 75.585,
+    "grading_s": 0.395,
+    "total_s": 271.577,
+    "solves_per_hour": 79.54,
+    "generated": 9553,
+    "generation_tps": 41.01
+  },
+  "review_comparison": {
+    "gains": [
+      59
+    ],
+    "losses": [],
+    "ties": 5
+  },
+  "checked_with_six_reviews": {
+    "tasks": 12,
+    "calls": 29,
+    "solved": [
+      18,
+      40,
+      59,
+      68,
+      109,
+      114,
+      119,
+      129,
+      147,
+      154,
+      158
+    ],
+    "status": {
+      "pass": 11,
+      "blocked": 1
+    },
+    "cutoffs": 1,
+    "thought": 29,
+    "wall_s": 406.107,
+    "median_wall_s": 31.4,
+    "max_wall_s": 75.585,
+    "grading_s": 0.603,
+    "total_s": 406.709,
+    "solves_per_hour": 97.37,
+    "generated": 14240,
+    "generation_tps": 40.94
+  },
+  "review_bytes_changed": [
+    59,
+    119
+  ]
+}

@@ -27,7 +27,7 @@ The default preserves ordinary keyword matches. When there are no file matches, 
 
 Focused search targets up to four excerpts within 10,000 source bytes. Wider allows eight within 46,000 bytes. Framing and notes add to these budgets. Start focused. Use a fresh chat after substantial code changes or before changing tasks. Same-chat follow-ups keep the previous turns and avoid duplicating identical excerpts. **No new files** skips lookup for that turn. Earlier source and recalled notes can still be included. Search is lexical with symbol and dependency hints. Missing context can cause wrong answers. Try the [manual selector](../Project-Context.command) if the ranking misses.
 
-Project Chat reads the current slot size on Send and reserves 2,048 output tokens by default and estimates framing conservatively with the Jetson tokenizer. A full chat asks you to start over. An unrelated request can evict the server's cached prefix. Reloading this tab can recover the open conversation from the running helper. There is no saved chat archive here.
+Project Chat reads the current slot size on Send and reserves 3,072 output tokens with Short thinking and estimates framing conservatively with the Jetson tokenizer. A full chat asks you to start over. An unrelated request can evict the server's cached prefix. Reloading this tab can recover the open conversation from the running helper. There is no saved chat archive here.
 
 The helper reports timings in the final response event under `stages`. Planning includes local search and note selection. Tokenization and capacity checks report separate request durations. Prompt processing uses the server’s `prompt_ms` when available. First nonblank final text and completion are measured from the start of Send in the helper. The displayed generation request time excludes preparation. Exact token counting stays enabled.
 
@@ -71,7 +71,8 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 | Control | What changes | When it resets |
 | --- | --- | --- |
 | Thinking | Gives Qwen a reasoning budget before the reply. Larger budgets can take longer. | Change the selector or reload the tab. |
-| [Check task](#check-task) | Review the goal and plan before answering. Resolve any missing decision. One extra call with Thinking on. | After one completed reply or New chat. |
+| [Check task](CHECK_TASK.md) | Show the goal and plan. Ask if a decision is missing. | Starts on. Stays as selected until reload, New chat or Forget. |
+| [Draft while asking](CHECK_TASK.md#draft-while-asking) | Begin a private answer for a proposed rule. Confirm before use. | Starts off. Reset on reload, New chat, Forget, disabling Check task or switching decoding or batching. |
 | [Check answer](#check-answer) | One more request for a second opinion using this question and the original answer. | After one completed reply or New chat. |
 | Think while checking | Allow 512 reasoning tokens for the review only. Requires Check answer. | With Check answer. |
 | Test repair | Includes a reported failure and a second result you reviewed. Run and verify tests yourself. | After one completed reply or New chat. |
@@ -87,12 +88,9 @@ Select Direct decoding, Looping or More experts. Turning one on clears the other
 
 ## Check task
 
-Choose **Options → Check task** for a request where two different interpretations could change the answer. This optional step takes extra time. It pauses even on clear requests so you can spot a missed detail.
+[Check task](CHECK_TASK.md) starts on. The switch and **?** are beside Options. Use up to 16 KiB for your question and 48 KiB for optional **Fixed input**, subject to context limits. Browser text fields can normalize line endings. Preview shows selected files, notes and text without calling the model.
 
-1. Put your goal in the usual message box. Paste exact values, source or examples into **Fixed input** if that helps separate them from the instructions. You can also leave the whole request in the message box. The helper preserves your text. It never asks Qwen to reconstruct it. Browser text fields can normalize line endings. Use up to 16 KiB for the request and 48 KiB for the optional input, subject to context limits.
-2. Use **Preview** to inspect selected files, notes and text without model inference. Press **Check task** to make one planning call with up to 256 reasoning tokens. The answer selector moves from Off to Short when you enable the switch. Choose a different answer budget if you prefer. Explicit changes persist. Otherwise it returns to Off after the turn.
-3. Read the goal and plan. Expand **Original request and fixed input** to compare. Answer any question in a self-contained sentence, such as “Use the latest matching index on ties.” A bare “yes” can be ambiguous because the model’s question stays out of the answer request. You can also correct a plan that seems wrong or choose **Back to draft** to edit without generating an answer.
-4. **Continue** sends the original context and any clarification you wrote (up to 4 KiB). Only the confirmed user input and final answer enter chat history. The plan is advisory. It can misunderstand the task. Verify code before use.
+The check uses up to 256 thinking tokens. Clear tasks proceed with the goal and plan visible. If Qwen asks a question, respond with a complete rule (up to 4 KiB) or go back to edit. The original request and data remain intact. **Draft while asking** can prepare a private answer using the proposed rule while you decide. Only the confirmed rule and final exchange enter history. The displayed plan is temporary and can be wrong.
 
 The helper checks the task, fixed data, selected context and options again before accepting a one-use confirmation. Changed files, a newer check in another tab or a reset can require a fresh check. An incomplete plan stops before the answer. Hidden reasoning is never shown or added to chat history. Fixed input stays out of the project note suggestion step.
 
@@ -118,7 +116,7 @@ A different answer appears in an expandable panel. If they agree, you’ll see t
 
 ## Thinking
 
-**Off** is the default. Choose **Short** for up to 512 reasoning tokens or **Full** for 1,536. Both use a total allowance of 3,072 tokens including the answer. Off reserves 2,048. Your choice stays in this tab until you change it or reload. Preview shows the selected budget locally. After Send the status indicates whether the server streamed a reasoning field. Only the final answer enters the conversation. Check the [paired coding results](../quality/README.md) before choosing a setting.
+**Short** is the browser default. Turning off Check task restores Off unless you changed the thinking selector. Choose **Short** for up to 512 reasoning tokens or **Full** for 1,536. Both use a total allowance of 3,072 tokens including the answer. Off reserves 2,048. Your choice stays in this tab until you change it or reload. Preview shows the selected budget locally. After Send the status indicates whether the server streamed a reasoning field. Only the final answer enters the conversation. Check the [paired coding results](../quality/README.md) before choosing a setting.
 
 **On failure** starts with Off. After the first answer, paste a failing test summary, traceback or a line like `Bug: parse_date returns today for empty input. Expected None.` The helper chooses Short for that message only. It looks at the latest question, so a later request without a failure signal goes back to Off. Use Preview to check or override the budget. The selector recognizes common English failure reports and some Python, Go and Jest output. It can miss other formats or misread an example. For an existing bug in a new chat, choose Short or Full directly.
 
@@ -144,6 +142,6 @@ PASS pages(1) expected 1
 FAIL pages(4) expected 2, got 1
 ```
 
-Use one line per result with PASS, FAIL or ERROR. **Preview** shows the first failure and first passing comparison, or another distinct failure if none passed. All-pass reports stay in the browser. Check the prompt, choose **Short · 512** for the budget used in the trial and press **Send**. Chat sends one request with your selected context and thinking budget. Selecting Check answer adds a separate review. The response mode returns to Chat on completion. Thinking stays as selected. Test the revised function and caller before accepting. Stop after one failed correction and investigate.
+Use one line per result with PASS, FAIL or ERROR. **Preview** shows the first failure and first passing comparison, or another distinct failure if none passed. All-pass reports stay in the browser. Check the prompt, choose **Short · 512** for the budget used in the trial and press **Send**. Chat requests one correction with the selected context and thinking budget. Check task adds a planning request. Selecting Check answer adds a separate review. The response mode returns to Chat on completion. Thinking stays as selected. Test the revised function and caller before accepting. Stop after one failed correction and investigate.
 
 The [experiment](../quality/probe22/README.md) used a local reference implementation to check small inputs and sent two outcomes in a fresh prompt. Project Chat relies on results you supply. It cannot generate trusted expected values, execute code or verify that a repair works. Start a new chat with No new files for a standalone request. The browser workflow has separate mock coverage and does not reproduce the exact benchmark prompt.

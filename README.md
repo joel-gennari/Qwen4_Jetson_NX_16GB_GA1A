@@ -2,9 +2,9 @@
 
 Run **Qwen4-35B-A3B** privately on a headless Jetson from a browser, coding editor or API client. Connect from Windows, Linux, macOS, a phone or a tablet. Inference runs on the board.
 
-**How well does it code?** On [52 small synthetic Python projects](quality/IMPROVING.md#two-file-repairs-on-boost), this Jetson fixed **22/52 (42%) on the first attempt** with thinking off and **36/52 (69%) after targeted Short retries**. Both functions and their caller had to pass every check. The 14 extra fixes took 28 more requests and roughly tripled model and grading time.
+**Biggest coding wins** · [Check task](chat/CHECK_TASK.md) plus user clarification raised **6/12 → 11/12** repairs when half the tasks had conflicting requirements. On [52 separate projects](quality/IMPROVING.md#two-file-repairs-on-boost), targeted Short retries raised **22/52 → 36/52**. [What made the difference](#what-made-the-difference)
 
-**How close is it to Claude?** On [two published benchmarks](#qwen4-and-claude-on-coding-benchmarks), standard Qwen4 at its highest reasoning effort scored close to Sonnet 5 on repository changes and higher on terminal tasks. Opus 5 outscored both. Our compressed Jetson build has no comparable score yet. Its best-tested use is supervised repair when you can supply the relevant code and a failing test.
+**How close is it to Claude?** On [ten public Python tasks](quality/comparison32/README.md), Qwen solved **8/10** with Short thinking and **9/10** with Check task and six extra reviews. Sonnet 5 solved **9/10** and Opus 5 **7/10** under the function-only rule. Scoring code alone gave Sonnet **10/10** and Opus **9/10**. This small sample cannot rank the models.
 
 **49.71 generation tokens/s** across six longer coding requests · **46.91 tokens/s** including request overhead · **32K** default context · **48K** optional
 
@@ -40,7 +40,9 @@ Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before 
 
 ### Qwen4 and Claude on coding benchmarks
 
-Artificial Analysis tested these models with tools. Results checked 13 December 2026.
+**On this Jetson**, Short solved 10/12 and Check task + Short also solved 10/12. One check hit the token limit. Adding Short reviews on six preselected functions fixed a prime-factor bug and brought the total to **11/12**. [Jetson results](quality/public32/README.md) · [Same-prompt comparison](quality/comparison32/README.md). Two Sonnet sessions retained earlier context, so the head-to-head above uses the ten fresh sessions. We used local checks on selected HumanEval prompts. These are unofficial scores.
+
+**Published benchmarks** use different workloads. Artificial Analysis tested these models with tools. Results checked 13 December 2026.
 
 | Model and reasoning effort | [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) | [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
 | --- | ---: | ---: |
@@ -53,7 +55,7 @@ Artificial Analysis tested these models with tools. Results checked 13 December 
 
 FrontierCode uses tests and a weighted rubric to grade 132 tasks in open-source repositories. Terminal-Bench measures how often an agent completes 66 terminal tasks. [Both average three attempts per task](https://artificialanalysis.ai/methodology/intelligence-benchmarking). Compare scores within a column. The ordering changes with the task and reasoning effort.
 
-**Where does the Jetson fit?** GA1A uses [IQ1_M weights](QUALITY_AND_SSD.md) and defaults to thinking off. Short and Full cap reasoning at 512 and 1,536 tokens. Those caps differ from [Qwen’s native effort settings](https://huggingface.co/Qwen/Qwen4-35B-A3B#thinking-control). Our local tests supplied the files and a fixed caller. We haven’t measured how often this build can find a bug in an unfamiliar repository, edit the right files and run the tests on its own. [How to compare all four systems on the same bugs](quality/IMPROVING.md#comparing-models-on-the-same-bugs)
+**Where does the Jetson fit?** GA1A uses [IQ1_M weights](QUALITY_AND_SSD.md) with Short thinking in browser chat and thinking off by default in the underlying runtime. Short and Full cap reasoning at 512 and 1,536 tokens. Those caps differ from [Qwen’s native effort settings](https://huggingface.co/Qwen/Qwen4-35B-A3B#thinking-control). Our local tests supplied the files and a fixed caller. We haven’t measured how often this build can find a bug in an unfamiliar repository, edit the right files and run the tests on its own. [How to compare all four systems on the same bugs](quality/IMPROVING.md#comparing-models-on-the-same-bugs)
 
 ### Can a second request catch mistakes?
 
@@ -93,16 +95,9 @@ Fixed 128 gained a second repair on a longer input, but median prompt processing
 
 ### When should Qwen ask a question first?
 
-Use **[Options → Check task](chat/README.md#check-task)** if the answer depends on a decision only you can make. Put the question in the message box and, optionally, paste the source or numbers into **Fixed input**. The Jetson thinks for up to 256 tokens, shows what it understood and how it plans to proceed, and waits. Answer any question with a complete rule, correct the plan or go back to the draft. The final request keeps the original text and adds only your clarification.
+**[Check task](chat/CHECK_TASK.md) is on by default.** Qwen shows the goal and plan, then answers automatically unless it needs a decision. In [12 repairs](quality/clarify31/README.md), simulated clarifications raised conflicting tasks from **1/6 to 6/6**. Clear tasks stayed at **5/6**. Qwen asked one unnecessary question.
 
-| [12 new coding repairs](quality/clarify31/README.md) | Conflicting requirements | Clear requirements | Total solved | Time including grading |
-| --- | ---: | ---: | ---: | ---: |
-| Short thinking | 1/6 | 5/6 | 6/12 | 188 s |
-| Check task + user decision + Short thinking | 6/6 | 5/6 | **11/12** | 252 s |
-
-All six conflicts explicitly described two alternatives. A simulated user supplied the missing rule when asked. **All five gains came from those decisions.** The model also asked one unnecessary question and misinterpreted a sensor threshold. Each solution needed all 82 checks. Timings exclude human review and typing. Median planning time was 8.5 seconds. Keep this option off for routine work.
-
-**Can the Jetson avoid reading the data twice?** In [one long-input check](quality/clarify31/README.md#what-did-caching-buy), it reused 21,517 of 22,092 tokens. After the user decision, answering took 3.23 seconds versus 61.66 seconds for a fresh answer with the decision already supplied. The initial read and plan took 67.06 seconds, so the two model calls together took 70.29 seconds. The short coding tasks reused only 13 tokens each. Reuse depends on the input, model settings and whether another request displaced the cache.
+**For other models**, cache the original question and data as a shared prefix. Append check instructions last so the answer can reuse the input. [One long prompt](chat/CHECK_TASK.md#reuse-the-original-prompt-on-other-models) reused **97.4%** of its tokens. Short prompts reused much less.
 
 ### Should Qwen rewrite your request first?
 
@@ -160,23 +155,24 @@ The roughly **sevenfold** increase from 57 to 398 seconds covers the whole test-
 
 ## Choose how much work to spend on an answer
 
-Start with **Thinking off** and ordinary boost. Try **Options → Small inputs** to check examples against a trusted reference. If you find a failure, select **Test repair** and **Short**. If a fix still fails, you can try **Direct decoding** beside Thinking for another attempt. Hover over, focus or tap **?** for the tradeoff. Verify the returned code yourself.
+Browser chat starts with **Check task** and **Short** thinking. Turn both off for a quick reply. Hover, focus or tap **?** for help. Verify code independently.
 
 These controls are in the [GA1A browser helper](chat/README.md#response-options). On a Mac with the experimental runtime installed, run `./Qwen4.command --lab` for plain chat or `./Project-Chat.command --lab` for a repository. For a trusted single-user gateway on the Jetson, use `QWEN4_EXPERIMENTAL_LAB=1 python3 -B chat/lan.py "$LAN_IP"` from the updated source checkout. Ordinary launches keep the model switches disabled. The stock llama.cpp page and editor API are unchanged.
 
-| Control | What it does | Cost and evidence |
+| Control | Value and observed result | What it does |
 | --- | --- | --- |
-| Thinking | Off answers directly. Short allows 512 reasoning tokens and Full allows 1,536. On failure selects Short for recognized follow-up failures. | Independent of the other options. [Longer reasoning can help with interacting rules](#when-thinking-earns-the-wait). |
-| Small inputs | Generates integer or short-list inputs in the tab. Compares expected and actual integer results you paste. | No model call. Use your own trusted reference and test harness. |
-| [Check task](chat/README.md#check-task) | Review the goal and plan. Supply a missing decision before the answer. | One extra thinking pass and a pause for you. Off by default. |
-| [Check answer](chat/README.md#check-answer) | Ask the same model for a second opinion on a self-contained question. See any suggested change beside the original. | Off by default. Adds one fresh request, even for a cut-off answer if it fits. Neither answer has been tested. |
-| Think while checking | Allow 512 reasoning tokens in the second request. Requires Check answer. | Much slower. A review can introduce a new bug. |
-| Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One initial request when you press Send. Verify the returned code and caller yourself. |
-| [Adaptive prompt batching](chat/README.md#adaptive-prompt-batching) | In the updated 32K session, read prompts of 129–512 tokens in chunks of up to 128. | May change an answer and add startup time for that reply. Off by default. |
-| Direct decoding | Uses one pass and eight experts with no speculative proposals. | [Exploratory replay](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 vs 10/12 in 398 vs 233 seconds before switching costs. Previously tested prompts. |
-| Looping | Runs layers 16–23 three times with fitted gates. | [5/12 vs 4/12](quality/probe22/README.md#eight-layer-placement) on an earlier screen. Fewer fixes per hour. |
-| More experts | Routes each token to 16 experts per layer instead of 8. | [8/12 vs 8/12](quality/norm23/README.md) on fresh confirmation, about 35% longer. |
-| Token calibration | With More experts, uses the top eight probability sum to scale all 16 routed weights. | [6/12](quality/norm23/README.md) on the same tasks. Leave off for everyday use. |
+| [Check task](chat/CHECK_TASK.md) | **High · 6/12 → 11/12** with user decisions | Shows the plan and asks about missing rules. |
+| [Test repair](chat/README.md#test-repair) | **High · 22/52 → 36/52** with targeted Short retries | Supplies a failure and a comparison case. |
+| [Thinking](#when-thinking-earns-the-wait) | **High · 0/3 → 3/3** on interacting rules | Choose Off, Short, Full or On failure. |
+| [Think while checking](quality/review27/README.md) | **High · 5/12 → 9/12** with Short review | Adds reasoning to Check answer. Can introduce errors. |
+| [Check answer](chat/README.md#check-answer) | **Medium · 5/12 → 6/12** without reasoning | Shows a separate second opinion. |
+| [Small inputs](quality/search23/README.md) | **Medium · 8/12 → 9/12** after repair | Finds counterexamples using results you supply. |
+| [Direct decoding](quality/direct25/README.md) | **Medium · 17/30 → 19/30** with thinking off, **5/6 → 3/6** with Short | Skips draft proposals. |
+| [Adaptive prompt batching](quality/adaptive29/README.md) | **Medium · 3/12 → 4/12** | Reads short prompts in smaller chunks. |
+| [Draft while asking](chat/CHECK_TASK.md#draft-while-asking) | **Low · 3/3** overrides worked, one needless question | Starts a private answer while you decide. Opt-in. |
+| [Looping](quality/probe22/README.md#eight-layer-placement) | **Low · 4/12 → 5/12** on one screen | Repeats layers 16–23. |
+| [More experts](quality/norm23/README.md) | **Low · 8/12 → 8/12** | Routes to 16 experts per layer. |
+| [Token calibration](quality/norm23/README.md) | **Low · 8/12 → 6/12** | Rescales the 16 expert weights. |
 
 **Direct decoding, Looping, More experts and Token calibration are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. With `--lab`, each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
 
@@ -278,20 +274,18 @@ We haven't established the board's maximum speed. **50 sustained coding tokens/s
 
 ## What made the difference
 
-The [round 16 comparison](jetson/round16/README.md) changed drafting depth, CUDA kernels and first-turn guidance together. The result was **43.38 → 49.71 tokens/s** across six longer tasks, a 14.6% gain over T7. Output lengths changed. The individual measurements below come from separate experiments and cannot be added together.
+Ratings reflect usefulness for getting correct code in these trials. Low includes options with limited evidence. Timing is separate. Results come from different tasks and cannot be added together.
 
 | Change | What it does |
 | --- | --- |
-| [Model and storage](QUALITY_AND_SSD.md) | IQ1_M main weights and a memory-mapped IQ4_NL lookup table leave room for the drafter and conversation cache in shared memory. |
-| [Speculative decoding](jetson/profile.boost) | Q8 DFlash2 proposes up to **four** tokens on boost. A shortlist reduces draft work. The main model verifies with the full vocabulary. T7 and wide retain three proposals. |
-| [Five-position verification](jetson/five12/README.md) | Specialized SM87 CUDA kernels process the extra position. [Smaller IQ1_M selectors](dot-experiment/iq13/README.md) cut one five-position operation by 30.07% in isolation. |
-| [Expert reuse](dot-experiment/group15/README.md) | About [40% of selections repeated](dot-experiment/reuse13/README.md) in the measured batches. The fused kernel and [IQ2_XS down projection](dot-experiment/down14/README.md) share work when tokens select the same expert. |
-| [Output guidance](jetson/contracts16/README.md) | Brief reminders for certain first-turn requests with thinking Off fixed the calendar array and per-event quota response in the development suite. Tool prompts and follow-ups bypass them. |
-| [Prompt lookup decoding](jetson/router/ROUTING.md) | On edits, an eight-token match can propose up to 48 tokens of unchanged source for verification. [Two edits](BENCHMARKS.md#coding-round-2--2026-12-12) took 14.70 s with lookup versus 18.77 s without. New code stays on DFlash2. |
-| [Sampling](jetson/tune/SAMPLER.md) and [prompt caching](results/2026-12-12/lab-06/t6/long.jsonl) | Compact greedy sampling reduces CPU work when eligible. Larger prompt batches and late checkpoints helped with long inputs and changed suffixes. |
-| [Search](index/README.md) and [memory](memory/README.md) | Exact declaration matches help bring the right lines into view. Scoped notes recall approved fixes on the helper host. Direct editor clients manage their own context. |
+| [Check task](chat/CHECK_TASK.md) · on by default | **High · 6/12 → 11/12.** Clarifies conflicting rules. Cache the original prompt to reduce repeated reading. |
+| [Targeted repairs](quality/IMPROVING.md#two-file-repairs-on-boost) | **High · 22/52 → 36/52.** Retry with a failing example and Short thinking. |
+| [Short answer review](quality/review27/README.md) | **High · 5/12 → 9/12.** A separate pass checks an edge case. Keep the original for comparison. |
+| [Output guidance](jetson/contracts16/README.md) | **Medium · two development fixes.** Reminders helped with calendar arrays and event quotas. |
+| [Search](index/README.md) and [memory](memory/README.md) | **Medium · [11 irrelevant recalls removed](memory/RECALL.md).** Find declarations and limit notes to relevant symbols. |
+| [Boost](jetson/round16/README.md) | **Low · unchanged at 4/4 functions and 3/4 JSON tasks.** The main gain was throughput. |
 
-In [separate quality checks](quality/round16/README.md), both builds solved all four Python functions across 32 inputs and three of four fresh JSON tasks. Both missed stable ordering on ties and an earlier negative-value filter. The [live replay](results/2026-12-12/lab-16/live/) verified all four response digests and 15 template renders after deployment. The [journal](JOURNAL.md) records rejected variants, including the first reminder that lost a JSON solve.
+**Under the hood** · [Model storage](QUALITY_AND_SSD.md) · [Speculative decoding](jetson/profile.boost) · [Verification](jetson/five12/README.md) · [Expert reuse](dot-experiment/group15/README.md) · [Prompt lookup](jetson/router/ROUTING.md) · [Sampling](jetson/tune/SAMPLER.md) · [Quality checks](quality/round16/README.md) · [All control ratings](#choose-how-much-work-to-spend-on-an-answer)
 
 ## Where does the project data live?
 
