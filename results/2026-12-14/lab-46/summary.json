@@ -1,0 +1,350 @@
+{
+  "arms": {
+    "A": {
+      "solved": 6,
+      "by_group": {
+        "context": 3,
+        "explicit": 3
+      },
+      "failures": {
+        "gallery": "behavior",
+        "crossing": "behavior",
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "rotor": "behavior",
+        "studio": "behavior"
+      },
+      "checks_passed": 760,
+      "checks": 1008,
+      "qwen_requests": 12,
+      "qwen_s": 246.062,
+      "grading_s": 0.384,
+      "qwen_tokens": 9337,
+      "cutoffs": 0,
+      "qwen_tps": 41.11,
+      "fixes_per_hour": 87.6,
+      "with_code_extraction": 6
+    },
+    "A2": {
+      "solved": 6,
+      "by_group": {
+        "context": 3,
+        "explicit": 3
+      },
+      "failures": {
+        "gallery": "behavior",
+        "crossing": "behavior",
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "rotor": "behavior",
+        "studio": "behavior"
+      },
+      "checks_passed": 840,
+      "checks": 1008,
+      "qwen_requests": 14,
+      "qwen_s": 318.834,
+      "grading_s": 0.739,
+      "qwen_tokens": 11984,
+      "cutoffs": 0,
+      "qwen_tps": 40.67,
+      "fixes_per_hour": 67.6,
+      "with_code_extraction": 6
+    },
+    "C": {
+      "solved": 8,
+      "by_group": {
+        "explicit": 5,
+        "context": 3
+      },
+      "failures": {
+        "shelf": "behavior",
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "rotor": "behavior"
+      },
+      "checks_passed": 868,
+      "checks": 1008,
+      "qwen_requests": 24,
+      "qwen_s": 428.861,
+      "grading_s": 0.373,
+      "qwen_tokens": 14372,
+      "cutoffs": 0,
+      "qwen_tps": 37.66,
+      "fixes_per_hour": 67.1,
+      "with_code_extraction": 8
+    },
+    "C2": {
+      "solved": 11,
+      "by_group": {
+        "explicit": 5,
+        "context": 6
+      },
+      "failures": {
+        "quarry": "behavior"
+      },
+      "checks_passed": 956,
+      "checks": 1008,
+      "qwen_requests": 28,
+      "qwen_s": 563.343,
+      "grading_s": 0.731,
+      "qwen_tokens": 19407,
+      "cutoffs": 0,
+      "qwen_tps": 38.35,
+      "fixes_per_hour": 70.2,
+      "with_code_extraction": 11
+    },
+    "F": {
+      "solved": 9,
+      "by_group": {
+        "explicit": 5,
+        "context": 4
+      },
+      "failures": {
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "rotor": "behavior"
+      },
+      "checks_passed": 805,
+      "checks": 1008,
+      "qwen_requests": 12,
+      "qwen_s": 372.209,
+      "grading_s": 0.371,
+      "qwen_tokens": 13928,
+      "cutoffs": 0,
+      "qwen_tps": 39.4,
+      "fixes_per_hour": 87.0,
+      "with_code_extraction": 9
+    },
+    "G": {
+      "solved": 7,
+      "by_group": {
+        "explicit": 4,
+        "context": 3
+      },
+      "failures": {
+        "gallery": "behavior",
+        "shelf": "behavior",
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "locker": "behavior"
+      },
+      "checks_passed": 711,
+      "checks": 1008,
+      "qwen_requests": 12,
+      "qwen_s": 391.132,
+      "grading_s": 0.371,
+      "qwen_tokens": 14161,
+      "cutoffs": 0,
+      "qwen_tps": 38.23,
+      "fixes_per_hour": 64.4,
+      "with_code_extraction": 7
+    },
+    "J": {
+      "solved": 8,
+      "by_group": {
+        "explicit": 5,
+        "context": 3
+      },
+      "failures": {
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "rotor": "restricted",
+        "studio": "behavior"
+      },
+      "checks_passed": 725,
+      "checks": 1008,
+      "qwen_requests": 24,
+      "qwen_s": 518.358,
+      "grading_s": 0.34,
+      "qwen_tokens": 17276,
+      "cutoffs": 0,
+      "qwen_tps": 36.73,
+      "fixes_per_hour": 55.5,
+      "with_code_extraction": 8
+    },
+    "K": {
+      "solved": 9,
+      "by_group": {
+        "explicit": 5,
+        "context": 4
+      },
+      "failures": {
+        "gradient": "behavior",
+        "quarry": "behavior",
+        "rotor": "behavior"
+      },
+      "checks_passed": 805,
+      "checks": 1008,
+      "qwen_requests": 12,
+      "qwen_s": 524.107,
+      "grading_s": 0.369,
+      "qwen_tokens": 19326,
+      "cutoffs": 0,
+      "qwen_tps": 38.22,
+      "fixes_per_hour": 61.8,
+      "with_code_extraction": 9
+    },
+    "Opus": {
+      "solved": 12,
+      "by_group": {
+        "explicit": 6,
+        "context": 6
+      },
+      "failures": {},
+      "checks_passed": 1008,
+      "checks": 1008,
+      "qwen_requests": 0,
+      "qwen_s": 0,
+      "grading_s": 0.368,
+      "qwen_tokens": 0,
+      "cutoffs": 0,
+      "qwen_tps": null,
+      "fixes_per_hour": null,
+      "with_code_extraction": 12
+    }
+  },
+  "comparisons": {
+    "A to C": {
+      "gains": [
+        "crossing",
+        "gallery",
+        "studio"
+      ],
+      "losses": [
+        "shelf"
+      ],
+      "p_two_sided": 0.625
+    },
+    "F to C": {
+      "gains": [],
+      "losses": [
+        "shelf"
+      ],
+      "p_two_sided": 1
+    },
+    "G to C": {
+      "gains": [
+        "gallery",
+        "locker"
+      ],
+      "losses": [
+        "rotor"
+      ],
+      "p_two_sided": 1
+    },
+    "A to F": {
+      "gains": [
+        "crossing",
+        "gallery",
+        "studio"
+      ],
+      "losses": [],
+      "p_two_sided": 0.25
+    },
+    "F to G": {
+      "gains": [
+        "rotor"
+      ],
+      "losses": [
+        "gallery",
+        "locker",
+        "shelf"
+      ],
+      "p_two_sided": 0.625
+    },
+    "A to A2": {
+      "gains": [],
+      "losses": [],
+      "p_two_sided": 1
+    },
+    "C to C2": {
+      "gains": [
+        "gradient",
+        "rotor",
+        "shelf"
+      ],
+      "losses": [],
+      "p_two_sided": 0.25
+    },
+    "A2 to C2": {
+      "gains": [
+        "crossing",
+        "gallery",
+        "gradient",
+        "rotor",
+        "studio"
+      ],
+      "losses": [],
+      "p_two_sided": 0.0625
+    },
+    "C to Opus": {
+      "gains": [
+        "gradient",
+        "quarry",
+        "rotor",
+        "shelf"
+      ],
+      "losses": [],
+      "p_two_sided": 0.125
+    },
+    "A to Opus": {
+      "gains": [
+        "crossing",
+        "gallery",
+        "gradient",
+        "quarry",
+        "rotor",
+        "studio"
+      ],
+      "losses": [],
+      "p_two_sided": 0.03125
+    },
+    "C2 to Opus": {
+      "gains": [
+        "quarry"
+      ],
+      "losses": [],
+      "p_two_sided": 1
+    },
+    "C to J": {
+      "gains": [
+        "shelf"
+      ],
+      "losses": [
+        "studio"
+      ],
+      "p_two_sided": 1
+    },
+    "F to K": {
+      "gains": [],
+      "losses": [],
+      "p_two_sided": 1
+    },
+    "C to K": {
+      "gains": [
+        "shelf"
+      ],
+      "losses": [],
+      "p_two_sided": 1
+    },
+    "J to Opus": {
+      "gains": [
+        "gradient",
+        "quarry",
+        "rotor",
+        "studio"
+      ],
+      "losses": [],
+      "p_two_sided": 0.125
+    },
+    "K to Opus": {
+      "gains": [
+        "gradient",
+        "quarry",
+        "rotor"
+      ],
+      "losses": [],
+      "p_two_sided": 0.25
+    }
+  }
+}

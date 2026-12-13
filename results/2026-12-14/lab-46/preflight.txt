@@ -1,0 +1,2 @@
+cc66b056f2cf679753bc81f3e6d11d58605f7aa801af348cb82b36e072dca176  quality/plan46/collect.py
+Initial collector before the resource refusal. No prompts, cases, budgets or grade rules changed. The collector digest in extra.sha256 includes the refusal added before hidden grading.

@@ -1,12 +1,32 @@
 # GA1A · Qwen4 on Jetson Orin NX 16 GB
 
-**Stock Qwen4 solved 15 of 20 coding tasks. GA1A solved 18 in about 43 fewer seconds.** Both ran locally on the same 16 GB Jetson with thinking on. GA1A asked for missing requirements and received scripted replies.
+**Qwen4 solved 20 of 32 Python tasks when it wrote a short plan before coding, up from 14 with a direct answer.** That’s a gain of **18.75 percentage points** on these tasks. A single answer with twice the thinking allowance solved 18. The same model ran locally on a 16 GB Jetson throughout.
 
 GA1A runs Qwen4-35B-A3B as a private coding assistant on a headless Jetson. It uses the same model weights as stock. We changed how the Jetson generates code and how the assistant handles conflicting instructions.
 
 [Set up the Jetson](SETUP.md) · [Connect Cline](chat/CLINE.md) · [Idle review](#idle-review) · [Browse the results](RESULTS.md) · [Roadmap](ROADMAP.md)
 
 ## Coding performance
+
+### Does planning help Qwen4 write correct code?
+
+We asked Qwen4 to describe the steps, identify the rules in the supplied code and give one edge case that might expose a misunderstanding. A second call received the **original request** and the plan as optional notes. No larger model or human clarification was involved.
+
+| First answer on synthetic Python functions | [First 12](quality/decomp45/README.md) | [Harder 8](quality/decomp45/SECOND.md) | [Fresh 12](quality/plan46/README.md) | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Direct, 512 thinking tokens | 5 | 3 | 6 | 14/32 (43.75%) |
+| Direct, 1,024 thinking tokens | 5 | 4 | **9** | 18/32 (56.25%) |
+| Separate plan and code, 512 each | **9** | 3 | 8 | **20/32 (62.5%)** |
+
+Planning fixed eight tasks and broke two compared with the shorter direct answer. The gain varied across the three sets. With the same total thinking allowance, splitting the work into two calls gave a smaller, two-task advantage overall. The second call also had the benefit of a written plan.
+
+**The best workflow on the fresh 12 solved 11 after feedback.** We checked each planned answer against five separate examples. When one failed, Qwen4 got the original request, its code and up to two failed examples with expected results. One correction fixed three of four failures. For example, a cache simulation forgot to update the eviction order when an item was read again. The correction fixed that and passed all 84 hidden checks. The path counter still failed.
+
+**Opus 5 Medium solved 12/12 on its first responses** in Claude Project threads on the same fresh tasks. Qwen4’s best first-pass result was 9/12. The comparison covers single functions with caller excerpts. It cannot establish general model parity. One caller allowed two reasonable no-result conventions. Accepting either raises planning alone from 8 to 9 and leaves the 11 and 12 unchanged.
+
+[Try two-pass solving and supervised correction](quality/decomp45/README.md#try-the-two-pass-workflow) · [Protocol, limitations and results](quality/plan46/README.md) · [Paired scores](results/2026-12-14/lab-46/summary.json)
+
+These experiments are opt-in. In ordinary browser chat, **Check task** asks for missing information. The next comparison measures that separate workflow.
 
 ### Stock Qwen4 vs GA1A
 
@@ -37,7 +57,7 @@ The biggest coding gains came from **asking for missing rules** and **retrying w
 | Change | Value | What we measured and how it works |
 | --- | --- | --- |
 | [Check task](chat/CHECK_TASK.md) | **High** | **5/10 → 8/10** conflicting project edits. Qwen shows its plan and asks for a missing rule. Clear projects stayed at 10/10. |
-| [Qwen4 task decomposition](quality/decomp45/README.md) | Mixed | **8/20 → 12/20** with a separate plan. All four net gains came on the first 12 projects. Codex plans gave 14/20 and direct Codex answers 20/20. Available as an opt-in lab command. |
+| [Qwen4 task decomposition](quality/plan46/README.md) | Mixed | **14/32 → 20/32** with a separate plan. On the latest 12 tasks, planning plus a correction triggered by failed examples reached **11/12**. Available as an opt-in lab command. |
 | [Targeted repair](quality/IMPROVING.md#two-file-repairs-on-boost) | **High** | **22/52 → 36/52** two-file projects. Retry only the failing function with test feedback and Short thinking. All 22 original successes survived. |
 | [Thinking](quality/repairs/README.md) | **High** | **0/12 Off, 3/12 Short, 6/12 Full** on patch selection across three languages. Ten Off answers missed the required format. |
 | [Boost](jetson/round16/README.md) | **High for speed** | **43.38 → 49.71 tokens/s** across six development prompts with thinking off. A draft model proposes tokens and Qwen verifies them. |
