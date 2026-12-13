@@ -194,6 +194,33 @@ class CheckTask(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.act('confirm',ticket=row['ticket'],unchecked=True)
 
+    def test_background_decision_resumes_with_original_files_once(self):
+        self.chat.background=True
+        files=[dict(path='rates.md',text='Private test rate.')]
+        row=self.act('prepare',attachments=files)
+        self.assertFalse(self.chat.history)
+        state=self.chat.state()
+        self.assertNotIn(files[0]['text'],str(state))
+        self.assertEqual(state['pending_check']['paths'],['rates.md'])
+        self.assertEqual(state['pending_check']['check'],row)
+        self.act('confirm',resume=True,ticket=row['ticket'],detail='Net')
+        self.assertIn(files[0]['text'],self.calls[-1]['messages'][-1]['content'])
+        self.assertIsNone(self.chat.state()['pending_check'])
+        with self.assertRaises(ValueError):
+            self.act('confirm',resume=True,ticket=row['ticket'],detail='Net')
+        self.assertEqual(len(self.calls),2)
+
+    def test_background_clear_check_and_cancelled_check(self):
+        self.chat.background=True
+        row=self.act('prepare')
+        self.act('dismiss_check',ticket=row['ticket'])
+        self.assertIsNone(self.chat.state()['pending_check'])
+        self.assertFalse(self.chat.history)
+        self.plan='Task: fee\nPlan: compare\nAsk: NONE'
+        self.assertEqual(self.act('prepare')['done'],'stop')
+        self.assertEqual(len(self.calls),3)
+        self.assertEqual(self.chat.state()['turns'],1)
+
     def test_capacity_before_generation(self):
         with patch.object(server,'capacity',return_value=3000),self.assertRaisesRegex(ValueError,'Context full'):
             self.act('prepare')

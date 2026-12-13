@@ -4,11 +4,22 @@ Open Project Chat in a browser on a computer, tablet or phone. The **helper host
 
 ## Start a session
 
+- **Keep working while your Mac sleeps** — Open [Jetson Chat.command](../Jetson%20Chat.command) for [a private Jetson session](#jetson-chat-over-ssh) in Chrome.
 - **Headless Jetson or Linux gateway** — Follow the [LAN setup](LAN.md) and run `python3 -B chat/lan.py "$LAN_IP" --project "/path/to/checkout"` from the source directory. Open the private link after trusting the verified certificate. Omit `--project` for plain chat. Everyone with the link shares the conversation and any enabled project access.
 - **Editor on another computer** — Use the [API](LAN.md#coding-clients) with [Cline](CLINE.md) or Continue to work with files on that computer. API calls have their own context and bypass Project Chat.
 - **Optional macOS launcher** — Open [Project-Chat.command](../Project-Chat.command) and choose a checkout in Finder or run `./Project-Chat.command "/path/to/repo"`. It starts a local helper and uses the [SSH connection](../SETUP.md#on-a-mac-with-an-installed-jetson).
 
 The helper loads the browser interface at startup. After updating the checkout, copy any drafts or replies you want to keep, restart the helper and open its new private link. Refreshing the old tab keeps the same helper.
+
+## Jetson chat over SSH
+
+Start with the model running and the `jetson` SSH alias set up. Open **Jetson Chat.command** on the Mac. The **Jetson chat** heading identifies this session. The launcher copies only the [listed helper files](jetson_chat.py) to a versioned directory under `~/.cache/qwen4-browser` on the board. The helper runs as your user on loopback. The SSH tunnel is private to this Mac. No system service or LAN listener is needed.
+
+Wait until chat acknowledges your request before closing the lid. The Jetson checks the task and answers clear requests even if Chrome disconnects. If Qwen needs a decision, the question waits for you. Rejoining keeps the submitted file snapshot for that decision. Back to draft lets you edit the request. Reselect any local files before resending after a reload.
+
+Leave the launcher running for automatic tunnel reconnection. Refresh to follow a running answer, or reopen the launcher after closing the window. Reconnecting reads the latest state without submitting another prompt. A restored reply can still reach its output limit. Idle answer review needs an open, visible tab.
+
+The conversation lives in the helper's memory. **New chat** clears it. Stopping the helper or rebooting the board loses it. Save any needed replies first. Control-C closes the Mac connection. To end the helper too, run `./"Jetson Chat.command" --stop` when idle. This leaves the model running. Relaunch after stopping to load updated code.
 
 ## Local folders
 

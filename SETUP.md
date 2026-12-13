@@ -18,6 +18,8 @@ Start with a working Jetson runtime. To open a private link on a phone or tablet
 
 ## One computer over SSH
 
+On a Mac with Chrome and a running model, [Jetson Chat.command](Jetson%20Chat.command) starts an optional [Jetson-hosted chat](chat/README.md#jetson-chat-over-ssh) through the `jetson` SSH alias. It handles its own tunnel and keeps processing accepted requests when the laptop disconnects.
+
 With OpenSSH on Windows, Linux or macOS, replace `jetson` with your configured SSH alias. Run the following in separate terminals if needed. Leave the second command running. It binds only on your computer.
 
 ```sh

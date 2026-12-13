@@ -23,7 +23,7 @@ function inspect(title,text) {
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
 let lab='off', labAvailable=false, resident=false, verify=false;
 let adaptive=false, batchAvailable=false;
-let checkTask=false, defaultedShort=false, pendingTask=null;
+let checkTask=false, defaultedShort=false, pendingTask=null, background=false;
 const taskPanel=byId('task-panel'), detail=byId('detail'), fixed=byId('fixed');
 function draftWhileAsking(){
   return checkTask&&lab==='off'&&!adaptive;
@@ -62,11 +62,14 @@ async function draftRequest(data){
   }
 }
 window.addEventListener('pagehide',()=>{
-  if(pendingTask?.work){
+  if(pendingTask?.work&&!background){
     fetch('/api',{method:'POST',keepalive:true,headers:{'X-Session':key,'Content-Type':'application/json'},
       body:JSON.stringify({op:'discard',ticket:pendingTask.job.ticket})}).catch(()=>{});
   }
 });
+function dismissCheck(ticket){
+  if(background)draftRequest({op:'dismiss_check',ticket});
+}
 function showTask(row,job){
   const {assumption}=row.understanding;
   const pending=pendingTask={job:{...job,op:'confirm',ticket:row.ticket},assumption};
@@ -79,7 +82,8 @@ function showTask(row,job){
       'Preparing '+row.understanding.shared+' privately before drafting the proposed answer.':
       'Drafting privately. Nothing will be sent to chat until you confirm.';
     const {draft,repair,...request}=pending.job;
-    pending.work=draftRequest({...request,op:'draft'}).then(ready=>{
+    if(job.resume)progress.textContent='Waiting for your decision.';
+    else pending.work=draftRequest({...request,op:'draft'}).then(ready=>{
       if(pending!==pendingTask)return;
       if(!assumption){
         progress.textContent=ready?'Private helper ready. Enter your rule to continue.':'Enter your rule to continue.';
@@ -93,7 +97,7 @@ function showTask(row,job){
   const {task,plan,ask:question}=row.understanding;
   byId('task-summary').textContent=task;
   byId('task-plan').textContent=plan;
-  byId('task-original').textContent=withFixed(job);
+  byId('task-original').textContent=withFixed(job)+(job.paths?.length?'\n\nAttached · '+job.paths.join(', '):'');
   byId('task-time').textContent=row.elapsed+' s';
   byId('task-prompt').textContent=question;
   detail.value='';
@@ -118,16 +122,17 @@ taskPanel.onclose=async()=>{
   const rule=choice==='accept'?pending.assumption:choice==='submit'?detail.value:'';
   detail.value='';
   for(const id of ['task-original','task-summary','task-plan','task-prompt','assumption','draft-progress'])byId(id).textContent='';
-  if(pending.work){
+  if(pending.work||pending.job.resume){
     setBusy(true);
     const discard=choice!=='accept';
     status(discard?'Discarding draft…':'Finishing the confirmed draft…');
     if(discard)await draftRequest({op:choice==='submit'?'redirect':'discard',ticket:pending.job.ticket});
-    await pending.work;
+    if(!background||!rule?.trim())await pending.work;
     setBusy(false);
     displayLab();
   }
   if(rule?.trim())return run({...pending.job,detail:rule});
+  dismissCheck(pending.job.ticket);
   status('Draft kept. Press Send when ready.');
 };
 byId('task-form').onsubmit=e=>{
@@ -724,18 +729,26 @@ function setBusy(value){
 async function run({draft,repair:repairing,...data},understanding) {
   if(busy)return;
   clearIdle(data.op!=='idle_repair');
-  if((data.op==='send'||data.op==='confirm')&&!data.verify&&idleSwitch.getAttribute('aria-checked')==='true'){
+  if((data.op==='send'||data.op==='confirm'||(background&&data.op==='prepare'))&&!data.verify&&idleSwitch.getAttribute('aria-checked')==='true'){
     data.idle_review=true;
   }
   setBusy(true);
-  let article,body,prepared,answer='',completed=false,effort='off';
+  let article,body,prepared,following,resumed,answer='',completed=false,effort='off';
+  const follow=data.op==='state'||data.op==='send'||data.op==='confirm'||(background&&data.op==='prepare');
+  const controller=new AbortController();
+  let lastTick=Date.now(),reconnecting=false;
+  // A suspended laptop may leave a dead stream looking open after wake.
+  const wakeTimer=follow?setInterval(()=>{
+    if(Date.now()-lastTick>15000&&!document.hidden)controller.abort();
+    lastTick=Date.now();
+  },3000):null;
   status(data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
     if(['preview','prepare','send'].includes(data.op)){
       const attachments=await readAttachments();
       if(attachments.length)data.attachments=attachments;
     }
-    const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal});
     if(response.status===403){
       sessionStorage.removeItem('key');
       throw Error('Open the full private link from the launcher.');
@@ -757,6 +770,29 @@ async function run({draft,repair:repairing,...data},understanding) {
           throw Error('This helper is too old for Check task. Copy your draft and reopen chat from the launcher.');
         }
         if(row.error)throw Error(row.error);
+        if(row.waiting&&data.op==='state'){
+          if(!row.progress){
+            byId('privacy').textContent='Waiting for the current request to finish…';
+            status('Connected · Waiting for the current request to finish…');
+            continue;
+          }
+          const [question,partial]=row.progress;
+          const stick=!following||thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
+          if(!following){
+            byId('intro').hidden=true;
+            byId('messages').replaceChildren();
+            following=element('article','');
+            body=element('div','','answer');
+            following.append(element('div','QWEN4','label'),body);
+            byId('messages').append(element('article',question,'user'),following);
+          }
+          following.previousSibling.textContent=question;
+          if(partial!==answer)render(body,partial);
+          answer=partial;
+          status(partial?'Reconnected · Generating…':'Reconnected · Waiting for Qwen…');
+          if(stick)thread.scrollTop=thread.scrollHeight;
+          continue;
+        }
         if(row.proposals)proposals(row.proposals);
         if(row.name) {
           resident=row.resident===true;
@@ -768,6 +804,18 @@ async function run({draft,repair:repairing,...data},understanding) {
           labAvailable=resident||row.lab_available===true;
           if(!labAvailable)setLab('off');
           if(data.op==='state'){
+            completed=true;
+            background=!!row.background;
+            byId('messages').replaceChildren();
+            byId('intro').hidden=!!row.turns;
+            if(row.pending_check){
+              const {check,job,paths}=row.pending_check;
+              prepared=check;
+              resumed={...job,draft:job.question,paths,resume:true};
+              ask.value=job.question;
+              fixed.value=job.fixed;
+              byId('think').value=job.think;
+            }
             pendingReview(row.review_id);
             byId('power').hidden=!row.power_status;
             if(row.project){
@@ -778,7 +826,7 @@ async function run({draft,repair:repairing,...data},understanding) {
               byId('privacy').textContent='Check for sensitive details before sending to the model. Source files stay read-only.';
             }else{
               byId('mode').value='off';
-              byId('privacy').textContent='No repository or saved notes are connected. Selected local files go with your question.';
+              byId('privacy').textContent=background?'The Jetson keeps working after you disconnect. Only selected files go with your question.':'No repository or saved notes are connected. Selected local files go with your question.';
             }
           }
           if(row.auto_trial && !byId('think').querySelector('option[value="auto"]')){
@@ -787,8 +835,8 @@ async function run({draft,repair:repairing,...data},understanding) {
           if(row.low_trial && !byId('think').querySelector('option[value="low"]')){
             byId('think').add(new Option('Low · Trial','low'));
           }
-          byId('project').textContent=row.name;
-          baseTitle=row.name+' · Qwen4.GA1A';
+          byId('project').textContent=background?'Jetson chat':row.name;
+          baseTitle=byId('project').textContent+' · Qwen4.GA1A';
           updateBell();
           notes(row.notes);
           if(data.op==='state' && row.turns) {
@@ -831,6 +879,11 @@ async function run({draft,repair:repairing,...data},understanding) {
             reviewing=null;
           }
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
+          if(data.op==='state'){
+            if(row.interrupted)status('The last reply was interrupted. Check the Jetson connection and try again.',true);
+            else if(row.cutoff)status('Output limit reached · The last reply is incomplete.');
+            else if(following)status('Reconnected · Reply complete');
+          }
         }
         if(row.context) {
           if(!!row.context.check_task!==!!data.check_task||!!row.context.adaptive!==!!data.adaptive||(row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
@@ -840,6 +893,7 @@ async function run({draft,repair:repairing,...data},understanding) {
           status(data.op==='preview'?'Preview only · Model not called':'Checking context on the Jetson…');
         }
         if(row.preparing)status('Thinking about your request and checking for missing details…');
+        if(row.answering)understanding=row.answering;
         if((row.understanding||row.check_failed)&&data.op==='prepare'){
           prepared=row;
           completed=true;
@@ -913,20 +967,31 @@ async function run({draft,repair:repairing,...data},understanding) {
         }
       }
     }
+    if(data.op==='state'&&!completed)throw Error('Chat disconnected. Reload to reconnect.');
     if((data.op==='review'||data.op==='idle_repair')&&!completed)throw Error('Review interrupted. Reload to check the last reply.');
     if(data.op==='prepare'&&!completed)throw Error('Task check interrupted. Your draft is unchanged.');
     if((data.op==='send'||data.op==='confirm')&&!completed)throw Error('Reply interrupted. Check the Jetson connection.');
   } catch(error) {
+    if(follow&&!completed&&(error.name==='AbortError'||error.name==='TypeError'&&/network|fetch|load failed|terminated/i.test(error.message))){
+      // Reattach to read-only state. Never replay the original POST.
+      status('Connection lost · Reconnecting to chat…');
+      reconnecting=true;
+      setTimeout(()=>{setBusy(false);run({op:'state'});},1800);
+      return;
+    }
     if(article&&!completed){article.previousSibling.remove();article.remove();ask.value=draft;}
     status(error.message,true);
     return;
   } finally {
-    setBusy(false);
-    displayLab();
-    if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
+    clearInterval(wakeTimer);
+    if(!reconnecting){
+      setBusy(false);
+      displayLab();
+      if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
+    }
   }
   if(prepared){
-    const job={...data,draft,repair:repairing};
+    const job=resumed||{...data,draft,repair:repairing};
     if(prepared.check_failed){
       const dialog=byId('check-failed');
       status('Task check incomplete. Your draft is unchanged.');
@@ -935,6 +1000,7 @@ async function run({draft,repair:repairing,...data},understanding) {
         if(dialog.returnValue==='continue'){
           return run({...job,op:'confirm',ticket:prepared.ticket,unchecked:true});
         }
+        dismissCheck(prepared.ticket);
         status('Draft kept. Press Send to check again.');
         ask.focus({preventScroll:true});
       },{once:true});

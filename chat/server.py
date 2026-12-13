@@ -120,6 +120,11 @@ class Chat:
         self.idle.project_review=self.project_review
         self.source={}
         self.transcript=[]
+        self.progress=None
+        self.last_cutoff=False
+        self.interrupted=False
+        self.background=False
+        self.pending_check=None
         self.proposals=[]
 
     def state(self):
@@ -129,7 +134,9 @@ class Chat:
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
                     review_id=self.pending_review[0] if self.pending_review else None,
-                    turns=len(self.history)//2,transcript=self.transcript,reviews=self.reviews,proposals=self.proposals)
+                    turns=len(self.history)//2,transcript=self.transcript,reviews=self.reviews,proposals=self.proposals,
+                    cutoff=self.last_cutoff,interrupted=self.interrupted,background=self.background,
+                    pending_check=self.pending_check and self.pending_check[0])
 
     def plan(self,question,mode,think=False,lab='off',verify=False,adaptive=False,check_task=False,fixed='',attachments=None):
         references,paths=folder_context([] if attachments is None else attachments)
@@ -203,6 +210,7 @@ class Chat:
     def prepare_task(self,question,mode,emit,preview,options,draft=False):
         self.draft=None
         self.task_check=None
+        self.pending_check=None
         msg,meta=self.plan(question,mode,**options)
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
@@ -315,6 +323,7 @@ class Chat:
         if not tentative:
             self.task_check=None
             self.draft=None
+            self.pending_check=None
             emit(dict(tokens=total,capacity=limit,confirmed=displayed if check_task or attachments else None))
         start=time.monotonic()
         payload=dict(model='qwen4',messages=answer_messages,cache_prompt=True,
@@ -355,11 +364,14 @@ class Chat:
             not verify and stop in ('stop','length') and answer.strip()) else None
         self.history=messages+[dict(role='assistant',content=answer)]
         self.transcript.append([displayed,answer])
+        self.last_cutoff=stop=='length'
+        self.interrupted=False
         self.source.update({f['path']: f['key'] for f in meta['files']})
         self.proposals=candidates
         end=time.monotonic()
         stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
                     capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
+                    generation_ms=timings.get('predicted_ms'),generated=timings.get('predicted_n'),
                     first_final_s=first,total_s=round(end-begun,3))
         idle_id=None
         if idle and self.pending_review and stop=='stop':
@@ -426,6 +438,14 @@ class Chat:
 
     def _action(self,data,emit):
         op=data.get('op')
+        if op=='dismiss_check':
+            if self.pending_check and self.pending_check[0]['check']['ticket']==data.get('ticket'):
+                self.pending_check=self.task_check=self.draft=None
+            return emit(dict(dismissed=True))
+        if op=='confirm' and data.get('resume'):
+            if not self.pending_check or data.get('ticket')!=self.pending_check[0]['check']['ticket']:
+                raise ValueError('The task changed. Check it again.')
+            data=dict(data,attachments=self.pending_check[1])
         if op in ('send','confirm','draft','prepare','review'):
             self.review_gate.interrupt()
         if op in ('idle_check','idle_stop','idle_recheck'):
@@ -480,21 +500,38 @@ class Chat:
             self.reviews[len(self.transcript)-1]=result
             return emit(dict(reviewed=result))
         if op in ('preview','send','prepare','confirm','draft'):
+            if op=='send':
+                self.pending_check=self.task_check=self.draft=None
             options=dict(think=data.get('think',False),lab=data.get('lab','off'),
                          verify=data.get('verify',False),adaptive=data.get('adaptive',False),
                          check_task=data.get('check_task',False),fixed=data.get('fixed',''),
                          attachments=data.get('attachments',[]))
             if op!='preview' and options['check_task'] != (op in ('prepare','confirm','draft')):
                 raise ValueError('Check the task before requesting an answer.')
+            if op in ('send','confirm','prepare') and type(data.get('idle_review',False)) is not bool:
+                raise ValueError('Choose whether to review while idle.')
             if op=='prepare':
                 draft=data.get('draft_ahead',False)
                 if type(draft) is not bool or (draft and (options['lab']!='off' or options['adaptive'])):
                     raise ValueError('Draft while asking requires standard decoding and batching.')
-                return self.prepare_task(data['question'],data['mode'],emit,data.get('preview'),options,draft)
+                if not self.background:
+                    return self.prepare_task(data['question'],data['mode'],emit,data.get('preview'),options,draft)
+                # A clear check and its answer share one server request, even if the
+                # browser disconnects during the check. A decision always pauses.
+                def checked(row):
+                    if 'ticket' not in row:
+                        return emit(row)
+                    if row.get('check_failed') or row['understanding']['ask']:
+                        job=dict(question=data['question'],mode=data['mode'],**options)
+                        attachments=job.pop('attachments')
+                        self.pending_check=(dict(check=row,job=job,paths=[f['path'] for f in attachments]),attachments)
+                        return emit(row)
+                    emit(dict(answering=row['understanding']))
+                    return self.ask(data['question'],data['mode'],emit,ticket=row['ticket'],
+                                    idle=data.get('idle_review',False),**options)
+                return self.prepare_task(data['question'],data['mode'],checked,data.get('preview'),options,draft)
             if op in ('send','confirm'):
                 options['idle']=data.get('idle_review',False)
-                if type(options['idle']) is not bool:
-                    raise ValueError('Choose whether to review while idle.')
             if op in ('confirm','draft'):
                 return self.ask(data['question'],data['mode'],emit,ticket=data.get('ticket'),
                                 detail=data.get('detail',''),tentative=op=='draft',
@@ -505,7 +542,10 @@ class Chat:
         if op in ('reset','forget','save'):
             self.task_check=None
             self.draft=None
-        if op in ('reset','forget'): clear_cache()
+            self.pending_check=None
+        if op in ('reset','forget'):
+            clear_cache()
+            self.last_cutoff=self.interrupted=False
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]
         elif op=='reset':
@@ -544,6 +584,8 @@ class Handler(BaseHTTPRequestHandler):
     def headers_for(self,kind,sites=None):
         self.send_response(200)
         self.send_header('Cache-Control','no-store')
+        if self.server.chat.background and self.path=='/':
+            self.send_header('X-Chat-Instance',hashlib.sha256(self.server.key.encode()).hexdigest())
         self.send_header('Content-Type',kind+'; charset=utf-8')
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('X-Content-Type-Options','nosniff')
@@ -581,19 +623,50 @@ class Handler(BaseHTTPRequestHandler):
         size=self.headers.get('Content-Length','')
         if not size.isdecimal() or int(size)>200000: return self.send_error(413)
         self.headers_for('application/x-ndjson')
-        def emit(row):
+        def write(row):
             self.wfile.write(json.dumps(row).encode()+b'\n')
             self.wfile.flush()
+        emit=write
         try:
             body=json.loads(self.rfile.read(int(size)))
             chat=self.server.chat
+            op=body.get('op')
             # Local idle checks and cancellation must never take the foreground slot.
             if body.get('op') in ('discard','redirect','idle_check','idle_stop','idle_recheck','project_review'):
                 return chat.action(body,emit)
-            lock=chat.power_lock if body.get('op')=='power_status' else chat.lock
-            if not lock.acquire(False): return emit(dict(error='Another request is active.'))
-            try: chat.action(body,emit)
-            finally: lock.release()
+            lock=chat.power_lock if op=='power_status' else chat.lock
+            answering=op in ('send','confirm') or (op=='prepare' and chat.background)
+            draft=chat.draft
+            confirming=op=='confirm' and chat.background and draft and draft.ticket==body.get('ticket')
+            if not lock.acquire(bool(confirming)):
+                if op!='state': return emit(dict(error='Another request is active.'))
+                # Follow the current turn without starting work or reading mutable history.
+                while True:
+                    emit(dict(waiting=True,progress=chat.progress))
+                    if lock.acquire(timeout=0.5): break
+            try:
+                if answering:
+                    connected=True
+                    def publish(row):
+                        nonlocal connected
+                        # Only public text from an accepted turn may reach a reconnecting tab.
+                        if 'tokens' in row:
+                            chat.progress=(row.get('confirmed') or body['question'],'')
+                        elif 'delta' in row and chat.progress:
+                            question,answer=chat.progress
+                            chat.progress=(question,answer+row['delta'])
+                        if connected:
+                            try: write(row)
+                            except OSError: connected=False
+                    emit=publish
+                chat.action(body,emit)
+            except Exception:
+                if answering and chat.progress:
+                    chat.interrupted=True
+                raise
+            finally:
+                if answering: chat.progress=None
+                lock.release()
         except (BrokenPipeError,ConnectionResetError):
             return
         except (ValueError,RuntimeError) as ex:

@@ -5,6 +5,8 @@ const lan=process.argv.includes('--lan');
 if(lan && process.argv.includes('--live'))throw Error('Use the loopback HTTPS check with mocks only.');
 const live=process.argv.includes('--live');
 const trial=process.argv.includes('--trial');
+const background=process.argv.includes('--background');
+if(background&&(!plain||live||lan))throw Error('Use --background with the plain loopback fixture only.');
 const experiment=process.argv.find(a=>a.startsWith('--lab='))?.slice(6);
 if(experiment!==undefined&&(!live||!plain||!['direct','loop','k16','k16_alpha'].includes(experiment))){
   throw Error('Experimental smoke checks require --live --plain and a single supported --lab= mode.');
@@ -26,6 +28,17 @@ def mock_task(path,data):
             delta['content']='Unusable check'
         row=dict(choices=[dict(delta=delta,finish_reason='stop')])
         return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
+    if path!='tokenize' and 'RELOAD MID REPLY' in data['messages'][-1]['content']:
+        import time,contextlib
+        @contextlib.contextmanager
+        def slow():
+            def chunks():
+                for i,text in enumerate(('First',' part',' and',' last')):
+                    if i: time.sleep(0.8)
+                    choice=dict(delta=dict(content=text,reasoning_content='private'),finish_reason='stop' if i==3 else None)
+                    yield b'data: '+json.dumps(dict(choices=[choice])).encode()+bytes([10])
+            yield chunks()
+        return slow()
     if path!='tokenize' and 'assert fee(3) == 7' in data['messages'][-1]['content']:
         content='def fee(n): return n * 2'
         if 'Local review evidence' in data['messages'][-1]['content'] or 'Revisit the original task' in data['messages'][-1]['content']:
@@ -72,6 +85,7 @@ with tempfile.TemporaryDirectory() as td:
         return dict(mode='MAXN',ceiling='918 MHz',thermal='Junction 48.2 °C',modes=['MAXN · 918 MHz','25W · 408 MHz'],
                     same_mask=['MAXN','25W'],notes=['Super is absent from the active power table.'])
     with server.serve(root,power_reader=power_status) as http:
+        http.chat.background=${background?'True':'False'}
         try:
             if ${lan?'True':'False'}:
                 with socket.socket() as sock:
@@ -506,8 +520,44 @@ let browser;
   await page.goto(url);
   await page.setViewportSize({width:375,height:740});
   if(!live){
-    if(plain)await require('./check_folders.cjs')(page,check);
+    if(plain&&!background)await require('./check_folders.cjs')(page,check);
     check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
+    let confirmations=0;
+    const countConfirm=r=>{if(r.method()==='POST'&&r.url().endsWith('/api')&&r.postDataJSON().op==='confirm')confirmations++;};
+    page.on('request',countConfirm);
+    await page.fill('#ask','RELOAD MID REPLY');
+    await page.press('#ask','Enter');
+    await page.locator('.answer').filter({hasText:'First'}).waitFor();
+    await page.reload();
+    await page.locator('#status').filter({hasText:'Reconnected · Generating'}).waitFor();
+    check(await page.isDisabled('#send')&&!await page.getByText('private',{exact:true}).count(),
+      'Reload exposed reasoning or enabled duplicate submissions');
+    await page.locator('#status').filter({hasText:'Reply complete'}).waitFor();
+    page.off('request',countConfirm);
+    check(confirmations===(background?0:1)&&await page.locator('#messages article').count()===2&&
+      await page.textContent('.answer')==='First part and last','Reload lost or duplicated the answer');
+    await page.click('#reset');
+    await page.waitForSelector('#intro');
+    if(background){
+      await page.fill('#ask','UNCLEAR choose fee');
+      await page.press('#ask','Enter');
+      await page.waitForSelector('#task-panel[open]');
+      await page.reload();
+      await page.waitForSelector('#task-panel[open]');
+      check(!await page.locator('#messages article').count(),'Private reply leaked');
+      await page.click('#accept-rule');
+      await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+      check(await page.textContent('.answer')==='83','Resumed confirmation lost');
+      await page.fill('#ask','BROKEN CHECK');
+      await page.press('#ask','Enter');
+      await page.waitForSelector('#check-failed[open]');
+      await page.reload();
+      await page.getByRole('button',{name:'Continue without checking'}).click();
+      await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+      check(await page.locator('#messages article').count()===4,'Lost previous history');
+      console.log('Background generation, rejoin and pending decisions passed.');
+      return;
+    }
     await page.fill('#ask','BROKEN CHECK');
     await page.press('#ask','Enter');
     await page.waitForSelector('#check-failed[open]');

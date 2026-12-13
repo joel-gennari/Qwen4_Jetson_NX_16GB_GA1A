@@ -16,6 +16,7 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can the Jetson finish a disconnected chat? | The [SSH helper](chat/README.md#jetson-chat-over-ssh) recovered one exact reply after a mid-stream tunnel cut. In three matched pairs on a repeated short request, both helper locations averaged about 30.06 tokens/s. [Scope and measurements](JOURNAL.md#2026-12-13--jetson-chat-over-ssh) |
 | Can I use the workflow from VS Code? | The [GA1A editor endpoint](chat/CLINE.md) supported a guarded live Cline CLI file read. Confirmations and corrections were tested separately. Output format errors remain. |
 | Can reusable parts reduce waiting? | [Kite to light](quality/scene38/README.md) kept 21 parts, taking 12.98 vs 33.75 s to generate a correction. The earlier split added 21.16 s. Both methods needed repairs. |
 | Will a question resolve a conflict? | [Check task](quality/clarify31/README.md) found six explicit conflicts, with one extra question. Simulated replies raised 6/12 to 11/12 in 188 → 252 s excluding user time. No gains on clear tasks. [Browser default](chat/CHECK_TASK.md) with Short thinking. |
