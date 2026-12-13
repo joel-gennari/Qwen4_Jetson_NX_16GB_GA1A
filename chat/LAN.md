@@ -20,7 +20,7 @@ read -r -p "Private IPv4 address: " LAN_IP
 python3 -B chat/lan.py "$LAN_IP"
 ```
 
-The launcher prints the path to a public CA certificate, a private browser link, the API base URL and an API key. A fresh launch changes both credentials. Control-C stops the gateway. The Jetson keeps its existing profile and serving state. Never forward these ports from a router. Limit inbound traffic to your trusted LAN. The launcher binds HTTPS to the selected address on port 8443. The raw model stays at `127.0.0.1:8094`.
+The launcher prints the path to a public CA certificate, a private browser link, the API base URL and an API key. It also prints a separate [Cline review link](CLINE.md#idle-review) unless you pass `--no-idle-review`. A fresh launch changes all credentials. Control-C stops the gateway. The Jetson keeps its existing profile and serving state. Never forward these ports from a router. Limit inbound traffic to your trusted LAN. The launcher binds HTTPS to the selected address on port 8443. The raw model stays at `127.0.0.1:8094`.
 
 **To keep the extra work off the Jetson**, run the same launcher on a trusted Linux or Mac host with the [SSH tunnel](../SETUP.md#one-computer-over-ssh) open. Use that host's LAN address. The gateway always contacts the model through its own loopback port 8094.
 

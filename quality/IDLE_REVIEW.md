@@ -1,8 +1,29 @@
 # Review answers while idle
 
-**Browser trial · 13 December 2026.** [Options → Idle review](../chat/README.md#idle-review) now checks one completed reply locally. [Round 41](idle41/README.md) caught 12 of 16 planted faults after a parser fix. [Round 42](idle42/README.md) found that a supervised Short review could correct all four flagged JSON examples, but the detector missed five earlier project errors. Keep it opt-in. No model runs on a timer. The ranked queue, editor notifications and cross-client scheduling below remain future work.
+**On by default · 13 December 2026.** [Browser chat](../chat/README.md#idle-review) and the [Cline bridge](../chat/CLINE.md#idle-review) check the latest completed answer after three quiet seconds. A new request invalidates that client's job. A model review always requires a user action.
+
+[Round 41](idle41/README.md) caught 12 of 16 planted faults after a parser fix. [Round 42](idle42/README.md) found that a supervised Short review could correct all four flagged JSON examples, but the detector missed five earlier project errors. Treat a warning as evidence to investigate. Silence cannot establish correctness.
+
+## Cline and browser checks
+
+Round 43 tested whether enabling the local check would add model calls, interfere with tool use or surface stale results. We required the same response and model requests with review on and off, a warning only on the final reply and no stale notification after cancellation. The fallback is to switch it off. The Jetson was unchanged.
+
+[Real Cline CLI 2.14.0](../chat/check_cline.py) read one temporary file through loopback HTTPS. A scripted model returned its marker in plain text when GA1A tasks required JSON. Each GA1A path returned the same marker and made exactly three model requests, including Check task. The file read triggered no warning. The [private panel](../chat/cline_review.html) received only a finding after delivery.
+
+| Route | Answer thinking | Idle review | Reasoning budgets | Result |
+| --- | --- | --- | --- | --- |
+| Raw | Client controlled | Bypassed | Client controlled | No check |
+| GA1A | Short | Off | 256, 512, 512 | No check |
+| GA1A | Short | On | 256, 512, 512 | JSON warning |
+| GA1A | Off | On | 256, 0, 0 | JSON warning |
+
+[Cancellation tests](../chat/test_cline_review.py) stopped a queued job and interrupted a blocked check without waiting for it or publishing its result. [Browser tests](../chat/check_browser.cjs) covered the default, opt-out, typing, timing and a user-requested correction. [Panel checks](../chat/check_cline_review.cjs) covered authentication, mobile width, copying, reload and clearing. The [gateway checks](../chat/test_lan.py) verify that the review key stays separate from chat and model access.
+
+These checks exercise integration with synthetic replies. They do not measure model accuracy or the VS Code extension itself. Keep inference manual. Test an isolated extension session and fresh caller diagnostics next.
 
 ## Original proposal
+
+The following is the original plan. The three-second default above replaces the proposed 15-second opt-in. Ranked concerns and cross-client model scheduling remain future work.
 
 Can Qwen find a missed bug while the user reads the answer, without slowing their next request? Start with a read-only browser assistant. Keep the feature off by default.
 

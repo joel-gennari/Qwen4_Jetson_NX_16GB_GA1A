@@ -193,7 +193,7 @@ function queueIdle(article,id,review){
   }
   clearIdle();
   const panel=element('section','','idle-panel');
-  const text=element('span','Idle review queued · 15 seconds','idle-state');
+  const text=element('span','Idle review queued · 3 seconds','idle-state');
   text.setAttribute('role','status');
   const stop=element('button','Stop');
   stop.type='button';
@@ -214,15 +214,14 @@ function queueIdle(article,id,review){
       row=await response.json();
     }catch{row={state:'unavailable'};}
     if(job!==idleJob)return;
-    if(row.state==='expired')return clearIdle(false);
+    if(row.state==='expired'||row.state==='inconclusive')return clearIdle(false);
     if(row.state==='queued'||row.state==='checking'){
       job.timer=setTimeout(check,500);
       return;
     }
     stop.textContent='Dismiss';
     if(row.state!=='finding'||!row.finding){
-      text.textContent=row.state==='inconclusive'?
-        'Inconclusive · No mismatch detected. Verify the result yourself.':'Idle review unavailable.';
+      text.textContent='Idle review unavailable.';
       return;
     }
     const atEnd=thread.scrollHeight-thread.scrollTop-thread.clientHeight<95;
@@ -240,7 +239,7 @@ function queueIdle(article,id,review){
     panel.append(evidence,tip,repair,element('p','One model request with this evidence. The original answer stays visible.'));
     if(atEnd)thread.scrollTop=thread.scrollHeight;
   }
-  job.timer=setTimeout(check,15000);
+  job.timer=setTimeout(check,3000);
 }
 
 function displayLab(){
@@ -259,9 +258,8 @@ function displayLab(){
   byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
   byId('adaptive').disabled=busy||!batchAvailable;
   byId('adaptive').setAttribute('aria-checked',String(adaptive));
-  const idle=idleSwitch.getAttribute('aria-checked')==='true'&&!verify;
-  byId('options-summary').textContent=[idle?'Idle review':'',labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
-  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive&&!idle;
+  byId('options-summary').textContent=[labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive;
 }
 function setLab(value){
   lab=value;
@@ -507,7 +505,7 @@ async function run({draft,repair:repairing,...data},understanding) {
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
             pendingReview(null);
-            enableIdle(false);
+            enableIdle(true);
             fixed.value='';
             enableTask(true);
             adaptive=false;

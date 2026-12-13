@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 42
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 43
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -80,7 +80,8 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · [Automatic component reuse](quality/components40/README.md).** Two of three decisions carried a private helper forward. Both paths solved all three. Use bounded scratch only and discard rejected branches. The isolated CLI read the correct file. Test a complete extension session and early reversals before widening scope.
 - [x] **13 December · [Local idle review](quality/idle41/README.md).** A browser light bulb flagged 10/16 planted faults, then 12/16 after a parser fix, with no false alerts on eight controls. It missed all five mistakes on 20 earlier model answers. Keep opt-in and show the evidence.
 - [x] **13 December · [Review flagged replies](quality/idle42/README.md).** On eight hand-written JSON examples, Short review on four warnings reached 7/8 in 23 s of requests versus 4/8 in 105 s reviewing all eight. With prompt structure fixed, adding evidence gained one solve on four reused cases. Keep model requests manual.
-- [ ] **[Extend idle review](quality/IDLE_REVIEW.md).** Test ranked concerns against approved caller checks and diagnostics on unseen projects. Measure verified fixes per hour including user time. Require no lost solves or rejected requests and at most one second extra to first text on interrupted follow-ups. Prove slot release across browser, Cline and direct API before scheduling model work. Require explicit task completion for editor notifications.
+- [x] **13 December · [Three-second idle review in Cline](quality/IDLE_REVIEW.md#cline-and-browser-checks).** With a scripted model, the CLI caught a planted JSON fault with either thinking setting. The same three requests ran with review on and off. Enable local checks by default after final delivery. Keep warnings in a separate panel and model calls manual. Test the VS Code extension separately.
+- [ ] **[Extend idle review](quality/IDLE_REVIEW.md).** Test ranked concerns against approved caller checks and diagnostics on unseen projects. Measure verified fixes per hour including user time. Require no lost solves or rejected requests and at most one second extra to first text on interrupted follow-ups. Prove slot release across browser, Cline and direct API before scheduling model work. Test additional completion formats before widening the XML trigger.
 - [ ] **Longer decisions.** Test true multi-minute generations and late reversals on fresh, larger tasks. Track occupied slot time, unnecessary questions, cancellations and confirmed delivery.
 - [ ] **Test implicit ambiguity.** Use fresh complete controls and issues with an unstated convention. Measure missed and irrelevant questions, plan fidelity, review and typing time, cache reuse and complete fixes. Compare the same decision supplied up front against an interactive reply.
 - [ ] **Replicate prompt batching.** Use new multi-function repairs across input lengths with ordinary drafting. Compare automatic, fixed 128 and unchanged controls. Include cached prefixes and check whether the extra first-token latency is worthwhile.

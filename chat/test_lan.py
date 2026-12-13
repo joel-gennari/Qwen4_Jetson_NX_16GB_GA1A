@@ -104,6 +104,16 @@ class GatewayTests(unittest.TestCase):
                         page = request(path, 200)
                         for credential in (key, http.key):
                             self.assertNotIn(credential.encode(), page)
+                    review_key = http.review_link.split('#')[1]
+                    review = {'X-Review-Key':review_key}
+                    page = request('/ga1a/review',200)
+                    for credential in (key,http.key,review_key):
+                        self.assertNotIn(credential.encode(),page)
+                    for headers in (api,browser,{'X-Review-Key':'incorrect'}):
+                        request('/ga1a/review/status',403,headers)
+                    self.assertEqual(json.loads(request('/ga1a/review/status',200,review))['state'],'waiting')
+                    request('/api',403,review,state)
+                    request('/ga1a/v1/models',401,review)
                     request('/api', 403, api, state)
                     request('/api', 403, {**browser, 'X-Session': key}, state)
                     request('/api', 403, {**browser, 'Origin': 'https://example.org'}, state)
@@ -119,7 +129,7 @@ class GatewayTests(unittest.TestCase):
                     for path in ('/props', '/slots', '/tokenize', '/v1/chat/completions/control', '/v1/models'):
                         request(path, 404, api, b'{}')
                     self.assertFalse(model.calls)
-                    request('/v1/models', 200, api, stream=True)
+                    request('/v1/models', 200, {**api,**review}, stream=True)
                     for path in ('chat/completions', 'responses', 'messages', 'messages/count_tokens',
                                  'responses/input_tokens', 'chat/completions/input_tokens'):
                         auth = {'X-Api-Key': key} if path.startswith('messages') else api
@@ -129,7 +139,7 @@ class GatewayTests(unittest.TestCase):
                         self.assertEqual((route, received), ('/v1/' + path, body))
                     for _, headers, _ in model.calls:
                         self.assertEqual(headers['Host'], f'{ip}:{model.server_port}')
-                        for name in ('X-Api-Key', 'Authorization', 'X-Session'):
+                        for name in ('X-Api-Key', 'Authorization', 'X-Session', 'X-Review-Key'):
                             self.assertNotIn(name, headers)
             finally:
                 model.resume.set()

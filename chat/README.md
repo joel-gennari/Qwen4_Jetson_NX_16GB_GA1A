@@ -105,13 +105,13 @@ Preview describes the rule. Send reports the actual limit and number of chunks a
 
 ## Idle review
 
-Choose **Options → Idle review · Trial** before sending a question. Leave **Check answer** off, since it takes precedence. After the answer finishes and the tab stays visible for 15 quiet seconds, the chat helper checks the reply locally. This works alongside Check task, including after you confirm a clarification. It skips drafts and truncated replies.
+**Idle review is on by default.** Turn it off in **Options → Idle review**. Three quiet seconds after the final reply, the chat helper checks it locally while the tab is visible. Check answer takes precedence. This works alongside Check task, including after you confirm a clarification. It skips drafts and truncated replies.
 
-A 💡 shows one possible mismatch and the evidence. For example, if you supplied `assert fee(3) == 7` and Qwen returned `def fee(n): return n * 2`, the check shows that the expression gives 6. It can also catch incompatible call arguments, malformed JSON objects and missing keys in an explicit list. **Inconclusive means you still need to verify the answer.** It can miss wrong values and file choices. [Detection limits](../quality/idle41/README.md) · [Jetson trial](../quality/idle42/README.md)
+A 💡 shows one possible mismatch and the evidence. For example, if you supplied `assert fee(3) == 7` and Qwen returned `def fee(n): return n * 2`, the check shows that the expression gives 6. It can also catch incompatible call arguments, malformed JSON objects and missing keys in an explicit list. **If the queued check disappears without a warning, you still need to verify the answer.** It can miss wrong values and file choices. [Detection limits](../quality/idle41/README.md) · [Jetson trial](../quality/idle42/README.md)
 
 - **Ask Qwen to recheck · Short** sends one request with the confirmed question, approved inputs, original answer and evidence. It uses up to 512 reasoning tokens and can displace cached context. A different answer appears separately with a local recheck. Follow-ups keep the original. Check the suggestion yourself.
-- **Stop** or **Dismiss** clears the check. Typing, hiding the tab or starting another turn cancels it. Findings expire after ten minutes. A new chat or reload turns the option off.
-- Automatic checks never run generated code, call the model or edit files. Cline and direct API responses are unchanged.
+- **Stop** or **Dismiss** clears the check. Typing, hiding the tab or starting another turn cancels it. Findings expire after ten minutes. A new chat or reload restores the default (on).
+- Automatic checks never run generated code, call the model or edit files. [Cline uses its own review panel](CLINE.md#idle-review). Raw API responses are unchanged.
 
 ## Check answer
 

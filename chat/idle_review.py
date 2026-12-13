@@ -11,9 +11,8 @@ import threading
 import time
 
 import idle_checks
-from scope import render_bundle
 
-QUIET = 15
+QUIET = 3
 TTL = 600
 
 
@@ -31,6 +30,7 @@ class Turn:
     expiry: threading.Timer = None
 
     def current(self, root):
+        from scope import render_bundle
         for row in self.files:
             source = render_bundle(root, dict(selection=[row]))
             if hashlib.sha256(source.encode()).hexdigest() != row['key']:

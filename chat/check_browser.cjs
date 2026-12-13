@@ -474,9 +474,15 @@ let browser;
     check(await page.getAttribute('#task-switch','aria-checked')==='true','Check task missing after reset');
     if(plain){
       await page.click('#options');
-      check(await page.getAttribute('#idle-review','aria-checked')==='false','Idle review default');
+      check(await page.getAttribute('#idle-review','aria-checked')==='true','Idle review default');
       await page.click('#idle-review');
       await page.click('#response-options form button');
+      await page.fill('#ask','Implement fee(n) in Python.\nassert fee(3) == 7');
+      await page.click('#send');
+      await page.waitForSelector('#send:enabled');
+      check(!await page.locator('.idle-panel').count(),'Disabled idle review');
+      await page.click('#reset');
+      await page.waitForSelector('#messages article',{state:'detached'});
       const queue=async()=>{
         await page.fill('#ask','Implement fee(n) in Python.\nassert fee(3) == 7');
         await page.click('#send');
@@ -489,8 +495,10 @@ let browser;
       await page.fill('#ask','A new request');
       check(!await page.locator('.idle-panel').count(),'Typing did not cancel');
       await queue();
+      const queuedAt=Date.now();
       const first=await page.locator('#messages .answer').last().textContent();
-      await page.locator('.idle-panel.has-finding').waitFor({timeout:22000});
+      await page.locator('.idle-panel.has-finding').waitFor({timeout:6500});
+      check(Date.now()-queuedAt>=2600,'Idle review ran too soon');
       check((await page.textContent('.idle-evidence')).includes('fee(3)')&&
         !await page.locator('.second-opinion').count(),'Missing evidence or automatic review');
       check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Idle panel overflow');
@@ -501,7 +509,7 @@ let browser;
         !await page.locator('.idle-panel').count(),'Repair lost original or repeated');
       await page.click('#reset');
       await page.waitForSelector('#messages article',{state:'detached'});
-      check(await page.getAttribute('#idle-review','aria-checked')==='false','Idle review persisted');
+      check(await page.getAttribute('#idle-review','aria-checked')==='true','Idle review default after reset');
     }
   }
   await skipTask(page);

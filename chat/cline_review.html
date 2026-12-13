@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idle review · GA1A</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:#17392d;font:16px/1.55 system-ui,sans-serif}
+main{max-width:36rem;margin:10vh auto;padding:0 1.2rem}
+header{display:flex;align-items:center;gap:.7rem;font-size:.9rem}
+b{letter-spacing:.04em}
+header span,footer{color:#51655b}
+h1{font-size:clamp(1.6rem,5vw,2rem);letter-spacing:-.035em;margin:.55em 0}
+section{border:1px solid #d8e1d8;border-radius:16px;background:white;padding:1.2rem;overflow-wrap:anywhere}
+section[data-alert]{background:#fff9e9;border-color:#ead9ac;color:#674711}
+h2{font-size:1.1rem;margin:0}
+p{margin:.5rem 0 0}
+#evidence{font: .94rem/1.6 ui-monospace,monospace;margin:1rem 0}
+button{margin-top:1rem;color:white;background:#175641;border:0;border-radius:9px;padding:.75rem 1rem;font:inherit;cursor:pointer}
+footer{font-size:.87rem;padding:1.1rem .1rem}
+</style>
+<main>
+  <header><b>GA1A</b><span> / &nbsp; Cline</span></header>
+  <h1>Idle review</h1>
+  <section role="status" aria-live="polite">
+    <h2 id="title">Connecting…</h2>
+    <p id="evidence" hidden></p>
+    <p id="detail"></p>
+    <button id="copy" hidden>Copy question for Cline</button>
+  </section>
+  <footer>Checks the latest completed answer for simple Python and JSON mistakes. No code runs or files change. A quiet check can still miss mistakes.</footer>
+</main>
+<script>
+'use strict';
+const key=location.hash.slice(1)||sessionStorage.getItem('review-key');
+history.replaceState(null,'',location.pathname);
+if(key)sessionStorage.setItem('review-key',key);
+const title=document.querySelector('#title'), detail=document.querySelector('#detail');
+const evidence=document.querySelector('#evidence'), copy=document.querySelector('#copy');
+const labels={
+  waiting:['Waiting for a final answer','Tool calls and drafts are skipped. Keep this tab open while using Cline.'],
+  queued:['Answer received','Checking after 3 quiet seconds…'],
+  checking:['Checking locally…',''],
+  inconclusive:['No mismatch detected','Verify the answer against your requirements and tests.'],
+  unavailable:['Check unavailable','Verify the answer yourself.'],
+  off:['Idle review is off','Restart the bridge without --no-idle-review to enable it.'],
+  expired:['Private link required','Open the current Cline review link from your GA1A terminal.'],
+  offline:['Bridge disconnected','Waiting to reconnect…']
+};
+let current='';
+function show(state,finding){
+  const id=JSON.stringify([state,finding]);
+  if(current===id)return;
+  current=id;
+  const alert=state==='finding'&&!!finding;
+  title.parentElement.toggleAttribute('data-alert',alert);
+  document.title=(alert?'💡 ':'')+'Idle review · GA1A';
+  title.textContent=alert?'💡 '+finding.title:labels[state][0];
+  evidence.hidden=copy.hidden=!alert;
+  evidence.textContent=alert?finding.evidence:'';
+  detail.textContent=alert?finding.suggestion:labels[state][1];
+  copy.textContent='Copy question for Cline';
+}
+copy.onclick=async()=>{
+  const id=current;
+  try{
+    await navigator.clipboard.writeText('Please recheck your last answer against this possible mismatch. Explain it before making any changes.\n'+evidence.textContent);
+    if(current===id)copy.textContent='Copied · Paste into Cline to ask';
+  }catch{if(current===id)copy.textContent='Select and copy the evidence above';}
+};
+async function poll(){
+  try{
+    if(!key)return show('expired');
+    const response=await fetch('/ga1a/review/status',{headers:{'X-Review-Key':key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4000)});
+    if(response.status===403)return show('expired');
+    if(!response.ok)throw Error();
+    const row=await response.json();
+    show(row.state,row.finding);
+  }catch{show('offline');}
+  setTimeout(poll,1000);
+}
+poll();
+</script>
+</html>

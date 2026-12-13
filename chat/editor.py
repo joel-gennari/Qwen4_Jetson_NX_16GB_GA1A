@@ -1,9 +1,11 @@
 """Single-user GA1A Chat Completions for Cline XML and text clients."""
+import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import re
 import secrets
 import sys
@@ -12,11 +14,13 @@ import time
 import urllib.request
 
 import clarification
+import cline_review
 import shared_work
 
 MODELS = ('qwen4', 'qwen4-off')
 
 BASE = '/ga1a/v1'
+PANEL = '/ga1a/review'
 PATH = 'v1/chat/completions'
 MAX_BYTES = 1024 * 1024
 MARKER = 'GA1A decision '
@@ -129,9 +133,38 @@ class Pending:
         self.work = None
 
 
+def review_task(messages):
+    # Ignore the system prompt, environment inventory, tool output and old tasks.
+    for index in range(len(messages)-1,-1,-1):
+        if messages[index]['role']!='user':
+            continue
+        task = re.match(r'\s*<task>(.*?)</task>', text(messages[index]), re.S)
+        if task:
+            break
+    else:
+        return
+    question = task[1].strip()
+    for i in range(index+1,len(messages)):
+        if messages[i]['role']!='assistant':
+            continue
+        previous = text(messages[i])
+        if '<attempt_completion>' in previous:
+            return  # Later feedback can replace the original requirements.
+        if '<ask_followup_question>' in previous:
+            if MARKER not in previous or i+1>=len(messages):
+                return
+            action, rule = choice(messages[i+1],True)
+            if action=='change':
+                question = rule  # A replacement rule can invalidate old examples.
+            elif action!=CONFIRM:
+                return
+    return question
+
+
 class Editor:
     """One volatile, expiring proposal. Never forward a draft to a client tool."""
-    def __init__(self, post, ttl=600):
+    def __init__(self, post, ttl=600, *, idle=True, notify=None):
+        self.review = cline_review.Review(idle,notify)
         self.post = post
         self.ttl = ttl
         self.pending = None
@@ -146,7 +179,20 @@ class Editor:
                 self.pending = None
 
     def close(self):
+        self.review.cancel(close=True)
         self.discard(self.pending)
+
+    def delivered(self, body, parts, stop):
+        # Called only after flushing the actual response, never for private drafts.
+        if stop!='stop' or not self.review.enabled:
+            return
+        try:
+            answer = cline_review.result(''.join(parts))
+            if answer:
+                self.review.queue(review_task(body['messages']),answer)
+        except Exception:
+            # A failed diagnostic must not append errors to a completed stream.
+            return
 
     def generate(self, request, cancel=None):
         stop = None
@@ -228,6 +274,7 @@ class Editor:
             pending.done.set()
 
     def handle(self, body):
+        self.review.cancel()
         request = payload(body)
         messages = request['messages']
         last = text(messages[-1])
@@ -303,6 +350,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', kind)
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Content-Type-Options','nosniff')
+        if self.path == PANEL:
+            self.send_header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; "
+                             "style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
 
     def error(self, code, message):
@@ -314,6 +366,17 @@ class Handler(BaseHTTPRequestHandler):
                                       ('Bearer '+self.server.key).encode())
 
     def do_GET(self):
+        if self.path == PANEL:
+            self.headers_for(200,'text/html; charset=utf-8')
+            self.wfile.write(Path(__file__).with_name('cline_review.html').read_bytes())
+            return
+        if self.path == PANEL+'/status':
+            key = self.headers.get('X-Review-Key','').encode()
+            if not secrets.compare_digest(key,self.server.review_key.encode()):
+                return self.error(403, 'Review link required.')
+            self.headers_for(200)
+            self.wfile.write(json.dumps(self.server.engine.review.status()).encode())
+            return
         if not self.authorized():
             return self.error(401, 'API key required.')
         if self.path != BASE+'/models':
@@ -345,6 +408,8 @@ class Handler(BaseHTTPRequestHandler):
                     dict(index=0, message=message, finish_reason=rows[-1][1])])
                 self.headers_for(200)
                 self.wfile.write(json.dumps(result).encode())
+                self.wfile.flush()
+                engine.delivered(body,[message['content']],rows[-1][1])
                 return
             self.headers_for(200, 'text/event-stream')
             started = True
@@ -354,9 +419,16 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(b'data: '+json.dumps(chunk).encode()+b'\n\n')
                 self.wfile.flush()
             send(dict(role='assistant'), None)
+            parts, size, stop = [], 0, None
             for part, stop in events:
+                size += len(part)
+                if size<=20000:
+                    parts.append(part)
                 send(dict(content=part) if part else {}, stop)
             self.wfile.write(b'data: [DONE]\n\n')
+            self.wfile.flush()
+            if size<=20000:
+                engine.delivered(body,parts,stop)
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as ex:
@@ -373,7 +445,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def serve(key, port=0, model_port=8094):
+def serve(key, port=0, model_port=8094, *, idle=True, notify=None):
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     def post(path, body):
         request = urllib.request.Request(f'http://127.0.0.1:{model_port}/'+path,
@@ -381,7 +453,9 @@ def serve(key, port=0, model_port=8094):
         return local.open(request, timeout=480)
     with ThreadingHTTPServer(('127.0.0.1', port), Handler) as http:
         http.key = key
-        http.engine = Editor(post)
+        http.review_key = secrets.token_urlsafe(32)
+        http.review_link = f'http://127.0.0.1:{http.server_port}{PANEL}#{http.review_key}'
+        http.engine = Editor(post,idle=idle,notify=notify)
         threading.Thread(target=http.serve_forever, daemon=True).start()
         try:
             yield http
@@ -390,11 +464,21 @@ def serve(key, port=0, model_port=8094):
             http.engine.close()
 
 
+def notify():
+    # Never write source, model text, or an access key to terminal scrollback.
+    print('💡 Cline • Possible mismatch. Check the private Idle review link.',flush=True)
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--no-idle-review',action='store_true')
+    args = parser.parse_args()
     if not sys.stdout.isatty():
         sys.exit('Use an interactive terminal to keep the key out of logs.')
     try:
-        with serve(secrets.token_urlsafe(32), 8095) as http:
+        with serve(secrets.token_urlsafe(32), 8095, idle=not args.no_idle_review, notify=notify) as http:
+            if not args.no_idle_review:
+                print(f'Private Idle review link   {http.review_link}')
             print(f'GA1A API base   http://127.0.0.1:{http.server_port}{BASE}   Model qwen4')
             print(f'API key         {http.key}')
             print('Keep the key private. Press Control-C to close.')

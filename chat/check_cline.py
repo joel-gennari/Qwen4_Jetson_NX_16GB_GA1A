@@ -4,6 +4,9 @@ import json
 import os
 from pathlib import Path
 import socket
+import ssl
+import time
+import urllib.request
 import subprocess
 import tempfile
 import threading
@@ -58,7 +61,7 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write(b'data: [DONE]\n\n')
 
 
-def check(home, optimized=False, thinking=True):
+def check(home, optimized=False, thinking=True, idle=True):
     root = home / 'demo'
     root.mkdir()
     (root / 'fixture.txt').write_text(MARKER + '\n')
@@ -86,7 +89,7 @@ def check(home, optimized=False, thinking=True):
         model.budgets = []
         threading.Thread(target=model.serve_forever, daemon=True).start()
         try:
-            with lan.gateway(http, IP, port, model.server_port) as (_, key, ca):
+            with lan.gateway(http, IP, port, model.server_port, idle=idle) as (_, key, ca):
                 env['NODE_EXTRA_CA_CERTS'] = str(ca)
                 # Only the throwaway loopback key is passed on the command line.
                 base = '/ga1a/v1' if optimized else '/v1'
@@ -95,20 +98,42 @@ def check(home, optimized=False, thinking=True):
                     env['NODE_EXTRA_CA_CERTS'] = str(ca)
                 else:
                     cline('auth', '-p', 'openai', '-b', http.origin + base, '-k', key, '-m', 'qwen4')
-                output = cline('--act', '--timeout', '15', '--json',
-                               'Read fixture.txt and report its contents.')
+                # The second scripted reply returns the marker as plain text, violating
+                # the JSON requirement on purpose. No model retry should be generated.
+                question = 'Read fixture.txt and report its contents.'
+                if optimized:
+                    question += ' Return only a JSON object with exactly these keys: marker.'
+                output = cline('--act', '--timeout', '15', '--json',question)
                 events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
                 if model.turns != [False, True] or not any(
                         e.get('say') == 'completion_result' and e.get('text') == MARKER for e in events):
                     raise RuntimeError('Missing file read, follow-up or completion')
+                url, review_key = http.review_link.split('#')
+                status = urllib.request.Request(url+'/status',headers={'X-Review-Key':review_key})
+                ctx = ssl.create_default_context(cafile=str(ca))
+                deadline = time.monotonic()+6
+                while True:
+                    with urllib.request.urlopen(status,context=ctx,timeout=2) as resp:
+                        row = json.load(resp)
+                    if row['state'] not in ('checking','queued') or time.monotonic()>deadline:
+                        break
+                    time.sleep(.1)
+                if not idle:
+                    if row['state']!='off':
+                        raise RuntimeError('Disabled review was active.')
+                elif optimized:
+                    if row['state']!='finding' or row['finding']['title']!='JSON format mismatch':
+                        raise RuntimeError('Expected an idle warning after the final Cline result.')
+                elif row['state']!='waiting':
+                    raise RuntimeError('Raw route reached Cline review.')
                 if optimized and model.budgets != [256]+[512 if thinking else 0]*2:
                     raise RuntimeError('Expected one check and the selected effort on both replies.')
         finally:
             model.shutdown()
-    print(f'Cline CLI 2.14.0 passed two streaming turns and one local file read on {base} with budgets {model.budgets}.')
+    print(f'Cline CLI 2.14.0 passed two streaming turns and one local file read on {base} with budgets {model.budgets}. Idle review {row["state"]}.')
 
 
 if __name__ == '__main__':
-    for optimized, thinking in [(False,True), (True,True), (True,False)]:
+    for optimized, thinking, idle in [(False,True,True), (True,True,False), (True,True,True), (True,False,True)]:
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, HOME=str(Path(tmp).resolve())):
-            check(Path.home(), optimized, thinking)
+            check(Path.home(), optimized, thinking, idle)

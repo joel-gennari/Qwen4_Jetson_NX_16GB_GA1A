@@ -32,7 +32,10 @@ Replay the public scores from the repository root. Original answers stay private
 
 ```sh
 out=results/2026-12-13/lab-42
-shasum -a 256 -c "$out/frozen.sha256" "$out/control.sha256"
+# The idle timer changed after Round 42. Check the original helper at its recorded revision.
+grep -v '  chat/idle_review.py$' "$out/frozen.sha256" | shasum -a 256 -c -
+test "$(git show 97df5b9:chat/idle_review.py | shasum -a 256 | cut -d' ' -f1)" = "$(awk '$2=="chat/idle_review.py"{print $1}' "$out/frozen.sha256")"
+shasum -a 256 -c "$out/control.sha256"
 python3 -B -m quality.idle42.report | diff - "$out/summary.json"
 python3 -B -m unittest discover -s quality/idle42
 python3 -B -m unittest discover -s chat -p 'test_idle*.py'

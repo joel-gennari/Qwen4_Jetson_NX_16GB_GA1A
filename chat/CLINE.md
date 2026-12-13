@@ -12,7 +12,7 @@ python3 -B /path/to/Qwen4/chat/cline_session.py
 
 It starts a loopback bridge, verifies **Plan and Act** use the GA1A provider and opens the interactive CLI in Plan mode. It uses a temporary home and profile. History and settings in that profile expire on exit. Your normal extension and CLI settings stay separate. Review tool requests and project integrations. Only launch in a trusted working directory.
 
-**Thinking is the only launcher option.** Add `--no-thinking` to turn off answer reasoning. The model IDs below provide the same choice in the extension. Both keep the 256-token task check, prompt cache requests, clarification and automatic [private component reuse](CHECK_TASK.md#automatic-component-reuse). The Jetson supplies the active engine optimizations. Experimental decoding modes, test execution, browser notes and a second answer review are separate.
+**Thinking defaults to Short.** Add `--no-thinking` to turn off answer reasoning. The model IDs below provide the same choice in the extension. Both keep the 256-token task check, prompt cache requests, clarification and automatic [private component reuse](CHECK_TASK.md#automatic-component-reuse). The Jetson supplies the active engine optimizations. Experimental decoding modes, test execution, browser notes and a second answer review are separate.
 
 ## Connect from VS Code
 
@@ -31,9 +31,21 @@ Use a private provider profile. If Plan and Act have separate model settings, co
 
 The context limit covers system instructions, tools, history, source and output together. The CLI in our test assumed 128K. Set the actual window wherever the client allows it, or keep sessions short and check usage. Only use 49,152 if the board is running **wide**. The one slot serves one generation at a time.
 
+## Idle review
+
+**On by default** for both GA1A model IDs. Use the updated bridge or gateway with the same `/ga1a/v1` provider settings. Open the **private Cline review link** printed at startup and keep that tab handy. It works alongside the VS Code extension or isolated CLI. The link grants access to the latest warning, which might contain a filename or example value. Keep it private.
+
+1. Three seconds after the bridge sends a complete Cline XML `attempt_completion` result, it checks the final text against the task locally. File reads, partial replies, tool commands, pending decisions and drafts are skipped. No extra model request runs.
+2. The review tab shows 💡 and the evidence for a possible mismatch. The standalone bridge and LAN gateway also print a short alert. **Copy question for Cline** lets you paste the evidence into Cline if you want a second look. Nothing is appended to the chat, sent as a tool instruction or applied to files.
+3. A new request to the same bridge cancels the timer and invalidates the finding immediately. An already running calculation may finish, but its result is discarded. The panel refreshes about once a second. Cline typing is invisible to the bridge until submission. The browser chat and raw API run separately.
+
+The [checker](../quality/idle41/README.md) looks for explicit Python examples, incompatible calls and JSON format or key mistakes. It cannot verify workspace edits, recover omitted requirements or judge most summaries. It uses the latest task and delivered result, excluding tool output. A complete replacement rule supersedes the task for this check. Follow-ups after an earlier completion require a fresh task to start another check.
+
+To opt out, pass `--no-idle-review` to `chat/editor.py`, `chat/lan.py` or `chat/cline_session.py`. The browser has its own switch. Raw `/v1` bypasses both. [Test results](../quality/IDLE_REVIEW.md#cline-and-browser-checks)
+
 ## How decisions work
 
-The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block and can use relative filenames from the supplied inventory, with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results keep the selected answer setting without another planning call. The editor owns the conversation. No browser transcript, notes, index, command runner or automatic answer review is attached.
+The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block and can use relative filenames from the supplied inventory, with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results keep the selected answer setting without another planning call. The editor owns the conversation. Browser history, notes, file indexing and command execution stay outside the bridge.
 
 Clear tasks start immediately after checking. On a conflict, look for a Cline follow-up question. A proposed rule starts one draft in gateway memory. Nothing from that draft reaches Cline until you decide.
 

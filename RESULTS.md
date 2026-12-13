@@ -4,7 +4,7 @@
 
 **[Automatic reuse](quality/components40/README.md)** · Two of three live decisions received a private helper. Corrections with the feature and the controls scored 3/3. Only one decision clearly reversed the proposal. The isolated Cline CLI read a real fixture and returned its exact marker.
 
-**[Idle review](quality/idle42/README.md)** · The [local check](quality/idle41/README.md) flagged 12/16 planted errors after tuning but missed all five mistakes in 20 earlier Qwen replies. On eight hand-written JSON cases, taking a Short suggestion only on a warning gave 7/8 versus 4/8 reviewing every answer. Keep this browser trial optional.
+**[Idle review](quality/idle42/README.md)** · The [local check](quality/idle41/README.md) flagged 12/16 planted errors after tuning but missed all five mistakes in 20 earlier Qwen replies. On eight hand-written JSON cases, taking a Short suggestion only on a warning gave 7/8 versus 4/8 reviewing every answer. The [local diagnostic](quality/IDLE_REVIEW.md#cline-and-browser-checks) now defaults on in browser chat and Cline. Asking the model to review a reply remains optional.
 
 **[Stock vs GA1A](quality/stock35/README.md)** · 7/12 each on matched Short requests in 400 vs 160 s (15.76 vs 41.50 generation tokens/s). With three conflicts open, stock solved 6 in 437 s, GA1A with Check task 6 in 262 s and adding Short review 9 in 441 s. Two stock solves regressed.
 

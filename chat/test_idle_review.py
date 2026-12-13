@@ -1,4 +1,4 @@
-"""Opt-in lifetime, isolation and foreground priority at the authenticated API."""
+"""Browser lifetime, isolation and foreground priority at the authenticated API."""
 import json
 import os
 from pathlib import Path
@@ -131,10 +131,10 @@ class Idle(unittest.TestCase):
         key=self.act(**self.job)['idle_id']
         created=self.chat.idle.turn.created
         with patch.object(idle_review.idle_checks,'inspect_answer') as scan:
-            with patch.object(idle_review.time,'monotonic',return_value=created+14):
+            with patch.object(idle_review.time,'monotonic',return_value=created+2):
                 self.assertEqual(self.act(op='idle_check',idle_id=key)['state'],'queued')
                 self.act(**dict(self.job,question='Another task',idle_review=False))
-            with patch.object(idle_review.time,'monotonic',return_value=created+15):
+            with patch.object(idle_review.time,'monotonic',return_value=created+3):
                 self.assertEqual(self.act(op='idle_check',idle_id=key)['state'],'expired')
             scan.assert_not_called()
         self.assertEqual(len(self.calls),2)

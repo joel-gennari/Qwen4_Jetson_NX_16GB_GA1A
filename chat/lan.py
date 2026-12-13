@@ -72,11 +72,12 @@ def wait_ready(proxy, ip, port, ca):
 
 
 @contextmanager
-def gateway(http, ip, port=8443, model_port=8094):
+def gateway(http, ip, port=8443, model_port=8094, *, idle=True, notify=None):
     api_key = secrets.token_urlsafe(32)
-    with editor.serve(api_key, model_port=model_port) as api:
+    with editor.serve(api_key, model_port=model_port, idle=idle, notify=notify) as api:
         config = configuration(http, ip, api_key, port, model_port, api.server_port)
         with proxy_server(http, ip, port, config) as (proxy, ca):
+            http.review_link = f"{http.origin}{editor.PANEL}#{api.review_key}"
             yield proxy, api_key, ca
 
 
@@ -108,6 +109,7 @@ def main():
     parser.add_argument('ip', type=address, help='Private IPv4 address of this host')
     parser.add_argument('--project', type=Path, help='Enable search and notes for this Git root')
     parser.add_argument('--resident',action='store_true',help='Hold a private 32K session with switchable drafting')
+    parser.add_argument('--no-idle-review',action='store_true',help='Disable Cline idle checks')
     args = parser.parse_args()
     if not sys.stdout.isatty():
         parser.error('Run interactively to keep credentials out of logs.')
@@ -120,13 +122,16 @@ def main():
             server.JETSON = resident.URL
         with resident.session() if args.resident else nullcontext() as session, \
                 server.serve(root, power_reader=power.local_reader(), session=session) as http, \
-                gateway(http, args.ip, model_port=18094 if args.resident else 8094) as (proxy, key, ca):
+                gateway(http, args.ip, model_port=18094 if args.resident else 8094,
+                        idle=not args.no_idle_review,notify=editor.notify) as (proxy, key, ca):
+            if not args.no_idle_review:
+                print(f'Cline review link      {http.review_link}')
             print(f'Public CA certificate  {ca}')
             print(f'Browser link           {http.origin}/#{http.key}')
             print(f'GA1A editor API        {http.origin}{editor.BASE}   Model qwen4')
             print(f'Raw API base           {http.origin}/v1   Model qwen4')
             print(f'API key                {key}')
-            print('Keep both credentials private. Press Control-C to end access.')
+            print('Keep links and credentials private. Press Control-C to end access.')
             if session is None:
                 return proxy.wait()
             while session.poll() is None and proxy.poll() is None:

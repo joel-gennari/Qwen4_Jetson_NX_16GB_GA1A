@@ -58,7 +58,7 @@ Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep
 
 ## Further improvements
 
-**[Idle review](chat/README.md#idle-review) is ready to try in the browser.** Turn it on in Options. After 15 quiet seconds, a 💡 highlights a possible Python or JSON mistake. Ask Qwen for a correction if the evidence looks right. It caught [12 of 16 planted mistakes](quality/idle41/README.md) but [missed all five errors in earlier project answers](quality/idle42/README.md). It stays off by default.
+**[Idle review](chat/README.md#idle-review) runs by default in the browser and [Cline via GA1A](chat/CLINE.md#idle-review).** Three seconds after a final answer, a local check can flag a Python or JSON mistake 💡 without another model request. A new request cancels the previous check. It caught [12 of 16 planted mistakes](quality/idle41/README.md) but [missed all five errors in earlier project answers](quality/idle42/README.md). Keep running your tests.
 
 **Bare metal is a longer-term experiment.** The [llm.asm project](https://github.com/alesha-pro/llm.asm) runs Qwen4 directly on an RTX 3090. A Jetson-specific engine could deliver a substantial speedup, but we haven’t measured how much time Linux costs on the Orin. Its integrated GPU and Arm CPU need a different implementation.
 
