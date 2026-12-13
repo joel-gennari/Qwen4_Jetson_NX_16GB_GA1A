@@ -2,6 +2,18 @@
 
 Use the [OpenAI Compatible provider](https://github.com/cline/cline/blob/main/docs/provider-config/openai-compatible.mdx) in Cline. The Jetson does inference. Cline runs on the computer with your editor, reads files and proposes changes there. You can leave the repository on that computer. You do not need a copy on the Jetson or the gateway’s `--project` option.
 
+## Isolated Cline CLI
+
+From your project in a VS Code terminal, open the [SSH tunnel](../SETUP.md#one-computer-over-ssh) separately. With Cline CLI 2.14.0 installed, run the [session launcher](cline_session.py) from this checkout by absolute path.
+
+```sh
+python3 -B /path/to/Qwen4/chat/cline_session.py
+```
+
+It starts a loopback bridge, verifies **Plan and Act** use the GA1A provider and opens the interactive CLI in Plan mode. It uses a temporary home and profile. History and settings in that profile expire on exit. Your normal extension and CLI settings stay separate. Review tool requests and project integrations. Only launch in a trusted working directory.
+
+**Thinking is the only launcher option.** Add `--no-thinking` to turn off answer reasoning. The model IDs below provide the same choice in the extension. Both keep the 256-token task check, prompt cache requests, clarification and automatic [private component reuse](CHECK_TASK.md#automatic-component-reuse). The Jetson supplies the active engine optimizations. Experimental decoding modes, test execution, browser notes and a second answer review are separate.
+
 ## Connect from VS Code
 
 For one workstation, start the [SSH tunnel](../SETUP.md#one-computer-over-ssh). In another terminal at the source root run `python3 -B chat/editor.py`. Keep it open. The listener stays on loopback and prints a temporary API key. For multiple devices on a trusted network, start the [HTTPS gateway](LAN.md#start-on-the-jetson) and [verify its public CA certificate](LAN.md#open-the-browser-link) first. The private browser link is for Project Chat only.
@@ -11,7 +23,7 @@ For one workstation, start the [SSH tunnel](../SETUP.md#one-computer-over-ssh). 
 | API Provider | OpenAI Compatible | OpenAI Compatible |
 | Base URL | `http://127.0.0.1:8095/ga1a/v1` | `https://<gateway-ip>:8443/ga1a/v1` |
 | API Key | Printed editor key | Printed API key, replaced each launch |
-| Model ID | `qwen4` | `qwen4` |
+| Model ID | `qwen4` for Short thinking or `qwen4-off` | `qwen4` for Short thinking or `qwen4-off` |
 | Context window | 32,768 on boost | 32,768 on boost |
 | Max output tokens | 3,072 | 3,072 |
 
@@ -21,12 +33,12 @@ The context limit covers system instructions, tools, history, source and output 
 
 ## How decisions work
 
-The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block separately with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results continue with Short without another planning call. The editor owns the conversation. No browser transcript, notes, index, command runner or automatic answer review is attached.
+The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block and can use relative filenames from the supplied inventory, with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results keep the selected answer setting without another planning call. The editor owns the conversation. No browser transcript, notes, index, command runner or automatic answer review is attached.
 
 Clear tasks start immediately after checking. On a conflict, look for a Cline follow-up question. A proposed rule starts one draft in gateway memory. Nothing from that draft reaches Cline until you decide.
 
 - Reply **Confirm proposal** exactly to use the draft. If it is still running, the reply waits for completion.
-- Reply **Rule: Use the latest matching index on ties.** with your own complete correction to discard the provisional answer. A new request uses the original messages plus the rule. Include the output format if needed.
+- Reply **Rule: Use the latest matching index on ties.** with your own complete correction to discard the provisional answer. A new request uses the original messages plus the rule and may recheck an independently prepared helper. Include the output format if needed.
 - Reply **Cancel** to discard. A question with no proposal requires a rule or cancellation. These choices never authorize a file change or command.
 
 A single decision is available for ten minutes. The client must preserve the original messages, settings and returned assistant question in order. Changed history, missing answers and stale confirmations can cause HTTP 409. An invalid plan blocks generation. Start a fresh task after expiry or restart the helper. Inspect the results even after clarification. Qwen can overlook a conflict.
@@ -45,8 +57,10 @@ For a certificate error, make sure the process running the extension trusts the 
 
 [check_cline.py](check_cline.py) uses **Cline CLI 2.14.0**, Caddy, Python and a temporary home on macOS. From this source root run `python3 -B chat/check_cline.py` with both executables on PATH. It creates a temporary certificate, key and synthetic folder. It launches a real CLI client against the loopback gateway and scripts two streamed replies in place of the model. Cline reads one file using its XML tool protocol and returns the marker on the second request. The test checks the API route, model ID, streaming flag, stripped authorization header, returned marker and final completion.
 
-The fixture exercises raw and GA1A routes. GA1A must use the 256-token planner once and the 512-token answer budget twice. Separate tests exercise correction, confirmation, stale history, cancellation and hidden provisional tools.
+The fixture exercises raw and GA1A routes. Both GA1A profiles verify the Plan and Act provider. The default used a 256-token check followed by two 512-token reply budgets. With `qwen4-off` the same check ran and both answers had thinking disabled. An interactive CLI run with a scripted model also asked a real follow-up and kept an independent helper across a typed correction. Separate tests exercise correction, confirmation, stale history, cancellation and hidden provisional tools.
 
-On a 16 GB Orin NX, the real Cline CLI through loopback GA1A and a guarded SSH connection asked to read a synthetic file and reported the exact marker. A test filter allowed only that read and completion. The planner took 6.83 s. The first answer processed 11,596 fresh tokens in a 40.19 s request. The follow-up reused 11,605 tokens and took 3.33 s. These are individual request times. The full VS Code extension workflow, general tool reliability, native tools and LAN throughput remain unverified.
+The [latest isolated session](../quality/components40/README.md) verified both Plan and Act configuration, read the exact marker on the live Jetson and reused 11,623 tokens on the follow-up. The live correction pilot used the editor handler with Cline-shaped messages. The actual extension must be configured separately.
+
+In an earlier test on a 16 GB Orin NX, the real Cline CLI through loopback GA1A and a guarded SSH connection asked to read a synthetic file and reported the exact marker. A test filter allowed only that read and completion. The planner took 6.83 s. The first answer processed 11,596 fresh tokens in a 40.19 s request. The follow-up reused 11,605 tokens and took 3.33 s. These are individual request times. The full VS Code extension workflow, general tool reliability, native tools and LAN throughput remain unverified.
 
 In separate live API checks the proposed theme was Birch (76). A simulated Cline correction asking for Cedar and its exact two-digit identifier returned 43. A less specific request for “code” prompted a request for files. One confirmation included unwanted prose. The model can follow a decision and still miss the format. The clarification replies in this test were scripted at the API, separate from the real CLI file read.

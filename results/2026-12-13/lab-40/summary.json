@@ -1,0 +1,268 @@
+{
+  "pilot": [
+    {
+      "case": "minutes",
+      "asked": true,
+      "proposal": true,
+      "eligible": true,
+      "complete": true,
+      "helper_matches": false,
+      "ready_s": 17.21,
+      "identified": true,
+      "supplied": true,
+      "corrected": true,
+      "corrected_finish": "stop",
+      "control": true,
+      "control_finish": "stop"
+    },
+    {
+      "case": "seats",
+      "asked": true,
+      "proposal": true,
+      "eligible": false,
+      "complete": true,
+      "helper_matches": false,
+      "ready_s": 15.23,
+      "identified": false,
+      "control": true,
+      "control_finish": "stop",
+      "supplied": false,
+      "corrected": true,
+      "corrected_finish": "stop"
+    },
+    {
+      "case": "rebate",
+      "asked": true,
+      "proposal": true,
+      "eligible": true,
+      "complete": true,
+      "helper_matches": false,
+      "ready_s": 16.64,
+      "identified": false,
+      "supplied": true,
+      "corrected": true,
+      "corrected_finish": "stop",
+      "control": true,
+      "control_finish": "stop"
+    }
+  ],
+  "cli": {
+    "exit": 0,
+    "sequence": [
+      "read_file",
+      "attempt_completion"
+    ],
+    "exact": true
+  },
+  "shape_replay": [
+    {
+      "case": "minutes",
+      "shape": "other FunctionDef,arguments,Assign,Return,arg,Name,BinOp,Name,Store,Name,Mult,Constant,Load,Load"
+    },
+    {
+      "case": "rebate",
+      "shape": "other FunctionDef,arguments,Assign,Return,arg,Name,BinOp,Name,Store,Name,FloorDiv,Constant,Load,Load"
+    }
+  ],
+  "assignment_replay": [
+    {
+      "case": "minutes",
+      "shape": "exact after inlining one assignment"
+    },
+    {
+      "case": "rebate",
+      "shape": "exact after inlining one assignment"
+    }
+  ],
+  "guard": {
+    "components40": {
+      "samples": 144,
+      "max_C": 51.437,
+      "min_MiB": 1633,
+      "calls": [
+        {
+          "budget": 256,
+          "n": 348,
+          "prompt": 343,
+          "cached": 0,
+          "seconds": 11.62,
+          "thinking": true
+        },
+        {
+          "budget": 0,
+          "n": 18,
+          "prompt": 77,
+          "cached": 0,
+          "seconds": 1.2,
+          "thinking": false
+        },
+        {
+          "budget": 512,
+          "n": 129,
+          "prompt": 180,
+          "cached": 0,
+          "seconds": 4.16,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 137,
+          "prompt": 167,
+          "cached": 13,
+          "seconds": 3.93,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 145,
+          "prompt": 115,
+          "cached": 13,
+          "seconds": 4.14,
+          "thinking": true
+        },
+        {
+          "budget": 256,
+          "n": 360,
+          "prompt": 331,
+          "cached": 13,
+          "seconds": 11.86,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 90,
+          "prompt": 129,
+          "cached": 13,
+          "seconds": 3.17,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 194,
+          "prompt": 116,
+          "cached": 13,
+          "seconds": 5.39,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 194,
+          "prompt": 4,
+          "cached": 125,
+          "seconds": 4.6,
+          "thinking": true
+        },
+        {
+          "budget": 256,
+          "n": 294,
+          "prompt": 335,
+          "cached": 13,
+          "seconds": 10.23,
+          "thinking": true
+        },
+        {
+          "budget": 0,
+          "n": 17,
+          "prompt": 80,
+          "cached": 0,
+          "seconds": 1.13,
+          "thinking": false
+        },
+        {
+          "budget": 512,
+          "n": 154,
+          "prompt": 195,
+          "cached": 0,
+          "seconds": 5.0,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 144,
+          "prompt": 172,
+          "cached": 13,
+          "seconds": 4.45,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 235,
+          "prompt": 121,
+          "cached": 13,
+          "seconds": 6.73,
+          "thinking": true
+        },
+        {
+          "budget": 256,
+          "n": 172,
+          "prompt": 234,
+          "cached": 13,
+          "seconds": 6.22,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 85,
+          "prompt": 11614,
+          "cached": 13,
+          "seconds": 40.37,
+          "thinking": true
+        },
+        {
+          "budget": 512,
+          "n": 76,
+          "prompt": 193,
+          "cached": 11623,
+          "seconds": 3.21,
+          "thinking": true
+        }
+      ]
+    },
+    "diagnose40": {
+      "samples": 8,
+      "max_C": 48.25,
+      "min_MiB": 1706,
+      "calls": [
+        {
+          "budget": 0,
+          "n": 18,
+          "prompt": 77,
+          "cached": 0,
+          "seconds": 1.28,
+          "thinking": false
+        },
+        {
+          "budget": 0,
+          "n": 17,
+          "prompt": 67,
+          "cached": 13,
+          "seconds": 1.01,
+          "thinking": false
+        }
+      ]
+    },
+    "assign40": {
+      "samples": 9,
+      "max_C": 47.562,
+      "min_MiB": 2136,
+      "calls": [
+        {
+          "budget": 0,
+          "n": 18,
+          "prompt": 64,
+          "cached": 13,
+          "seconds": 1.07,
+          "thinking": false
+        },
+        {
+          "budget": 0,
+          "n": 17,
+          "prompt": 67,
+          "cached": 13,
+          "seconds": 1.0,
+          "thinking": false
+        }
+      ]
+    }
+  }
+}

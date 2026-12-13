@@ -12,10 +12,10 @@ Check task starts **on** in GA1A browser chat. Use the switch beside **?** to sk
 
 ### Draft while asking
 
-With standard decoding and batching, **Check task** automatically starts one private answer in memory when Qwen proposes a rule. There’s no extra switch. With other settings or without a usable proposal, Qwen waits for your reply.
+With standard decoding and batching, **Check task** automatically starts one private answer in memory when Qwen proposes a rule. There’s no extra switch. Without a proposed rule, only an eligible shared helper can start. Other decoding and batching settings wait for your reply.
 
 - **Confirm this rule** uses the work already done. If generation is still running, the answer appears when it finishes.
-- **Enter a different rule** to discard the draft and answer from the original input plus your correction. **Back to draft** discards the pending answer and keeps your request.
+- **Enter a different rule** to drop the proposed answer. Qwen uses the original input and your correction. It can recheck a separately prepared helper. **Back to draft** discards the pending answer and keeps your request.
 
 No provisional answer enters history, review or note suggestions. Chat cannot edit, save, commit or push project code. A wrong guess uses the model slot and can add work. Qwen can also [question a clear instruction](../quality/draft33/README.md).
 
@@ -23,7 +23,25 @@ In [four Jetson trials](../quality/overlap34/README.md), confirming after three 
 
 **In VS Code**, the [GA1A editor endpoint](CLINE.md#how-decisions-work) asks through Cline. Use the reply commands shown in the question. The raw API skips this step.
 
-[Four short corrections](../quality/shared36/README.md) saved 5% in total when given the rejected draft. A [three-minute scene test](../quality/scene38/README.md) measured a different approach, keeping only the child and replacing the prop. Both remain experiments.
+## Automatic component reuse
+
+When a task names several files, the same check asks which files matter. Cline can supply a short list of relative filenames. Project Chat can use the excerpts you already selected. A local pass follows simple `from .module import name` lines from one named entry point through supplied Python excerpts or pasted `--- path.py` sections. It never opens extra files. Missing imports, aliases and dynamic loading can leave gaps.
+
+For example, try this request with standard settings.
+
+```text
+In both cases create core/area.py with area(w, h) returning width times height.
+Update price.py to charge by area. Our contract says net, but the store
+specification says gross. Both apply and neither has priority.
+```
+
+If Qwen asks a question and identifies an independent helper, GA1A can prepare that helper first. The user can also mark an unconditional requirement with “in both cases”. A separate private request sees just that sentence. It gets up to 384 tokens with thinking off. Only one new, self-contained Python function with a named file and explicit arguments qualifies. A clear request skips this extra call.
+
+- GA1A checks the signature and a restricted syntax tree. It cannot prove the calculation is right. No code is executed, saved, merged or sent to a client tool.
+- If a user changes the rule, incomplete work and the proposed answer are dropped. A completed helper may go to the answer model as **untrusted scratch work** to verify. A correction naming a file or function, changing scope or lacking a recognizable link to the decision skips the helper. These checks are conservative heuristics. Review the final code.
+- The helper can consume model time, displace a cached prompt and delay a quick confirmation. The simple fallback is the original private draft. Back, cancellation and a fresh check clear the pending work. In the editor it also expires after ten minutes.
+
+[Component tests](../quality/components40/README.md) · [Manual kite-to-light split](../quality/scene38/README.md) · [Why we drop whole rejected answers](../quality/shared36/README.md)
 
 ## Reuse the original prompt on other models
 

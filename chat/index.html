@@ -35,7 +35,7 @@
           <span id="task-tip" role="tooltip" hidden>
             <strong>Check the goal before answering</strong>
             <span id="task-purpose">Qwen thinks first, shows its goal and plan, then answers automatically. If it spots a missing rule or conflict, it asks you to clarify.</span>
-            <span>Qwen can draft privately while you decide. Confirm the proposed rule to use the draft, or give a different rule to start over.</span>
+            <span>Qwen drafts privately while you decide. If you change the rule, it drops that answer and can recheck independent work.</span>
             <span>Check the plan for missed details. Qwen can reuse your cached input. Changing direction may take a few extra seconds.</span>
           </span>
         </span>
@@ -159,9 +159,9 @@
     <div id="assumption-box" hidden>
       <strong>Proposed rule</strong>
       <p id="assumption"></p>
-      <p id="draft-progress" role="status"></p>
       <button type="button" id="accept-rule">Confirm this rule</button>
     </div>
+    <p id="draft-progress" role="status"></p>
     <textarea id="detail" required placeholder="State the rule in full, e.g. “Use the latest match.”" rows="2" autocomplete="off" aria-describedby="task-note"></textarea>
     <p id="task-note">Check for mistakes. Write a complete clarification. The answer uses your original request, data and clarification. This summary and question stay out.</p>
     <div class="actions">
@@ -207,7 +207,7 @@
           <strong>Clarify missing details</strong>
           <span>One extra request uses up to 256 thinking tokens. Put exact values or code in Fixed input. Qwen reuses cached input when available.</span>
           <span>With six explicit conflicts in 12 coding tasks, user decisions helped raise solves from 6 to 11. One extra question on a clear task. Median planning time was 8.5 seconds.</span>
-          <span>With standard decoding and batching, Qwen drafts privately when it can propose a rule. You must confirm or correct it before the answer appears.</span>
+          <span>With standard settings, Qwen can draft a shared Python helper first. It waits for your decision before showing any answer.</span>
         </span>
       </span>
     </div>

@@ -1,0 +1,401 @@
+{
+  "all": {
+    "stock": {
+      "solved": 15,
+      "exact_files": 18,
+      "grades": {
+        "values": 3,
+        "pass": 15,
+        "files": 2
+      },
+      "wall_s": 555.26,
+      "per_hour": 97.25,
+      "tokens": 7769,
+      "tokens_s": 15.67,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "boost": {
+      "solved": 15,
+      "exact_files": 19,
+      "grades": {
+        "values": 4,
+        "pass": 15,
+        "files": 1
+      },
+      "wall_s": 288.79,
+      "per_hour": 186.99,
+      "tokens": 8030,
+      "tokens_s": 32.44,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "checked": {
+      "solved": 18,
+      "exact_files": 19,
+      "grades": {
+        "pass": 18,
+        "blocked": 1,
+        "values": 1
+      },
+      "wall_s": 512.68,
+      "per_hour": 126.39,
+      "tokens": 13210,
+      "tokens_s": 33.1,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "review": {
+      "solved": 18,
+      "exact_files": 19,
+      "grades": {
+        "pass": 18,
+        "blocked": 1,
+        "values": 1
+      },
+      "wall_s": 747.81,
+      "per_hour": 86.65,
+      "tokens": 19658,
+      "tokens_s": 33.28,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    }
+  },
+  "clear": {
+    "stock": {
+      "solved": 10,
+      "exact_files": 10,
+      "grades": {
+        "pass": 10
+      },
+      "wall_s": 239.87,
+      "per_hour": 150.08,
+      "tokens": 3298,
+      "tokens_s": 15.69,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "boost": {
+      "solved": 10,
+      "exact_files": 10,
+      "grades": {
+        "pass": 10
+      },
+      "wall_s": 105.27,
+      "per_hour": 341.96,
+      "tokens": 2971,
+      "tokens_s": 35.13,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "checked": {
+      "solved": 10,
+      "exact_files": 10,
+      "grades": {
+        "pass": 10
+      },
+      "wall_s": 247.21,
+      "per_hour": 145.63,
+      "tokens": 6773,
+      "tokens_s": 33.78,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "review": {
+      "solved": 10,
+      "exact_files": 10,
+      "grades": {
+        "pass": 10
+      },
+      "wall_s": 376.7,
+      "per_hour": 95.57,
+      "tokens": 10413,
+      "tokens_s": 33.9,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    }
+  },
+  "conflicts": {
+    "stock": {
+      "solved": 5,
+      "exact_files": 8,
+      "grades": {
+        "values": 3,
+        "pass": 5,
+        "files": 2
+      },
+      "wall_s": 315.39,
+      "per_hour": 57.07,
+      "tokens": 4471,
+      "tokens_s": 15.65,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "boost": {
+      "solved": 5,
+      "exact_files": 9,
+      "grades": {
+        "values": 4,
+        "pass": 5,
+        "files": 1
+      },
+      "wall_s": 183.51,
+      "per_hour": 98.09,
+      "tokens": 5059,
+      "tokens_s": 31.04,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "checked": {
+      "solved": 8,
+      "exact_files": 9,
+      "grades": {
+        "pass": 8,
+        "blocked": 1,
+        "values": 1
+      },
+      "wall_s": 265.48,
+      "per_hour": 108.48,
+      "tokens": 6437,
+      "tokens_s": 32.41,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "review": {
+      "solved": 8,
+      "exact_files": 9,
+      "grades": {
+        "pass": 8,
+        "blocked": 1,
+        "values": 1
+      },
+      "wall_s": 371.11,
+      "per_hour": 77.61,
+      "tokens": 9245,
+      "tokens_s": 32.6,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    }
+  },
+  "block0": {
+    "stock": {
+      "solved": 4,
+      "exact_files": 6,
+      "grades": {
+        "values": 2,
+        "pass": 4,
+        "files": 1
+      },
+      "wall_s": 223.81,
+      "per_hour": 64.34,
+      "tokens": 3181,
+      "tokens_s": 15.66,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "boost": {
+      "solved": 4,
+      "exact_files": 6,
+      "grades": {
+        "values": 2,
+        "pass": 4,
+        "files": 1
+      },
+      "wall_s": 112.57,
+      "per_hour": 127.92,
+      "tokens": 3048,
+      "tokens_s": 31.06,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "checked": {
+      "solved": 6,
+      "exact_files": 6,
+      "grades": {
+        "pass": 6,
+        "blocked": 1
+      },
+      "wall_s": 181.44,
+      "per_hour": 119.05,
+      "tokens": 4605,
+      "tokens_s": 31.39,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "review": {
+      "solved": 6,
+      "exact_files": 6,
+      "grades": {
+        "pass": 6,
+        "blocked": 1
+      },
+      "wall_s": 269.1,
+      "per_hour": 80.27,
+      "tokens": 7019,
+      "tokens_s": 31.8,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    }
+  },
+  "block1": {
+    "stock": {
+      "solved": 6,
+      "exact_files": 7,
+      "grades": {
+        "pass": 6,
+        "values": 1
+      },
+      "wall_s": 166.98,
+      "per_hour": 129.35,
+      "tokens": 2295,
+      "tokens_s": 15.69,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "boost": {
+      "solved": 6,
+      "exact_files": 7,
+      "grades": {
+        "pass": 6,
+        "values": 1
+      },
+      "wall_s": 92.47,
+      "per_hour": 233.59,
+      "tokens": 2513,
+      "tokens_s": 32.3,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "checked": {
+      "solved": 7,
+      "exact_files": 7,
+      "grades": {
+        "pass": 7
+      },
+      "wall_s": 166.93,
+      "per_hour": 150.96,
+      "tokens": 4372,
+      "tokens_s": 34.46,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "review": {
+      "solved": 7,
+      "exact_files": 7,
+      "grades": {
+        "pass": 7
+      },
+      "wall_s": 246.29,
+      "per_hour": 102.32,
+      "tokens": 6575,
+      "tokens_s": 34.59,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    }
+  },
+  "block2": {
+    "stock": {
+      "solved": 5,
+      "exact_files": 5,
+      "grades": {
+        "pass": 5,
+        "files": 1
+      },
+      "wall_s": 164.47,
+      "per_hour": 109.44,
+      "tokens": 2293,
+      "tokens_s": 15.66,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "boost": {
+      "solved": 5,
+      "exact_files": 6,
+      "grades": {
+        "pass": 5,
+        "values": 1
+      },
+      "wall_s": 83.75,
+      "per_hour": 214.93,
+      "tokens": 2469,
+      "tokens_s": 34.48,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "checked": {
+      "solved": 5,
+      "exact_files": 6,
+      "grades": {
+        "pass": 5,
+        "values": 1
+      },
+      "wall_s": 164.32,
+      "per_hour": 109.54,
+      "tokens": 4233,
+      "tokens_s": 33.72,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    },
+    "review": {
+      "solved": 5,
+      "exact_files": 6,
+      "grades": {
+        "pass": 5,
+        "values": 1
+      },
+      "wall_s": 232.42,
+      "per_hour": 77.45,
+      "tokens": 6064,
+      "tokens_s": 33.69,
+      "missing_thinking": 0,
+      "cutoffs": 0
+    }
+  },
+  "decisions": {
+    "conflicts": {
+      "ask": 8,
+      "clear": 1,
+      "invalid": 1
+    },
+    "clear": {
+      "clear": 9,
+      "ask": 1
+    }
+  },
+  "changes": {
+    "stock_to_boost": {
+      "gained": [
+        "stream"
+      ],
+      "lost": [
+        "meter"
+      ]
+    },
+    "stock_to_checked": {
+      "gained": [
+        "barn",
+        "kiosk",
+        "parcel",
+        "stream"
+      ],
+      "lost": [
+        "scanner"
+      ]
+    },
+    "boost_to_checked": {
+      "gained": [
+        "barn",
+        "kiosk",
+        "meter",
+        "parcel"
+      ],
+      "lost": [
+        "scanner"
+      ]
+    },
+    "checked_to_review": {
+      "gained": [],
+      "lost": []
+    }
+  }
+}

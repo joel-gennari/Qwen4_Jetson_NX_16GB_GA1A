@@ -2,7 +2,7 @@
 
 Run **Qwen4-35B-A3B** privately on a headless Jetson from a browser, coding editor or API client. Connect from Windows, Linux, macOS, a phone or a tablet. Inference runs on the board.
 
-**Stock Qwen4 vs GA1A** · [12 new questions, same 16 GB Jetson](#stock-qwen4-vs-ga1a). With the same information both solved **7/12**. GA1A took **160 s vs 400 s**. With three rules left open, stock solved **6/12** in 437 s and GA1A with clarification and answer review solved **9/12** in 441 s.
+**[Stock Qwen4 vs GA1A](#stock-qwen4-vs-ga1a)** · On 20 synthetic projects with 16 files each, **stock Qwen4 with thinking solved 15/20 in 555 s**. **GA1A with thinking and Check task solved 18/20 in 513 s**. Half needed a user decision. With all requirements clear, both scored 10/10.
 
 **Biggest coding wins** · [Check task](chat/CHECK_TASK.md) plus user clarification raised **6/12 → 11/12** repairs when half the tasks had conflicting requirements. On [52 separate projects](quality/IMPROVING.md#two-file-repairs-on-boost), targeted Short retries raised **22/52 → 36/52**. [What made the difference](#what-made-the-difference)
 
@@ -17,11 +17,11 @@ GA1A is an independent build for one user and one inference slot. It includes CU
 | Where you work | Start here | Who selects the files? |
 | --- | --- | --- |
 | Browser on a desktop, tablet or phone | Open the [private HTTPS link](chat/LAN.md#open-the-browser-link). | Paste text, or enable [Project Chat](chat/README.md) to preview excerpts from a checkout on the gateway host. |
-| VS Code with Cline | Use [GA1A for Cline](chat/CLINE.md) with `/ga1a/v1`, model `qwen4`, 32K context and XML tools. | Cline reads the workstation checkout. Review its file changes and commands. |
+| VS Code with Cline | Use [GA1A for Cline](chat/CLINE.md) with `/ga1a/v1`, model `qwen4`, 32K context and XML tools. The [terminal launcher](chat/CLINE.md#isolated-cline-cli) configures both Plan and Act. | Cline reads the workstation checkout. Review its file changes and commands. |
 | Continue or your own client | Use [OpenAI Chat Completions](chat/LAN.md#coding-clients) at `https://<host>:8443/v1`. | Your client supplies context and manages permissions. |
 | Terminal agent | See [Responses and Anthropic Messages examples](chat/LAN.md#editor-and-terminal-examples). | Your agent manages the project and conversation. |
 
-**One workstation** — Open the [SSH tunnel](SETUP.md#one-computer-over-ssh). In a second terminal run `python3 -B chat/editor.py` here. Use the printed key at `http://127.0.0.1:8095/ga1a/v1` for **Short thinking, Check task and private drafting**. The original raw API stays at `http://127.0.0.1:8094/v1`.
+**One workstation** — Open the [SSH tunnel](SETUP.md#one-computer-over-ssh). In a second terminal run `python3 -B chat/editor.py` here. Use the printed key at `http://127.0.0.1:8095/ga1a/v1` for **Short thinking, Check task and private drafting**. Choose `qwen4-off` to disable only answer thinking. The original raw API stays at `http://127.0.0.1:8094/v1`.
 
 **Several devices on a trusted LAN** — With Python 3.10+ and Caddy on the Jetson, run the following in Bash from this source checkout, separate from the installed `~/qwen4` runtime. Select the board’s private IPv4 address from the list.
 
@@ -34,26 +34,39 @@ python3 -B chat/lan.py "$LAN_IP"
 
 Follow the [certificate instructions](chat/LAN.md#open-the-browser-link) before connecting. The launcher prints a **private browser link** and a separate **API key**. Anyone with the link can access the shared conversation and any enabled project. Keep both credentials private. Control-C ends gateway access. Leave the model bound to loopback and keep both ports off the public internet.
 
-**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. In a guarded live test through the editor API, Qwen chose the correct file, Cline read it and the reply matched its contents. Full VS Code sessions and LAN performance remain unverified.
+**What’s verified?** Local browser tests covered chat, mobile layout, preview and saved notes. [Cline CLI 2.14.0](chat/CLINE.md#what-has-been-tested) completed a file read across two streamed HTTPS requests with a scripted model. In a guarded live test through the editor API, Qwen chose the correct file, Cline read it and the reply matched its contents. The CLI also completed a [scripted correction](chat/CLINE.md#what-has-been-tested). The VS Code extension and LAN performance remain unverified.
 
 ## Coding performance
 
 ### Stock Qwen4 vs GA1A
 
-**With the same information, GA1A finished 60% sooner with the same number correct.** On [12 new tasks](quality/stock35/README.md) covering Python functions, code tracing, data and logic, stock generated **15.76 tokens/s** and GA1A **41.50 tokens/s**. Both solved 7/12 in a single attempt, in 400 and 160 seconds respectively. Both used the same IQ1_M weights, 32K context and 512 thinking tokens. Stock used unmodified llama.cpp without a draft model. We supplied all rules up front.
+**20 projects, two edits per project.** Qwen had to trace imports through 16 supplied Python files and return a patch for exactly two constants. The same 16 GB Jetson ran the same weights with **Short thinking on in every row**. Stock used unmodified llama.cpp. GA1A used boost. Only the interactive workflows received scripted replies when they asked.
 
-**What if the user leaves a decision open?** We also ran the questions with three conflicting requirements unresolved. The table includes the time for any planning, corrections and reviews.
+| [Project edit test](quality/projects39/README.md) | Clear | Conflicting | Correct | Total wait |
+| --- | ---: | ---: | ---: | ---: |
+| Stock Qwen4 + Short thinking | 10/10 | 5/10 | 15/20 | 555 s |
+| GA1A + Short thinking | 10/10 | 5/10 | 15/20 | **289 s** |
+| **GA1A + Short thinking + Check task** | **10/10** | **8/10** | **18/20** | **513 s** |
+| Same + optional Short review | 10/10 | 8/10 | 18/20 | 748 s |
+
+**What helped?** With the same inputs GA1A cut elapsed time by 48%. With clarification it solved three more than stock in 7.7% less time. It gained four projects and lost one. Check task addressed eight of ten conflicts and asked one unnecessary question. These were small synthetic snapshots with one layout family. We scored file choices and values, without running an autonomous editor. The [new component work](quality/components40/README.md) was tested separately.
+
+**Earlier 12-question comparison with all rules supplied.** GA1A finished 60% sooner with the same number correct. On [12 new tasks](quality/stock35/README.md) covering Python functions, code tracing, data and logic, stock generated **15.76 tokens/s** and GA1A **41.50 tokens/s**. Both solved 7/12 in a single attempt, in 400 and 160 seconds respectively. Both used the same IQ1_M weights and 32K context. **Thinking was on for both**, with a 512-token Short budget. Stock used unmodified llama.cpp without a draft model. We supplied all rules up front.
+
+We then left three decisions open. The times include planning, scripted clarifications and any review.
 
 | Same 12 original requests | Correct | Total wait |
 | --- | ---: | ---: |
-| Stock Qwen4 · Short | 6/12 | 437 s |
-| GA1A · Short alone | 5/12 | 178 s |
-| **GA1A browser defaults · Short + Check task** | **6/12** | **262 s** |
+| Stock Qwen4 + Short thinking | 6/12 | 437 s |
+| GA1A + Short thinking | 5/12 | 178 s |
+| **GA1A + Short thinking + Check task** | **6/12** | **262 s** |
 | GA1A · above + Short answer review | **9/12** | **441 s** |
 
-Check task caught two conflicts. Each scripted clarification took three seconds and changed the proposed rule. One malformed check blocked a clear question. Reviews fixed three more answers. On just the nine clear tasks, the four rows scored **6, 5, 4 and 7**. The reviewed workflow lost two stock solves. This small trial measures the whole workflow, including extra information and computation. [Scoring, failures and timings](quality/stock35/README.md)
+**Why did both score 6/12?** On this set, GA1A started at 5. Check task recovered two conflicts with scripted user answers, missed the third and blocked one clear task with a malformed plan. That left six solves, matching stock in **40% less time**. Adding review fixed three more. The reviewed workflow still lost two tasks stock solved. [Scoring and timings](quality/stock35/README.md)
 
-**The GA1A browser default is Check task on with Short thinking.** Check task reads the request with up to 256 thinking tokens. Short allows another 512 for the answer. Check answer is a separate, optional review. The raw server defaults to thinking off. The [GA1A editor API](chat/CLINE.md) uses Short and Check task. Raw API clients choose their own settings.
+**Where did the 83% improvement come from?** On a [different set of 12 repairs](quality/clarify31/README.md), we compared GA1A with Short thinking against the same GA1A plus Check task and scripted replies. Conflicting tasks rose from 1/6 to 6/6. Clear tasks stayed at 5/6. That is **6/12 → 11/12**, five extra solves, or **+41.7 percentage points**. The 83% is the relative increase in solves on that conflict-heavy set. The user supplied missing information.
+
+**The GA1A browser default is Check task on with Short thinking.** Check task reads the request with up to 256 thinking tokens. Short allows another 512 for the answer. Check answer is a separate, optional review. The raw server defaults to thinking off. The [GA1A editor API](chat/CLINE.md) defaults to Short and Check task. Raw API clients choose their own settings.
 
 ### Qwen4 and Claude on coding benchmarks
 
@@ -122,7 +135,9 @@ Fixed 128 gained a second repair on a longer input, but median prompt processing
 
 **While you decide**, standard settings let Qwen [draft privately](quality/overlap34/README.md) if it proposes a rule. Four confirmations after three seconds each saved **12.09 seconds** in total. Changing the rule added up to **2.52 seconds** on longer inputs. You must confirm or correct the rule before any answer appears.
 
-[Reusing rejected drafts](quality/shared36/README.md) saved just 5% across four short corrections. In a [three-minute kite-to-light test](quality/scene38/README.md), keeping the child saved 21 seconds after the change but preserved an arm error. Ordinary chat reuses cached input where possible and discards rejected text.
+**[Automatic component reuse](chat/CHECK_TASK.md#automatic-component-reuse)** starts with the files Qwen can see. It can trace supplied Python imports and privately prepare one independent helper before the proposed answer. On a correction it drops the branch and can recheck the helper. No file is written while you decide. In a [three-task pilot](quality/components40/README.md), two corrections received a helper. Both workflows solved all three.
+
+**[Kite → light in Three.js](quality/scene38/README.md)** · After a three-minute decision, keeping all 21 child parts cut the correction from **33.75 to 12.98 seconds**. That saved 62% after the change and about 10% overall. We supplied the split and grip by hand. The split cost 21 seconds up front, both corrected scenes failed strict format checks and the child kept an arm error. This illustrates when overlap can pay. [Reusing whole rejected answers](quality/shared36/README.md) saved just 5% on four small corrections.
 
 **For other models**, cache the original question and data as a shared prefix. Append check instructions last so the answer can reuse the input. [One long prompt](chat/CHECK_TASK.md#reuse-the-original-prompt-on-other-models) reused **97.4%** of its tokens. Short prompts reused much less.
 
@@ -188,7 +203,7 @@ These controls are in the [GA1A browser helper](chat/README.md#response-options)
 
 | Control | Value and observed result | What it does |
 | --- | --- | --- |
-| [Check task](chat/CHECK_TASK.md) | **High · 6/12 → 11/12** with user decisions | Shows the plan, asks about missing rules and drafts privately while you decide. |
+| [Check task](chat/CHECK_TASK.md) | **High · 6/12 → 11/12** with user decisions | Shows the plan, asks about missing rules and prepares shared work privately. |
 | [Test repair](chat/README.md#test-repair) | **High · 22/52 → 36/52** with targeted Short retries | Supplies a failure and a comparison case. |
 | [Thinking](#when-thinking-earns-the-wait) | **High · 0/3 → 3/3** on interacting rules | Choose Off, Short, Full or On failure. |
 | [Think while checking](quality/review27/README.md) | **High · 5/12 → 9/12** with Short review | Adds reasoning to Check answer. Can introduce errors. |
@@ -262,7 +277,7 @@ In a separate [Python test](quality/README.md), Qwen wrote three functions from 
 
 Speed includes reasoning tokens. Thinking roughly tripled the number of tokens generated per answer. Each mode produced one answer per problem. The extra checks exercise more inputs on the same six answers.
 
-In [Project Chat](chat/README.md#thinking), **On failure** starts with answer thinking off. When a test fails, paste the failure or start your follow-up with `Bug:` and include the expected and actual results. That message gets Short. Ordinary follow-ups go back to Off. Check task adds a planning call even when answer thinking is off. It cannot run tests or edit your files. The [GA1A editor API](chat/CLINE.md) uses Short and Check task. Raw API clients choose their own settings.
+In [Project Chat](chat/README.md#thinking), **On failure** starts with answer thinking off. When a test fails, paste the failure or start your follow-up with `Bug:` and include the expected and actual results. That message gets Short. Ordinary follow-ups go back to Off. Check task adds a planning call even when answer thinking is off. It cannot run tests or edit your files. The [GA1A editor API](chat/CLINE.md) defaults to Short and Check task. Raw API clients choose their own settings.
 
 Browser chat starts on **Short**. Choose **Off** for routine edits. Try **Full** for debugging or interacting constraints, then run your project tests. **Short** requests 512 reasoning tokens and **Full** requests 1,536. Preview shows which budget will be used.
 
@@ -304,7 +319,7 @@ Ratings reflect usefulness for getting correct code in these trials. Low include
 
 | Change | What it does |
 | --- | --- |
-| [Check task](chat/CHECK_TASK.md) · on by default | **High · 6/12 → 11/12.** Clarifies conflicting rules. Cache the original prompt to reduce repeated reading. |
+| [Check task](chat/CHECK_TASK.md) · on by default | **High for conflicting rules · 6/12 → 11/12** with user replies on 12 repairs. Clear tasks stayed at 5/6. Cache the original prompt to reduce repeated reading. |
 | [Targeted repairs](quality/IMPROVING.md#two-file-repairs-on-boost) | **High · 22/52 → 36/52.** Retry with a failing example and Short thinking. |
 | [Short answer review](quality/review27/README.md) | **High · 5/12 → 9/12.** A separate pass checks an edge case. Keep the original for comparison. |
 | [Output guidance](jetson/contracts16/README.md) | **Medium · two development fixes.** Reminders helped with calendar arrays and event quotas. |

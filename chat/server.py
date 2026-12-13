@@ -27,7 +27,7 @@ import lab as experiments
 import resident
 import answer_check
 import clarification
-import early
+import shared_work
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -151,7 +151,8 @@ class Chat:
         if check_task:
             meta['check_task']=True
             # Bind both fields separately so moving text across a delimiter invalidates approval.
-            key=json.dumps([meta['digest'],question,fixed,mode,think,lab,verify,adaptive])
+            key=json.dumps([meta['digest'],question,fixed,mode,think,lab,verify,adaptive,
+                            [(f['path'],f['key']) for f in files]])
             meta['digest']=hashlib.sha256(key.encode()).hexdigest()
         return msg,meta
 
@@ -168,6 +169,9 @@ class Chat:
         emit(dict(context=meta))
         messages=[*self.history,dict(role='user',content=msg)]
         check=clarification.planning(messages)
+        existing=[f['path'] for f in meta['files']]
+        if draft:
+            check['messages'][-1]['content']+=shared_work.instruction(question,existing)
         limit=capacity(check_resident=True) if self.session is not None else capacity()
         answer_limit=4096 if meta.get('lab') and self.session is None else limit
         if (self.count(check['messages'])>limit-check['max_tokens'] or
@@ -175,12 +179,18 @@ class Chat:
             raise ValueError('Context full. Use a smaller input or start a new chat.')
         emit(dict(preparing=True))
         start=time.monotonic()
-        result=(early if draft else clarification).inspect(messages,post)
+        work=None
+        if draft:
+            result,work=shared_work.inspect(messages,post,question,existing)
+        else:
+            result=clarification.inspect(messages,post)
         ticket=secrets.token_hex(16)
         # Keep the goal and plan out of the answer. A draft rule needs confirmation.
         self.task_check=(ticket,meta['digest'],bool(result['ask']))
-        if result.get("assumption"):
-            self.draft=early.Draft(ticket,result["assumption"])
+        if draft and result['ask']:
+            chain=shared_work.dependencies(question+'\n'+options.get('fixed',''),meta['files'])
+            if result.get('assumption') or chain or work:
+                self.draft=shared_work.Draft(ticket,result.get('assumption',''),work,chain)
         emit(dict(understanding=result,ticket=ticket,elapsed=round(time.monotonic()-start,2)))
 
     def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False,
@@ -195,6 +205,13 @@ class Chat:
                 if not draft or draft.ticket!=ticket or draft.started or draft.cancelled.is_set():
                     raise ValueError('Draft no longer available.')
                 draft.started=True
+                if not draft.rule:
+                    if not draft.work:
+                        raise ValueError('No independent work available.')
+                    draft.code=shared_work.prepare(draft.work,post,draft.cancelled)
+                    if draft.cancelled.is_set():
+                        draft.code=''
+                    return emit(dict(ready=bool(draft.code)))
                 detail=draft.rule
             if not isinstance(detail,str) or len(detail.encode())>4096:
                 raise ValueError('Keep your clarification within 4 KiB.')
@@ -228,12 +245,26 @@ class Chat:
             if isolated:
                 raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
+        answer_messages=messages
+        if check_task and draft and draft.ticket==ticket:
+            if tentative:
+                draft.code=shared_work.prepare(draft.work,post,draft.cancelled)
+                if draft.cancelled.is_set():
+                    draft.code=''
+                    return emit(dict(ready=False))
+            hint=shared_work.file_hint(draft.chain,detail)+shared_work.reference(draft.work,draft.code,detail)
+            if hint:
+                enriched=[*messages[:-1],dict(role='user',content=msg+hint)]
+                size=self.count(enriched)
+                if size<=limit-cap:
+                    total=size
+                    answer_messages=enriched
         if not tentative:
             self.task_check=None
             self.draft=None
             emit(dict(tokens=total,capacity=limit,confirmed=displayed if check_task else None))
         start=time.monotonic()
-        payload=dict(model='qwen4',messages=messages,cache_prompt=True,
+        payload=dict(model='qwen4',messages=answer_messages,cache_prompt=True,
                      max_tokens=cap,temperature=0,stream=True,seed=1)
         payload['chat_template_kwargs']={'enable_thinking':bool(meta['budget'])}
         if meta['budget']:
@@ -321,11 +352,16 @@ class Chat:
 
     def action(self,data,emit):
         op=data.get('op')
-        if op=='discard':
+        if op in ('discard','redirect'):
             # Can run concurrently with generation. Invalidate only this ticket.
             draft=self.draft
             if draft and data.get('ticket')==draft.ticket:
-                draft.discard()
+                if op=='redirect':
+                    # The browser is sending a correction. Stop only the branch.
+                    draft.cancelled.set()
+                    draft.result=None
+                else:
+                    draft.discard()
             return emit(dict(discarded=True))
         if op=='power_status':
             if self.power_reader is None or set(data)!={'op'}:
@@ -426,7 +462,7 @@ class Handler(BaseHTTPRequestHandler):
             body=json.loads(self.rfile.read(int(size)))
             chat=self.server.chat
             # Only cancellation and board telemetry may interrupt an active request.
-            if body.get('op')=='discard':
+            if body.get('op') in ('discard','redirect'):
                 return chat.action(body,emit)
             lock=chat.power_lock if body.get('op')=='power_status' else chat.lock
             if not lock.acquire(False): return emit(dict(error='Another request is active.'))

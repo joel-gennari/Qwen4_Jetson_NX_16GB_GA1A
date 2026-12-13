@@ -12,11 +12,15 @@ if(experiment!==undefined&&(!live||!plain||!['direct','loop','k16','k16_alpha'].
 const child=require('child_process').spawn('python3',['-B','-u','-c',`
 import tempfile,os,pathlib,server,test_server,socket,lan,io,json
 def mock_task(path,data):
+    if path!='tokenize' and data.get('max_tokens')==384:
+        row=dict(choices=[dict(delta=dict(content='def area(w, h): return w*h'),finish_reason='stop')])
+        return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
     if path!='tokenize' and data.get('reasoning_budget_tokens')==256:
         question='Gross or net?' if 'UNCLEAR' in data['messages'][-1]['content'] else 'NONE'
         if question!='NONE' and 'choose' in data['messages'][-1]['content'] and '| Assume:' in data['messages'][-1]['content']:
             question+=' | Assume: Use <b>net</b> receipts.'
-        delta=dict(content=chr(10).join(['Task: Check <b>fees</b>', 'Plan: Compare amounts.', 'Ask: '+question]),
+        shared=' | Shared: area.py' if 'area.py' in data['messages'][-1]['content'] else ''
+        delta=dict(content=chr(10).join(['Task: Check <b>fees</b>', 'Plan: Compare amounts.'+shared, 'Ask: '+question]),
                    reasoning_content='hidden test string')
         row=dict(choices=[dict(delta=delta,finish_reason='stop')])
         return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
@@ -443,13 +447,19 @@ let browser;
     await page.click('#accept-rule');
     await page.locator('#status').filter({hasText:'Confirmed draft'}).waitFor();
     check((await page.textContent('#messages')).includes('Use <b>net</b> receipts.'),'Confirmed rule missing');
-    await page.fill('#ask','UNCLEAR choose again');
+    await page.fill('#ask','Create area.py with area(w, h) returning width times height.\nUNCLEAR choose again for fees.py');
+
     await page.click('#send');
     await page.waitForSelector('#assumption-box');
+    await page.locator('#draft-progress').filter({hasText:'Draft ready'}).waitFor();
+    check((await page.textContent('#task-plan')).includes('area.py')&&
+      !(await page.textContent('#task-panel')).includes('def area('),'Private component visibility');
+    const redirect=page.waitForRequest(r=>r.method()==='POST'&&r.postDataJSON().op==='redirect');
     await page.fill('#detail','Gross receipts only.');
     check(await page.isDisabled('#accept-rule'),'Typed correction can be ignored');
     await page.click('#confirm-task');
     await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    await redirect;
     const corrected=await page.locator('#messages .user').last().textContent();
     check(corrected.includes('Gross receipts only.')&&!corrected.includes('net')&&
       !(await page.textContent('#status')).includes('Confirmed draft'),'Correction reused wrong draft');

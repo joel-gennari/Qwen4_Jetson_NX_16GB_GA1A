@@ -12,7 +12,9 @@ import time
 import urllib.request
 
 import clarification
-import early
+import shared_work
+
+MODELS = ('qwen4', 'qwen4-off')
 
 BASE = '/ga1a/v1'
 PATH = 'v1/chat/completions'
@@ -36,8 +38,8 @@ def text(message):
 
 
 def payload(body):
-    if not isinstance(body, dict) or body.get('model') != 'qwen4' or body.get('n', 1) != 1:
-        raise ValueError('Use model qwen4 and one completion.')
+    if not isinstance(body, dict) or body.get('model') not in MODELS or body.get('n', 1) != 1:
+        raise ValueError('Use qwen4 or qwen4-off and one completion.')
     if body.get('tools') or body.get('functions') or body.get('response_format'):
         raise ValueError('Use Cline XML tools or text chat. Use /v1 for native tools and schemas.')
     messages = body.get('messages')
@@ -50,10 +52,13 @@ def payload(body):
     limit = body.get('max_completion_tokens', body.get('max_tokens', 3072))
     if type(limit) != int or limit < 513:
         raise ValueError('Allow at least 513 tokens for Short thinking and output.')
-    # Forward only the supported controls. Keep the engine and reasoning path fixed.
+    # Only answer thinking varies. Both aliases use the same planner and backend.
     result = dict(model='qwen4', messages=messages, temperature=0, seed=1, presence_penalty=1.5,
                   stream=True, cache_prompt=True, max_tokens=min(3072, limit),
                   chat_template_kwargs={'enable_thinking': True}, reasoning_budget_tokens=512)
+    if body['model']=='qwen4-off':
+        result['chat_template_kwargs']['enable_thinking'] = False
+        del result['reasoning_budget_tokens']
     if body.get('stop'):
         result['stop'] = body['stop']
     return result
@@ -63,13 +68,13 @@ def fingerprint(request):
     return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
 
 
-def clarified(request, rule):
+def clarified(request, rule, hint=''):
     *history, last = request['messages']
     content = last['content']
     if isinstance(content, list):
-        content = [*content, dict(type='text', text=clarification.confirmed('', rule))]
+        content = [*content, dict(type='text', text=clarification.confirmed('', rule)+hint)]
     else:
-        content = clarification.confirmed(content, rule)
+        content = clarification.confirmed(content, rule)+hint
     return dict(request, messages=[*history, dict(last, content=content)])
 
 
@@ -108,10 +113,20 @@ class Pending:
     question: str
     rule: str
     cline: bool
+    work: shared_work.Component = None
+    chain: tuple = ()
+    code: str = ''
     cancel: threading.Event = field(default_factory=threading.Event)
     done: threading.Event = field(default_factory=threading.Event)
     result: tuple = ()
     timer: threading.Timer = None
+
+    def clear(self):
+        self.cancel.set()
+        self.result = ()
+        self.code = ''
+        self.chain = ()
+        self.work = None
 
 
 class Editor:
@@ -126,9 +141,8 @@ class Editor:
     def discard(self, pending):
         with self.lock:
             if self.pending is pending and pending:
-                pending.cancel.set()
+                pending.clear()
                 pending.timer.cancel()
-                pending.result = ()
                 self.pending = None
 
     def close(self):
@@ -136,7 +150,7 @@ class Editor:
 
     def generate(self, request, cancel=None):
         stop = None
-        thinking = False
+        thinking = not request['chat_template_kwargs']['enable_thinking']
         with self.post(PATH, request) as stream:
             for line in stream:
                 if cancel and cancel.is_set():
@@ -162,11 +176,42 @@ class Editor:
             raise RuntimeError('Incomplete answer.')
         yield '', stop
 
+    def answer(self, pending, request, rule):
+        hint = (shared_work.file_hint(pending.chain,rule) +
+                shared_work.reference(pending.work,pending.code,rule))
+        original = clarified(request,rule)
+        if not hint:
+            return original
+        enriched = clarified(request,rule,hint)
+        # Cline's system message alone can exceed 40 KiB. Check the actual
+        # token count before spending any of the 32K slot on optional hints.
+        messages = enriched['messages']
+        content = '\n'.join(text(m) for m in messages)
+        allowance = 32768 - request['max_tokens'] - 64*len(messages) - 128
+        if len(content.encode())>allowance:
+            try:
+                with self.post('tokenize',dict(content=content,add_special=False)) as response:
+                    if len(json.load(response)['tokens'])>allowance:
+                        return original
+            except (OSError,ValueError,KeyError,TypeError,RuntimeError):
+                return original
+        return enriched
+
     def draft(self, pending, request):
         try:
             parts = []
             size = 0
-            for part, stop in self.generate(clarified(request, pending.rule), pending.cancel):
+            code = shared_work.prepare(pending.work, self.post, pending.cancel)
+            with self.lock:
+                if pending.cancel.is_set():
+                    return
+                pending.code = code
+                if not pending.rule:
+                    return
+            proposal = self.answer(pending, request, pending.rule)
+            if pending.cancel.is_set():
+                return
+            for part, stop in self.generate(proposal, pending.cancel):
                 size += len(part.encode())
                 if size > MAX_BYTES:
                     return
@@ -205,12 +250,13 @@ class Editor:
                     pending.result = ()
         if pending:
             if action == 'Cancel':
+                pending.clear()
                 return [('Cancelled. No draft was released.', None), ('', 'stop')]
             pending.done.wait()
             original = dict(request, messages=messages[:-2])
             if action == CONFIRM:
-                return pending.result or self.generate(clarified(original, pending.rule))
-            return self.generate(clarified(original, rule))
+                return pending.result or self.generate(self.answer(pending, original, pending.rule))
+            return self.generate(self.answer(pending, original, rule))
 
         # Cline adds environment and tool instructions to the actual task. Keep
         # those in the answer request, out of the three-line requirements check.
@@ -225,7 +271,9 @@ class Editor:
             planning = [dict(role='user', content=task[1].strip())]
         else:
             planning = [dict(role=m['role'], content=text(m)) for m in messages]
-        plan = early.inspect(planning, self.post)
+        prompt = planning[-1]['content']
+        inventory = last[task.end():] if task else ''
+        plan, work = shared_work.inspect(planning, self.post, prompt, inventory=inventory)
         if not plan['ask']:
             return self.generate(request)
 
@@ -233,13 +281,14 @@ class Editor:
         if re.search(r'[<>\[\]`\x00-\x1f]', rule):
             rule = ''
             plan.pop('assumption', None)
-        pending = Pending(fingerprint(request), ask(plan, cline), rule, cline)
+        pending = Pending(fingerprint(request), ask(plan, cline), rule, cline,
+                          work=work, chain=shared_work.dependencies(prompt))
         with self.lock:
             self.pending = pending
             pending.timer = threading.Timer(self.ttl, self.discard, args=(pending,))
             pending.timer.daemon = True
             pending.timer.start()
-            if rule:
+            if rule or work:
                 threading.Thread(target=self.draft, args=(pending, request), daemon=True).start()
             else:
                 pending.done.set()
@@ -270,7 +319,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != BASE+'/models':
             return self.error(404, 'Unknown route.')
         self.headers_for(200)
-        self.wfile.write(b'{"object":"list","data":[{"id":"qwen4","object":"model","created":0,"owned_by":"local"}]}')
+        models = [dict(id=name, object='model', created=0, owned_by='local') for name in MODELS]
+        self.wfile.write(json.dumps(dict(object='list',data=models)).encode())
 
     def do_POST(self):
         if not self.authorized():
@@ -287,7 +337,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(int(size)))
             events = engine.handle(body)
-            common = dict(id='chatcmpl-'+secrets.token_hex(12), model='qwen4', created=int(time.time()))
+            common = dict(id='chatcmpl-'+secrets.token_hex(12), model=body['model'], created=int(time.time()))
             if not body.get('stream'):
                 rows = list(events)
                 message = dict(role='assistant', content=''.join(part for part, _ in rows))

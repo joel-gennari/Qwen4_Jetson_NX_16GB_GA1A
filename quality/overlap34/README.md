@@ -42,6 +42,7 @@ The [original one-second limit](PLAN.md) failed on two pairs. After seeing the d
 The [frozen plan](PLAN.md) and [cancellation plan](STRESS.md) cover one unchanged 32K boost server, 256 thinking tokens per check, 512 per answer and greedy seed 1. Live guards reported at most 51.406 °C and at least 1,957 MiB available. The same profile and healthy idle process were verified after each run. Visible responses stayed outside Git. We inspected the functions before using the restricted Mac worker.
 
 ```sh
+# Use the historical checkout at 13b5381 for the frozen server hash.
 out=results/2026-12-13/lab-34
 shasum -a 256 -c "$out/frozen.sha256" "$out/stress.sha256"
 python3 -B -m quality.overlap34.report | diff - "$out/summary.json"

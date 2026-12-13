@@ -1,5 +1,9 @@
 # Results guide · 2026-12-13
 
+**[20 project edits](quality/projects39/README.md)** · With Short thinking on both, stock Qwen4 solved 15/20 in 555 s and GA1A alone solved 15/20 in 289 s. GA1A with Check task and scripted clarification reached 18/20 in 513 s. All three solved every clear task. No further gain from review. The 16-file snapshots used one layout family and the earlier planner.
+
+**[Automatic reuse](quality/components40/README.md)** · Two of three live decisions received a private helper. Corrections with the feature and the controls scored 3/3. Only one decision clearly reversed the proposal. The isolated Cline CLI read a real fixture and returned its exact marker.
+
 **[Stock vs GA1A](quality/stock35/README.md)** · 7/12 each on matched Short requests in 400 vs 160 s (15.76 vs 41.50 generation tokens/s). With three conflicts open, stock solved 6 in 437 s, GA1A with Check task 6 in 262 s and adding Short review 9 in 441 s. Two stock solves regressed.
 
 **Coding accuracy on boost** rose from **22/52 first patches to 36/52 with Short corrections** across [four sets of synthetic two-file Python repairs](quality/IMPROVING.md#two-file-repairs-on-boost). Model and grading time rose from 268 to 801 seconds. The [earlier Check task + Short workflow](README.md#qwen4-and-claude-on-coding-benchmarks) solved **10/12 public functions**. The [published upstream scores](UPSTREAM.md#published-coding-benchmarks) exclude GA1A.

@@ -73,13 +73,20 @@ function showTask(row,job){
   const pending=pendingTask={job:{...job,op:'confirm',ticket:row.ticket},assumption};
   byId('assumption-box').hidden=!assumption;
   byId('accept-rule').disabled=false;
-  if(assumption){
-    byId('assumption').textContent=assumption;
+  if(assumption||row.understanding.shared){
+    byId('assumption').textContent=assumption||'';
     const progress=byId('draft-progress');
-    progress.textContent='Drafting privately. Nothing will be sent to chat until you confirm.';
+    progress.textContent=!assumption?'Preparing a shared helper privately while you decide.':row.understanding.shared?
+      'Preparing '+row.understanding.shared+' privately before drafting the proposed answer.':
+      'Drafting privately. Nothing will be sent to chat until you confirm.';
     const {draft,repair,...request}=pending.job;
     pending.work=draftRequest({...request,op:'draft'}).then(ready=>{
-      if(pending===pendingTask)progress.textContent=ready?
+      if(pending!==pendingTask)return;
+      if(!assumption){
+        progress.textContent=ready?'Private helper ready. Enter your rule to continue.':'Enter your rule to continue.';
+        return;
+      }
+      progress.textContent=ready?
         'Draft ready. Confirm this rule or enter a different one below.':
         'Draft unavailable. Confirm a rule to start the answer.';
     });
@@ -117,7 +124,7 @@ taskPanel.onclose=async()=>{
     for(const item of controls)item.disabled=true;
     const discard=choice!=='accept';
     status(discard?'Discarding draft…':'Finishing the confirmed draft…');
-    if(discard)await draftRequest({op:'discard',ticket:pending.job.ticket});
+    if(discard)await draftRequest({op:choice==='submit'?'redirect':'discard',ticket:pending.job.ticket});
     await pending.work;
     busy=false;
     for(const item of controls)item.disabled=false;

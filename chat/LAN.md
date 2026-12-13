@@ -79,7 +79,7 @@ conn.close()
 
 These are starting points for a separate local client configuration. Verify that your client trusts the CA and supports a custom endpoint. Keep real credentials out of source files and workspace settings.
 
-- **[Cline](CLINE.md)**. Choose OpenAI Compatible, the printed GA1A base URL including `/ga1a/v1`, model `qwen4` and the API key. Set 32,768 context on boost. See the guide for Plan and Act settings and the tested CLI path.
+- **[Cline](CLINE.md)**. Choose OpenAI Compatible, the printed GA1A base URL including `/ga1a/v1`, model `qwen4` and the API key. Set 32,768 context on boost. Model ID `qwen4-off` disables only answer thinking. Both choices keep Check task, prompt caching and private drafting with eligible component reuse. See the guide for Plan and Act settings and the tested CLI path.
 - **VS Code with [Continue](https://docs.continue.dev/customize/model-providers/top-level/openai)**. Set `provider` to `openai`, `apiBase` to the printed URL including `/v1`, `model` to `qwen4` and `apiKey` to the gateway key. Start with chat.
 - **[Codex](https://developers.openai.com/codex/config-reference)**. In a separate configuration, select the Responses provider below and supply the key through the `QWEN4_API_KEY` environment variable. Replace `<host>` with the actual address.
 - **[Claude Code](https://code.claude.com/docs/en/env-vars)**. In a separate shell set `ANTHROPIC_BASE_URL` to the HTTPS origin **without** `/v1`, `ANTHROPIC_AUTH_TOKEN` to the gateway key and `ANTHROPIC_MODEL` to `qwen4`. Check the client's selected model, authentication and policy before sending code.
