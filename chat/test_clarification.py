@@ -162,6 +162,38 @@ class CheckTask(unittest.TestCase):
                 c.inspect([dict(role='user',content='q')],lambda *a:output)
         self.assertIsNone(self.chat.task_check)
 
+    def test_formatted_labels_still_require_a_decision(self):
+        self.plan='- **Task:** Fix fee\r\n\r\n - **Plan**: Compare rates\n- **Ask:** Gross or net?'
+        row=self.act('prepare')
+        self.assertEqual(row['understanding']['ask'],'Gross or net?')
+        with self.assertRaises(ValueError):
+            self.act('confirm',ticket=row['ticket'],unchecked=True)
+        self.assertEqual(len(self.calls),1)
+
+    def test_failed_check_continues_once_only_with_original_context(self):
+        self.plan='Unusable check, never pass this along.'
+        self.job['attachments']=[dict(path='notes.txt',text='Use currency units.')]
+        row=self.act('prepare',draft_ahead=True)
+        self.assertTrue(row['check_failed'])
+        self.assertIsNone(self.chat.draft)
+        self.assertFalse(self.chat.history)
+        self.assertNotIn(self.plan,str(self.events))
+        for bad in ({'unchecked':False},{'unchecked':1},{'detail':'guess'},{'fixed':'changed'},
+                    {'think':'off'},{'attachments':[]}):
+            with self.assertRaises(ValueError):
+                self.act('confirm',ticket=row['ticket'],**dict({'unchecked':True},**bad))
+        with self.assertRaises(ValueError):
+            self.act('draft',ticket=row['ticket'],unchecked=True)
+        self.assertEqual(len(self.calls),1)
+        self.act('confirm',ticket=row['ticket'],unchecked=True)
+        self.assertEqual(len(self.calls),2)
+        self.assertEqual(self.calls[-1]['reasoning_budget_tokens'],512)
+        self.assertIn('Use currency units.',self.chat.history[0]['content'])
+        self.assertIn(self.job['fixed'],self.chat.history[0]['content'])
+        self.assertNotIn(self.plan,str(self.calls[-1]))
+        with self.assertRaises(ValueError):
+            self.act('confirm',ticket=row['ticket'],unchecked=True)
+
     def test_capacity_before_generation(self):
         with patch.object(server,'capacity',return_value=3000),self.assertRaisesRegex(ValueError,'Context full'):
             self.act('prepare')

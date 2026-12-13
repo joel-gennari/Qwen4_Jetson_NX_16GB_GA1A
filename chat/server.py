@@ -220,11 +220,17 @@ class Chat:
         emit(dict(preparing=True))
         start=time.monotonic()
         work=None
-        if draft:
-            result,work=shared_work.inspect(messages,post,question,existing)
-        else:
-            result=clarification.inspect(messages,post)
         ticket=secrets.token_hex(16)
+        try:
+            if draft:
+                result,work=shared_work.inspect(messages,post,question,existing)
+            else:
+                result=clarification.inspect(messages,post)
+        except clarification.InvalidCheck:
+            # No guessed plan, clarification or draft. Require an explicit decision
+            # for this particular request before using the original input.
+            self.task_check=(ticket,meta['digest'],False,None)
+            return emit(dict(check_failed=True,ticket=ticket))
         # Keep the goal and plan out of the answer. A draft rule needs confirmation.
         self.task_check=(ticket,meta['digest'],bool(result['ask']),{k:result.get(k,'') for k in ('plan','ask')})
         if draft and result['ask']:
@@ -234,7 +240,8 @@ class Chat:
         emit(dict(understanding=result,ticket=ticket,elapsed=round(time.monotonic()-start,2)))
 
     def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False,
-            check_task=False,fixed='',ticket=None,detail='',tentative=False,idle=False,attachments=None):
+            check_task=False,fixed='',ticket=None,detail='',tentative=False,idle=False,attachments=None,
+            unchecked=False):
         begun=time.monotonic()
         msg,meta=self.plan(question,mode,think,lab,verify,adaptive,check_task,fixed,attachments)
         draft=self.draft
@@ -242,6 +249,9 @@ class Chat:
         if check_task:
             if not self.task_check or self.task_check[:2]!=(ticket,meta['digest']):
                 raise ValueError('The task or context changed. Check the task again.')
+            plan=self.task_check[3]
+            if unchecked is not (plan is None) or (unchecked and (tentative or detail)):
+                raise ValueError('Check the task again or explicitly continue without checking.')
             if tentative:
                 if not draft or draft.ticket!=ticket or draft.started or draft.cancelled.is_set():
                     raise ValueError('Draft no longer available.')
@@ -256,7 +266,6 @@ class Chat:
                 detail=draft.rule
             if not isinstance(detail,str) or len(detail.encode())>4096:
                 raise ValueError('Keep your clarification within 4 KiB.')
-            plan=self.task_check[3]
             if self.task_check[2] and not detail.strip():
                 raise ValueError('Answer the clarification or edit your request.')
             msg=clarification.confirmed(msg,detail)
@@ -488,7 +497,8 @@ class Chat:
                     raise ValueError('Choose whether to review while idle.')
             if op in ('confirm','draft'):
                 return self.ask(data['question'],data['mode'],emit,ticket=data.get('ticket'),
-                                detail=data.get('detail',''),tentative=op=='draft',**options)
+                                detail=data.get('detail',''),tentative=op=='draft',
+                                unchecked=data.get('unchecked',False),**options)
             if op=='send':
                 return self.ask(data['question'],data['mode'],emit,data.get('preview'),**options)
             return emit(dict(context=self.plan(data['question'],data['mode'],**options)[1]))

@@ -7,8 +7,10 @@
 Check task starts **on** in GA1A browser chat. Use the switch beside **?** to skip it. Paste code or numbers into **Fixed input** if you want them separate from your instructions.
 
 1. Qwen reads the request with up to 256 thinking tokens. It shows its goal and plan and starts answering automatically if clear.
-2. If Qwen asks a question, give a complete rule such as “Use the latest match on ties.” You can also go back to edit. An incomplete check stops with your request intact.
+2. If Qwen asks a question, give a complete rule such as “Use the latest match on ties.” You can also go back to edit.
 3. The answer uses the original request, data and any confirmed rule. The displayed summary stays out. The answer defaults to Short (512 thinking tokens). You can change it independently.
+
+If the check is incomplete, **Back to draft** lets you edit or retry. **Continue without checking** sends your original request once with the same fixed input, selected context and thinking setting. Check task stays on for the next message. This option only appears when the check is unusable. A valid question still needs your decision.
 
 ### Draft while asking
 

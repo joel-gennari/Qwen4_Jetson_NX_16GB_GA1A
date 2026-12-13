@@ -22,6 +22,8 @@ def mock_task(path,data):
         shared=' | Shared: area.py' if 'area.py' in data['messages'][-1]['content'] else ''
         delta=dict(content=chr(10).join(['Task: Check <b>fees</b>', 'Plan: Compare amounts.'+shared, 'Ask: '+question]),
                    reasoning_content='hidden test string')
+        if 'BROKEN CHECK' in data['messages'][-1]['content']:
+            delta['content']='Unusable check'
         row=dict(choices=[dict(delta=delta,finish_reason='stop')])
         return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
     if path!='tokenize' and 'assert fee(3) == 7' in data['messages'][-1]['content']:
@@ -506,6 +508,23 @@ let browser;
   if(!live){
     if(plain)await require('./check_folders.cjs')(page,check);
     check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
+    await page.fill('#ask','BROKEN CHECK');
+    await page.press('#ask','Enter');
+    await page.waitForSelector('#check-failed[open]');
+    await page.keyboard.press('Escape');
+    check(!await page.locator('#messages article').count()&&await page.inputValue('#ask')==='BROKEN CHECK',
+      'Failed task check lost the draft or submitted it');
+    await page.click('#send');
+    const direct=page.waitForRequest(r=>r.method()==='POST'&&r.postDataJSON().op==='confirm');
+    await page.getByRole('button',{name:'Continue without checking'}).click();
+    await page.locator('#status').filter({hasText:'tokens reused'}).waitFor();
+    const retry=(await direct).postDataJSON();
+    check(retry.unchecked===true&&retry.think==='short'&&retry.question==='BROKEN CHECK'&&
+      await page.getAttribute('#task-switch','aria-checked')==='true'&&
+      await page.locator('#messages article').count()===2&&!await page.locator('.task-outline').count(),
+      'Unchecked continuation changed the user request, settings or transcript');
+    await page.click('#reset');
+    await page.waitForSelector('#intro');
     await page.click('#fixed-box summary');
     await page.fill('#ask','UNCLEAR fee request');
     const fixed='  001 <img>\n-40  ';

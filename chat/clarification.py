@@ -24,11 +24,22 @@ def planning(messages):
                 chat_template_kwargs={'enable_thinking': True}, reasoning_budget_tokens=256)
 
 
+class InvalidCheck(ValueError):
+    """Unusable model output, distinct from a request or context failure."""
+
+
 def parse(text):
-    match = re.fullmatch(r'Task:[ \t]*(.+?)\n+Plan:[ \t]*(.+?)\n+Ask:[ \t]*(.+)', text.strip())
-    if not match or any(not field.strip() or len(field)>600 for field in match.groups()):
-        raise ValueError('Incomplete task check. Review the original and try again.')
-    task, plan, ask = [s.strip() for s in match.groups()]
+    # Accept harmless list and label formatting, never infer a missing decision.
+    lines=[line.strip() for line in text.splitlines() if line.strip()]
+    fields=[]
+    if len(lines)==3:
+        for label,line in zip(('Task','Plan','Ask'),lines):
+            match=re.fullmatch(rf'(?:[-*] +)?(?:{label}:|\*\*{label}:\*\*|\*\*{label}\*\*:)\s*(.+)',line,re.I)
+            if match and len(match[1])<=600:
+                fields.append(match[1])
+    if len(fields)!=3:
+        raise InvalidCheck('Incomplete task check. Review the original and try again.')
+    task, plan, ask = fields
     if re.fullmatch(r'NONE\.?', ask, re.I):
         ask = ''
     return dict(task=task, plan=plan, ask=ask)
@@ -54,5 +65,5 @@ def inspect(messages, post):
                 parts.append(delta.get('content') or '')
                 finish = choice.get('finish_reason') or finish
     if finish != 'stop' or not observed:
-        raise ValueError('Task check did not finish with Thinking. Try again or turn it off.')
+        raise InvalidCheck('Task check did not finish with Thinking. Try again or turn it off.')
     return parse(''.join(parts))

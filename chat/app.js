@@ -840,7 +840,7 @@ async function run({draft,repair:repairing,...data},understanding) {
           status(data.op==='preview'?'Preview only · Model not called':'Checking context on the Jetson…');
         }
         if(row.preparing)status('Thinking about your request and checking for missing details…');
-        if(row.understanding&&data.op==='prepare'){
+        if((row.understanding||row.check_failed)&&data.op==='prepare'){
           prepared=row;
           completed=true;
         }
@@ -927,6 +927,20 @@ async function run({draft,repair:repairing,...data},understanding) {
   }
   if(prepared){
     const job={...data,draft,repair:repairing};
+    if(prepared.check_failed){
+      const dialog=byId('check-failed');
+      status('Task check incomplete. Your draft is unchanged.');
+      dialog.returnValue='';
+      dialog.addEventListener('close',()=>{
+        if(dialog.returnValue==='continue'){
+          return run({...job,op:'confirm',ticket:prepared.ticket,unchecked:true});
+        }
+        status('Draft kept. Press Send to check again.');
+        ask.focus({preventScroll:true});
+      },{once:true});
+      dialog.showModal();
+      return;
+    }
     if(prepared.understanding.ask===''){
       return run({...job,op:'confirm',ticket:prepared.ticket},prepared.understanding);
     }

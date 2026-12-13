@@ -256,6 +256,9 @@ dialog::backdrop{background:#10281f66}
 #fixed-box summary{cursor:pointer;width:fit-content}
 #fixed-box{margin:4px 0 10px;font-size:13px;color:var(--green)}
 #fixed{margin-top:4px;max-height:15vh;font-family:ui-monospace,monospace;background:#f7faf8}
+#check-failed{max-width:440px;padding:24px}
+#check-failed h2{font-size:19px;margin-bottom:8px}
+#check-failed .actions{margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
 #task-panel{max-width:545px;overflow-wrap:anywhere;line-height:1.5}
 #task-panel h2{font-size:19px;letter-spacing:-.4px}
 #task-panel h3,#task-prompt{display:block;margin:16px 0 4px;font-size:14px;color:var(--green);font-weight:620}

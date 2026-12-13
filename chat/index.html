@@ -210,6 +210,14 @@ Ask about important missing details before making assumptions.</textarea>
     <div class="actions"><button type="button" id="cancel-project">Cancel</button><button type="submit" class="primary">Choose location</button></div>
   </form>
 </dialog>
+<dialog id="check-failed" aria-labelledby="failed-title">
+  <h2 id="failed-title">Qwen couldn’t check the task</h2>
+  <p>Your request is intact. Qwen can answer it directly this time. Check task stays on for your next message.</p>
+  <form method="dialog" class="actions">
+    <button value="edit" autofocus>Back to draft</button>
+    <button value="continue" class="primary">Continue without checking</button>
+  </form>
+</dialog>
 <dialog id="task-panel" aria-labelledby="task-title">
   <div class="bar"><h2 id="task-title">Check my understanding</h2><span id="task-time"></span></div>
   <h3>What you need</h3>
