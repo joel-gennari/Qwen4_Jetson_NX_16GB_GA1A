@@ -284,6 +284,7 @@ class TestChat(unittest.TestCase):
                     else:
                         self.assertNotIn('unsafe-inline',policy)
                         self.assertNotIn('unpkg.com',policy)
+                        self.assertIn("form-action 'none'",policy)
                 worker.join()
 
         with patch.object(server,'HERE',self.home):

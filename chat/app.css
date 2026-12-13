@@ -75,6 +75,8 @@ footer{font-size:12px;text-align:center;margin-top:10px}
 .composer-bar{margin:0 0 6px;flex-wrap:wrap;gap:4px}
 #status{font-size:13px;padding:0 6px;color:var(--green)}
 #status.error{color:#9c3219}
+#startup-warning{color:#92451e;margin-bottom:6px}
+.basic-chat :is(.task-control,#options,#review-button,.direct-control){display:none}
 #options{display:flex;gap:6px;align-items:center;color:var(--green);margin-left:auto;border-color:transparent;background:transparent}
 #options:hover,#options:has(#options-summary:not([hidden])){background:#e6f0e8}
 #options-summary{border-left:1px solid #a5baad;padding-left:7px;font-weight:600}

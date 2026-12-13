@@ -117,6 +117,52 @@ let browser;
     check(await tab.getAttribute('#check-task','aria-checked')==='false'&&await tab.isHidden('#fixed-box'),'Task controls out of sync');
   };
   if(!live){
+    if(plain&&!lan&&!background){
+      const startup=await browser.newPage();
+      startup.setDefaultTimeout(5000);
+      const posts=[],errors=[];
+      startup.on('pageerror',e=>errors.push(e.message));
+      startup.on('request',req=>{if(req.method()==='POST')posts.push(req);});
+      await startup.route('**/app.js',route=>route.abort());
+      await startup.goto(url);
+      check(await startup.isDisabled('#send')&&await startup.isDisabled('#remember button'),'Forms enabled without chat code');
+      await startup.fill('#ask','Unsent draft');
+      await startup.evaluate(()=>{
+        document.querySelector('#note').value='Unsent note';
+        for(const id of ['question','remember'])document.getElementById(id).requestSubmit();
+      });
+      check(!posts.length&&startup.url()===url,'Native form submission left chat');
+      await startup.unroute('**/app.js');
+      await startup.route('**/folders.js',route=>route.fulfill({status:404}));
+      await startup.reload();
+      await startup.waitForSelector('#send:enabled');
+      check(await startup.isVisible('#startup-warning')&&await startup.isVisible('#task-switch'),
+        'Missing folder script disabled current chat');
+      await startup.fill('#ask','Keep my draft');
+      await startup.click('#folder-toggle');
+      await startup.locator('#inspect[open]').filter({hasText:'reopen chat'}).waitFor();
+      await startup.click('#inspect button');
+      check(await startup.inputValue('#ask')==='Keep my draft','Folder notice lost the draft');
+      await startup.click('#preview');
+      await startup.locator('#inspect[open]').filter({hasText:'Keep my draft'}).waitFor();
+      // Before browser assets were pinned, old helpers could serve the new page without folders.js.
+      const oldState={name:'Chat',project:false,turns:1,transcript:[['Previous','Earlier answer']],notes:[]};
+      await startup.route('**/api',route=>{
+        const job=route.request().postDataJSON();
+        const rows=job.op==='state'?[oldState]:[{tokens:20,capacity:32768},{delta:'New answer'},{done:'stop',elapsed:1}];
+        return route.fulfill({body:rows.map(row=>JSON.stringify(row)+'\n').join('')});
+      });
+      await startup.reload();
+      await startup.locator('#messages').filter({hasText:'Earlier answer'}).waitFor();
+      check(await startup.isHidden('#task-switch')&&await startup.isVisible('#startup-warning'),'Missing old helper notice');
+      await startup.fill('#ask','Follow up');
+      await startup.click('#send');
+      await startup.locator('#messages').filter({hasText:'New answer'}).waitFor();
+      check(!errors.length&&posts.map(req=>req.postDataJSON().op).join(',')==='state,preview,state,send'&&
+        posts.every(req=>!req.isNavigationRequest()&&req.headers()['x-session']===new URL(url).hash.slice(1)),
+        'Unexpected request or browser error during startup recovery');
+      await startup.close();
+    }
     // Never switch the actual model during browser tests. Use a separate synthetic tab.
     const lab=await browser.newPage({ignoreHTTPSErrors:lan,hasTouch:true});
     lab.setDefaultTimeout(6000);

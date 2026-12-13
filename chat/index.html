@@ -10,7 +10,7 @@
 </head>
 <body class="plain">
 <header>
-  <button id="folder-toggle" type="button" aria-label="Project files" aria-controls="folder-panel" title="Project files">
+  <button id="folder-toggle" type="button" aria-label="Project files" aria-controls="folder-panel" title="Project files" disabled>
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
   </button>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg><span>Qwen4<span class="brand-suffix">.GA1A</span></span></div>
@@ -62,11 +62,12 @@
       <small id="label">QWEN4 ON JETSON</small>
       <h1>What are you working on?</h1>
       <p id="guide">Ask a question or open a folder to work with code, notes or a draft.</p>
-      <p id="privacy">Connecting to chat…</p>
+      <p id="privacy">Loading chat… If the controls stay disabled, reload this tab or reopen chat from the launcher.</p>
     </div>
     <div id="messages"></div>
   </div>
   <div class="compose">
+    <footer id="startup-warning" role="status" hidden></footer>
     <div class="bar composer-bar">
       <div id="status" role="status"></div>
       <div class="task-control">
@@ -88,7 +89,8 @@
         <span>Options</span><span id="options-summary" hidden></span>
       </button>
     </div>
-    <form id="question" action="/api" method="post" aria-label="Ask Qwen">
+    <!-- Only JavaScript can supply the session header. Outside a dialog this method never navigates. -->
+    <form id="question" method="dialog" aria-label="Ask Qwen">
       <button type="button" hidden id="folder-attached" aria-controls="folder-panel"></button>
       <label for="ask" class="sr">Question</label>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
@@ -142,7 +144,7 @@
           </span>
         </div>
         <button id="preview" type="button">Preview</button>
-        <button id="send" class="primary" type="submit">Send ↑</button>
+        <button id="send" class="primary" type="submit" disabled>Send ↑</button>
       </div>
     </form>
     <footer id="direct-cost" hidden>Next reply only · 4K context · Normal chat pauses for about 50 seconds plus generation.</footer>
@@ -172,7 +174,7 @@
       <p>Nothing saved yet. Review each rule before adding it.</p>
       <div id="suggestions"></div>
     </div>
-    <form id="remember" action="/api" method="post" aria-label="Save project note">
+    <form id="remember" method="dialog" aria-label="Save project note">
       <label for="note" class="sr">Project note</label>
       <textarea id="note" name="note" autocomplete="off" rows="2" maxlength="512" required placeholder="A rule or decision to remember…"></textarea>
       <div class="actions">
@@ -182,7 +184,7 @@
           <option value="decision">Decision</option>
           <option value="fix">Verified fix</option>
         </select>
-        <button type="submit">Save note</button>
+        <button type="submit" disabled>Save note</button>
       </div>
       <div id="scope-box" hidden>
         <label for="scope">Symbol or module (optional)</label>

@@ -580,7 +580,7 @@ class Chat:
         emit(self.state())
 
 CHAT_POLICY=("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-             "frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+             "frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 THREE_CDNS={'unpkg.com':'unpkg.com','cdn.jsdelivr.net':'cdn.jsdelivr.net/npm'}
 PREVIEW_POLICY=("sandbox allow-scripts; default-src 'none'; frame-ancestors 'self'; "
                 "base-uri 'none'; form-action 'none'; worker-src 'none'; img-src data:; "

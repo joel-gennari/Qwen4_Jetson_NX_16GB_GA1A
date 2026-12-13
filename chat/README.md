@@ -11,6 +11,8 @@ Open Project Chat in a browser on a computer, tablet or phone. The **helper host
 
 The helper loads the browser interface at startup. After updating the checkout, copy any drafts or replies you want to keep, restart the helper and open its new private link. Refreshing the old tab keeps the same helper.
 
+If **Send** opened a 403 page at `/api` and **Project files** did nothing, go back in the same tab and copy any unsent text before reloading. A helper started before folder support can still show the conversation in basic chat. For folders, start a current helper in a separate terminal and use the new tab. With the SSH tunnel already running on port 8094, run `python3 -B chat/server.py` from the repository root on the Mac. Each helper has its own conversation.
+
 ## Jetson chat over SSH
 
 Start with the model running and the `jetson` SSH alias set up. Open **Jetson Chat.command** on the Mac. The **Jetson chat** heading identifies this session. The launcher copies only the [listed helper files](jetson_chat.py) to a versioned directory under `~/.cache/qwen4-browser` on the board. The helper runs as your user on loopback. The SSH tunnel is private to this Mac. No system service or LAN listener is needed.

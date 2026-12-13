@@ -695,7 +695,7 @@ function addCodeButtons(node){
     bar.append(feedback);
     if(pre.classList.contains('html-code')&&incompleteHTML(pre)){
       bar.prepend(element('span','Preview unavailable · Incomplete HTML','incomplete-html'));
-    }else if(pre.classList.contains('html-code')){
+    }else if(!basicChat&&pre.classList.contains('html-code')){
       const preview=element('button','Show preview','run-html');
       preview.type='button';
       preview.title='Run this HTML in a sandbox';
@@ -737,8 +737,15 @@ function showReview(article,review){
   panel.open=true;
   article.append(panel);
 }
-let busy=false, previewDigest=null;
-const readAttachments=setupFolders({inspect,changed:()=>{previewDigest=null;},closePreview:()=>stopPreview?.()});
+let busy=false, previewDigest=null, basicChat=false;
+// Older helpers read app.js from disk but have no route for folders.js.
+const readAttachments=window.setupFolders?.({inspect,changed:()=>{previewDigest=null;},closePreview:()=>stopPreview?.()});
+const startupWarning=byId('startup-warning');
+if(!readAttachments){
+  startupWarning.hidden=false;
+  startupWarning.textContent='Project files unavailable. Copy your draft and reload this tab or reopen chat from the launcher.';
+  byId('folder-toggle').onclick=()=>inspect('Project files unavailable',startupWarning.textContent);
+}
 function setBusy(value){
   busy=value;
   byId('folder-controls').inert=value;
@@ -763,7 +770,7 @@ async function run({draft,repair:repairing,...data},understanding) {
   },3000):null;
   status(data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
-    if(['preview','prepare','send'].includes(data.op)){
+    if(readAttachments&&['preview','prepare','send'].includes(data.op)){
       const attachments=await readAttachments();
       if(attachments.length)data.attachments=attachments;
     }
@@ -825,6 +832,15 @@ async function run({draft,repair:repairing,...data},understanding) {
           if(data.op==='state'){
             completed=true;
             background=!!row.background;
+            // A missing script alone can also be a network failure on a current helper.
+            basicChat=!readAttachments&&!('reviews' in row);
+            if(basicChat){
+              document.body.classList.add('basic-chat');
+              startupWarning.textContent='Older session · Basic chat only. Open a new chat from the launcher for project files, task checks and review.';
+              enableTask(false);
+              enableIdle(false);
+              updateMode();
+            }
             byId('messages').replaceChildren();
             byId('intro').hidden=!!row.turns;
             if(row.pending_check){
@@ -838,14 +854,16 @@ async function run({draft,repair:repairing,...data},understanding) {
             pendingReview(row.review_id);
             byId('power').hidden=!row.power_status;
             if(row.project){
-              startReport();
+              if(!basicChat)startReport();
               document.body.classList.remove('plain');
               byId('label').textContent='PROJECT CHAT';
               byId('guide').textContent='Describe a bug or name a symbol. Preview shows the code and notes selected on the project host.';
               byId('privacy').textContent='Check for sensitive details before sending to the model. Source files stay read-only.';
             }else{
               byId('mode').value='off';
-              byId('privacy').textContent=background?'The Jetson keeps working after you disconnect. Only selected files go with your question.':'No repository or saved notes are connected. Selected local files go with your question.';
+              if(!readAttachments)byId('guide').textContent='Ask a question or paste text to work on.';
+              byId('privacy').textContent=background?'The Jetson keeps working after you disconnect. Only selected files go with your question.':
+                'No repository or saved notes are connected.'+(readAttachments?' Selected local files go with your question.':'');
             }
           }
           if(row.auto_trial && !byId('think').querySelector('option[value="auto"]')){
@@ -875,9 +893,9 @@ async function run({draft,repair:repairing,...data},understanding) {
             stopPreview?.();
             previewDigest=null;
             pendingReview(null);
-            enableIdle(true);
+            enableIdle(!basicChat);
             fixed.value='';
-            enableTask(true);
+            enableTask(!basicChat);
             adaptive=false;
             verify=false;
             setLab('off');
