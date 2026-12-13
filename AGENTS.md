@@ -50,6 +50,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - [Project review](chat/README.md#project-review) is separate and opt-in per checkout. Keep queue data private, monitor only shared tracked sources, invalidate stale evidence and yield to foreground and answer review. Never apply a proposed fix. Use [synthetic queue checks](chat/test_project_review.py) and browser fixtures for changes.
 
+- [Local folders](chat/README.md#local-folders) belong to the browser. Use only selected text plus the visible default root AGENTS.md selection. Keep handles, indexes and unselected paths out of chat. Limit browser writes to explicit project or guidance creation. [Show preview](chat/README.md#html-preview) requires a user click and one-preview permission for supported Three.js CDNs. Test only with hand-written fixtures. Keep the sandbox separate from the authenticated chat.
+
 - [Headless Cline](chat/CLINE.md) uses the opt-in `/ga1a/v1` text endpoint. Preserve raw `/v1`, explicit human decisions and separate browser history. Keep automated live editor tests isolated from private files and restrict any client tools to the synthetic fixture. [Stock comparison](quality/stock35/README.md), [scene reuse](quality/scene38/README.md), [project edits](quality/projects39/README.md) and [component reuse](quality/components40/README.md) are development evidence. Never execute generated scene code.
 
 ## Known working baseline · 2026-12-12

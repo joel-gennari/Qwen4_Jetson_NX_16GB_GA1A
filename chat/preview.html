@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>HTML preview</title>
+<script>
+// The response and the embedding iframe both enforce an opaque sandbox.
+// Accept one selected block, never a transcript or a session key.
+window.addEventListener('message',event=>{
+  if(parent===window||event.source!==parent||event.origin!==location.origin||
+     typeof event.data!=='string'||event.ports.length!==1)return;
+  const port=event.ports[0];
+  document.open();
+  window.addEventListener('error',()=>port.postMessage('error'),true);
+  window.addEventListener('unhandledrejection',()=>port.postMessage('error'));
+  document.addEventListener('securitypolicyviolation',()=>port.postMessage('blocked'));
+  window.addEventListener('load',()=>port.postMessage('loaded'),{once:true});
+  document.write(event.data);
+  document.close();
+},{once:true});
+</script>

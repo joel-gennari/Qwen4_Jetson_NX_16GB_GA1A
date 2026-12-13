@@ -4,7 +4,7 @@ const key = location.hash.slice(1) || sessionStorage.getItem('key');
 if(key)sessionStorage.setItem('key',key);
 history.replaceState(null,'','/');
 const ask=byId('ask'), thread=byId('thread');
-const controls=document.querySelectorAll('button:not(#power, #power-panel button, #about, #about-panel button, #review-button, #report button, #explanation button),select,textarea,input');
+const controls=document.querySelectorAll('button:not(#power, #power-panel button, #about, #about-panel button, #review-button, #report button, #explanation button, #html-preview button),select,textarea,input');
 const element=(tag,text,cls)=>{
   const node=document.createElement(tag);
   if(cls)node.className=cls;
@@ -119,14 +119,12 @@ taskPanel.onclose=async()=>{
   detail.value='';
   for(const id of ['task-original','task-summary','task-plan','task-prompt','assumption','draft-progress'])byId(id).textContent='';
   if(pending.work){
-    busy=true;
-    for(const item of controls)item.disabled=true;
+    setBusy(true);
     const discard=choice!=='accept';
     status(discard?'Discarding draft…':'Finishing the confirmed draft…');
     if(discard)await draftRequest({op:choice==='submit'?'redirect':'discard',ticket:pending.job.ticket});
     await pending.work;
-    busy=false;
-    for(const item of controls)item.disabled=false;
+    setBusy(false);
     displayLab();
   }
   if(rule?.trim())return run({...pending.job,detail:rule});
@@ -313,18 +311,16 @@ function showExplanation(item){
   copyText=[item.title,...sections.map(pair=>pair.join('\n')),'Model prediction only. No code was run.'].join('\n\n');
   byId('copy-status').textContent='';
 }
-byId('copy-warning').onclick=async()=>{
+async function copyOrSelect(text,source,feedback){
   try{
-    await navigator.clipboard.writeText(copyText);
-    byId('copy-status').textContent='Copied';
+    await navigator.clipboard.writeText(text);
+    feedback.textContent='Copied';
   }catch{
-    const range=document.createRange();
-    range.selectNodeContents(byId('explain-body'));
-    getSelection().removeAllRanges();
-    getSelection().addRange(range);
-    byId('copy-status').textContent='Text selected. Use your device’s Copy command.';
+    getSelection().selectAllChildren(source);
+    feedback.textContent='Text selected. Use your device’s Copy command.';
   }
-};
+}
+byId('copy-warning').onclick=()=>copyOrSelect(copyText,byId('explain-body'),byId('copy-status'));
 explanation.onclose=()=>{
   selectedWarning=null;
   copyText='';
@@ -550,7 +546,7 @@ function sources(ctx,preview,question) {
     const batching=ctx.adaptive?'Adaptive prompt batching · 128 at 129–512 tokens, otherwise 1,024. The server counts the full formatted conversation.\n\n':'';
     const check=ctx.check_task?'Check task · 256 thinking tokens before the answer. '+
       (draftWhileAsking()?'Draft privately while awaiting clarification.':'Ask if a decision is missing.')+'\n\n':'';
-    inspect('Context preview',check+trial+batching+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
+    inspect('Context preview',check+trial+batching+second+effort+prior+[additions,ctx.notes,ctx.references,question].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -589,10 +585,104 @@ function notes(rows) {
     div.append(b);byId('notes').append(div);
   }
 }
+const htmlPanel=byId('html-preview'), htmlFrame=byId('html-frame');
+let stopPreview;
+function requestPreview(pre,trigger){
+  // The server independently limits scripts to the supported Three.js files.
+  const sites=[];
+  if(pre.textContent.includes('https://unpkg.com/three@0.160.0/'))sites.push('unpkg.com');
+  if(pre.textContent.includes('https://cdn.jsdelivr.net/npm/three@0.160.0/'))sites.push('cdn.jsdelivr.net');
+  if(!sites.length)return openPreview(pre,trigger,sites);
+  const dialog=byId('html-permission');
+  byId('html-sites').replaceChildren(...sites.map(site=>element('li',site)));
+  dialog.returnValue='';
+  dialog.addEventListener('close',()=>{
+    if(dialog.returnValue==='allow'&&trigger.isConnected)openPreview(pre,trigger,sites);
+  },{once:true});
+  dialog.showModal();
+}
+function openPreview(pre,trigger,sites){
+  stopPreview?.();
+  const frame=document.createElement('iframe');
+  frame.title='Sandboxed HTML preview';
+  frame.sandbox='allow-scripts';
+  frame.referrerPolicy='no-referrer';
+  const channel=new MessageChannel();
+  const message=byId('html-status');
+  message.textContent='Loading preview…';
+  const timer=setTimeout(()=>{message.textContent='Still loading. Check the code and your connection.';},15000);
+  let failed=false;
+  channel.port1.onmessage=({data})=>{
+    clearTimeout(timer);
+    if(data==='blocked'){
+      failed=true;
+      message.textContent='Resource blocked. Only approved Three.js r160 imports are allowed.';
+    }else if(!failed&&data==='error'){
+      failed=true;
+      message.textContent='Preview error. Check the code and its imports.';
+    }else if(!failed&&data==='loaded'){
+      message.textContent='Sandboxed · '+(sites.join(', ')||'No external imports');
+    }
+  };
+  frame.addEventListener('load',()=>{
+    // The sandbox has an opaque origin. Send only to this new frame, once.
+    frame.contentWindow.postMessage(pre.textContent,'*',[channel.port2]);
+  },{once:true});
+  frame.src='/preview.html'+(sites.length?'?'+sites.join(','):'');
+  htmlPanel.hidden=false;
+  htmlFrame.replaceChildren(frame);
+  byId('close-html').focus();
+  byId('restart-html').onclick=()=>openPreview(pre,trigger,sites);
+  stopPreview=()=>{
+    clearTimeout(timer);
+    channel.port1.close();
+    htmlFrame.replaceChildren();
+    htmlPanel.hidden=true;
+    byId('restart-html').onclick=null;
+    stopPreview=null;
+    trigger.focus({preventScroll:true});
+  };
+}
+byId('close-html').onclick=()=>stopPreview?.();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]'))stopPreview?.();
+});
 function render(node,answer){
   const chunks=answer.split('```');
-  node.replaceChildren(...chunks.map((part,i)=>i%2 ?
-    element('pre',part.replace(/^[a-z0-9_+.#-]*\n/i,'')) : document.createTextNode(part)));
+  node.replaceChildren(...chunks.map((part,i)=>{
+    if(i%2===0)return document.createTextNode(part);
+    const header=part.match(/^([a-z0-9_+.#-]*)[ \t]*\r?\n/i);
+    const pre=element('pre',header?part.slice(header[0].length):part);
+    if(/^html?$/i.test(header?.[1])||/^\s*<(?:!doctype html|html)\b/i.test(pre.textContent))
+      pre.className='html-code';
+    return pre;
+  }));
+}
+function addCodeButtons(node){
+  for(const pre of node.querySelectorAll('pre')){
+    const bar=element('div','','code-actions');
+    const feedback=element('span','');
+    feedback.setAttribute('role','status');
+    const button=element('button','Copy code');
+    button.type='button';
+    let timer;
+    button.onclick=async()=>{
+      clearTimeout(timer);
+      await copyOrSelect(pre.textContent,pre,feedback);
+      timer=setTimeout(()=>{feedback.textContent='';},4000);
+    };
+    bar.append(feedback);
+    if(pre.classList.contains('html-code')){
+      const preview=element('button','Show preview','run-html');
+      preview.type='button';
+      preview.title='Run this HTML in a sandbox';
+      preview.setAttribute('aria-controls','html-preview');
+      preview.onclick=()=>requestPreview(pre,preview);
+      bar.append(preview);
+    }
+    bar.append(button);
+    pre.after(bar);
+  }
 }
 function showReview(article,review){
   if(!review)return;
@@ -613,6 +703,7 @@ function showReview(article,review){
   const panel=element('details','','second-opinion');
   const suggestion=element('div','','answer');
   render(suggestion,review.suggestion);
+  addCodeButtons(suggestion);
   panel.append(element('summary',prefix+'Alternative from the same model'+elapsed),
     element('p','Compare before using. No tests ran. Follow-ups use the original reply.'),suggestion);
   if(review.focused){
@@ -624,17 +715,26 @@ function showReview(article,review){
   article.append(panel);
 }
 let busy=false, previewDigest=null;
+const readAttachments=setupFolders({inspect,changed:()=>{previewDigest=null;},closePreview:()=>stopPreview?.()});
+function setBusy(value){
+  busy=value;
+  byId('folder-controls').inert=value;
+  for(const item of controls)item.disabled=value;
+}
 async function run({draft,repair:repairing,...data},understanding) {
   if(busy)return;
   clearIdle(data.op!=='idle_repair');
   if((data.op==='send'||data.op==='confirm')&&!data.verify&&idleSwitch.getAttribute('aria-checked')==='true'){
     data.idle_review=true;
   }
-  busy=true;
-  for(const item of controls)item.disabled=true;
+  setBusy(true);
   let article,body,prepared,answer='',completed=false,effort='off';
   status(data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
+    if(['preview','prepare','send'].includes(data.op)){
+      const attachments=await readAttachments();
+      if(attachments.length)data.attachments=attachments;
+    }
     const response=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify(data)});
     if(response.status===403){
       sessionStorage.removeItem('key');
@@ -678,7 +778,7 @@ async function run({draft,repair:repairing,...data},understanding) {
               byId('privacy').textContent='Check for sensitive details before sending to the model. Source files stay read-only.';
             }else{
               byId('mode').value='off';
-              byId('privacy').textContent='No repository or saved notes are connected. New chat clears this shared conversation.';
+              byId('privacy').textContent='No repository or saved notes are connected. Selected local files go with your question.';
             }
           }
           if(row.auto_trial && !byId('think').querySelector('option[value="auto"]')){
@@ -697,6 +797,7 @@ async function run({draft,repair:repairing,...data},understanding) {
               const reply=element('article','');
               const text=element('div','','answer');
               render(text,a);
+              addCodeButtons(text);
               reply.append(element('div','QWEN4','label'),text);
               showReview(reply,row.reviews?.[index]);
               byId('messages').append(element('article',q,'user'),reply);
@@ -704,6 +805,7 @@ async function run({draft,repair:repairing,...data},understanding) {
             thread.scrollTop=thread.scrollHeight;
           }
           if(data.op==='reset'||data.op==='forget') {
+            stopPreview?.();
             previewDigest=null;
             pendingReview(null);
             enableIdle(true);
@@ -782,9 +884,10 @@ async function run({draft,repair:repairing,...data},understanding) {
           completed=true;
           pendingReview(row.review_id);
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
+          addCodeButtons(body);
           showReview(article,row.review);
           if(data.idle_review)queueIdle(article,row.idle_id,row.review_id);
-          if(stick&&(row.review||row.idle_id))thread.scrollTop=thread.scrollHeight;
+          if(stick)thread.scrollTop=thread.scrollHeight;
           fixed.value='';
           byId('fixed-box').open=false;
           previewDigest=null;
@@ -818,8 +921,7 @@ async function run({draft,repair:repairing,...data},understanding) {
     status(error.message,true);
     return;
   } finally {
-    busy=false;
-    for(const item of controls)item.disabled=false;
+    setBusy(false);
     displayLab();
     if(!document.querySelector('dialog[open]'))ask.focus({preventScroll:true});
   }

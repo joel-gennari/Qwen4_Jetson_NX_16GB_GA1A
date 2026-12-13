@@ -106,19 +106,37 @@ let browser;
     lab.setDefaultTimeout(6000);
     await lab.setViewportSize({width:320,height:660});
     const requests=[];
+    // Hand-written, isolated HTML. Never run a model answer in this fixture.
+    const cdn='https://unpkg.com/three@0.160.0/';
+    const imports=['build/three.module.js','examples/jsm/controls/OrbitControls.js'];
+    const loaded=[];
+    await lab.route('https://unpkg.com/**',route=>{
+      const path=route.request().url().slice(cdn.length);
+      loaded.push(path);
+      return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
+        body:imports.includes(path)?'export const ready=true;':''});
+    });
+    const html='<!DOCTYPE html>\n  <b>'+'waves '.repeat(50)+'</b>\n'+
+      '<script type="importmap">{"imports":{"three":"'+cdn+imports[0]+'","three/addons/":"'+cdn+'examples/jsm/"}}</script>\n'+
+      '<script type="module">import * as a from "three"; import * as b from "three/addons/controls/OrbitControls.js";'+
+      'if(a.ready && b.ready && self.origin==="null")document.body.innerText="Modules loaded";</script>\n';
+    const script='const tide = 1;\n';
+    const blocks='Example reply\n```html\n'+html+'```\nMore text\n```js\n'+script+'```\nEnd';
+    let restoreBlocks=false;
     let available=false, interrupt=false, resident=false, batchAvailable=false;
     await lab.route('**/api',async route=>{
       const job=route.request().postDataJSON();
       requests.push(job);
       if(job.op==='prepare')return route.fulfill({body:'{"error":"Unknown action"}\n'});
       const state={name:'Experiment fixture',project:false,lab_available:available,resident,batch_available:batchAvailable,notes:[],turns:0};
+      if(restoreBlocks)Object.assign(state,{turns:1,transcript:[['Demo',blocks]]});
       const context={lab:job.lab,adaptive:job.adaptive,verify:job.verify,check_task:job.check_task,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
       const events=job.op==='review'?[{checking:true},{reviewed:{status:'same',short:true,elapsed:2}}]:job.op==='send'||job.op==='preview'?[{context}]:[state];
       if(job.op==='send'){
-        events.push({tokens:12,capacity:4096},{delta:'Example reply'});
+        events.push({tokens:12,capacity:4096},{delta:job.verify?blocks:'Example reply'});
         if(job.verify)events.push({checking:true});
-        const review=job.verify?{status:'different',suggestion:'Try <b>this</b>',elapsed:2}:null;
+        const review=job.verify?{status:'different',suggestion:'Try <b>this</b>\n```\nnew text\n```',elapsed:2}:null;
         const prompt_batch=job.adaptive?{limit:128,chunks:3,peak:128}:null;
         if(!interrupt)events.push({done:'stop',prompt_batch,review_id:job.verify?null:'sample-id',lab:job.lab,elapsed:1,thought:job.think==='short',review});
       }
@@ -201,6 +219,60 @@ let browser;
       await lab.locator('.second-opinion b').count()===0&&
       (await lab.textContent('#messages')).includes('Example reply'),'Check changed reply, rendered markup or stayed on');
     check(requests.filter(job=>job.op==='send').length===1,'Check preview generated a request');
+    const copies=lab.getByRole('button',{name:'Copy code'});
+    check(await copies.count()===3&&!await lab.locator('.answer b').count(),'Missing copy action or rendered code');
+    // Keep test strings off the system clipboard.
+    await lab.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{
+      writeText:async text=>{window.copied=text;}
+    }}));
+    for(const [i,code] of [html,script,'new text\n'].entries()){
+      await copies.nth(i).click();
+      check(await lab.evaluate(()=>window.copied)===code,'Copied the wrong code or surrounding prose');
+    }
+    check(await lab.locator('.code-actions').filter({hasText:'Copied'}).count()===3&&
+      await lab.evaluate(()=>document.querySelector('#thread').scrollWidth<=document.querySelector('#thread').clientWidth),
+      'Missing copy feedback or mobile overflow');
+    restoreBlocks=true;
+    await lab.reload();
+    await copies.first().waitFor();
+    restoreBlocks=false;
+    await lab.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+    await copies.first().click();
+    await lab.locator('.code-actions').filter({hasText:'Text selected'}).waitFor();
+    // Chrome omits the final line break from the rendered selection string.
+    check(await lab.evaluate(()=>getSelection().getRangeAt(0).toString())===html,'Clipboard fallback lost restored code');
+    const runHtml=lab.getByRole('button',{name:'Show preview'});
+    check(await runHtml.count()===1&&!await lab.locator('iframe').count()&&!loaded.length,'Unexpected preview');
+    await runHtml.click();
+    const permission=lab.locator('#html-permission');
+    check(await permission.isVisible()&&await lab.textContent('#html-sites')==='unpkg.com','Wrong preview permission');
+    await permission.getByText('Cancel').click();
+    check(!await lab.locator('iframe').count()&&!loaded.length,'Preview started without approval');
+    await runHtml.click();
+    await permission.getByText('Allow once').click();
+    const htmlPreview=lab.frameLocator('#html-frame iframe');
+    await htmlPreview.getByText('Modules loaded').waitFor();
+    check(loaded.length===2&&imports.every(path=>loaded.includes(path))&&await lab.isHidden('main')&&
+      await lab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Preview imports or phone layout');
+    await lab.setViewportSize({width:1150,height:760});
+    await lab.click('#restart-html');
+    await htmlPreview.getByText('Modules loaded').waitFor();
+    check(await lab.isVisible('main')&&await lab.isVisible('#html-preview')&&loaded.length===4,'Side panel restart');
+    await lab.click('#close-html');
+    check(!await lab.locator('iframe').count()&&await runHtml.evaluate(el=>el===document.activeElement),'Preview cleanup');
+    await runHtml.click();
+    await permission.waitFor();
+    await lab.keyboard.press('Escape');
+    await permission.waitFor({state:'hidden'});
+    check(!await lab.locator('iframe').count(),'Approval persisted after closing preview');
+    const local='<!doctype html><p>Local sample</p><script src="https://unpkg.com/other.js"></script>';
+    await lab.locator('pre.html-code').evaluate((pre,text)=>{pre.textContent=text;},local);
+    await runHtml.click();
+    await htmlPreview.getByText('Local sample').waitFor();
+    await lab.locator('#html-status').filter({hasText:'Resource blocked'}).waitFor();
+    check(loaded.length===4,'Unapproved resource requested');
+    await lab.click('#close-html');
+    await lab.setViewportSize({width:320,height:660});
     requests.length=0;
     available=true;
     await lab.reload();
@@ -432,6 +504,7 @@ let browser;
   await page.goto(url);
   await page.setViewportSize({width:375,height:740});
   if(!live){
+    if(plain)await require('./check_folders.cjs')(page,check);
     check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
     await page.click('#fixed-box summary');
     await page.fill('#ask','UNCLEAR fee request');

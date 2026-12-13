@@ -73,6 +73,36 @@ class CheckTask(unittest.TestCase):
             self.act('confirm',ticket=row['ticket'],detail='Net')
         self.assertEqual(len(self.calls),2)
 
+    def test_folder_files_stay_bound_to_the_selected_turn(self):
+        files=[dict(path='agents.md',text='Write in first person.'),
+               dict(path='draft/chapter.txt',text='A long voyage.')]
+        self.job.update(attachments=files)
+        preview=self.act('preview')['context']
+        self.assertFalse(self.calls)
+        self.assertEqual(preview['files'],[])
+        self.assertIn('Project guidance',preview['references'])
+        self.assertIn('Reference only',preview['references'])
+        row=self.act('prepare',preview=preview['digest'])
+        with self.assertRaisesRegex(ValueError,'changed'):
+            self.act('confirm',ticket=row['ticket'],detail='Net',attachments=files[:1])
+        self.act('confirm',ticket=row['ticket'],detail='Net')
+        for call in self.calls:
+            self.assertIn(preview['references'],call['messages'][-1]['content'])
+        self.assertIn('draft/chapter.txt',self.chat.transcript[0][0])
+        self.assertNotIn('A long voyage.',str(self.chat.state()))
+        self.assertFalse(self.chat.source)
+        self.act('reset')
+        self.act('send',check_task=False,fixed='',think='off')
+        self.assertIn('A long voyage.',self.calls[-1]['messages'][-1]['content'])
+
+    def test_invalid_folder_selection_never_reaches_model(self):
+        item=dict(path='file.txt',text='ok')
+        for attachments in ('plain', [item,item], [dict(item,path='../file.txt')],
+                            [dict(item,text='a\0b')], [dict(item,text='é'*24577)]):
+            with self.assertRaises(ValueError):
+                self.act('prepare',attachments=attachments)
+        self.assertFalse(self.calls)
+
     def test_clear_and_optional_correction(self):
         self.plan='Task: a\nPlan: b\nAsk: NONE'
         for detail in ('','One more rule'):

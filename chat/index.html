@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qwen4.GA1A · Project chat</title>
 <link rel="stylesheet" href="/app.css">
+<script defer src="/folders.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body class="plain">
 <header>
+  <button id="folder-toggle" type="button" aria-label="Project files" aria-controls="folder-panel" title="Project files">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+  </button>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg><span>Qwen4<span class="brand-suffix">.GA1A</span></span></div>
   <strong id="project">Chat</strong>
   <button id="review-button" type="button" aria-label="Review findings" aria-haspopup="dialog" aria-controls="report" title="Review findings">
@@ -27,12 +31,37 @@
   <button id="reset" type="button" aria-label="New chat" title="New chat">＋<span> New chat</span></button>
 </header>
 <div class="layout">
+ <nav id="folder-panel" aria-label="Local project files" hidden>
+  <div class="bar"><h2>Project files</h2><button type="button" id="folder-hide" aria-label="Hide project files">×</button></div>
+  <fieldset id="folder-controls">
+   <button id="folder-open" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z"/><path d="M3 10h18"/></svg>
+    Open folder
+   </button>
+   <input type="file" webkitdirectory multiple hidden id="folder-input">
+   <button id="folder-new" type="button">＋ New project</button>
+   <p id="folder-intro">Choose a folder on this device. Select text files to share with Qwen.</p>
+   <div id="folder-content" hidden>
+    <h3 id="folder-name"></h3>
+    <div class="bar">
+     <button id="folder-refresh" type="button">Refresh</button>
+     <button id="folder-remove" type="button">Disconnect</button>
+    </div>
+    <button id="folder-guide" type="button">Create AGENTS.md</button>
+    <input id="folder-search" type="search" aria-label="Filter project files" placeholder="Filter files…">
+    <p id="folder-count"></p>
+    <div id="folder-list"></div>
+   </div>
+  </fieldset>
+  <p id="folder-notice" role="status"></p>
+  <p class="folder-info">AGENTS.md is selected by default. View files here before sharing. Start a new chat to clear earlier context.</p>
+ </nav>
  <main>
   <div id="thread" tabindex="0" aria-label="Messages">
     <div id="intro">
       <small id="label">QWEN4 ON JETSON</small>
-      <h1>Ask about your code.</h1>
-      <p id="guide">Describe a bug, paste a function or ask for a regression test.</p>
+      <h1>What are you working on?</h1>
+      <p id="guide">Ask a question or open a folder to work with code, notes or a draft.</p>
       <p id="privacy">Connecting to chat…</p>
     </div>
     <div id="messages"></div>
@@ -60,6 +89,7 @@
       </button>
     </div>
     <form id="question" action="/api" method="post" aria-label="Ask Qwen">
+      <button type="button" hidden id="folder-attached" aria-controls="folder-panel"></button>
       <label for="ask" class="sr">Question</label>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
       <details id="fixed-box" hidden>
@@ -119,6 +149,15 @@
     <footer id="hint" aria-live="polite">Enter to send · Shift + Enter for a new line</footer>
   </div>
  </main>
+ <section id="html-preview" aria-labelledby="html-title" hidden>
+  <div class="bar">
+    <h2 id="html-title">HTML preview</h2>
+    <button id="restart-html" type="button">Restart</button>
+    <button id="close-html" type="button" aria-label="Close preview">Close</button>
+  </div>
+  <p id="html-status" role="status"></p>
+  <div id="html-frame"></div>
+ </section>
  <aside>
   <section>
     <h2>Sources <span id="count"></span></h2>
@@ -156,6 +195,21 @@
   </section>
  </aside>
 </div>
+<dialog id="new-project" aria-labelledby="new-project-title">
+  <form id="create-project">
+    <h2 id="new-project-title">New project</h2>
+    <label for="project-name">Folder name</label>
+    <input id="project-name" maxlength="100" required autocomplete="off" placeholder="My story">
+    <label for="project-guide">AGENTS.md</label>
+    <textarea id="project-guide" rows="5" required maxlength="8000"># Project guidance
+
+Keep names, terminology and style consistent with the project.
+Ask about important missing details before making assumptions.</textarea>
+    <p>Choose a parent folder next. A new folder and this file will be created on your device.</p>
+    <p role="alert" id="new-project-error"></p>
+    <div class="actions"><button type="button" id="cancel-project">Cancel</button><button type="submit" class="primary">Choose location</button></div>
+  </form>
+</dialog>
 <dialog id="task-panel" aria-labelledby="task-title">
   <div class="bar"><h2 id="task-title">Check my understanding</h2><span id="task-time"></span></div>
   <h3>What you need</h3>
@@ -430,6 +484,16 @@
   </div>
   <div id="explain-body"></div>
   <div class="bar report-footer"><span id="copy-status" role="status"></span><button id="copy-warning" class="primary">Copy</button></div>
+</dialog>
+<dialog id="html-permission" aria-labelledby="permission-title" closedby="any">
+  <h2 id="permission-title">Allow external access?</h2>
+  <p>Your browser needs to load Three.js from these sites to show the preview.</p>
+  <ul id="html-sites"></ul>
+  <p>Access ends when you close this preview.</p>
+  <form method="dialog" class="actions">
+    <button value="cancel" autofocus>Cancel</button>
+    <button value="allow" class="primary">Allow once</button>
+  </form>
 </dialog>
 <dialog id="about-panel" aria-labelledby="about-title" closedby="any">
   <div class="bar">

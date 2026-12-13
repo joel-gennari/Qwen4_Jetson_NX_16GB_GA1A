@@ -10,12 +10,29 @@ Open Project Chat in a browser on a computer, tablet or phone. The **helper host
 
 The helper loads the browser interface at startup. After updating the checkout, copy any drafts or replies you want to keep, restart the helper and open its new private link. Refreshing the old tab keeps the same helper.
 
+## Local folders
+
+Open **Project files** at the top left in desktop Chrome. **Open folder** lists supported text and code files on this device. The folder can contain a story, notes or source code. Git is optional. Filter by relative path, use **View** to inspect a file locally and tick files to include them. The root `AGENTS.md` is selected by default, regardless of capitalisation. Untick it to omit it. The model receives that file as project guidance and other files as reference material.
+
+**New project** lets you edit the starting instructions and choose a parent directory. Chrome requests write access to create a new subfolder and its `AGENTS.md`. Existing projects stay untouched on open. **Create AGENTS.md** adds a starter only when missing. Use your editor for later changes. **Refresh** finds new files. Browsers without the directory picker may offer read-only folder selection instead.
+
+The composer lists selected files. **Preview** sends those files to the helper for context review. **Send** includes them with the request to the Jetson. Selections persist across turns in this tab, including New chat. Reloading or disconnecting drops the folder connection. A previously sent file stays in the shared conversation until you clear it with **New chat**. Start a fresh chat when switching projects. If the helper also has a Git checkout open, its retrieval and notes remain separate and can be included alongside browser files.
+
+Select up to 32 UTF-8 files totalling 48 KiB per turn. The browser filters hidden files, common dependency folders and some sensitive names. Inspect files for secrets yourself. A changed file after a context preview requires another preview. A question awaiting clarification keeps the snapshot you submitted. No folder handle or unselected file list is sent to the helper.
+
+## HTML preview
+
+Use **Show preview** under a finished HTML block. On wide screens the preview opens beside chat. **Restart** reloads that block. **Close** removes the frame and its permission. The **Preview** button beside Send still shows the context for a question.
+
+The browser runs the selected block only on request. For supported external imports it lists the sites first. **Allow once** permits the preview to load Three.js 0.160.0 (`three.module.js` or `three.min.js`) and OrbitControls from the listed UNPKG or jsDelivr hosts. Other versions, remote assets and arbitrary library URLs are blocked. This does not give the model a web tool. Review code before running it, especially if it includes private content. The sandbox cannot guarantee that code is safe or that a large scene will perform well.
+
 ## Work with a project
 
 1. Ask a question. Include a function name, error text or distinctive phrase. **Preview** sends the question to the helper and returns the selected excerpts and notes to the browser. Review them for sensitive information before sending.
 2. **Send** passes the conversation, selected code, recalled notes and question to the model. Enter sends and Shift + Enter inserts a line. Select a source to read the excerpt. This helper cannot edit files or run model commands.
-3. **Save note** records a convention or decision for this checkout. **New chat** clears the conversation and keeps saved notes. **Forget** removes a note and clears the helper's conversation. Other devices may still display earlier replies.
-4. Control-C in the launcher terminal ends the session. Closing a tab leaves the helper running. Stopping the gateway leaves inference available on the board.
+3. **Copy code** appears below each code block when the answer finishes. It copies only that block. If the browser blocks clipboard access, the code is selected so you can use your device’s Copy command.
+4. **Save note** records a convention or decision for this checkout. **New chat** clears the conversation and keeps saved notes. **Forget** removes a note and clears the helper's conversation. Other devices may still display earlier replies.
+5. Control-C in the launcher terminal ends the session. Closing a tab leaves the helper running. Stopping the gateway leaves inference available on the board.
 
 ## Jetson power status
 

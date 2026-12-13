@@ -249,7 +249,7 @@ class TestChat(unittest.TestCase):
         self.assertIsNone(done['stages']['prompt_ms'])
 
     def test_browser_files_stay_with_running_helper(self):
-        files={'/':'index.html','/app.js':'app.js','/app.css':'app.css'}
+        files={'/':'index.html','/app.js':'app.js','/folders.js':'folders.js','/app.css':'app.css','/preview.html':'preview.html'}
         def update(version):
             for name in files.values():
                 (self.home/name).write_text(version+name)
@@ -260,6 +260,15 @@ class TestChat(unittest.TestCase):
                 worker.start()
                 with server.local.open(http.origin+path,timeout=3) as response:
                     self.assertEqual(response.read().decode(),version+name)
+                    policy=response.headers['Content-Security-Policy']
+                    if path=='/preview.html':
+                        self.assertIn('sandbox allow-scripts;',policy)
+                        self.assertNotIn('allow-same-origin',policy)
+                        self.assertIn("default-src 'none'",policy)
+                        self.assertNotIn("connect-src",policy)
+                    else:
+                        self.assertNotIn('unsafe-inline',policy)
+                        self.assertNotIn('unpkg.com',policy)
                 worker.join()
 
         with patch.object(server,'HERE',self.home):
@@ -276,6 +285,15 @@ class TestChat(unittest.TestCase):
             thread.start()
             try:
                 url='http://'+http.host
+                for query in ('','?unpkg.com','?cdn.jsdelivr.net','?unpkg.com,cdn.jsdelivr.net'):
+                    with server.local.open(url+'/preview.html'+query) as resp:
+                        policy=resp.headers['Content-Security-Policy']
+                        for site in ('unpkg.com','cdn.jsdelivr.net'):
+                            self.assertEqual(site in policy,site in query)
+                with self.assertRaises(urllib.error.HTTPError) as invalid:
+                    server.local.open(url+'/preview.html?example.org')
+                self.assertEqual(invalid.exception.code,404)
+                invalid.exception.close()
                 for origin,token in [('https://example.org',http.key),(url,'invalid'),(url,http.key)]:
                     req=urllib.request.Request(url+'/api',b'{"op":"state"}',{'Origin':origin,'X-Session':token})
                     if token!=http.key or origin!=url:
