@@ -12,8 +12,17 @@ button:disabled,select:disabled{opacity:.55;cursor:wait}
 header,.brand,.bar,.actions{display:flex;align-items:center;gap:12px}
 header{padding:16px 3vw;border-bottom:1px solid var(--line);background:white}
 header strong{margin-right:auto;font-size:14px;padding-left:18px;border-left:1px solid var(--line);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-header button{white-space:nowrap}
-#power{color:var(--green)}
+header button{white-space:nowrap;flex:none}
+#about,#power{color:var(--green)}
+#about{display:flex;align-items:center;gap:6px;border-color:transparent}
+#power svg{display:none}
+#about-panel{max-width:420px;padding:24px;font-size:14px;overscroll-behavior:contain}
+#about-panel::backdrop{overflow:hidden;overscroll-behavior:contain}
+#about-title{letter-spacing:-.5px}
+#about-panel .bar{margin-bottom:14px}
+#about-panel .credit{border-top:1px solid var(--line);margin:18px 0 2px;padding-top:16px;color:inherit}
+#about-panel strong{white-space:nowrap}
+#about-panel a{display:inline-block;margin-top:18px;color:var(--green);font-weight:600;text-underline-offset:3px}
 #power-panel{max-width:min(440px,94vw)}
 #power-panel .bar{margin-bottom:20px}
 #power-current{margin:3px 0 16px;color:var(--green);font-size:20px}
@@ -23,9 +32,8 @@ header button{white-space:nowrap}
 #power-thermal{margin-bottom:16px}
 #power-notes{margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
 #power-notes p{margin-top:8px}
-@media(max-width:420px){header{gap:6px}header strong{padding-left:0;border-left:none}.brand{margin-right:0;gap:3px}}
-@media(max-width:355px){header .brand svg{display:none}header button{padding-inline:6px}}
-.brand{font-size:19px;font-weight:650;letter-spacing:-.5px;margin-right:8px}
+.brand-suffix{color:var(--green)}
+.brand{white-space:nowrap;font-size:19px;font-weight:650;letter-spacing:-.5px;margin-right:8px}
 .layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,26vw,400px);min-height:0}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
 #thread,aside{min-height:0;overflow:auto}
@@ -104,6 +112,20 @@ dialog::backdrop{background:#10281f66}
 #source{max-height:67vh}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(max-width:760px){body{height:auto}.layout{display:block}main{height:calc(100dvh - 78px)}aside{border-top:1px solid var(--line)}.brand{font-size:16px;gap:6px}header strong{padding-left:8px}#thread{padding:16px}#intro{padding-top:32px}.compose{padding-inline:12px}button,select{padding-inline:8px}footer{font-size:11px}}
+
+@media(max-width:540px){
+  header{gap:5px;padding-block:12px}
+  header strong{padding-left:7px}
+  .brand{margin-right:2px}
+  header button{min-width:42px;justify-content:center}
+  #about span,#power span{display:none}
+  #power svg{display:block;margin:auto}
+}
+@media(max-width:420px){
+  #reset span{display:none}
+  #reset{font-size:18px;padding:0}
+}
+@media(max-width:355px){header .brand svg{display:none}}
 
 #proposals{padding:14px;background:#fff;border:1px solid #d6dfd9;border-radius:12px;margin-bottom:16px}
 #proposals h3,#remember label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}

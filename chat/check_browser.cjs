@@ -535,6 +535,21 @@ let browser;
   }
   await skipTask(page);
   await page.fill('#ask','Keep this draft.');
+  const about=page.getByRole('button',{name:'About GA1A'});
+  const panel=page.getByRole('dialog',{name:'About GA1A'});
+  for(const width of [320,425,1150]){
+    await page.setViewportSize({width,height:740});
+    check(await page.textContent('.brand')==='Qwen4.GA1A'&&(await page.title()).endsWith(' · Qwen4.GA1A'),'Chat branding');
+    check(await page.locator('header,header button').evaluateAll(items=>items.every(el=>el.scrollWidth<=el.clientWidth)),'Header overflow');
+    await about.click();
+    check(await panel.isVisible()&&(await panel.locator('.credit strong').innerText()).trim(),'Missing GA1A credit');
+    check(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth),'About panel overflow');
+    if(width===320)await panel.getByRole('button',{name:'Close'}).click();
+    else await page.keyboard.press('Escape');
+    check(await panel.isHidden()&&await about.evaluate(el=>el===document.activeElement),'About dismissal or focus');
+    check(await page.inputValue('#ask')==='Keep this draft.','About changed draft');
+  }
+  await page.setViewportSize({width:375,height:740});
   await page.getByRole('button',{name:'Jetson power status'}).click();
   await page.waitForSelector('#power-panel[open]');
   await page.locator('#power-current').filter({hasText:'MAXN'}).waitFor();

@@ -3,16 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qwen4 · Project chat</title>
+<title>Qwen4.GA1A · Project chat</title>
 <link rel="stylesheet" href="/app.css">
 <script defer src="/app.js"></script>
 </head>
 <body class="plain">
 <header>
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg> Qwen4</div>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" fill="#205c48" rx="8"/><path d="M6 10l6 5-6 5m9 0h9" stroke="white" stroke-width="2.2" fill="none"/></svg><span>Qwen4<span class="brand-suffix">.GA1A</span></span></div>
   <strong id="project">Chat</strong>
-  <button id="power" type="button" title="Read Jetson power and temperature" aria-label="Jetson power status" aria-haspopup="dialog" hidden>Power status</button>
-  <button id="reset" type="button">＋ New chat</button>
+  <button id="about" type="button" aria-label="About GA1A" aria-haspopup="dialog" aria-controls="about-panel">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg>
+    <span>About</span>
+  </button>
+  <button id="power" type="button" title="Read Jetson power and temperature" aria-label="Jetson power status" aria-haspopup="dialog" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+    <span>Power status</span>
+  </button>
+  <button id="reset" type="button" aria-label="New chat" title="New chat">＋<span> New chat</span></button>
 </header>
 <div class="layout">
  <main>
@@ -373,6 +380,17 @@
   </div>
   <pre id="comparison" role="status"></pre>
 </dialog>
+<dialog id="about-panel" aria-labelledby="about-title" closedby="any">
+  <div class="bar">
+    <h2 id="about-title">About GA1A</h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <p>GA1A is a private coding assistant for NVIDIA Jetson Orin NX. It runs Qwen4 locally with llama.cpp.</p>
+  <p class="credit">Designed and developed by <strong>Joel Gennari</strong></p>
+  <p>GPT Astra 6.3 helped tune Qwen4.</p>
+  <a href="https://github.com/joel-gennari/Qwen4_Jetson_NX_16GB_GA1A" target="_blank" rel="noopener noreferrer">View GA1A on GitHub <span aria-hidden="true">↗</span></a>
+</dialog>
+
 <dialog id="power-panel" aria-labelledby="power-title">
   <div class="bar"><h2 id="power-title">Jetson power</h2><form method="dialog"><button type="submit">Close</button></form></div>
   <small>READ ONLY</small>

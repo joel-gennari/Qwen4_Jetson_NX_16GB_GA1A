@@ -4,7 +4,7 @@ const key = location.hash.slice(1) || sessionStorage.getItem('key');
 if(key)sessionStorage.setItem('key',key);
 history.replaceState(null,'','/');
 const ask=byId('ask'), thread=byId('thread');
-const controls=document.querySelectorAll('button:not(#power):not(#power-panel button),select,textarea,input');
+const controls=document.querySelectorAll('button:not(#power, #power-panel button, #about, #about-panel button),select,textarea,input');
 const element=(tag,text,cls)=>{
   const node=document.createElement(tag);
   if(cls)node.className=cls;
@@ -495,7 +495,7 @@ async function run({draft,repair:repairing,...data},understanding) {
             byId('think').add(new Option('Low · Trial','low'));
           }
           byId('project').textContent=row.name;
-          document.title=row.name+' · Qwen4';
+          document.title=row.name+' · Qwen4.GA1A';
           notes(row.notes);
           if(data.op==='state' && row.turns) {
             byId('intro').hidden=true;
@@ -755,6 +755,7 @@ byId('remember').onsubmit=e=>{
   const scope=kind==='fix'?byId('scope').value.trim()||undefined:undefined;
   run({op:'save',kind,scope,text:byId('note').value,original:reviewing});
 };
+byId('about').onclick=()=>byId('about-panel').showModal();
 byId('reset').onclick=()=>run({op:'reset'});
 async function readPower(){
   const button=byId('power-refresh');
