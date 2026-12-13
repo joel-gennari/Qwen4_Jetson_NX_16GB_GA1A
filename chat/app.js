@@ -658,10 +658,26 @@ function render(node,answer){
     if(i%2===0)return document.createTextNode(part);
     const header=part.match(/^([a-z0-9_+.#-]*)[ \t]*\r?\n/i);
     const pre=element('pre',header?part.slice(header[0].length):part);
-    if(/^html?$/i.test(header?.[1])||/^\s*<(?:!doctype html|html)\b/i.test(pre.textContent))
+    if(/^html?$/i.test(header?.[1])||/^\s*<(?:!doctype html|html)\b/i.test(pre.textContent)){
       pre.className='html-code';
+      if(i===chunks.length-1)pre.dataset.unclosedFence='';
+    }
     return pre;
   }));
+}
+function incompleteHTML(pre){
+  // Inspect text only. Parsing a reply in the chat document could load resources.
+  const source=pre.textContent;
+  if(pre.hasAttribute('data-unclosed-fence')&&!/<\/html\s*>\s*$/i.test(source))return true;
+  // An unterminated script can leave a styled but completely blank page.
+  let open='';
+  for(const tag of source.matchAll(/<!--[\s\S]*?-->|<(\/?)(script|style)(?=[\s/>])/gi)){
+    if(!tag[2])continue;
+    const name=tag[2].toLowerCase();
+    if(!open&&!tag[1])open=name;
+    else if(open===name&&tag[1])open='';
+  }
+  return !!open;
 }
 function addCodeButtons(node){
   for(const pre of node.querySelectorAll('pre')){
@@ -677,7 +693,9 @@ function addCodeButtons(node){
       timer=setTimeout(()=>{feedback.textContent='';},4000);
     };
     bar.append(feedback);
-    if(pre.classList.contains('html-code')){
+    if(pre.classList.contains('html-code')&&incompleteHTML(pre)){
+      bar.prepend(element('span','Preview unavailable · Incomplete HTML','incomplete-html'));
+    }else if(pre.classList.contains('html-code')){
       const preview=element('button','Show preview','run-html');
       preview.type='button';
       preview.title='Run this HTML in a sandbox';

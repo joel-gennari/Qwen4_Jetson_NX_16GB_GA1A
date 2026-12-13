@@ -56,6 +56,7 @@ pre{overflow:auto;padding:15px 18px;font:13px/1.6 ui-monospace,monospace;backgro
 .answer pre:has(+ .code-actions){margin-bottom:0;border-radius:10px 10px 0 0}
 .code-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:8px 12px;background:#172d27;border-top:1px solid #365048;border-radius:0 0 10px 10px;color:#bde7cf;font-size:13px;white-space:normal;user-select:none}
 .code-actions span:empty{display:none}
+.code-actions .incomplete-html{margin-right:auto;color:#ffda9a}
 .code-actions button{display:flex;align-items:center;gap:9px;white-space:nowrap;background:#27443b;border-color:#48655b;color:#ecf6ed}
 .code-actions button:hover{background:#36594d}
 .code-actions button:last-child::before{content:"";width:9px;height:11px;border:1.5px solid;border-radius:2px;box-shadow:-3px -3px 0 -1px #27443b,-3px -3px currentColor;margin:3px 0 0 3px}

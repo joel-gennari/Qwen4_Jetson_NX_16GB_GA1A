@@ -138,7 +138,9 @@ let browser;
       'if(a.ready && b.ready && self.origin==="null")document.body.innerText="Modules loaded";</script>\n';
     const script='const tide = 1;\n';
     const blocks='Example reply\n```html\n'+html+'```\nMore text\n```js\n'+script+'```\nEnd';
-    let restoreBlocks=false;
+    const unfinished='<!doctype html><style>body{background:black}</style>\n'+
+      '<script src="'+cdn+imports[0]+'"></script><script type="module">const point = new';
+    let restoreBlocks=false,restoreCutoff=false;
     let available=false, interrupt=false, resident=false, batchAvailable=false;
     await lab.route('**/api',async route=>{
       const job=route.request().postDataJSON();
@@ -146,6 +148,8 @@ let browser;
       if(job.op==='prepare')return route.fulfill({body:'{"error":"Unknown action"}\n'});
       const state={name:'Experiment fixture',project:false,lab_available:available,resident,batch_available:batchAvailable,notes:[],turns:0};
       if(restoreBlocks)Object.assign(state,{turns:1,transcript:[['Demo',blocks]]});
+      if(restoreCutoff)Object.assign(state,{turns:3,transcript:[
+        ['First','```html\n'+unfinished],['Fenced','```html\n'+unfinished+'\n```'],['Second',blocks]]});
       const context={lab:job.lab,adaptive:job.adaptive,verify:job.verify,check_task:job.check_task,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
       const events=job.op==='review'?[{checking:true},{reviewed:{status:'same',short:true,elapsed:2}}]:job.op==='send'||job.op==='preview'?[{context}]:[state];
@@ -288,6 +292,19 @@ let browser;
     await lab.locator('#html-status').filter({hasText:'Resource blocked'}).waitFor();
     check(loaded.length===4,'Unapproved resource requested');
     await lab.click('#close-html');
+    // An older, cut-off answer no longer has the latest turn's cutoff flag.
+    restoreCutoff=true;
+    await lab.reload();
+    const warnings=lab.getByText('Preview unavailable · Incomplete HTML');
+    await warnings.first().waitFor();
+    const partial=lab.locator('.answer').first();
+    check(await warnings.count()===2&&await partial.locator('pre').textContent()===unfinished&&
+      await partial.getByText('Copy code').count()===1&&
+      !await partial.locator('.run-html').count()&&await runHtml.count()===1&&
+      !await lab.locator('iframe').count()&&loaded.length===4,'Incomplete preview or missing later preview');
+    await runHtml.click();
+    await permission.getByText('Cancel').click();
+    restoreCutoff=false;
     await lab.setViewportSize({width:320,height:660});
     requests.length=0;
     available=true;

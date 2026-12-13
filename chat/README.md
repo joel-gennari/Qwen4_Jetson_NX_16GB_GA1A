@@ -35,6 +35,8 @@ Select up to 32 UTF-8 files totalling 48 KiB per turn. The browser filters hidde
 
 Use **Show preview** under a finished HTML block. On wide screens the preview opens beside chat. **Restart** reloads that block. **Close** removes the frame and its permission. The **Preview** button beside Send still shows the context for a question.
 
+**Preview unavailable · Incomplete HTML** means the block appears cut off. Chat checks for an unfinished code fence or an unclosed script or style tag before offering a preview. **Copy code** still works. Use the complete block in a later answer or ask Qwen for the whole file. A preview button cannot guarantee the code will run.
+
 The browser runs the selected block only on request. For supported external imports it lists the sites first. **Allow once** permits the preview to load Three.js 0.160.0 (`three.module.js` or `three.min.js`) and OrbitControls from the listed UNPKG or jsDelivr hosts. Other versions, remote assets and arbitrary library URLs are blocked. This does not give the model a web tool. Review code before running it, especially if it includes private content. The sandbox cannot guarantee that code is safe or that a large scene will perform well.
 
 ## Work with a project
