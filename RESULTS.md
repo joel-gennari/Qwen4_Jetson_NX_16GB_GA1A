@@ -1,4 +1,6 @@
-# Results guide · 2026-12-13
+# Results guide · 2026-12-14
+
+**[Task decomposition](quality/decomp45/README.md)** · On 20 new Python projects, direct Qwen4 and Check task each solved 8, self-planning 12, Codex planning with Qwen4 implementation 14 and Codex alone 20. Self-planning gained four on the first 12 but tied direct on the harder eight. A single longer call solved 9. Independent review after self-planning reached 13, losing a correct answer. [Evidence-triggered corrections](results/2026-12-14/lab-45/outcomes.json) reached 15/20 in a separate supervised replay. Keep the [two-pass command](quality/decomp45/README.md#try-the-two-pass-workflow) optional.
 
 **[20 project edits](quality/projects39/README.md)** · With Short thinking on both, stock Qwen4 solved 15/20 in 555 s and GA1A alone solved 15/20 in 289 s. GA1A with Check task and scripted clarification reached 18/20 in 513 s. All three solved every clear task. No further gain from review. The 16-file snapshots used one layout family and the earlier planner.
 

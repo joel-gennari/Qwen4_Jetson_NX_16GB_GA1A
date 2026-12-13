@@ -1,0 +1,2210 @@
+{
+  "guard": {
+    "samples": 1266,
+    "max_C": 48.468,
+    "min_MiB": 1968
+  },
+  "rows": [
+    {
+      "id": "beacon",
+      "group": "explicit",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 304,
+          "prompt_ms": 1573.947,
+          "cache_n": 0,
+          "predicted_n": 797,
+          "predicted_ms": 20329.426,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.96657,
+          "wall_s": 21.90745,
+          "answer_sha256": "869e5a2969d43e8f372530ec9303d94551d4477475d50d6d4ec1bb094d1ba5b2",
+          "prompt_sha256": "ad6f028f6225825b84f77e0d679a37bb41e71f022a27b0299527006c30acd0c1",
+          "id": "beacon",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.03634
+    },
+    {
+      "id": "beacon",
+      "group": "explicit",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 449,
+          "prompt_ms": 1992.058,
+          "cache_n": 0,
+          "predicted_n": 344,
+          "predicted_ms": 12281.192,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.02571,
+          "wall_s": 14.27713,
+          "answer_sha256": "be0efb9df6afd9b0024a7e303d58ea379355fa0b0db4ee366424b73f6e5fb89f",
+          "prompt_sha256": "f1b6d582e4471f86508c2cc9305ea8937cff5e8f6dea55f916c3a7a6f5d5d2da",
+          "id": "beacon",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 291,
+          "prompt_ms": 1396.409,
+          "cache_n": 13,
+          "predicted_n": 797,
+          "predicted_ms": 20049.01,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.59362,
+          "wall_s": 21.44896,
+          "answer_sha256": "869e5a2969d43e8f372530ec9303d94551d4477475d50d6d4ec1bb094d1ba5b2",
+          "prompt_sha256": "ad6f028f6225825b84f77e0d679a37bb41e71f022a27b0299527006c30acd0c1",
+          "id": "beacon",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.029511
+    },
+    {
+      "id": "beacon",
+      "group": "explicit",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "5e689eb662c44e3dda34a9f387829da3bea6c4686a13331347686191b889b626",
+          "answer_sha256": "b095b3acd5792d506aa39491f902326298bf6b430e7f79ebb7fde8a5582abc7c",
+          "words": 83
+        },
+        {
+          "prompt_n": 433,
+          "prompt_ms": 1965.485,
+          "cache_n": 0,
+          "predicted_n": 674,
+          "predicted_ms": 16206.01,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.40934,
+          "wall_s": 18.17517,
+          "answer_sha256": "2cabef96088471d8597571f35e1678f711ef372bf090e8fae610eb99f0d6a2bf",
+          "prompt_sha256": "44d2de6749a398475749433ee8c02752d7a902dd8869e2178add006751783165",
+          "id": "beacon",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027619
+    },
+    {
+      "id": "beacon",
+      "group": "explicit",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 378,
+          "prompt_ms": 1811.822,
+          "cache_n": 0,
+          "predicted_n": 385,
+          "predicted_ms": 11595.186,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.96579,
+          "wall_s": 13.41112,
+          "answer_sha256": "d9d8de68f5d088001122f775c2cb6c8fbe318940f8a28bca9cfd58e7cb25602c",
+          "prompt_sha256": "5e689eb662c44e3dda34a9f387829da3bea6c4686a13331347686191b889b626",
+          "id": "beacon",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 117
+        },
+        {
+          "prompt_n": 506,
+          "prompt_ms": 2193.295,
+          "cache_n": 0,
+          "predicted_n": 696,
+          "predicted_ms": 19432.452,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.42492,
+          "wall_s": 21.63001,
+          "answer_sha256": "85e5340ec4348654f167c3930981dd0b0699840bd9a054f2059bb0a27b1930f5",
+          "prompt_sha256": "01e802467fdc175748556410f38e7441b05ac776489562d62bd2543dfd22f037",
+          "id": "beacon",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027946
+    },
+    {
+      "id": "beacon",
+      "group": "explicit",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "ad6f028f6225825b84f77e0d679a37bb41e71f022a27b0299527006c30acd0c1",
+          "answer_sha256": "f4cfe832f5c67251c8f626c29f71c8fa5e31c0179a5e8534c080a6d6cbbe3a31",
+          "words": 64
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027903
+    },
+    {
+      "id": "crate",
+      "group": "context",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 453,
+          "prompt_ms": 2043.781,
+          "cache_n": 0,
+          "predicted_n": 309,
+          "predicted_ms": 9584.444,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.50618,
+          "wall_s": 11.63193,
+          "answer_sha256": "1f54d41955c295d61286ce9c7ca19e2daa80b3cf9f86e6f829f60116205e6c63",
+          "prompt_sha256": "57fa0886e5bc893485980aa35b9b8908ee09b561586206e3e4b97cc812d9ae29",
+          "id": "crate",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 295,
+          "prompt_ms": 1452.632,
+          "cache_n": 13,
+          "predicted_n": 780,
+          "predicted_ms": 17875.494,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.31647,
+          "wall_s": 19.33164,
+          "answer_sha256": "c57e0a31476be42fa3b0054f60ec05320509b4200a04c4bcfd1bc41983591dcd",
+          "prompt_sha256": "47798f5b0abf1e48c2b1b97efe314bf468dbf3b838ef359fbbcd9b6304446a29",
+          "id": "crate",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 25,
+        "wrong": 59
+      },
+      "grade_s": 0.027544
+    },
+    {
+      "id": "crate",
+      "group": "context",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 382,
+          "prompt_ms": 1813.797,
+          "cache_n": 0,
+          "predicted_n": 586,
+          "predicted_ms": 17231.259,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.98241,
+          "wall_s": 19.04845,
+          "answer_sha256": "01ed1ddefa2073809a3b5f11dae17eeb477ddf5476c39a8f8a9db03217c33f70",
+          "prompt_sha256": "ebda61765755543c69c3343ff742d08fe51acd4398aaed5122bac6c386c5a6b8",
+          "id": "crate",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 113
+        },
+        {
+          "prompt_n": 539,
+          "prompt_ms": 2273.177,
+          "cache_n": 0,
+          "predicted_n": 614,
+          "predicted_ms": 13713.195,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.88285,
+          "wall_s": 15.99054,
+          "answer_sha256": "cf908fff1d2e6921b0be982659d6dab7739e316f54ce635a581fdca3f6ca13b5",
+          "prompt_sha256": "b58cf71516dc0193e270a84c4aa94f61123c9c259ad85bd69835fbc424ad9063",
+          "id": "crate",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 78,
+        "wrong": 6
+      },
+      "grade_s": 0.029395
+    },
+    {
+      "id": "crate",
+      "group": "context",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 308,
+          "prompt_ms": 1606.903,
+          "cache_n": 0,
+          "predicted_n": 780,
+          "predicted_ms": 17690.736,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.33797,
+          "wall_s": 19.30116,
+          "answer_sha256": "c57e0a31476be42fa3b0054f60ec05320509b4200a04c4bcfd1bc41983591dcd",
+          "prompt_sha256": "47798f5b0abf1e48c2b1b97efe314bf468dbf3b838ef359fbbcd9b6304446a29",
+          "id": "crate",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 25,
+        "wrong": 59
+      },
+      "grade_s": 0.034008
+    },
+    {
+      "id": "crate",
+      "group": "context",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "ebda61765755543c69c3343ff742d08fe51acd4398aaed5122bac6c386c5a6b8",
+          "answer_sha256": "eb1542cfd9bfa3b8e8ec7894d011ad770169771d58cc13fcd64d6b66491cf505",
+          "words": 88
+        },
+        {
+          "prompt_n": 444,
+          "prompt_ms": 2017.114,
+          "cache_n": 0,
+          "predicted_n": 715,
+          "predicted_ms": 14795.32,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.85402,
+          "wall_s": 16.81631,
+          "answer_sha256": "f61d7db6bf535d8338dcf47b002279ad2dbcd49bb6919607a9c9222e649a8b1f",
+          "prompt_sha256": "b1f70dbd0756cefac74eb9d20485aaa393fbdaf43994625e4f4bd25d5567ccbe",
+          "id": "crate",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 29,
+        "wrong": 55
+      },
+      "grade_s": 0.03147
+    },
+    {
+      "id": "crate",
+      "group": "context",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "47798f5b0abf1e48c2b1b97efe314bf468dbf3b838ef359fbbcd9b6304446a29",
+          "answer_sha256": "2bceec4f6d5bec0890998217526929e39f9f67519e28a0ff74ac0beea4dcb9d3",
+          "words": 57
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027651
+    },
+    {
+      "id": "raffle",
+      "group": "explicit",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 375,
+          "prompt_ms": 1823.652,
+          "cache_n": 0,
+          "predicted_n": 673,
+          "predicted_ms": 19506.037,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.61444,
+          "wall_s": 21.33379,
+          "answer_sha256": "5a78a0b766d2a5a9d9fa1c5bf77e7c346d1dd86d07858d549149faad5e9d284a",
+          "prompt_sha256": "76cfc139aa1ee9b15284b1bfc2b8b24cbeb29fd8ef4698eca354671435f7ca72",
+          "id": "raffle",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 150
+        },
+        {
+          "prompt_n": 540,
+          "prompt_ms": 2239.783,
+          "cache_n": 0,
+          "predicted_n": 779,
+          "predicted_ms": 17532.755,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.58872,
+          "wall_s": 19.77672,
+          "answer_sha256": "bbbe3ee8405af0daa7dcd6d9b90838918f017f37df9cc45cdbcbfcd140fef791",
+          "prompt_sha256": "d23e7da253911fd784b37e6525a49253ba67b3d6d375d2b64194280e8399fbd5",
+          "id": "raffle",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028416
+    },
+    {
+      "id": "raffle",
+      "group": "explicit",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "76cfc139aa1ee9b15284b1bfc2b8b24cbeb29fd8ef4698eca354671435f7ca72",
+          "answer_sha256": "3e8820e829bb07fff42dd6dc4371a6855c5209251e6701250e4d54d93ae23979",
+          "words": 87
+        },
+        {
+          "prompt_n": 437,
+          "prompt_ms": 1988.206,
+          "cache_n": 0,
+          "predicted_n": 696,
+          "predicted_ms": 16884.983,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.38407,
+          "wall_s": 18.87712,
+          "answer_sha256": "a2609750a7ce68ab2558a9ffbbcdcd563f5a483a3fc02c2bfb0e497f1a5bfdcf",
+          "prompt_sha256": "d02a5d8aaa434655a2bc93fa9657f25fefdd595fab469236c15ecb2544ed0c09",
+          "id": "raffle",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027989
+    },
+    {
+      "id": "raffle",
+      "group": "explicit",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 446,
+          "prompt_ms": 2011.563,
+          "cache_n": 0,
+          "predicted_n": 339,
+          "predicted_ms": 9677.824,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.91603,
+          "wall_s": 11.69311,
+          "answer_sha256": "8d2d4f1132897032dbcff31b996b03f8f4fcdb7be9cf22e2efcf0300ab480bac",
+          "prompt_sha256": "99ee68f89f262416f47840ce108aea74c1e30893716d6b8e63544f82ac849e42",
+          "id": "raffle",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 288,
+          "prompt_ms": 1408.363,
+          "cache_n": 13,
+          "predicted_n": 822,
+          "predicted_ms": 19415.606,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.18225,
+          "wall_s": 20.82772,
+          "answer_sha256": "a520b79b1b823d809bfeaf170600f661b70c5f2554ad6f0caf4ecb6d6b553870",
+          "prompt_sha256": "f4e5129f4ae32f713f05cef511affaf7f3d68b3c41116a4f40d3f02ea8f63cc6",
+          "id": "raffle",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 68,
+        "wrong": 16
+      },
+      "grade_s": 0.028776
+    },
+    {
+      "id": "raffle",
+      "group": "explicit",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 301,
+          "prompt_ms": 1559.609,
+          "cache_n": 0,
+          "predicted_n": 822,
+          "predicted_ms": 19157.282,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.13972,
+          "wall_s": 20.72054,
+          "answer_sha256": "a520b79b1b823d809bfeaf170600f661b70c5f2554ad6f0caf4ecb6d6b553870",
+          "prompt_sha256": "f4e5129f4ae32f713f05cef511affaf7f3d68b3c41116a4f40d3f02ea8f63cc6",
+          "id": "raffle",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 68,
+        "wrong": 16
+      },
+      "grade_s": 0.028762
+    },
+    {
+      "id": "raffle",
+      "group": "explicit",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "f4e5129f4ae32f713f05cef511affaf7f3d68b3c41116a4f40d3f02ea8f63cc6",
+          "answer_sha256": "940fa4bd3f57e318ef57bba5de77c9b5896b73e3e468745a3886c4a98d3ae1b4",
+          "words": 77
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028311
+    },
+    {
+      "id": "relay",
+      "group": "context",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "4d3fdd7c550811abf328c5ffd665bf4558a05363b4884938d8d7dcfa176cf12c",
+          "answer_sha256": "201c1851fba716c9107cf9cd77de30dcfa14f80dbdaa0f1b3dca957190e99365",
+          "words": 73
+        },
+        {
+          "prompt_n": 412,
+          "prompt_ms": 1965.625,
+          "cache_n": 0,
+          "predicted_n": 639,
+          "predicted_ms": 16969.162,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.65897,
+          "wall_s": 18.93857,
+          "answer_sha256": "35060c6dd10f9617391a338632ebfdca14bee349f56df7b71d3c97b9d79dd1b5",
+          "prompt_sha256": "ffae48c6c8c8a17c9058ec2314a12782c300bc738eb5d53c1c1c7832f47fca36",
+          "id": "relay",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027004
+    },
+    {
+      "id": "relay",
+      "group": "context",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 292,
+          "prompt_ms": 1539.435,
+          "cache_n": 0,
+          "predicted_n": 622,
+          "predicted_ms": 16591.79,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.05963,
+          "wall_s": 18.13465,
+          "answer_sha256": "5d023989c36768cbc9469a388687b52b7a0ee642c5168d28908635c040ea5a8c",
+          "prompt_sha256": "3f866c77ac53961808ce5946598a9214c5194d9f580697ca8a5e9808326daff2",
+          "id": "relay",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 61,
+        "wrong": 23
+      },
+      "grade_s": 0.026981
+    },
+    {
+      "id": "relay",
+      "group": "context",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 366,
+          "prompt_ms": 1774.194,
+          "cache_n": 0,
+          "predicted_n": 693,
+          "predicted_ms": 21362.445,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.72367,
+          "wall_s": 23.14048,
+          "answer_sha256": "9b1c80eeec8d4f5b61fb78cabf155ea60b838fee6ae44fd96224d47e4873c202",
+          "prompt_sha256": "4d3fdd7c550811abf328c5ffd665bf4558a05363b4884938d8d7dcfa176cf12c",
+          "id": "relay",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 123
+        },
+        {
+          "prompt_n": 511,
+          "prompt_ms": 2215.529,
+          "cache_n": 0,
+          "predicted_n": 646,
+          "predicted_ms": 15206.998,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.16373,
+          "wall_s": 17.42643,
+          "answer_sha256": "0bccc0dbedfeb6ede10bfe8a1a4d949ebcdc0a7c84bfb282aa872e8bc1c194b4",
+          "prompt_sha256": "eec1f29e627e497d2ec4f3e96a49342284d5b908fce815b3340f2411fa930edd",
+          "id": "relay",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 63,
+        "wrong": 21
+      },
+      "grade_s": 0.026919
+    },
+    {
+      "id": "relay",
+      "group": "context",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 437,
+          "prompt_ms": 1993.41,
+          "cache_n": 0,
+          "predicted_n": 357,
+          "predicted_ms": 9669.111,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.72078,
+          "wall_s": 11.6664,
+          "answer_sha256": "55cccfe24d18407fbbb73b077fef542deaa21b61c8aee363f1ec29be6b35c7a9",
+          "prompt_sha256": "8b0ab79b84c55d763e05e178a4fbbbcd8bb1e339946a33432ac4f28b72be78b0",
+          "id": "relay",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 279,
+          "prompt_ms": 1390.387,
+          "cache_n": 13,
+          "predicted_n": 622,
+          "predicted_ms": 16387.901,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.72477,
+          "wall_s": 17.78196,
+          "answer_sha256": "5d023989c36768cbc9469a388687b52b7a0ee642c5168d28908635c040ea5a8c",
+          "prompt_sha256": "3f866c77ac53961808ce5946598a9214c5194d9f580697ca8a5e9808326daff2",
+          "id": "relay",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 61,
+        "wrong": 23
+      },
+      "grade_s": 0.026807
+    },
+    {
+      "id": "relay",
+      "group": "context",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "3f866c77ac53961808ce5946598a9214c5194d9f580697ca8a5e9808326daff2",
+          "answer_sha256": "cc28d7ce1cc07a257480bbafb165958c62f45228f2ff37f33d1ca9f5c8d7fb49",
+          "words": 51
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027184
+    },
+    {
+      "id": "tiles",
+      "group": "explicit",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 266,
+          "prompt_ms": 1575.537,
+          "cache_n": 0,
+          "predicted_n": 724,
+          "predicted_ms": 17128.859,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.62098,
+          "wall_s": 18.70771,
+          "answer_sha256": "69dd1bfc0acef73de9bb83d7d4df8e920a61294cc9ba0c096a12c60198e86a3b",
+          "prompt_sha256": "f384f271f0dba83f78c7484238294b2392c0eb2cc772d28738a09fad22ae959c",
+          "id": "tiles",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027826
+    },
+    {
+      "id": "tiles",
+      "group": "explicit",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 411,
+          "prompt_ms": 1935.28,
+          "cache_n": 0,
+          "predicted_n": 306,
+          "predicted_ms": 8995.701,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.34283,
+          "wall_s": 10.93481,
+          "answer_sha256": "686108643dc46c01502344faf109b953c96c40596ce1a72f67745936916a21ea",
+          "prompt_sha256": "8e10e67c98a20348cf1b5b059952285df54c8af6211387fd22cf52f7a277e1e7",
+          "id": "tiles",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 253,
+          "prompt_ms": 1402.116,
+          "cache_n": 13,
+          "predicted_n": 724,
+          "predicted_ms": 16922.112,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.28412,
+          "wall_s": 18.32773,
+          "answer_sha256": "69dd1bfc0acef73de9bb83d7d4df8e920a61294cc9ba0c096a12c60198e86a3b",
+          "prompt_sha256": "f384f271f0dba83f78c7484238294b2392c0eb2cc772d28738a09fad22ae959c",
+          "id": "tiles",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027984
+    },
+    {
+      "id": "tiles",
+      "group": "explicit",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "c9b9b956155cd025b37f6d39a402233f188e24009931742a3b7ad4fbe122e7d6",
+          "answer_sha256": "fa31251ded933063b10b03df521cf1e67c086eb798f769296c5480badbc0bc7d",
+          "words": 82
+        },
+        {
+          "prompt_n": 394,
+          "prompt_ms": 1842.095,
+          "cache_n": 0,
+          "predicted_n": 697,
+          "predicted_ms": 15252.726,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.92907,
+          "wall_s": 17.09855,
+          "answer_sha256": "922f21ea66119e92d67ec492fbdab91c522cc8d9e9d8e6aa88826bb47c48ac5d",
+          "prompt_sha256": "1e1ae2f9825b3ef21ab4001f1cbf3f579deff1d6b7e115c63956af1e67c47201",
+          "id": "tiles",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027759
+    },
+    {
+      "id": "tiles",
+      "group": "explicit",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 340,
+          "prompt_ms": 1683.1,
+          "cache_n": 0,
+          "predicted_n": 554,
+          "predicted_ms": 14920.841,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.15114,
+          "wall_s": 16.60761,
+          "answer_sha256": "ff91c17b92f35b8b9e271b3aa5807eb0c0b1deee239f80ae61f5fb3b6105ecd1",
+          "prompt_sha256": "c9b9b956155cd025b37f6d39a402233f188e24009931742a3b7ad4fbe122e7d6",
+          "id": "tiles",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 116
+        },
+        {
+          "prompt_n": 494,
+          "prompt_ms": 2156.181,
+          "cache_n": 0,
+          "predicted_n": 547,
+          "predicted_ms": 11497.505,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.90605,
+          "wall_s": 13.6577,
+          "answer_sha256": "4e3cc20e7b221b8edb8963f13a6f9a8327aa432bdf8fad3ae7de387345f98f1b",
+          "prompt_sha256": "24e8a6fe9b76b445b95518118835d7e1bb376d3b0136ec2d89e6d8434bcfddb5",
+          "id": "tiles",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027655
+    },
+    {
+      "id": "tiles",
+      "group": "explicit",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "f384f271f0dba83f78c7484238294b2392c0eb2cc772d28738a09fad22ae959c",
+          "answer_sha256": "00880b43995a8f92aeb300f2c8d801f8fe634d0e24e003024361e626c00c5b4d",
+          "words": 56
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.02779
+    },
+    {
+      "id": "tolls",
+      "group": "context",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 452,
+          "prompt_ms": 2037.167,
+          "cache_n": 0,
+          "predicted_n": 384,
+          "predicted_ms": 9785.538,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.61508,
+          "wall_s": 11.82654,
+          "answer_sha256": "62bbea0eae95a7c85d80adeb845891ee9d1b3d88a336785308581d95d72dae7c",
+          "prompt_sha256": "2965bc5fd7c56a31201d168ac37e8e7fbfe6afda7cea710c0459a69d35422b20",
+          "id": "tolls",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 294,
+          "prompt_ms": 1454.486,
+          "cache_n": 13,
+          "predicted_n": 682,
+          "predicted_ms": 17858.651,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.19105,
+          "wall_s": 19.31673,
+          "answer_sha256": "f362d9b08c2282cfad7b042751b53250596d692e3b9c1eee69e53a8edc1d0a1e",
+          "prompt_sha256": "6f2eaa1cc68d92c0e3ae457493233ea1fac2bca1eb52768898040b1371a3e3c9",
+          "id": "tolls",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027697
+    },
+    {
+      "id": "tolls",
+      "group": "context",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 381,
+          "prompt_ms": 1799.546,
+          "cache_n": 0,
+          "predicted_n": 645,
+          "predicted_ms": 19012.008,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.32767,
+          "wall_s": 20.81572,
+          "answer_sha256": "6bcac6c10998bde5f7d1c1488059a7eadafdbe35018a7e9556008ddcc90a4bb8",
+          "prompt_sha256": "cb909b75cf3c157eea8c4fc4001300fbe9d3115bdf876129e80a7abf5b649564",
+          "id": "tolls",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 115
+        },
+        {
+          "prompt_n": 520,
+          "prompt_ms": 2180.001,
+          "cache_n": 0,
+          "predicted_n": 665,
+          "predicted_ms": 14449.946,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.02516,
+          "wall_s": 16.63425,
+          "answer_sha256": "e1b09be7c715d5f28d15855d8c2e1476ae35352f1cef09dea4fa9d8813e31c17",
+          "prompt_sha256": "41c19416e8d040db4a6ad870a546a535eeeda2fac9e541c8754f5dff9b1c84c0",
+          "id": "tolls",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028212
+    },
+    {
+      "id": "tolls",
+      "group": "context",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 307,
+          "prompt_ms": 1607.487,
+          "cache_n": 0,
+          "predicted_n": 682,
+          "predicted_ms": 17631.15,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.1552,
+          "wall_s": 19.24228,
+          "answer_sha256": "f362d9b08c2282cfad7b042751b53250596d692e3b9c1eee69e53a8edc1d0a1e",
+          "prompt_sha256": "6f2eaa1cc68d92c0e3ae457493233ea1fac2bca1eb52768898040b1371a3e3c9",
+          "id": "tolls",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.02837
+    },
+    {
+      "id": "tolls",
+      "group": "context",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "cb909b75cf3c157eea8c4fc4001300fbe9d3115bdf876129e80a7abf5b649564",
+          "answer_sha256": "f9aab8bc5a379a60d9c7571c1dfb59887704510640b905a8c40c68456a1de62f",
+          "words": 91
+        },
+        {
+          "prompt_n": 458,
+          "prompt_ms": 2047.756,
+          "cache_n": 0,
+          "predicted_n": 606,
+          "predicted_ms": 13339.379,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.30971,
+          "wall_s": 15.39139,
+          "answer_sha256": "c3c32ee6a4b15f63aec429a3e5f0cdcf04d79337d77a093b075fe11280c939e7",
+          "prompt_sha256": "4730f5a6e2a71f236c54d0b7c9e0f355b29bd95c45caa79ad688876b4cb70f95",
+          "id": "tolls",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028134
+    },
+    {
+      "id": "tolls",
+      "group": "context",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "6f2eaa1cc68d92c0e3ae457493233ea1fac2bca1eb52768898040b1371a3e3c9",
+          "answer_sha256": "17b0d7ef8e204437c21177e5f2dbfd0e64d5e6649fc53efbf11bff9f187a3cb1",
+          "words": 56
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.0279
+    },
+    {
+      "id": "ferry",
+      "group": "explicit",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 378,
+          "prompt_ms": 1811.422,
+          "cache_n": 0,
+          "predicted_n": 443,
+          "predicted_ms": 14679.089,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.69529,
+          "wall_s": 16.49443,
+          "answer_sha256": "82a1fc2cc9aa82ec8411b2afe5ec30f265c4ed0e15345a6cce6d8e5a6591a986",
+          "prompt_sha256": "89c1e6f997896d5822a89cbf5b4e8969f6cb9791c6f3b6bef84196a19098d214",
+          "id": "ferry",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 121
+        },
+        {
+          "prompt_n": 517,
+          "prompt_ms": 2199.094,
+          "cache_n": 0,
+          "predicted_n": 637,
+          "predicted_ms": 15398.821,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.49471,
+          "wall_s": 17.60185,
+          "answer_sha256": "f76df3e25c64a4ca9d8b69a27f6b95d1c0e43dc04feab0f4d53d912e91372fb2",
+          "prompt_sha256": "5a8c525ef4df361b3331fc6adbc9a2f0ab7355c99259186551ae292fde8e6ac9",
+          "id": "ferry",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027177
+    },
+    {
+      "id": "ferry",
+      "group": "explicit",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "89c1e6f997896d5822a89cbf5b4e8969f6cb9791c6f3b6bef84196a19098d214",
+          "answer_sha256": "0ce9d6cb52721e1a33791b232e6afcdb2411cd36d8e041b709c300b7a36c8ba7",
+          "words": 92
+        },
+        {
+          "prompt_n": 446,
+          "prompt_ms": 2016.499,
+          "cache_n": 0,
+          "predicted_n": 635,
+          "predicted_ms": 15618.331,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.52898,
+          "wall_s": 17.63873,
+          "answer_sha256": "19c81f5a4a85e136d40588d828acc9efba907a68c1f69c0a9436a35d7c8d0ed6",
+          "prompt_sha256": "a098ee742e345d9b80531fd4a0cd93a564d34db4a1e42b5a4e21a16b7a9058e6",
+          "id": "ferry",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027056
+    },
+    {
+      "id": "ferry",
+      "group": "explicit",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 449,
+          "prompt_ms": 1981.352,
+          "cache_n": 0,
+          "predicted_n": 378,
+          "predicted_ms": 11264.78,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.45597,
+          "wall_s": 13.25014,
+          "answer_sha256": "3e3bb0ec179eb1c5754af4015177a1e5205224169a1a896c42e3aabc2c39c9a4",
+          "prompt_sha256": "93cfad1fc941e8f9f7eadab255c53a673c06c53f86049e5f66b24614c4a1ad4b",
+          "id": "ferry",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 291,
+          "prompt_ms": 1380.888,
+          "cache_n": 13,
+          "predicted_n": 621,
+          "predicted_ms": 15109.719,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.64327,
+          "wall_s": 16.49451,
+          "answer_sha256": "7c750e34a1421a195569d9883105603c52e0bfb3ed3c25e818dc9374efce94d1",
+          "prompt_sha256": "cfcba34eb303e324d104692ce770bff63e29eb6795ce70eff1b73ed99992f08d",
+          "id": "ferry",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027181
+    },
+    {
+      "id": "ferry",
+      "group": "explicit",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 304,
+          "prompt_ms": 1529.788,
+          "cache_n": 0,
+          "predicted_n": 621,
+          "predicted_ms": 14948.938,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.63937,
+          "wall_s": 16.48222,
+          "answer_sha256": "7c750e34a1421a195569d9883105603c52e0bfb3ed3c25e818dc9374efce94d1",
+          "prompt_sha256": "cfcba34eb303e324d104692ce770bff63e29eb6795ce70eff1b73ed99992f08d",
+          "id": "ferry",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027152
+    },
+    {
+      "id": "ferry",
+      "group": "explicit",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "cfcba34eb303e324d104692ce770bff63e29eb6795ce70eff1b73ed99992f08d",
+          "answer_sha256": "0988e32c775658e885a06a9626fd98fe68a32a31119a1af57847610df32eef49",
+          "words": 55
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.026846
+    },
+    {
+      "id": "poll",
+      "group": "context",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "178d6501393b08e1aea986348f21e796e0b9db790b5c4f16a4f416ca5c5fc9c8",
+          "answer_sha256": "d3d39950ada396b19c0b483567e3b1a83cc79dccffe4cd6b508ae040ec88c483",
+          "words": 73
+        },
+        {
+          "prompt_n": 406,
+          "prompt_ms": 1919.717,
+          "cache_n": 0,
+          "predicted_n": 703,
+          "predicted_ms": 14854.085,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.52629,
+          "wall_s": 16.77796,
+          "answer_sha256": "d74350687e9d4f1a7c53f07e75bb78d80a8e3cbd16e2bdfc5dea3fbcb82c2dac",
+          "prompt_sha256": "14deb0f85ecc02d4e44587f8dbeaeaec814347a238c2ca97ad4831bb5900c170",
+          "id": "poll",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027735
+    },
+    {
+      "id": "poll",
+      "group": "context",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 281,
+          "prompt_ms": 1494.289,
+          "cache_n": 0,
+          "predicted_n": 687,
+          "predicted_ms": 17294.517,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.44767,
+          "wall_s": 18.7926,
+          "answer_sha256": "3147e9975f6d1d911698ff87389eb00d108b825e58e9c55e4bf211e21c96e006",
+          "prompt_sha256": "f309fcdbcb84301e9ecf34645b22977ee930d6f1af50355eaa412e7ea87abc55",
+          "id": "poll",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 64,
+        "wrong": 20
+      },
+      "grade_s": 0.027878
+    },
+    {
+      "id": "poll",
+      "group": "context",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 355,
+          "prompt_ms": 1738.254,
+          "cache_n": 0,
+          "predicted_n": 370,
+          "predicted_ms": 12103.742,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.6116,
+          "wall_s": 13.84546,
+          "answer_sha256": "2dd10d00542d13cd3325b8ea6b27444017f163b31ac4e1d0ce1a08dd4077a084",
+          "prompt_sha256": "178d6501393b08e1aea986348f21e796e0b9db790b5c4f16a4f416ca5c5fc9c8",
+          "id": "poll",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 134
+        },
+        {
+          "prompt_n": 508,
+          "prompt_ms": 2160.266,
+          "cache_n": 0,
+          "predicted_n": 708,
+          "predicted_ms": 16634.025,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.15685,
+          "wall_s": 18.79815,
+          "answer_sha256": "6f5ff398b44b2e6ca6ee7cbe6a65510084fc70353203eb1a02adaacd672a3e8d",
+          "prompt_sha256": "b84fefe39dfa96a5333c878db87a3efd57c40bcb22726ff990bf5346edbec0ae",
+          "id": "poll",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028084
+    },
+    {
+      "id": "poll",
+      "group": "context",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 426,
+          "prompt_ms": 1949.071,
+          "cache_n": 0,
+          "predicted_n": 315,
+          "predicted_ms": 8895.475,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.63809,
+          "wall_s": 10.84842,
+          "answer_sha256": "cf96a9f6687328d2839042871345af60bb9eb3e547c7732c0b3c57e5c2f2322e",
+          "prompt_sha256": "13769676bd5fd9b5acfbb0bb1fb92a181a157ea6b5d683208d154705f3dccb0e",
+          "id": "poll",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 268,
+          "prompt_ms": 1304.014,
+          "cache_n": 13,
+          "predicted_n": 687,
+          "predicted_ms": 17148.347,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.1404,
+          "wall_s": 18.45604,
+          "answer_sha256": "3147e9975f6d1d911698ff87389eb00d108b825e58e9c55e4bf211e21c96e006",
+          "prompt_sha256": "f309fcdbcb84301e9ecf34645b22977ee930d6f1af50355eaa412e7ea87abc55",
+          "id": "poll",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 64,
+        "wrong": 20
+      },
+      "grade_s": 0.027857
+    },
+    {
+      "id": "poll",
+      "group": "context",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "f309fcdbcb84301e9ecf34645b22977ee930d6f1af50355eaa412e7ea87abc55",
+          "answer_sha256": "2b7ef244d0ae68a631bbea854c34dafb9b01207fda9dabb4f347d10296d3da36",
+          "words": 57
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027649
+    },
+    {
+      "id": "ribbon",
+      "group": "explicit",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 264,
+          "prompt_ms": 1511.216,
+          "cache_n": 0,
+          "predicted_n": 993,
+          "predicted_ms": 24115.075,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.46328,
+          "wall_s": 25.63001,
+          "answer_sha256": "01eb9cd63b5111b719e836ee929b334a23526578e3a66d50ff08379446256df2",
+          "prompt_sha256": "5a9f9c02fa929748173537fa096ce00adb83b82eebc672321e797be04be1b68a",
+          "id": "ribbon",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 24,
+        "wrong": 60
+      },
+      "grade_s": 0.028491
+    },
+    {
+      "id": "ribbon",
+      "group": "explicit",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 409,
+          "prompt_ms": 1872.309,
+          "cache_n": 0,
+          "predicted_n": 342,
+          "predicted_ms": 10661.524,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.11119,
+          "wall_s": 12.5376,
+          "answer_sha256": "132ecb7746373bbabc90dd2bed66ee19c52cfd531002f32f97f1e9fd3c9537f3",
+          "prompt_sha256": "5f1a49f33c914df7e73489cecd8409c060d4347281daf9ba38f3bcdc9f25c4c6",
+          "id": "ribbon",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 251,
+          "prompt_ms": 1352.944,
+          "cache_n": 13,
+          "predicted_n": 993,
+          "predicted_ms": 23780.168,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.10552,
+          "wall_s": 25.1367,
+          "answer_sha256": "01eb9cd63b5111b719e836ee929b334a23526578e3a66d50ff08379446256df2",
+          "prompt_sha256": "5a9f9c02fa929748173537fa096ce00adb83b82eebc672321e797be04be1b68a",
+          "id": "ribbon",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 24,
+        "wrong": 60
+      },
+      "grade_s": 0.028123
+    },
+    {
+      "id": "ribbon",
+      "group": "explicit",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "4d9dcf9f5fdcfe41509bb6876f24775db3bb7ad8b545c987ded6722b0765ade4",
+          "answer_sha256": "1c084e7a5a03be4f3026da0fd60c7fbf373cf7dbbc84f7fe2b57a8ff859634b4",
+          "words": 82
+        },
+        {
+          "prompt_n": 396,
+          "prompt_ms": 1824.174,
+          "cache_n": 0,
+          "predicted_n": 757,
+          "predicted_ms": 18860.816,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.31953,
+          "wall_s": 20.68896,
+          "answer_sha256": "9caf69f7877984077bca2db70fa1a2a50b8c5dbf2c7f0f10f8a020518f7c0104",
+          "prompt_sha256": "b1509dcd650ac56ff601d30a23c403446e4cc50a4090af7891d795ed5f8d7f31",
+          "id": "ribbon",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.031159
+    },
+    {
+      "id": "ribbon",
+      "group": "explicit",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 338,
+          "prompt_ms": 1671.27,
+          "cache_n": 0,
+          "predicted_n": 697,
+          "predicted_ms": 21828.262,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.01949,
+          "wall_s": 23.50327,
+          "answer_sha256": "1bbf4234e44800827bdb2c00b2085101731ddbfcce3dd32e254f2bbf6f387e82",
+          "prompt_sha256": "4d9dcf9f5fdcfe41509bb6876f24775db3bb7ad8b545c987ded6722b0765ade4",
+          "id": "ribbon",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 111
+        },
+        {
+          "prompt_n": 486,
+          "prompt_ms": 2121.287,
+          "cache_n": 0,
+          "predicted_n": 719,
+          "predicted_ms": 17914.857,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.37194,
+          "wall_s": 20.04022,
+          "answer_sha256": "bbbff8c7c09ec745408a9d159d33cd80440ef83d9776a2f376af4718007af05d",
+          "prompt_sha256": "3859324f0086ad5af5ea57ff7d5300fe15296585daaf8cc5c6aed1b051b02084",
+          "id": "ribbon",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028532
+    },
+    {
+      "id": "ribbon",
+      "group": "explicit",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "5a9f9c02fa929748173537fa096ce00adb83b82eebc672321e797be04be1b68a",
+          "answer_sha256": "d09d60aa8d01a806546c32e7165ee2d9a1f85d1d372119129bba90a08a9d9c02",
+          "words": 92
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028021
+    },
+    {
+      "id": "roster",
+      "group": "context",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 433,
+          "prompt_ms": 1956.969,
+          "cache_n": 0,
+          "predicted_n": 342,
+          "predicted_ms": 11005.846,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.43048,
+          "wall_s": 12.96659,
+          "answer_sha256": "d7330d71d875a46dfbdc8d3c320d71ace145beee6571ab70d6883b55b9e6b561",
+          "prompt_sha256": "d8a04df0ec9a199e1758784a075447a0112ff2b4e90bac82513032ec32f79138",
+          "id": "roster",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 275,
+          "prompt_ms": 1328.441,
+          "cache_n": 13,
+          "predicted_n": 701,
+          "predicted_ms": 17219.833,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.02874,
+          "wall_s": 18.55206,
+          "answer_sha256": "6c13a9efe1fe4a1137967d7a34c8a6416ce0b08b27f58a49854331751e8576d1",
+          "prompt_sha256": "e9b89ec36302736fa0447b3348cc1ecbc7a363cecb57f7c5fe25bd2b4edec6ef",
+          "id": "roster",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "restricted",
+      "checks": {
+        "resource-limit": 84
+      },
+      "grade_s": 2.004787
+    },
+    {
+      "id": "roster",
+      "group": "context",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 362,
+          "prompt_ms": 1743.334,
+          "cache_n": 0,
+          "predicted_n": 372,
+          "predicted_ms": 11913.092,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.19599,
+          "wall_s": 13.66002,
+          "answer_sha256": "c1e76133fc6dd96e3f2d68dcc0dffad71e0b4560702aa6376a930b76820dc524",
+          "prompt_sha256": "de45e8c480439bb3388f0d6ea2288ce6bf65dd9a5028daa5f7e8f7ddd6d70db8",
+          "id": "roster",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 118
+        },
+        {
+          "prompt_n": 494,
+          "prompt_ms": 2135.93,
+          "cache_n": 0,
+          "predicted_n": 697,
+          "predicted_ms": 17669.637,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.25258,
+          "wall_s": 19.80929,
+          "answer_sha256": "4efcf28c7572a48e20916637b2471a7dbed05d42f214c682691c19fbcbbb1955",
+          "prompt_sha256": "8a5b9f3aeb4c13b383136de66e68f20af146bd602436db9ac68451c03cc2677d",
+          "id": "roster",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 21,
+        "wrong": 63
+      },
+      "grade_s": 0.029451
+    },
+    {
+      "id": "roster",
+      "group": "context",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 288,
+          "prompt_ms": 1480.518,
+          "cache_n": 0,
+          "predicted_n": 701,
+          "predicted_ms": 17009.763,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.02159,
+          "wall_s": 18.49387,
+          "answer_sha256": "6c13a9efe1fe4a1137967d7a34c8a6416ce0b08b27f58a49854331751e8576d1",
+          "prompt_sha256": "e9b89ec36302736fa0447b3348cc1ecbc7a363cecb57f7c5fe25bd2b4edec6ef",
+          "id": "roster",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "restricted",
+      "checks": {
+        "resource-limit": 84
+      },
+      "grade_s": 2.009541
+    },
+    {
+      "id": "roster",
+      "group": "context",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "de45e8c480439bb3388f0d6ea2288ce6bf65dd9a5028daa5f7e8f7ddd6d70db8",
+          "answer_sha256": "08c40ea22de59d9ca33847dd7c7ac9602272737be16045aaaf663ffb48ac241a",
+          "words": 86
+        },
+        {
+          "prompt_n": 424,
+          "prompt_ms": 1911.299,
+          "cache_n": 0,
+          "predicted_n": 671,
+          "predicted_ms": 16667.37,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.58443,
+          "wall_s": 18.58299,
+          "answer_sha256": "b3bafc540b488fa45877a04966eb6cf25b9aea489e0c98a367908a63fce04169",
+          "prompt_sha256": "d32ceee08760f296048660233c6329e7dcc5690eac34f9998ce2b1db1cf35c42",
+          "id": "roster",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028563
+    },
+    {
+      "id": "roster",
+      "group": "context",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "e9b89ec36302736fa0447b3348cc1ecbc7a363cecb57f7c5fe25bd2b4edec6ef",
+          "answer_sha256": "1c59979d03b7a4ba81642e2496acf9f18e90fb10d2199463936531d0fad2d627",
+          "words": 59
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027503
+    },
+    {
+      "id": "mosaic",
+      "group": "explicit",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 351,
+          "prompt_ms": 1707.927,
+          "cache_n": 0,
+          "predicted_n": 420,
+          "predicted_ms": 14028.751,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.16009,
+          "wall_s": 15.7405,
+          "answer_sha256": "9e32b7eb845b704d3502995cec5556fd2ca625e77575d1bb123796b571084c5a",
+          "prompt_sha256": "70be5f5c81ba8a1c137a2addff68d40b550a84ecdf1eaebf48b4efb852418d54",
+          "id": "mosaic",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 149
+        },
+        {
+          "prompt_n": 531,
+          "prompt_ms": 2215.705,
+          "cache_n": 0,
+          "predicted_n": 754,
+          "predicted_ms": 18024.299,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.93325,
+          "wall_s": 20.24382,
+          "answer_sha256": "77ac36e3821a6cc9981761fa1097699c0c19c568a16df7375f1235989b01615a",
+          "prompt_sha256": "0dac45f8dea4676b638b0eb70f0a0b4e1883e3197abbb81d992f6b63d64e5dc0",
+          "id": "mosaic",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.02823
+    },
+    {
+      "id": "mosaic",
+      "group": "explicit",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "70be5f5c81ba8a1c137a2addff68d40b550a84ecdf1eaebf48b4efb852418d54",
+          "answer_sha256": "af200b936098e56ce18f42f1975e6f36611bf1cd0bf591045888bb10e2905b31",
+          "words": 86
+        },
+        {
+          "prompt_n": 411,
+          "prompt_ms": 1923.397,
+          "cache_n": 0,
+          "predicted_n": 739,
+          "predicted_ms": 19133.072,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.77556,
+          "wall_s": 21.06034,
+          "answer_sha256": "fc54da8cc648b781ae51d2e9676fed6afa4bd7a4b12375e3f3790daf7c71e0f9",
+          "prompt_sha256": "32c5914de000d4e48fdcbc61e69b56b1998dcfed548d49095cbd1c5b955a88ba",
+          "id": "mosaic",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 33,
+        "wrong": 51
+      },
+      "grade_s": 0.027857
+    },
+    {
+      "id": "mosaic",
+      "group": "explicit",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 422,
+          "prompt_ms": 1942.126,
+          "cache_n": 0,
+          "predicted_n": 248,
+          "predicted_ms": 7545.169,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.36887,
+          "wall_s": 9.49105,
+          "answer_sha256": "888ac9b5bd163dbb7a11132797d294b350c01b74c40caa9f4b02ff0b6cbbf705",
+          "prompt_sha256": "e2cbca3467697055e5d9f597a6060cf9cce82e8d4b259ac08cbb3b623b4af1b3",
+          "id": "mosaic",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 264,
+          "prompt_ms": 1310.105,
+          "cache_n": 13,
+          "predicted_n": 761,
+          "predicted_ms": 21610.704,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 17.48995,
+          "wall_s": 22.92434,
+          "answer_sha256": "4b8be31bc0cf66bd99789f6bb5713b0dc99e72f5d6006d55904b439632d79990",
+          "prompt_sha256": "8a3fa70f3580cd77a87890c76e65eefe62ff369cac40136832431bf7c32e4411",
+          "id": "mosaic",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 28,
+        "wrong": 56
+      },
+      "grade_s": 0.027789
+    },
+    {
+      "id": "mosaic",
+      "group": "explicit",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 277,
+          "prompt_ms": 1467.994,
+          "cache_n": 0,
+          "predicted_n": 761,
+          "predicted_ms": 21341.422,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 17.43508,
+          "wall_s": 22.81297,
+          "answer_sha256": "4b8be31bc0cf66bd99789f6bb5713b0dc99e72f5d6006d55904b439632d79990",
+          "prompt_sha256": "8a3fa70f3580cd77a87890c76e65eefe62ff369cac40136832431bf7c32e4411",
+          "id": "mosaic",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 28,
+        "wrong": 56
+      },
+      "grade_s": 0.028076
+    },
+    {
+      "id": "mosaic",
+      "group": "explicit",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "8a3fa70f3580cd77a87890c76e65eefe62ff369cac40136832431bf7c32e4411",
+          "answer_sha256": "348b13e7c8c681b5f4af3ec9feea33c6d29878845abcc1bb738488fca7c1bb2c",
+          "words": 87
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028463
+    },
+    {
+      "id": "drain",
+      "group": "context",
+      "arm": "D",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "4d270064c5a99b34e11df51b4f0bb3b4c0a70ccfcb8896b3e33488caceb9f94c",
+          "answer_sha256": "b8c6f4ea25fc25203a1ccd884e80f9af4228ed3d28c021a617074565f67dcc63",
+          "words": 84
+        },
+        {
+          "prompt_n": 416,
+          "prompt_ms": 1897.518,
+          "cache_n": 0,
+          "predicted_n": 496,
+          "predicted_ms": 10747.93,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.80597,
+          "wall_s": 12.64914,
+          "answer_sha256": "a52440301baa0bf0a93477383ad423bf547415baab2aee4b6600118b0a5604f4",
+          "prompt_sha256": "d4fd6b672e89e9f32d04c3743ba61c10d2b11810b66349d2240985ea3145d4d1",
+          "id": "drain",
+          "arm": "D",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027949
+    },
+    {
+      "id": "drain",
+      "group": "context",
+      "arm": "A",
+      "calls": [
+        {
+          "prompt_n": 278,
+          "prompt_ms": 1479.718,
+          "cache_n": 0,
+          "predicted_n": 659,
+          "predicted_ms": 16806.2,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.63448,
+          "wall_s": 18.28973,
+          "answer_sha256": "0cc3ea777d1c7fe360d7db217665023937401ffd6118f49e0f75518307b0ae5d",
+          "prompt_sha256": "8bddf98eafca4967cc66088bb5fded7ff264d37406db6a1cb0e8677d5e66f8bd",
+          "id": "drain",
+          "arm": "A",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028065
+    },
+    {
+      "id": "drain",
+      "group": "context",
+      "arm": "C",
+      "calls": [
+        {
+          "prompt_n": 352,
+          "prompt_ms": 1667.282,
+          "cache_n": 0,
+          "predicted_n": 353,
+          "predicted_ms": 11356.991,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.79749,
+          "wall_s": 13.02798,
+          "answer_sha256": "e049b532f10dcf65f49e2c9a209d571427cce2d12df644f2f9f941a7f790962d",
+          "prompt_sha256": "4d270064c5a99b34e11df51b4f0bb3b4c0a70ccfcb8896b3e33488caceb9f94c",
+          "id": "drain",
+          "arm": "C",
+          "stage": "plan",
+          "budget": 512,
+          "words": 102
+        },
+        {
+          "prompt_n": 460,
+          "prompt_ms": 2029.103,
+          "cache_n": 0,
+          "predicted_n": 650,
+          "predicted_ms": 20540.035,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 19.99334,
+          "wall_s": 22.57303,
+          "answer_sha256": "3a610db31fc713f85ce000a65a3c828b7c6f436ce812a863f96407823ffed52c",
+          "prompt_sha256": "91b047aa3254319248a3c4e552c9d334f442af5dedd4f1d6d33fb94084c91334",
+          "id": "drain",
+          "arm": "C",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027869
+    },
+    {
+      "id": "drain",
+      "group": "context",
+      "arm": "B",
+      "calls": [
+        {
+          "prompt_n": 423,
+          "prompt_ms": 1953.36,
+          "cache_n": 0,
+          "predicted_n": 336,
+          "predicted_ms": 11881.253,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.49464,
+          "wall_s": 13.83842,
+          "answer_sha256": "25e6bc9c38da4226fbf757bfe5c47ef3abdcaf95eff7179a22b0073a19ffe019",
+          "prompt_sha256": "6785d7d85b8041ad8d93ecb58140597734e6ffa648fd447c122d89bd4ec230a7",
+          "id": "drain",
+          "arm": "B",
+          "stage": "check",
+          "budget": 256,
+          "decision": "clear"
+        },
+        {
+          "prompt_n": 265,
+          "prompt_ms": 1326.817,
+          "cache_n": 13,
+          "predicted_n": 659,
+          "predicted_ms": 16585.691,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.29352,
+          "wall_s": 17.91621,
+          "answer_sha256": "0cc3ea777d1c7fe360d7db217665023937401ffd6118f49e0f75518307b0ae5d",
+          "prompt_sha256": "8bddf98eafca4967cc66088bb5fded7ff264d37406db6a1cb0e8677d5e66f8bd",
+          "id": "drain",
+          "arm": "B",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.027762
+    },
+    {
+      "id": "drain",
+      "group": "context",
+      "arm": "E",
+      "calls": [
+        {
+          "source": "Codex",
+          "prompt_sha256": "8bddf98eafca4967cc66088bb5fded7ff264d37406db6a1cb0e8677d5e66f8bd",
+          "answer_sha256": "84615f41cfd30c91a378f2e76113d1d25f3395106d574690954adafa3a489859",
+          "words": 60
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 84
+      },
+      "grade_s": 0.028026
+    }
+  ]
+}

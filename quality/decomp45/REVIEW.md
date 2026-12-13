@@ -1,0 +1,7 @@
+# Additional controls · 14 December 2026
+
+Specified after inspecting the first twelve grades and before inspecting the second eight. Development comparisons only. Keep the complete task sets. Freeze the prompts and selectors before any follow-up calls.
+
+- Extend F (one cold 1,024-token reasoning budget) to **all twelve** original tasks. This addresses whether doubling the reasoning allowance alone can match C there. G remains confined to the eight harder tasks as declared.
+- H tests whether Qwen4 can recover a misunderstood requirement or catch a coding mistake after C. Ask for one independent review against the original request on **every** C answer, including successes. Use the [Check answer wording](../../chat/answer_check.py) with the original task and untrusted implementation, excluding the plan, tests and grades. Use 1,024 reasoning tokens within 3,072, ordinary sampling and no additional presence penalty. This is a lab variant. Count the review result even if a correct answer is lost. Charge both C calls and the review to H. Missing or blocked C prevents review and counts as failure.
+- Alternate FH/HF within each group on the first bank. H alone on the second. Each call is cold. Match the first experiment's grader, live guard and rollback. Require at least two additional correct projects over C with zero lost solves to consider H for independent replication. Report paired wins, losses and cumulative time. Never change a live answer based on grades.

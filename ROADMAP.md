@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 44
+Updated 14 December 2026 · Orin NX 16 GB · single user · through round 45
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -91,6 +91,9 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · [Incomplete HTML previews](chat/README.md#html-preview).** A cut-off script opened a blank panel. [Browser fixtures](chat/check_browser.cjs) now verify that unfinished blocks retain Copy code and only the complete reply offers preview. Check runtime error feedback separately.
 - [x] **13 December · [Chat startup recovery](chat/README.md#start-a-session).** A missing folder script broke the panel and sent the browser to a 403 page. [Browser checks](chat/check_browser.cjs) verified that forms stay on the page, older sessions retain basic chat and current helpers keep task checks. Use a current helper for folders and repeat partial-load checks when adding scripts.
 - [x] **13 December · [Launch the current chat](chat/README.md#start-a-session).** Qwen4 opened the built-in model page and Jetson Chat could rejoin outdated code. [Mac checks](tests/test_launcher.py) and [packaged helpers](chat/test_jetson_chat.py) verified current launches and access to previous versions. Keep version-specific reconnects. Check an update during a long SSH disconnection separately.
+- [x] **14 December · [Separate task decomposition from implementation](quality/decomp45/README.md).** Qwen4 went from 5/12 to 9/12 with its own plan, then tied at 3/8 with one gain and one loss. Codex plans gave 10/12 and 4/8, Codex coding gave 12/12 and 8/8. Check task tied direct on both complete sets. Keep the CLI opt-in. Recheck nesting, state changes and conventions on fresh tasks before browser use.
+- [x] **14 December · [Control the reasoning budget](quality/decomp45/SECOND.md).** A single 1,024-token thinking allowance reached 9/20 against 12/20 with two 512-token steps. The state and edge-case prompt gave 5/8 vs 4/8 on harder work. [Independent review](quality/decomp45/REVIEW.md) raised 12/20 to 13/20, trading two gains for one loss and adding 692 s. Keep existing defaults. Check gains against trusted examples on fresh work.
+- [x] **14 December · [Retry only with evidence](quality/decomp45/FEEDBACK.md).** 117 disjoint examples flagged eight misses. One retry per failure fixed three, preserving all twelve prior solves. [15/20](results/2026-12-14/lab-45/outcomes.json) in 1,002 s including grading. Five remained wrong. Keep correction manual. Replicate with pre-existing tests and no access to hidden results.
 - [ ] **Validate idle review on unseen projects.** Measure verified fixes per hour, false alerts and regressions with independent caller tests. Measure cache loss on long interrupted tasks, additional Cline completion formats and routing from independent clients.
 - [ ] **Longer decisions.** Test true multi-minute generations and late reversals on fresh, larger tasks. Track occupied slot time, unnecessary questions, cancellations and confirmed delivery.
 - [ ] **Test implicit ambiguity.** Use fresh complete controls and issues with an unstated convention. Measure missed and irrelevant questions, plan fidelity, review and typing time, cache reuse and complete fixes. Compare the same decision supplied up front against an interactive reply.
@@ -193,7 +196,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ### Can Qwen4 resolve ambiguity from the context it already has?
 
-- [ ] **Revisit later.** Test whether Qwen4 can find a decisive rule in the supplied files before coding and ask fewer questions without guessing what the user wants.
+- [ ] **Test when to ask.** [Round 45](quality/decomp45/README.md) tested complete tasks, including ten where the caller or configuration supplied a convention. Next mix in user-only decisions without announcing which tasks lack information. Measure when Qwen4 can safely use the supplied files and when it must ask.
 
 **What we saw.** With scripted replies, Check task raised [repairs from 6/12 to 11/12](quality/clarify31/README.md) and [project edits from 15/20 to 18/20](quality/projects39/README.md). All net gains came from conflicting requirements. On [fully specified functions](quality/public32/README.md), both workflows solved 10/12 and checking added 104 seconds. [Rewriting the question](quality/refinement30/README.md) tied the original at 5/12 and a generated checklist slipped to 4/12. The evidence supports getting the missing decision. How much Qwen4 can work out independently remains open.
 

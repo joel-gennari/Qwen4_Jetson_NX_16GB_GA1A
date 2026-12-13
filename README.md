@@ -37,6 +37,7 @@ The biggest coding gains came from **asking for missing rules** and **retrying w
 | Change | Value | What we measured and how it works |
 | --- | --- | --- |
 | [Check task](chat/CHECK_TASK.md) | **High** | **5/10 → 8/10** conflicting project edits. Qwen shows its plan and asks for a missing rule. Clear projects stayed at 10/10. |
+| [Qwen4 task decomposition](quality/decomp45/README.md) | Mixed | **8/20 → 12/20** with a separate plan. All four net gains came on the first 12 projects. Codex plans gave 14/20 and direct Codex answers 20/20. Available as an opt-in lab command. |
 | [Targeted repair](quality/IMPROVING.md#two-file-repairs-on-boost) | **High** | **22/52 → 36/52** two-file projects. Retry only the failing function with test feedback and Short thinking. All 22 original successes survived. |
 | [Thinking](quality/repairs/README.md) | **High** | **0/12 Off, 3/12 Short, 6/12 Full** on patch selection across three languages. Ten Off answers missed the required format. |
 | [Boost](jetson/round16/README.md) | **High for speed** | **43.38 → 49.71 tokens/s** across six development prompts with thinking off. A draft model proposes tokens and Qwen verifies them. |

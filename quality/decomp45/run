@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Invoke with nohup from ~/qwen4 after checking the idle service.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+mkdir "$d/started"
+trap 'echo $? >"$d/exit"' EXIT
+exec 9>runs/lock
+flock -n 9
+(cd "$d"; sha256sum --quiet -c inputs.sha256)
+cmp "$d/boost.sha256" boost.sha256
+cmp "$d/monitor.py" tune/monitor.py
+cmp profile profile.boost
+cp profile "$d/profile.before"
+pid=$(cat logs/server.pid)
+check(){
+    test "$(pgrep -x llama-server)" = "$pid"
+    sha256sum --quiet -c boost.sha256
+    while read -r hash path; do
+        if [[ $path == *.so* ]]; then
+            grep -Fq " $(realpath "$path")" "/proc/$pid/maps"
+        fi
+    done <boost.sha256
+    cmp profile "$d/profile.before"
+    curl -fsS --max-time 5 http://127.0.0.1:8094/health
+    python3 -B -c "import sys; sys.path.insert(0,sys.argv[1]); import transport; transport.idle()" "$d"
+}
+check
+test -z "$(ss -ntH state established 'sport = :8094')"
+python3 -B tune/monitor.py "$d/guard.csv" python3 -B "$d/client.py" "$d" >"$d/rows.jsonl"
+check

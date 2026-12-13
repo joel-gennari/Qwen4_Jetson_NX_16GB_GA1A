@@ -1,0 +1,58 @@
+{
+  "original_checks": {
+    "solved": 15,
+    "by_group": {
+      "explicit": 7,
+      "context": 8
+    },
+    "failures": {
+      "relay": "behavior",
+      "postbag": "behavior",
+      "orchard": "behavior",
+      "mixdown": "behavior",
+      "stitch": "behavior"
+    },
+    "checks_passed": 1415,
+    "checks": 1680,
+    "qwen_requests": 48,
+    "qwen_s": 1000.73,
+    "grading_s": 1.332,
+    "qwen_tokens": 34068,
+    "cutoffs": 0,
+    "qwen_tps": 37.86,
+    "fixes_per_hour": 53.9
+  },
+  "new_examples": 117,
+  "prior_examples_passed": 99,
+  "final_examples_passed": 104,
+  "retries": [
+    "crate",
+    "relay",
+    "roster",
+    "postbag",
+    "orchard",
+    "mixdown",
+    "stitch",
+    "kiln"
+  ],
+  "gains": [
+    "crate",
+    "roster",
+    "kiln"
+  ],
+  "losses": [],
+  "prior_combined_solves": 12,
+  "final_combined_solves": 15,
+  "combined_failures": [
+    "mixdown",
+    "orchard",
+    "postbag",
+    "relay",
+    "stitch"
+  ],
+  "guard": {
+    "samples": 269,
+    "max_C": 48.312,
+    "min_MiB": 1940
+  }
+}

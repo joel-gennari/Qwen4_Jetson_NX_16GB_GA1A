@@ -1,0 +1,833 @@
+{
+  "first": {
+    "arms": {
+      "A": {
+        "solved": 5,
+        "by_group": {
+          "explicit": 3,
+          "context": 2
+        },
+        "failures": {
+          "crate": "behavior",
+          "raffle": "behavior",
+          "relay": "behavior",
+          "poll": "behavior",
+          "ribbon": "behavior",
+          "roster": "restricted",
+          "mosaic": "behavior"
+        },
+        "checks_passed": 690,
+        "checks": 1008,
+        "qwen_requests": 12,
+        "qwen_s": 238.515,
+        "grading_s": 2.331,
+        "qwen_tokens": 8849,
+        "cutoffs": 0,
+        "qwen_tps": 40.21,
+        "fixes_per_hour": 74.7,
+        "failed_checks": {
+          "wrong": 234,
+          "resource-limit": 84
+        }
+      },
+      "B": {
+        "solved": 5,
+        "by_group": {
+          "explicit": 3,
+          "context": 2
+        },
+        "failures": {
+          "crate": "behavior",
+          "raffle": "behavior",
+          "relay": "behavior",
+          "poll": "behavior",
+          "ribbon": "behavior",
+          "roster": "restricted",
+          "mosaic": "behavior"
+        },
+        "checks_passed": 690,
+        "checks": 1008,
+        "qwen_requests": 24,
+        "qwen_s": 381.477,
+        "grading_s": 2.312,
+        "qwen_tokens": 12849,
+        "cutoffs": 0,
+        "qwen_tps": 37.66,
+        "fixes_per_hour": 46.9,
+        "failed_checks": {
+          "wrong": 234,
+          "resource-limit": 84
+        },
+        "decisions": {
+          "clear": 12
+        }
+      },
+      "C": {
+        "solved": 9,
+        "by_group": {
+          "explicit": 6,
+          "context": 3
+        },
+        "failures": {
+          "crate": "behavior",
+          "relay": "behavior",
+          "roster": "behavior"
+        },
+        "checks_passed": 918,
+        "checks": 1008,
+        "qwen_requests": 24,
+        "qwen_s": 434.811,
+        "grading_s": 0.338,
+        "qwen_tokens": 14303,
+        "cutoffs": 0,
+        "qwen_tps": 36.91,
+        "fixes_per_hour": 74.5,
+        "failed_checks": {
+          "wrong": 90
+        },
+        "plan_words": {
+          "min": 102,
+          "max": 150,
+          "over_100": 12
+        }
+      },
+      "D": {
+        "solved": 10,
+        "by_group": {
+          "explicit": 5,
+          "context": 5
+        },
+        "failures": {
+          "crate": "behavior",
+          "mosaic": "behavior"
+        },
+        "checks_passed": 902,
+        "checks": 1008,
+        "qwen_requests": 12,
+        "qwen_s": 212.695,
+        "grading_s": 0.34,
+        "qwen_tokens": 8028,
+        "cutoffs": 0,
+        "qwen_tps": 42.4,
+        "fixes_per_hour": null,
+        "failed_checks": {
+          "wrong": 106
+        },
+        "plan_words": {
+          "min": 73,
+          "max": 92,
+          "over_100": 0
+        }
+      },
+      "E": {
+        "solved": 12,
+        "by_group": {
+          "explicit": 6,
+          "context": 6
+        },
+        "failures": {},
+        "checks_passed": 1008,
+        "checks": 1008,
+        "qwen_requests": 0,
+        "qwen_s": 0,
+        "grading_s": 0.333,
+        "qwen_tokens": 0,
+        "cutoffs": 0,
+        "qwen_tps": null,
+        "fixes_per_hour": null,
+        "failed_checks": {}
+      },
+      "F": {
+        "solved": 5,
+        "by_group": {
+          "context": 3,
+          "explicit": 2
+        },
+        "failures": {
+          "beacon": "behavior",
+          "raffle": "behavior",
+          "relay": "behavior",
+          "poll": "behavior",
+          "ribbon": "behavior",
+          "roster": "restricted",
+          "mosaic": "behavior"
+        },
+        "checks_passed": 645,
+        "checks": 1008,
+        "qwen_requests": 12,
+        "qwen_s": 369.798,
+        "grading_s": 2.321,
+        "qwen_tokens": 13744,
+        "cutoffs": 0,
+        "qwen_tps": 39.14,
+        "fixes_per_hour": 48.4,
+        "failed_checks": {
+          "wrong": 211,
+          "UnboundLocalError": 65,
+          "NameError": 3,
+          "resource-limit": 84
+        }
+      },
+      "H": {
+        "solved": 9,
+        "by_group": {
+          "explicit": 5,
+          "context": 4
+        },
+        "failures": {
+          "raffle": "behavior",
+          "relay": "behavior",
+          "roster": "behavior"
+        },
+        "checks_passed": 867,
+        "checks": 1008,
+        "qwen_requests": 36,
+        "qwen_s": 855.243,
+        "grading_s": 0.335,
+        "qwen_tokens": 28690,
+        "cutoffs": 0,
+        "qwen_tps": 36.78,
+        "fixes_per_hour": 37.9,
+        "failed_checks": {
+          "TypeError": 80,
+          "wrong": 61
+        }
+      }
+    },
+    "pairs": {
+      "A->B": {
+        "identical": 12,
+        "both": 5,
+        "neither": 7
+      },
+      "A->C": {
+        "both": 5,
+        "neither": 3,
+        "gained": 4
+      },
+      "A->D": {
+        "both": 5,
+        "neither": 2,
+        "gained": 5
+      },
+      "C->D": {
+        "both": 8,
+        "neither": 1,
+        "lost": 1,
+        "gained": 2
+      },
+      "C->E": {
+        "both": 9,
+        "gained": 3
+      },
+      "D->E": {
+        "both": 10,
+        "gained": 2
+      },
+      "A->F": {
+        "lost": 1,
+        "gained": 1,
+        "both": 4,
+        "identical": 1,
+        "neither": 6
+      },
+      "C->F": {
+        "lost": 5,
+        "gained": 1,
+        "both": 4,
+        "neither": 2,
+        "identical": 1
+      },
+      "C->H": {
+        "identical": 7,
+        "both": 8,
+        "gained": 1,
+        "lost": 1,
+        "neither": 2
+      },
+      "F->H": {
+        "gained": 4,
+        "both": 5,
+        "neither": 3,
+        "identical": 1
+      }
+    }
+  },
+  "second": {
+    "arms": {
+      "A": {
+        "solved": 3,
+        "by_group": {
+          "context": 2,
+          "explicit": 1
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "ledgerbook": "behavior",
+          "mixdown": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 381,
+        "checks": 672,
+        "qwen_requests": 8,
+        "qwen_s": 158.627,
+        "grading_s": 0.236,
+        "qwen_tokens": 5904,
+        "cutoffs": 0,
+        "qwen_tps": 40.6,
+        "fixes_per_hour": 68.0,
+        "failed_checks": {
+          "wrong": 168,
+          "UnboundLocalError": 81,
+          "IndexError": 42
+        }
+      },
+      "B": {
+        "solved": 3,
+        "by_group": {
+          "context": 2,
+          "explicit": 1
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "ledgerbook": "behavior",
+          "mixdown": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 410,
+        "checks": 672,
+        "qwen_requests": 16,
+        "qwen_s": 263.073,
+        "grading_s": 0.228,
+        "qwen_tokens": 8705,
+        "cutoffs": 0,
+        "qwen_tps": 37.11,
+        "fixes_per_hour": 41.0,
+        "failed_checks": {
+          "wrong": 139,
+          "UnboundLocalError": 81,
+          "IndexError": 42
+        },
+        "decisions": {
+          "clear": 7,
+          "ask": 1
+        }
+      },
+      "C": {
+        "solved": 3,
+        "by_group": {
+          "context": 2,
+          "explicit": 1
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "mixdown": "behavior",
+          "stitch": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 470,
+        "checks": 672,
+        "qwen_requests": 16,
+        "qwen_s": 298.875,
+        "grading_s": 0.236,
+        "qwen_tokens": 9890,
+        "cutoffs": 0,
+        "qwen_tps": 37.24,
+        "fixes_per_hour": 36.1,
+        "failed_checks": {
+          "wrong": 202
+        },
+        "plan_words": {
+          "min": 106,
+          "max": 131,
+          "over_100": 8
+        }
+      },
+      "D": {
+        "solved": 4,
+        "by_group": {
+          "context": 3,
+          "explicit": 1
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "mixdown": "behavior",
+          "stitch": "behavior"
+        },
+        "checks_passed": 469,
+        "checks": 672,
+        "qwen_requests": 8,
+        "qwen_s": 170.59,
+        "grading_s": 0.232,
+        "qwen_tokens": 6066,
+        "cutoffs": 0,
+        "qwen_tps": 39.4,
+        "fixes_per_hour": null,
+        "failed_checks": {
+          "wrong": 120,
+          "IndexError": 83
+        },
+        "plan_words": {
+          "min": 74,
+          "max": 96,
+          "over_100": 0
+        }
+      },
+      "E": {
+        "solved": 8,
+        "by_group": {
+          "explicit": 4,
+          "context": 4
+        },
+        "failures": {},
+        "checks_passed": 672,
+        "checks": 672,
+        "qwen_requests": 0,
+        "qwen_s": 0,
+        "grading_s": 0.231,
+        "qwen_tokens": 0,
+        "cutoffs": 0,
+        "qwen_tps": null,
+        "fixes_per_hour": null,
+        "failed_checks": {}
+      },
+      "F": {
+        "solved": 4,
+        "by_group": {
+          "context": 3,
+          "explicit": 1
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "ledgerbook": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 515,
+        "checks": 672,
+        "qwen_requests": 8,
+        "qwen_s": 272.113,
+        "grading_s": 0.242,
+        "qwen_tokens": 9808,
+        "cutoffs": 0,
+        "qwen_tps": 37.9,
+        "fixes_per_hour": 52.9,
+        "failed_checks": {
+          "wrong": 157
+        }
+      },
+      "G": {
+        "solved": 5,
+        "by_group": {
+          "context": 3,
+          "explicit": 2
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 598,
+        "checks": 672,
+        "qwen_requests": 8,
+        "qwen_s": 289.526,
+        "grading_s": 0.235,
+        "qwen_tokens": 10116,
+        "cutoffs": 0,
+        "qwen_tps": 36.82,
+        "fixes_per_hour": 62.1,
+        "failed_checks": {
+          "wrong": 74
+        }
+      },
+      "H": {
+        "solved": 4,
+        "by_group": {
+          "context": 2,
+          "explicit": 2
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "mixdown": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 529,
+        "checks": 672,
+        "qwen_requests": 24,
+        "qwen_s": 570.419,
+        "grading_s": 0.234,
+        "qwen_tokens": 19400,
+        "cutoffs": 0,
+        "qwen_tps": 37.54,
+        "fixes_per_hour": 25.2,
+        "failed_checks": {
+          "wrong": 143
+        }
+      }
+    },
+    "pairs": {
+      "A->B": {
+        "identical": 7,
+        "both": 3,
+        "neither": 5
+      },
+      "A->C": {
+        "both": 2,
+        "neither": 4,
+        "gained": 1,
+        "lost": 1
+      },
+      "A->D": {
+        "both": 2,
+        "gained": 2,
+        "neither": 3,
+        "lost": 1
+      },
+      "C->D": {
+        "both": 3,
+        "gained": 1,
+        "neither": 4
+      },
+      "C->E": {
+        "both": 3,
+        "gained": 5
+      },
+      "D->E": {
+        "both": 4,
+        "gained": 4
+      },
+      "A->F": {
+        "both": 3,
+        "neither": 4,
+        "gained": 1
+      },
+      "C->F": {
+        "both": 2,
+        "neither": 3,
+        "lost": 1,
+        "gained": 2
+      },
+      "F->G": {
+        "both": 4,
+        "neither": 3,
+        "gained": 1
+      },
+      "C->H": {
+        "identical": 4,
+        "both": 3,
+        "neither": 4,
+        "gained": 1
+      },
+      "F->H": {
+        "both": 3,
+        "neither": 3,
+        "gained": 1,
+        "lost": 1
+      }
+    }
+  },
+  "pooled": {
+    "arms": {
+      "A": {
+        "solved": 8,
+        "by_group": {
+          "explicit": 4,
+          "context": 4
+        },
+        "failures": {
+          "crate": "behavior",
+          "raffle": "behavior",
+          "relay": "behavior",
+          "poll": "behavior",
+          "ribbon": "behavior",
+          "roster": "restricted",
+          "mosaic": "behavior",
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "ledgerbook": "behavior",
+          "mixdown": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 1071,
+        "checks": 1680,
+        "qwen_requests": 20,
+        "qwen_s": 397.142,
+        "grading_s": 2.568,
+        "qwen_tokens": 14753,
+        "cutoffs": 0,
+        "qwen_tps": 40.37,
+        "fixes_per_hour": 72.1,
+        "failed_checks": {
+          "wrong": 402,
+          "UnboundLocalError": 81,
+          "IndexError": 42,
+          "resource-limit": 84
+        }
+      },
+      "B": {
+        "solved": 8,
+        "by_group": {
+          "explicit": 4,
+          "context": 4
+        },
+        "failures": {
+          "crate": "behavior",
+          "raffle": "behavior",
+          "relay": "behavior",
+          "poll": "behavior",
+          "ribbon": "behavior",
+          "roster": "restricted",
+          "mosaic": "behavior",
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "ledgerbook": "behavior",
+          "mixdown": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 1100,
+        "checks": 1680,
+        "qwen_requests": 40,
+        "qwen_s": 644.55,
+        "grading_s": 2.54,
+        "qwen_tokens": 21554,
+        "cutoffs": 0,
+        "qwen_tps": 37.43,
+        "fixes_per_hour": 44.5,
+        "failed_checks": {
+          "wrong": 373,
+          "UnboundLocalError": 81,
+          "IndexError": 42,
+          "resource-limit": 84
+        },
+        "decisions": {
+          "clear": 19,
+          "ask": 1
+        }
+      },
+      "C": {
+        "solved": 12,
+        "by_group": {
+          "explicit": 7,
+          "context": 5
+        },
+        "failures": {
+          "crate": "behavior",
+          "relay": "behavior",
+          "roster": "behavior",
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "mixdown": "behavior",
+          "stitch": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 1388,
+        "checks": 1680,
+        "qwen_requests": 40,
+        "qwen_s": 733.686,
+        "grading_s": 0.574,
+        "qwen_tokens": 24193,
+        "cutoffs": 0,
+        "qwen_tps": 37.04,
+        "fixes_per_hour": 58.8,
+        "failed_checks": {
+          "wrong": 292
+        },
+        "plan_words": {
+          "min": 102,
+          "max": 150,
+          "over_100": 20
+        }
+      },
+      "D": {
+        "solved": 14,
+        "by_group": {
+          "explicit": 6,
+          "context": 8
+        },
+        "failures": {
+          "crate": "behavior",
+          "mosaic": "behavior",
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "mixdown": "behavior",
+          "stitch": "behavior"
+        },
+        "checks_passed": 1371,
+        "checks": 1680,
+        "qwen_requests": 20,
+        "qwen_s": 383.286,
+        "grading_s": 0.572,
+        "qwen_tokens": 14094,
+        "cutoffs": 0,
+        "qwen_tps": 41.05,
+        "fixes_per_hour": null,
+        "failed_checks": {
+          "wrong": 226,
+          "IndexError": 83
+        },
+        "plan_words": {
+          "min": 73,
+          "max": 96,
+          "over_100": 0
+        }
+      },
+      "E": {
+        "solved": 20,
+        "by_group": {
+          "explicit": 10,
+          "context": 10
+        },
+        "failures": {},
+        "checks_passed": 1680,
+        "checks": 1680,
+        "qwen_requests": 0,
+        "qwen_s": 0,
+        "grading_s": 0.564,
+        "qwen_tokens": 0,
+        "cutoffs": 0,
+        "qwen_tps": null,
+        "fixes_per_hour": null,
+        "failed_checks": {}
+      },
+      "F": {
+        "solved": 9,
+        "by_group": {
+          "context": 6,
+          "explicit": 3
+        },
+        "failures": {
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "ledgerbook": "behavior",
+          "kiln": "behavior",
+          "beacon": "behavior",
+          "raffle": "behavior",
+          "relay": "behavior",
+          "poll": "behavior",
+          "ribbon": "behavior",
+          "roster": "restricted",
+          "mosaic": "behavior"
+        },
+        "checks_passed": 1160,
+        "checks": 1680,
+        "qwen_requests": 20,
+        "qwen_s": 641.91,
+        "grading_s": 2.564,
+        "qwen_tokens": 23552,
+        "cutoffs": 0,
+        "qwen_tps": 38.61,
+        "fixes_per_hour": 50.3,
+        "failed_checks": {
+          "wrong": 368,
+          "UnboundLocalError": 65,
+          "NameError": 3,
+          "resource-limit": 84
+        }
+      },
+      "H": {
+        "solved": 13,
+        "by_group": {
+          "explicit": 7,
+          "context": 6
+        },
+        "failures": {
+          "raffle": "behavior",
+          "relay": "behavior",
+          "roster": "behavior",
+          "postbag": "behavior",
+          "orchard": "behavior",
+          "mixdown": "behavior",
+          "kiln": "behavior"
+        },
+        "checks_passed": 1396,
+        "checks": 1680,
+        "qwen_requests": 60,
+        "qwen_s": 1425.662,
+        "grading_s": 0.568,
+        "qwen_tokens": 48090,
+        "cutoffs": 0,
+        "qwen_tps": 37.08,
+        "fixes_per_hour": 32.8,
+        "failed_checks": {
+          "wrong": 204,
+          "TypeError": 80
+        }
+      }
+    },
+    "pairs": {
+      "A->B": {
+        "identical": 19,
+        "both": 8,
+        "neither": 12
+      },
+      "A->C": {
+        "both": 7,
+        "neither": 7,
+        "gained": 5,
+        "lost": 1
+      },
+      "A->D": {
+        "both": 7,
+        "neither": 5,
+        "gained": 7,
+        "lost": 1
+      },
+      "C->D": {
+        "both": 11,
+        "neither": 5,
+        "gained": 3,
+        "lost": 1
+      },
+      "C->E": {
+        "both": 12,
+        "gained": 8
+      },
+      "D->E": {
+        "both": 14,
+        "gained": 6
+      },
+      "A->F": {
+        "lost": 1,
+        "gained": 2,
+        "both": 7,
+        "identical": 1,
+        "neither": 10
+      },
+      "C->F": {
+        "lost": 6,
+        "gained": 3,
+        "both": 6,
+        "neither": 5,
+        "identical": 1
+      },
+      "C->H": {
+        "identical": 11,
+        "both": 11,
+        "gained": 2,
+        "neither": 6,
+        "lost": 1
+      },
+      "F->H": {
+        "gained": 5,
+        "both": 8,
+        "neither": 6,
+        "lost": 1,
+        "identical": 1
+      }
+    }
+  },
+  "live": {
+    "requests": 168,
+    "qwen_s": 3782.075,
+    "routes": {
+      "coding": 168
+    },
+    "max_C": 48.468,
+    "min_MiB": 1938
+  }
+}
