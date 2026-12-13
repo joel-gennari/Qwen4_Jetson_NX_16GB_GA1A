@@ -58,7 +58,7 @@ The isolated configuration changes the library, active route, speculative drafti
 
 ## One-turn experiments
 
-Only the GA1A helper supports these controls. Use the [launch instructions](../../README.md#choose-how-much-work-to-spend-on-an-answer). The supplied Jetson has a private copy under `~/qwen4/lab23`. The ordinary profile and server library search path are unchanged. Enable access only for a trusted single user. Anyone with your live helper link can request a temporary model switch. A separate Linux gateway does not automatically gain control of another machine.
+Only the GA1A helper supports these controls. Use the [launch instructions](../../chat/README.md#response-options). The supplied Jetson has a private copy under `~/qwen4/lab23`. The ordinary profile and server library search path are unchanged. Enable access only for a trusted single user. Anyone with your live helper link can request a temporary model switch. A separate Linux gateway does not automatically gain control of another machine.
 
 - **Direct decoding** uses the eight-expert control in the separate 4K server with no repeated layers or draft model.
 - **Looping** selects the [Round 22](../probe22/README.md#eight-layer-placement) three-pass 16–23 region, carry 0.15 and blend 0.8. The other placements tied it. The middle region is a representative choice. This is independent of the older 12–27 sidecar.

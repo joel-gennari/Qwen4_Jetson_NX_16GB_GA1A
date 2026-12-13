@@ -60,7 +60,7 @@ Paste the expected and actual arrays in the same order, using safe JSON integers
 
 ## Response options
 
-Use the **Direct decoding** switch beside Thinking for the next reply. Hover over, focus or tap **?** to see the [coding performance comparison](../README.md#coding-performance) and time cost. It stays in sync with the switch in **Options**. You can use it with Thinking off, Short or Full. The measured 12/12 result used the 4K lab with Short on nine reviewed repairs, with the original first attempts on boost. In [a separate 32K comparison](../quality/direct25/README.md), Direct gained two of 30 with Thinking off and lost two of six with Short. Leave it off for routine answers.
+Use the **Direct decoding** switch beside Thinking for the next reply. Hover over, focus or tap **?** to see the [Direct decoding comparison](../quality/norm23/README.md#direct-decoding-fallback) and time cost. It stays in sync with the switch in **Options**. You can use it with Thinking off, Short or Full. The measured 12/12 result used the 4K lab with Short on nine reviewed repairs, with the original first attempts on boost. In [a separate 32K comparison](../quality/direct25/README.md), Direct gained two of 30 with Thinking off and lost two of six with Short. Leave it off for routine answers.
 
 Choose **Options** above the message box for the other experiments. Hover over, focus or tap the **?** beside any switch to see the measured tradeoffs and when to use it. Help works even when the switch is disabled. Press Escape to dismiss the explanation.
 

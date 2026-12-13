@@ -6,7 +6,7 @@
 
 **[Stock vs GA1A](quality/stock35/README.md)** · 7/12 each on matched Short requests in 400 vs 160 s (15.76 vs 41.50 generation tokens/s). With three conflicts open, stock solved 6 in 437 s, GA1A with Check task 6 in 262 s and adding Short review 9 in 441 s. Two stock solves regressed.
 
-**Coding accuracy on boost** rose from **22/52 first patches to 36/52 with Short corrections** across [four sets of synthetic two-file Python repairs](quality/IMPROVING.md#two-file-repairs-on-boost). Model and grading time rose from 268 to 801 seconds. The [earlier Check task + Short workflow](README.md#qwen4-and-claude-on-coding-benchmarks) solved **10/12 public functions**. The [published upstream scores](UPSTREAM.md#published-coding-benchmarks) exclude GA1A.
+**Coding accuracy on boost** rose from **22/52 first patches to 36/52 with Short corrections** across [four sets of synthetic two-file Python repairs](quality/IMPROVING.md#two-file-repairs-on-boost). Model and grading time rose from 268 to 801 seconds. The [earlier Check task + Short workflow](quality/public32/README.md) solved **10/12 public functions**. The [published upstream scores](UPSTREAM.md#published-coding-benchmarks) exclude GA1A.
 
 **The promoted 32K build generated 49.71 tokens/s across six longer coding requests, up 14.6% from 43.38 on T7.** The [paired comparison](results/2026-12-12/lab-16/confirmation/compare/summary.json) gave 51.37 on the original trio and 47.83 on the newer trio. Including request overhead, the combined rate was 46.91 tokens/s. These are isolated measurements of the deployed configuration. The [live verification](results/2026-12-12/lab-16/live/live.jsonl) checks outputs and routes.
 
