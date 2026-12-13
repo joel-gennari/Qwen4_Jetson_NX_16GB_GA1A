@@ -103,7 +103,9 @@ New work interrupts review. The [project queue](chat/README.md#project-review) r
 
 ## Connect to a headless Jetson
 
-**Close the laptop during a reply.** [Jetson chat over SSH](chat/README.md#jetson-chat-over-ssh) keeps the conversation on the board. Reopen the launcher on your Mac to see the current answer or a pending clarification.
+**Open the latest app on your Mac.** [Qwen4.command](Qwen4.command) starts a fresh chat with the browser and helper files from this checkout. Existing tabs keep their own sessions.
+
+**Close the laptop during a reply.** [Jetson chat over SSH](chat/README.md#jetson-chat-over-ssh) keeps the conversation on the board. Reopening the launcher rejoins the same version. An update opens a separate chat and keeps the previous one available.
 
 Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep your project there. The Jetson handles inference. The GA1A endpoint `/ga1a/v1` defaults to Short thinking and Check task with model `qwen4`. Choose `qwen4-off` to disable only answer thinking. We verified a live file read with Cline CLI. The VS Code extension still needs a full test.
 

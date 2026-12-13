@@ -4,14 +4,15 @@ Open Project Chat in a browser on a computer, tablet or phone. The **helper host
 
 ## Start a session
 
+- **Open the latest local app** — Double-click [Qwen4.command](../Qwen4.command) on the Mac. It starts a fresh GA1A helper with [Project files](#local-folders). Leave its terminal open. Use `./Qwen4.command --raw` for the model's built-in web interface.
 - **Keep working while your Mac sleeps** — Open [Jetson Chat.command](../Jetson%20Chat.command) for [a private Jetson session](#jetson-chat-over-ssh) in Chrome.
 - **Headless Jetson or Linux gateway** — Follow the [LAN setup](LAN.md) and run `python3 -B chat/lan.py "$LAN_IP" --project "/path/to/checkout"` from the source directory. Open the private link after trusting the verified certificate. Omit `--project` for plain chat. Everyone with the link shares the conversation and any enabled project access.
 - **Editor on another computer** — Use the [API](LAN.md#coding-clients) with [Cline](CLINE.md) or Continue to work with files on that computer. API calls have their own context and bypass Project Chat.
 - **Optional macOS launcher** — Open [Project-Chat.command](../Project-Chat.command) and choose a checkout in Finder or run `./Project-Chat.command "/path/to/repo"`. It starts a local helper and uses the [SSH connection](../SETUP.md#on-a-mac-with-an-installed-jetson).
 
-The helper loads the browser interface at startup. After updating the checkout, copy any drafts or replies you want to keep, restart the helper and open its new private link. Refreshing the old tab keeps the same helper.
+Open the launcher after an update. It uses the files in this checkout, including local edits. It never pulls from Git or updates model weights. Existing tabs keep their original helper and conversation, even after a refresh. Mac helpers start a separate chat on each launch.
 
-If **Send** opened a 403 page at `/api` and **Project files** did nothing, go back in the same tab and copy any unsent text before reloading. A helper started before folder support can still show the conversation in basic chat. For folders, start a current helper in a separate terminal and use the new tab. With the SSH tunnel already running on port 8094, run `python3 -B chat/server.py` from the repository root on the Mac. Each helper has its own conversation.
+If **Send** opened a 403 page at `/api` and **Project files** did nothing, go back in the same tab and copy any unsent text before reloading. A helper started before folder support can still show the conversation in basic chat. For folders, reopen **Qwen4.command** and use the new tab.
 
 ## Jetson chat over SSH
 
@@ -19,9 +20,15 @@ Start with the model running and the `jetson` SSH alias set up. Open **Jetson Ch
 
 Wait until chat acknowledges your request before closing the lid. The Jetson checks the task and answers clear requests even if Chrome disconnects. If Qwen needs a decision, the question waits for you. Rejoining keeps the submitted file snapshot for that decision. Back to draft lets you edit the request. Reselect any local files before resending after a reload.
 
-Leave the launcher running for automatic tunnel reconnection. Refresh to follow a running answer, or reopen the launcher after closing the window. Reconnecting reads the latest state without submitting another prompt. A restored reply can still reach its output limit. Idle answer review needs an open, visible tab.
+Leave the launcher running for automatic tunnel reconnection. Refresh to follow a running answer. Reopening **Jetson Chat.command** rejoins the session if the helper and browser files are unchanged. After an update it opens a separate session and leaves the old one running, including any pending answer. Reconnecting reads the latest state without submitting another prompt. Idle answer review needs an open, visible tab.
 
-The conversation lives in the helper's memory. **New chat** clears it. Stopping the helper or rebooting the board loses it. Save any needed replies first. Control-C closes the Mac connection. To end the helper too, run `./"Jetson Chat.command" --stop` when idle. This leaves the model running. Relaunch after stopping to load updated code.
+The conversation lives in the helper's memory. **New chat** clears it. Control-C closes the Mac connection. Each running version uses some memory until stopped or the board reboots. Save any needed replies first. Stopping a helper clears its conversation and leaves the model running.
+
+| From the repository root | Effect |
+| --- | --- |
+| `./"Jetson Chat.command" --list` | Show running session IDs. An older unversioned session appears as `legacy`. |
+| `./"Jetson Chat.command" --session ID` | Rejoin a specific chat using an ID from the list. |
+| `./"Jetson Chat.command" --stop` | Stop the current version when idle. Add `--session ID` to stop a particular version. |
 
 ## Local folders
 

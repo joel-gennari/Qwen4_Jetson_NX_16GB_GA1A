@@ -56,6 +56,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 ## Known working baseline · 2026-12-12
 
+- **Launching chat** · [Qwen4.command](Qwen4.command) starts the current Mac helper. Keep `--raw` for the built-in model page and `--no-browser` for tunnel setup. [Jetson Chat](chat/README.md#jetson-chat-over-ssh) rejoins only matching versions by default. Preserve older sessions and test launcher changes with [disposable packages](chat/test_jetson_chat.py).
+
 - **Browser replies** · Since 13 December, ordinary browser answers use up to [16,384 tokens](chat/README.md#keeping-it-fast) including thinking, bounded by remaining context. Preserve separate planning, review, editor and isolated lab limits. Record actual output and cutoffs when comparing to earlier fixed budgets.
 
 - **Device** — Jetson Orin NX 16 GB shared RAM, SM87, JetPack 6.2.2, L4T R36.5.0, CUDA 12.6, NVMe. Verified **MAXN** with a 918 MHz GPU ceiling. MAXN_SUPER requires a different flash configuration. Use `./Qwen4.command --power-status` for a read-only check. Matching GPU masks alone do not qualify a live power switch. See [hardware](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal risks](BARE_METAL.md).

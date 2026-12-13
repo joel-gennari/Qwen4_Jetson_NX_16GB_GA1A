@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -16,7 +17,10 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home()/'.cache/qwen4-browser'
-CONTROL = HOME/'control.sock'
+# The package directory is named after the exact helper and browser bytes.
+# Older launchers shared control.sock across versions. Leave that session intact.
+CONTROL = HOME/(ROOT.name+'.sock')
+SESSION = re.compile(r'[0-9a-f]{16}|legacy')
 SSH = ['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=8','-o','ControlPath=none']
 # Send only the browser helper and its imports, never project files or the runtime.
 FILES = ['chat/'+name for name in (
@@ -44,7 +48,7 @@ def bundle():
 
 def host():
     import server
-    with (HOME/'lock').open('a') as lock:
+    with CONTROL.with_suffix('.lock').open('a') as lock:
         try:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
@@ -77,20 +81,35 @@ def host():
                 http.shutdown()
 
 
-def control(cmd):
+def control(cmd,path=CONTROL):
     with socket.socket(socket.AF_UNIX) as sock:
         sock.settimeout(5)
-        sock.connect(str(CONTROL))
+        sock.connect(str(path))
         sock.sendall(cmd.encode())
         return sock.makefile('rb').read(1024).decode()
 
 
-def attach(cmd):
+def sessions():
+    for path in sorted(HOME.glob('*.sock')):
+        name = 'legacy' if path.name=='control.sock' else path.stem
+        if not SESSION.fullmatch(name) or not path.is_socket():
+            continue
+        try:
+            control('connect',path)
+        except (FileNotFoundError,ConnectionRefusedError):
+            continue
+        yield name+(' (current)' if path==CONTROL else '')
+
+
+def attach(cmd,session=None):
+    path = CONTROL if not session else HOME/('control.sock' if session=='legacy' else session+'.sock')
     try:
-        return control(cmd)
+        return control(cmd,path)
     except (FileNotFoundError,ConnectionRefusedError):
         if cmd=='stop':
-            return 'stopped'
+            return 'No matching chat is running. Use --list to see other sessions.'
+        if session:
+            raise SystemExit('That chat is no longer running. Use --list to see available sessions.')
     subprocess.Popen([sys.executable,'-B',__file__,'host'],start_new_session=True,
                      stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     for _ in range(60):
@@ -102,9 +121,13 @@ def attach(cmd):
     raise SystemExit('The Jetson chat helper could not start.')
 
 
-def remote(cmd):
+def remote(cmd,session=None):
     archive = bundle()
     revision = hashlib.sha256(archive).hexdigest()[:16]
+    if session:
+        if not SESSION.fullmatch(session):
+            raise ValueError('Invalid chat session.')
+        cmd += ' --session '+session
     script = ('set -eu; umask 077; mkdir -p ~/.cache/qwen4-browser; cd ~/.cache/qwen4-browser; '
               'chmod 700 .; mkdir -p '+revision+'; cd '+revision+'; '
               'tar -xf -; exec python3 -B chat/jetson_chat.py '+cmd)
@@ -122,11 +145,14 @@ def matches(port,key):
         return False
 
 
-def launch():
-    info,revision = remote('connect')
+def launch(session=None):
+    info,revision = remote('connect',session)
     port,key,active = json.loads(info)
-    if active!=revision:
-        print('Rejoining the running version. Stop it after saving your work to load updated code.')
+    if session!='legacy' and active!=(session or revision):
+        raise SystemExit('Chat version mismatch. No tab opened. Relaunch Jetson Chat.')
+    print('Jetson chat session:',session or revision)
+    if not session:
+        print('For chats from earlier versions, run ./"Jetson Chat.command" --list')
     def show():
         subprocess.run(['open','-a','Google Chrome',f'http://127.0.0.1:{port}/#{key}'],check=True)
     if matches(port,key):
@@ -145,7 +171,8 @@ def launch():
                         if not opened:
                             show()
                             print('Jetson chat is open. Leave this window running for automatic reconnection.')
-                            print('Control-C closes the tunnel. Open Jetson Chat again to rejoin.')
+                            print('Control-C closes the tunnel. Rejoin this chat with '
+                                  './"Jetson Chat.command" --session '+(session or revision))
                             opened = True
                         tunnel.wait()
                         break
@@ -161,19 +188,28 @@ def launch():
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=('launch','connect','host','stop'),nargs='?',default='launch')
-    parser.add_argument('--stop',action='store_true',help='End the idle helper and clear its in-memory chat.')
+    parser.add_argument('command',choices=('launch','connect','host','stop','sessions'),nargs='?',default='launch')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--stop',action='store_true',help='End the selected idle helper and clear its in-memory chat.')
+    action.add_argument('--list',action='store_true',help='List running chat versions without showing private links.')
+    parser.add_argument('--session',help='Rejoin or stop an existing session from --list.')
     args = parser.parse_args()
+    if args.session is not None and (args.list or not SESSION.fullmatch(args.session)):
+        parser.error('Choose a session from --list.')
     os.umask(0o077)
     try:
-        if args.stop:
-            print(remote('stop')[0])
+        if args.list:
+            print(remote('sessions')[0] or 'No chats running.')
+        elif args.stop:
+            print(remote('stop',args.session)[0])
+        elif args.command=='sessions':
+            print('\n'.join(sessions()))
         elif args.command=='host':
             host()
         elif args.command=='launch':
-            launch()
+            launch(args.session)
         else:
-            print(attach(args.command))
+            print(attach(args.command,args.session))
     except KeyboardInterrupt:
         pass
     except subprocess.SubprocessError:

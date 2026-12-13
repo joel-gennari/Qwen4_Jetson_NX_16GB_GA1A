@@ -49,7 +49,8 @@ Use a key-authenticated SSH alias named `jetson` in your own SSH configuration. 
 | --- | --- |
 | [Projects.command](Projects.command) | Choose a registered checkout by alias |
 | [Project-Chat.command](Project-Chat.command) | Choose any Git repository through Finder |
-| [Qwen4.command](Qwen4.command) | Ordinary chat without local file search or saved project notes |
+| [Qwen4.command](Qwen4.command) | Open the latest local GA1A chat with browser folders. Use `--raw` for the runtime's built-in web interface. |
+| [Jetson Chat.command](Jetson%20Chat.command) | Open the current helper on the board. Unchanged versions reconnect to the same chat. [Rejoin an older conversation](chat/README.md#jetson-chat-over-ssh). |
 | [Project-Context.command](Project-Context.command) | Prepare a bundle locally and review it before use |
 
 Project Chat uses Python 3 with SQLite 3.43+ and FTS5, Git, SSH and a modern browser. Node is optional for local token estimates. The optional English vector helper uses Swift and the Mac NaturalLanguage framework. From this repository root run:
