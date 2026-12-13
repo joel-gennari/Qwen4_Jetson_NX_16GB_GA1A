@@ -73,6 +73,24 @@ The quick review recovered one truncated answer. With 512 reasoning tokens the r
 
 [Replaying the measured requests](quality/fallback28/README.md) only for the six visibly unsuccessful answers would have kept 9/12 solves in 139 seconds. On the earlier set that rule reached 20/30 vs 21/30 when reviewing every answer. These estimates exclude your checking time. Some errors pass the displayed examples.
 
+### Adaptive prompt batching
+
+The Jetson reads exactly what you sent, including the conversation and any project context. **Adaptive prompt batching** changes how much of that input the model processes at once. It never rewrites the question or adds requirements.
+
+In an [updated 32K session](jetson/resident24/README.md#add-adaptive-prompt-batching), choose **Options → Adaptive prompt batching**. For 129–512 formatted tokens, the Jetson reads up to 128 at once and skips prefix reuse for that request. All other lengths keep the ordinary 1,024-token limit and cache policy. Thinking and Direct decoding are independent. The control resets after one completed reply.
+
+[Replaying two earlier fixes](quality/adaptive29/README.md) showed why the distinction matters. With drafting on, smaller chunks fixed a shared-ID counting bug, passing all 110 checks. The queue problem still needed Direct decoding. With Direct, smaller chunks solved both. These problems were selected because previous answers differed.
+
+In [12 new two-file Python repairs](quality/adaptive29/README.md) with drafting on and Thinking off, every solution had to pass 82 checks. Each row includes all requests and grading, including failures. No manual review or session startup time is included.
+
+| Prompt processing | Solved | Total time | Median time to first visible text |
+| --- | ---: | ---: | ---: |
+| Standard, up to 1,024 | 3/12 | 39.54 s | 1.47 s |
+| Adaptive | 4/12 | 38.38 s | 1.66 s |
+| Fixed at 128 | 5/12 | 42.96 s | 1.66 s |
+
+Fixed 128 gained a second repair on a longer input, but median prompt processing for the four longer cases rose from 2.80 to 4.51 seconds. Adaptive kept it at 2.78 seconds. With Direct decoding, all three settings solved 4/12 and the smaller batches traded one correct answer for another. This is a small experiment, so batching remains optional. The fixed settings are available through the [private API](quality/adaptive29/README.md#what-changes-on-one-turn).
+
 ### What Direct decoding changed
 
 **Leave drafting on for routine work.** In [a new 32K comparison](quality/direct25/README.md), Direct gained two one-line repairs with Thinking off. It lost two on the smaller Short comparison. Ordinary drafting was faster on every pair. We used the same server, prompt, budget and tests for each pair and counted a solve only if the edited function and its caller passed all 82 checks.
@@ -123,12 +141,13 @@ These controls are in the [GA1A browser helper](chat/README.md#response-options)
 | [Check answer](chat/README.md#check-answer) | Ask the same model for a second opinion on a self-contained question. See any suggested change beside the original. | Off by default. Adds one fresh request, even for a cut-off answer if it fits. Neither answer has been tested. |
 | Think while checking | Allow 512 reasoning tokens in the second request. Requires Check answer. | Much slower. A review can introduce a new bug. |
 | Test repair | Includes the first reviewed failure and a contrasting example in one correction. | One initial request when you press Send. Verify the returned code and caller yourself. |
+| [Adaptive prompt batching](chat/README.md#adaptive-prompt-batching) | In the updated 32K session, read prompts of 129–512 tokens in chunks of up to 128. | May change an answer and add startup time for that reply. Off by default. |
 | Direct decoding | Uses one pass and eight experts with no speculative proposals. | [Exploratory replay](quality/norm23/README.md#direct-decoding-fallback) reached 12/12 vs 10/12 in 398 vs 233 seconds before switching costs. Previously tested prompts. |
 | Looping | Runs layers 16–23 three times with fitted gates. | [5/12 vs 4/12](quality/probe22/README.md#eight-layer-placement) on an earlier screen. Fewer fixes per hour. |
 | More experts | Routes each token to 16 experts per layer instead of 8. | [8/12 vs 8/12](quality/norm23/README.md) on fresh confirmation, about 35% longer. |
 | Token calibration | With More experts, uses the top eight probability sum to scale all 16 routed weights. | [6/12](quality/norm23/README.md) on the same tasks. Leave off for everyday use. |
 
-**The four model switches are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. With `--lab`, each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
+**Direct decoding, Looping, More experts and Token calibration are experimental and apply to one completed reply.** Choose one of Direct decoding, Looping and More experts. With `--lab`, each trial needs an idle boost server, temporarily interrupts ordinary access, and uses a separate 4K session without drafting. Allow roughly 50 seconds for loading and restoration plus the answer itself. Keep prompts short. Preview does not switch models. [Setup, limits and rollback](quality/norm23/README.md#one-turn-experiments)
 
 ### Switch Direct decoding without reloading
 

@@ -74,6 +74,7 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 | [Check answer](#check-answer) | One more request for a second opinion using this question and the original answer. | After one completed reply or New chat. |
 | Think while checking | Allow 512 reasoning tokens for the review only. Requires Check answer. | With Check answer. |
 | Test repair | Includes a reported failure and a second result you reviewed. Run and verify tests yourself. | After one completed reply or New chat. |
+| [Adaptive prompt batching](#adaptive-prompt-batching) | In the updated 32K session, use smaller chunks for prompts of 129–512 tokens. Independent of Thinking and Direct decoding. | After one completed reply or New chat. |
 | Direct decoding | Uses one pass and the usual eight experts in the isolated session. [A slower replay](../quality/norm23/README.md#direct-decoding-fallback) gained two complete projects. | After one completed reply or New chat. |
 | Looping | Runs layers 16–23 three times per token. Earlier [placement tests](../quality/probe22/README.md#eight-layer-placement) found an additional solve but fewer fixes per hour. | After one completed reply or New chat. |
 | More experts | Routes each token to 16 experts instead of 8. The extra work can slow generation. | After one completed reply or New chat. |
@@ -82,6 +83,14 @@ Choose **Options** above the message box for the other experiments. Hover over, 
 Select Direct decoding, Looping or More experts. Turning one on clears the other two. Thinking stays independent. **Preview** shows your selection and context without starting the experiment. Keep the question short and consider **No new files** in a fresh conversation to fit the smaller window.
 
 **Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
+
+## Adaptive prompt batching
+
+Start the [updated 32K session](../jetson/resident24/README.md#add-adaptive-prompt-batching) and open **Options → Adaptive prompt batching**. The switch is disabled on ordinary boost, the 4K lab and older resident servers. It applies only to the initial answer. An optional second opinion uses its usual settings.
+
+The model reads the exact same request. The server counts the formatted conversation, including earlier turns, any notes and source excerpts. From 129 to 512 tokens inclusive, it processes at most 128 prompt tokens at a time and skips prompt cache reuse for that request. For shorter or longer inputs the usual 1,024-token limit and existing reuse policy apply. Direct decoding still disables reuse independently.
+
+Preview describes the rule. Send reports the actual limit and number of chunks after generation. A chunk can be smaller than the limit. In particular, a cached follow-up may need only a short suffix. A different calculation order can affect the answer. Test the result and allow for extra time before the first word. [Measured results](../quality/adaptive29/README.md).
 
 ## Check answer
 

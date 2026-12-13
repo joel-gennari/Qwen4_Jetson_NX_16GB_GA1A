@@ -35,16 +35,33 @@ def post(endpoint,data):
     req=urllib.request.Request(JETSON+endpoint,json.dumps(data).encode(),{'Content-Type':'application/json'})
     return local.open(req,timeout=480)
 
-def capacity(*,check_resident=False):
+def capacity(*,check_resident=False, check_batch=False):
     # Read on Send only. A profile switch can change the context mid-session.
     with local.open(JETSON+'props',timeout=60) as response:
         props=json.load(response)
         if check_resident and props.get('qwen4_depth_max')!=4:
             raise RuntimeError('Resident server unavailable. Restart the helper.')
+        if check_batch and (props.get('qwen4_prompt_batch_max')!=1024 or
+                            props.get('qwen4_prompt_batch_auto_max')!=512):
+            raise RuntimeError('Adaptive batching unavailable. Restart the resident helper.')
         value=props['default_generation_settings']['n_ctx']
     if not isinstance(value,int) or value<=2048:
         raise ValueError('Could not determine available context.')
     return value
+
+def prompt_batch(timings):
+    """Check actual prefill dispatch. A cached request can process only its suffix."""
+    batch=timings.get('qwen4_prompt_batch')
+    chunks=timings.get('qwen4_prompt_chunks')
+    peak=timings.get('qwen4_prompt_peak')
+    cached=timings.get('cache_n')
+    count=timings.get('prompt_n')
+    if (any(type(x) is not int for x in (batch,chunks,peak,cached,count)) or
+            cached<0 or chunks<1 or not 1<=peak<=batch or not peak<=count<=chunks*peak or
+            batch!=(128 if 128<count+cached<=512 else 1024) or (batch==128 and cached)):
+        raise RuntimeError('Could not confirm the requested prompt batch. Check the resident server.')
+    return dict(limit=batch,chunks=chunks,peak=peak)
+
 
 class Chat:
     def __init__(self,root,power_reader=None,session=None):
@@ -54,6 +71,7 @@ class Chat:
         self.auto_trial=os.environ.get("QWEN4_EXPERIMENTAL_AUTO")=="1"
         self.low_trial=os.environ.get("QWEN4_EXPERIMENTAL_LOW")=="1"
         self.session=session
+        self.batch_available=getattr(session,'adaptive',False) is True
         self.lab_available=session is None and experiments.available()
         self.history=[]
         self.reviews={}
@@ -65,13 +83,16 @@ class Chat:
 
     def state(self):
         return dict(name=self.root.name if self.root else 'Chat',project=self.root is not None,
+                    batch_available=self.batch_available,
                     power_status=self.power_reader is not None,lab_available=self.lab_available,resident=self.session is not None,
                     auto_trial=self.auto_trial,low_trial=self.low_trial,
                     notes=memory.list_notes(self.root) if self.root else [],
                     review_id=self.pending_review[0] if self.pending_review else None,
                     turns=len(self.history)//2,transcript=self.transcript,reviews=self.reviews,proposals=self.proposals)
 
-    def plan(self,question,mode,think=False,lab='off',verify=False):
+    def plan(self,question,mode,think=False,lab='off',verify=False,adaptive=False):
+        if not isinstance(adaptive,bool) or (adaptive and not self.batch_available):
+            raise ValueError('Adaptive batching requires the updated 32K resident session.')
         if not isinstance(verify,bool) and verify!='short':
             raise ValueError('Choose whether to check the answer.')
         if self.session is not None:
@@ -116,11 +137,14 @@ class Chat:
         if verify:
             meta['verify']=verify
             meta['digest']=hashlib.sha256((str(verify)+'\0'+meta['digest']).encode()).hexdigest()
+        if adaptive:
+            meta['adaptive']=True
+            meta['digest']=hashlib.sha256(('adaptive\0'+meta['digest']).encode()).hexdigest()
         return msg,meta
 
-    def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False):
+    def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False):
         begun=time.monotonic()
-        msg,meta=self.plan(question,mode,think,lab,verify)
+        msg,meta=self.plan(question,mode,think,lab,verify,adaptive)
         planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
@@ -134,7 +158,9 @@ class Chat:
             total=len(json.load(response)['tokens'])+64*len(messages)+128
         counted=time.monotonic()
         isolated=lab!='off' and self.session is None
-        if self.session is not None:
+        if adaptive:
+            limit=capacity(check_resident=True,check_batch=True)
+        elif self.session is not None:
             limit=capacity(check_resident=True)
         else:
             limit=4096 if isolated else capacity()
@@ -160,6 +186,8 @@ class Chat:
         first=None
         if self.session is not None and lab=='direct':
             payload.update(qwen4_depth=0,cache_prompt=False)
+        if adaptive:
+            payload['qwen4_prompt_batch']='auto'
         request=(experiments.completion(lab,payload) if isolated else post('v1/chat/completions',payload))
         with request as stream:
             for raw in stream:
@@ -186,6 +214,7 @@ class Chat:
         if self.session is not None and lab=='direct' and timings.get('draft_n',0):
             raise RuntimeError('Unexpected speculation on a direct reply.')
         if not output or not stop: raise RuntimeError('Incomplete response. Retry your request.')
+        batch=prompt_batch(timings) if adaptive else None
         answer=''.join(output)
         result=None
         if verify:
@@ -203,7 +232,7 @@ class Chat:
         stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
                     capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
                     first_final_s=first,total_s=round(end-begun,3))
-        emit(dict(done=stop,lab=lab,review=result,review_id=self.pending_review[0] if self.pending_review else None,
+        emit(dict(done=stop,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
                   thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
 
@@ -228,10 +257,12 @@ class Chat:
             self.pending_review=None
             self.reviews[len(self.transcript)-1]=result
             return emit(dict(reviewed=result))
-        if op=='send':
-            return self.ask(data['question'],data['mode'],emit,data.get('preview'),data.get('think',False),data.get('lab','off'),data.get('verify',False))
-        if op=='preview':
-            return emit(dict(context=self.plan(data['question'],data['mode'],data.get('think',False),data.get('lab','off'),data.get('verify',False))[1]))
+        if op in ('preview','send'):
+            options=dict(think=data.get('think',False),lab=data.get('lab','off'),
+                         verify=data.get('verify',False),adaptive=data.get('adaptive',False))
+            if op=='send':
+                return self.ask(data['question'],data['mode'],emit,data.get('preview'),**options)
+            return emit(dict(context=self.plan(data['question'],data['mode'],**options)[1]))
         if op in ('reset','forget'): clear_cache()
         if op=='dismiss':
             self.proposals=[s for s in self.proposals if s!=data['text']]

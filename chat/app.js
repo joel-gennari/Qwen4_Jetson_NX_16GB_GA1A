@@ -22,6 +22,7 @@ function inspect(title,text) {
 }
 const labLabels={off:'',direct:'Direct decoding',loop:'Looping',k16:'16 experts',k16_alpha:'16 experts + calibration'};
 let lab='off', labAvailable=false, resident=false, verify=false;
+let adaptive=false, batchAvailable=false;
 function residentInfo(){
   byId('direct-tip').querySelector('strong').textContent='One reply without draft proposals';
   byId('direct-result').textContent='In 32K tests, Direct solved 19/30 vs 17/30 with Thinking off and 3/6 vs 5/6 with Short. Slower on every pair.';
@@ -50,8 +51,10 @@ function displayLab(){
   byId('verify').setAttribute('aria-checked',String(!!verify));
   byId('verify-short').disabled=busy||!verify;
   byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
-  byId('options-summary').textContent=[labLabels[lab],verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
-  byId('options-summary').hidden=lab==='off'&&!verify;
+  byId('adaptive').disabled=busy||!batchAvailable;
+  byId('adaptive').setAttribute('aria-checked',String(adaptive));
+  byId('options-summary').textContent=[labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive;
 }
 function setLab(value){
   lab=value;
@@ -108,6 +111,10 @@ document.addEventListener('keydown',e=>{
     closeHelp();
   }
 });
+byId('adaptive').onclick=()=>{
+  adaptive=!adaptive;
+  displayLab();
+};
 byId('verify').onclick=()=>{
   verify=!verify;
   displayLab();
@@ -139,7 +146,8 @@ function sources(ctx,preview,question) {
     const trial=labLabels[ctx.lab]?'Next reply · '+labLabels[ctx.lab]+'\n'+byId('lab-cost').textContent+'\n\n':'';
     const prior=byId('messages').childElementCount?'Earlier turns and their sources will also be sent.\n\n':'';
     const second=ctx.verify?'Check answer · '+(ctx.verify==='short'?'Short (512) · ':'')+'One extra request with this turn and its answer. Earlier turns are excluded. No tests run.\n\n':'';
-    inspect('Context preview',trial+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
+    const batching=ctx.adaptive?'Adaptive prompt batching · 128 at 129–512 tokens, otherwise 1,024. The server counts the full formatted conversation.\n\n':'';
+    inspect('Context preview',trial+batching+second+effort+prior+[additions,ctx.notes,question].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -237,6 +245,10 @@ async function run({draft,repair:repairing,...data}) {
         if(row.name) {
           resident=row.resident===true;
           if(resident)residentInfo();
+          batchAvailable=resident&&row.batch_available===true;
+          if(batchAvailable){
+            byId('adaptive-info').textContent='Read short prompts in smaller batches. Can change the answer and take longer.';
+          }else adaptive=false;
           labAvailable=resident||row.lab_available===true;
           if(!labAvailable)setLab('off');
           if(data.op==='state'){
@@ -276,6 +288,7 @@ async function run({draft,repair:repairing,...data}) {
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
             pendingReview(null);
+            adaptive=false;
             verify=false;
             setLab('off');
             outcomes.value='';
@@ -297,7 +310,7 @@ async function run({draft,repair:repairing,...data}) {
           status(row.turns&&data.op==='state'?'Existing context active · '+row.turns+' prior turns':data.op==='save'?'Note saved on the project host':'');
         }
         if(row.context) {
-          if((row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
+          if(!!row.context.adaptive!==!!data.adaptive||(row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
           sources(row.context,data.op==='preview',data.question);
@@ -339,6 +352,7 @@ async function run({draft,repair:repairing,...data}) {
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           showReview(article,row.review);
           if(stick&&row.review)article.lastElementChild.scrollIntoView({block:'nearest'});
+          adaptive=false;
           verify=false;
           setLab('off');
           updateMode();
@@ -352,7 +366,9 @@ async function run({draft,repair:repairing,...data}) {
           const selection=data.think==='auto'?'Auto → '+effort+' · ':
             data.think==='failure'?'On failure → '+effort+' · ':'';
           const used=labLabels[row.lab]?labLabels[row.lab]+' · ':'';
-          const label=used+selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
+          const batch=row.prompt_batch;
+          const dispatch=batch?'Prompt batch '+batch.limit.toLocaleString()+' · '+batch.chunks+' chunk'+(batch.chunks===1?'':'s')+' · ':'';
+          const label=dispatch+used+selection+(row.thought?'Thinking used · ':effort!=='off'?'Thinking unconfirmed · ':'');
           status(label+speed+row.elapsed+' s · '+(row.cached||0).toLocaleString()+' tokens reused'+(row.done==='length'?' · Output limit reached':''));
         }
       }
@@ -472,7 +488,7 @@ function question(op){
     question=['Bug: Correct the function below using these reviewed test results.',question,failed,other,
       'Trace the failure, fix the general rule and preserve the signature. Return only the corrected function.'].join('\n');
   }
-  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,preview:previewDigest});
+  return run({op,question,draft:ask.value,repair:active,mode:byId('mode').value,think:byId('think').value,lab,verify,adaptive,preview:previewDigest});
 }
 byId('question').onsubmit=e=>{e.preventDefault();question('send');};
 byId('preview').onclick=()=>{if(ask.reportValidity())question('preview');};

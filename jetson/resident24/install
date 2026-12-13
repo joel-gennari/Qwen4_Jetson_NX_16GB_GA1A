@@ -1,13 +1,26 @@
 #!/usr/bin/env bash
-# From the Mac source root, install a tested private router without changing boost.
+# From the Mac source root, install a previously tested private router without changing boost.
 set -euo pipefail
-d=${1:-lab-24-switch}
-[[ "$d" =~ ^(lab-24-[a-z0-9-]+|private-switch)$ ]]
-ssh -o BatchMode=yes jetson "set -eu; cd ~/qwen4; umask 077; test ! -e resident24
-echo '3d6fdd57714b349cdb03f8a9e8ba32db54a09197a1447d0ae075a5b34f08ece9  $d/libllama-server-impl.so' | sha256sum -c -
-mkdir resident24
-cp $d/libllama-server-impl.so resident24/"
-scp jetson/resident24/{session,host.py} jetson:qwen4/resident24/
-ssh jetson 'set -eu; cd ~/qwen4; umask 077
-sha256sum resident24/{session,host.py,libllama-server-impl.so} round12/isolate tune/monitor.py serve >resident24/manifest
-sha256sum --quiet -c resident24/manifest'
+if [[ ${1:-} == --adaptive ]]; then
+    [[ $# == 2 ]] || { echo "Specify the qualified private build directory." >&2; exit 2; }
+    d=$2
+    [[ "$d" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+    target=resident29
+    expected=17dde37ff50075c987a8029fff9c980b646c7d69c91f784ad07d73cce2b62863
+else
+    d=${1:-lab-24-switch}
+    [[ $# -le 1 && "$d" =~ ^(lab-24-[a-z0-9-]+|private-switch)$ ]]
+    target=resident24
+    expected=3d6fdd57714b349cdb03f8a9e8ba32db54a09197a1447d0ae075a5b34f08ece9
+fi
+# A completed manifest makes the directory eligible for selection.
+ssh -o BatchMode=yes jetson "set -eu; cd ~/qwen4; umask 077; test ! -e $target
+echo '$expected  $d/libllama-server-impl.so' | sha256sum -c -
+mkdir $target
+cp $d/libllama-server-impl.so $target/"
+scp jetson/resident24/{session,host.py} "jetson:qwen4/$target/"
+ssh -o BatchMode=yes jetson "set -eu; cd ~/qwen4; umask 077
+echo '$expected  $target/libllama-server-impl.so' | sha256sum -c -
+sha256sum $target/{session,host.py,libllama-server-impl.so} round12/isolate tune/monitor.py serve >$target/staging
+sha256sum --quiet -c $target/staging
+mv $target/staging $target/manifest"

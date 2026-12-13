@@ -9,8 +9,9 @@ import sys
 import time
 import urllib.request
 
+RUNTIME = Path(__file__).resolve().parent.name
 LIBS = ('dot-experiment/group15/full/libggml-cuda.so.1', 'tune/compact/libllama-common.so.1',
-        'resident24/libllama-server-impl.so', 'coding-build/shortlist/libllama.so.1')
+        f'{RUNTIME}/libllama-server-impl.so', 'coding-build/shortlist/libllama.so.1')
 CMD = ['./serve','IQ1_M','0','32768','18094','--temp','0','-b','1024','-ub','1024',
        '--chat-template-file','contracts16/contract.jinja','--spec-ngram-simple-size-n','8',
        '--spec-ngram-simple-size-m','48','-md','models/dflash-Qwen4-35B-A3B-Q8_0.gguf',
@@ -51,9 +52,13 @@ def main():
         if any(str(Path(f).resolve()) not in maps for f in LIBS):
             raise RuntimeError('Unexpected resident libraries')
         with http.open('http://127.0.0.1:18094/props',timeout=5) as response:
-            if json.load(response).get('qwen4_depth_max')!=4:
+            props=json.load(response)
+            if RUNTIME=='resident29' and (props.get('qwen4_prompt_batch_max')!=1024 or
+                                           props.get('qwen4_prompt_batch_auto_max')!=512):
+                raise RuntimeError('Missing adaptive prompt batching')
+            if props.get('qwen4_depth_max')!=4:
                 raise RuntimeError('Missing per-request controls')
-        print('resident24',flush=True)
+        print(RUNTIME,flush=True)
         while connected():
             if proc.poll() is not None:
                 raise RuntimeError('Server exited')

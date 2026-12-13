@@ -8,6 +8,7 @@ The [first comparison](results/2026-12-12/lab-16/compare/summary.json) fixed bot
 
 | Question | Evidence and outcome |
 | --- | --- |
+| Can prompt chunks change the answer? | [12 fresh repairs](quality/adaptive29/README.md) with drafting solved 3 at standard, 4 at adaptive and 5 at fixed 128. Total time 39.54, 38.38 and 42.96 s. Direct tied at 4 with a gain and a loss. Keep adaptive opt-in. |
 | Does Direct for only one phase help? | [Four selected Short repairs](quality/selective28/README.md) gave 2 solves in 72 s on automatic. Direct answer, Direct reasoning and full Direct each solved one, in 82/146/157 s. No phase controls in chat. |
 | Can the review wait? | [Offline replay](quality/fallback28/README.md) chose 6 reviews on 12 tasks and retained 9/12 in an estimated 139 vs 227 s. The same rule lost one net solve on the earlier 30 vs reviewing all. Check manually before another question. |
 | Can a fresh review help? | [12 new repairs](quality/review27/README.md) gave 5 initial solves, 6 with a quick review and 9 with Short review. Time rose 29 → 63 → 227 s. One initial success regressed on the earlier 30. Keep originals visible and both controls off by default. |

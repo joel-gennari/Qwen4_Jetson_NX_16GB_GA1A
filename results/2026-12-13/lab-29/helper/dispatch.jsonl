@@ -1,0 +1,11 @@
+{"start_s": 24.58}
+{"tokens": 128, "cached": 0, "direct": true, "adaptive": true, "batch": {"limit": 1024, "chunks": 3, "peak": 111}, "elapsed_s": 1.11, "prompt_ms": 950.068, "correct": true}
+{"tokens": 129, "cached": 0, "direct": false, "adaptive": true, "batch": {"limit": 128, "chunks": 3, "peak": 112}, "elapsed_s": 1.09, "prompt_ms": 945.137, "correct": true}
+{"tokens": 512, "cached": 0, "direct": true, "adaptive": true, "batch": {"limit": 128, "chunks": 6, "peak": 128}, "elapsed_s": 2.85, "prompt_ms": 2690.402, "correct": true}
+{"tokens": 513, "cached": 380, "direct": false, "adaptive": true, "batch": {"limit": 1024, "chunks": 2, "peak": 129}, "elapsed_s": 1.26, "prompt_ms": 872.01, "correct": true}
+{"tokens": 513, "cached": 509, "direct": false, "adaptive": true, "batch": {"limit": 1024, "chunks": 1, "peak": 4}, "elapsed_s": 0.26, "prompt_ms": 138.134, "correct": true}
+{"tokens": 385, "cached": 0, "direct": false, "adaptive": true, "batch": {"limit": 128, "chunks": 5, "peak": 128}, "elapsed_s": 2.41, "prompt_ms": 2134.769, "correct": true}
+{"tokens": 385, "cached": 381, "direct": false, "adaptive": false, "batch": null, "elapsed_s": 0.25, "prompt_ms": 136.76, "correct": true}
+{"tokens": 22039, "cached": 0, "batch": {"limit": 1024, "chunks": 25, "peak": 1024}, "prompt_ms": 65900.056, "correct": true}
+{"tokens": 22062, "cached": 22041, "batch": {"limit": 1024, "chunks": 3, "peak": 15}, "prompt_ms": 535.59, "correct": true}
+{"restore_s": 25.16}

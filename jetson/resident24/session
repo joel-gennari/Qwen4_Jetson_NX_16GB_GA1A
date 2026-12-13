@@ -2,15 +2,17 @@
 # One SSH connection owns the isolated server. EOF requests shutdown and restoration.
 set -euo pipefail
 umask 077
+runtime=$(basename "$(dirname "$0")")
+[[ $runtime == resident24 || $runtime == resident29 ]]
 cd "$HOME/qwen4"
-sha256sum --quiet -c resident24/manifest
+sha256sum --quiet -c "$runtime/manifest"
 trap '' HUP
-parent=$(mktemp -d runs/resident24.XXXXXXXX)
+parent=$(mktemp -d "runs/$runtime.XXXXXXXX")
 exec 3>&1
 exec >"$parent/status" 2>&1
 set -- "$parent/run"
 source round12/isolate
 rc=0
-python3 -B tune/monitor.py "$out/guard.csv" python3 -B resident24/host.py >&3 3>&- 9>&- || rc=$?
+python3 -B tune/monitor.py "$out/guard.csv" python3 -B "$runtime/host.py" >&3 3>&- 9>&- || rc=$?
 exec 3>&-
 exit "$rc"

@@ -8,6 +8,14 @@ This is an opt-in alternative to the [4K lab](../../quality/norm23/README.md). O
 
 Use the [private router build](../../quality/switch24/README.md) on a qualified board. From the Mac checkout run `bash jetson/resident24/install` to install the tested binary with its wrappers from lab-24-switch. If following the reproduction example, use `bash jetson/resident24/install private-switch`. The script checks the specific binary hash, creates a separate directory and refuses to overwrite an existing installation. A different build needs independent qualification. No changes to the boot configuration, system services, weights, normal router or boost manifest.
 
+### Add adaptive prompt batching
+
+Follow the [Round 29 build and qualification](../../quality/adaptive29/README.md). For an identical verified build on the Jetson, run `bash jetson/resident24/install --adaptive BUILD_DIRECTORY` from the Mac checkout. Replace BUILD_DIRECTORY with the single directory name under the Jetson runtime root. The installer checks the private library digest and creates resident29 separately, even if an original resident24 installation exists. Each installer refuses to overwrite its own directory. The original one-time install is unnecessary for a batching-only installation.
+
+The updated `--resident` launcher selects resident29 when its manifest exists and otherwise uses resident24. Both validate the library and profile before serving. A failed check stops startup. To choose an existing original installation explicitly, run `QWEN4_RESIDENT_VERSION=24 ./Qwen4.command --resident`. Use 29 to require the new version. Keep the switch off to retain the normal prompt schedule. Control-C returns to ordinary boost.
+
+The [guarded check](BATCH.md) covers the chat path and the native API. The private router returns the prompt limit, chunk count and largest chunk. These are separate from draft proposal widths. As with the original session, use only with an idle Jetson and one trusted client.
+
 ## Launch
 
 - Plain chat on macOS uses `./Qwen4.command --resident`.
@@ -17,7 +25,7 @@ Use the [private router build](../../quality/switch24/README.md) on a qualified 
 
 ## Checks and rollback
 
-The [host](host.py) validates loaded library paths and the capability marker and holds the server until the control stream closes. The standard one-second guard shuts down the child at 75 °C or below 1,200 MiB available. The runtime keeps operational status and guard records under runs/resident24.*. The server discards its output logs, and the session does not persist messages. Losing a network connection can delay recovery until SSH detects it. Check the exit record, idle lock, profile and health after any interruption. Never force a restart over an active inference process.
+The [host](host.py) validates loaded library paths and the capability marker and holds the server until the control stream closes. The standard one-second guard shuts down the child at 75 °C or below 1,200 MiB available. The runtime keeps operational status and guard records under `runs/resident24.*` or `runs/resident29.*`. The server discards its output logs, and the session does not persist messages. Losing a network connection can delay recovery until SSH detects it. Check the exit record, idle lock, profile and health after any interruption. Never force a restart over an active inference process.
 
 The [smoke check](check.py) uses the same client and guard. It requires an idle boost instance and temporarily interrupts ordinary access. Compare three alternating pairs of fixed calculations. Require correct answers, no per-request restoration, a live 32K server and successful final restoration. These checks test the cost of switching, separate from coding quality. Roll back by closing the session and starting the normal launcher.
 

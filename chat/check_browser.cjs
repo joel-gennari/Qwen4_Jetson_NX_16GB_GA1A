@@ -54,19 +54,20 @@ let browser;
     lab.setDefaultTimeout(6000);
     await lab.setViewportSize({width:320,height:660});
     const requests=[];
-    let available=false, interrupt=false, resident=false;
+    let available=false, interrupt=false, resident=false, batchAvailable=false;
     await lab.route('**/api',async route=>{
       const job=route.request().postDataJSON();
       requests.push(job);
-      const state={name:'Experiment fixture',project:false,lab_available:available,resident,notes:[],turns:0};
-      const context={lab:job.lab,verify:job.verify,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
+      const state={name:'Experiment fixture',project:false,lab_available:available,resident,batch_available:batchAvailable,notes:[],turns:0};
+      const context={lab:job.lab,adaptive:job.adaptive,verify:job.verify,digest:'test',effort:job.think,budget:job.think==='short'?512:0,
         files:[],bytes:40,notes:''};
       const events=job.op==='review'?[{checking:true},{reviewed:{status:'same',short:true,elapsed:2}}]:job.op==='send'||job.op==='preview'?[{context}]:[state];
       if(job.op==='send'){
         events.push({tokens:12,capacity:4096},{delta:'Example reply'});
         if(job.verify)events.push({checking:true});
         const review=job.verify?{status:'different',suggestion:'Try <b>this</b>',elapsed:2}:null;
-        if(!interrupt)events.push({done:'stop',review_id:job.verify?null:'sample-id',lab:job.lab,elapsed:1,thought:job.think==='short',review});
+        const prompt_batch=job.adaptive?{limit:128,chunks:3,peak:128}:null;
+        if(!interrupt)events.push({done:'stop',prompt_batch,review_id:job.verify?null:'sample-id',lab:job.lab,elapsed:1,thought:job.think==='short',review});
       }
       await route.fulfill({contentType:'application/x-ndjson',body:events.map(x=>JSON.stringify(x)+'\n').join('')});
     });
@@ -97,9 +98,9 @@ let browser;
     check(await lab.isHidden('#direct-tip'),'Outside tap did not dismiss help');
     await openOptions();
     check(await lab.isVisible('#lab-unavailable')&&await lab.isDisabled('#direct')&&await lab.isDisabled('#loop')&&
-      await lab.isDisabled('#experts')&&await lab.isDisabled('#calibrate'),'Unsupported switches active');
+      await lab.isDisabled('#experts')&&await lab.isDisabled('#adaptive')&&await lab.isDisabled('#calibrate'),'Unsupported switches active');
     const options=lab.locator('#response-options');
-    const results=[['verify','No code'],['verify-short','481'],['direct','12/12'],['loop','5/12'],['experts','8/12'],['calibrate','6/12']];
+    const results=[['verify','No code'],['verify-short','481'],['adaptive','129–512'],['direct','12/12'],['loop','5/12'],['experts','8/12'],['calibrate','6/12']];
     for(const [id,score] of results){
       const help=options.locator('[aria-controls="'+id+'-results"]');
       await help.tap();
@@ -295,6 +296,34 @@ let browser;
     await lab.click('#send');
     await lab.locator('#status').filter({hasText:'tokens reused'}).waitFor();
     check(requests.at(-1).lab==='direct'&&!await enabled('direct-switch'),'Resident direct did not reset');
+    check(await lab.isDisabled('#adaptive'),'Unqualified resident server allowed batching');
+    batchAvailable=true;
+    await lab.reload();
+    await lab.fill('#ask','Change the function.');
+    await lab.selectOption('#think','short');
+    await openOptions();
+    await lab.tap('#adaptive');
+    await lab.tap('#direct');
+    check(await enabled('adaptive')&&await enabled('direct'),'Prompt control conflicts with Direct');
+    await done();
+    check((await lab.textContent('#options-summary')).includes('Adaptive batch'),'Missing prompt option');
+    await lab.click('#preview');
+    await lab.waitForSelector('#inspect[open]');
+    check((await lab.textContent('#source')).includes('129–512')&&requests.at(-1).op==='preview',
+      'Incorrect prompt batch preview');
+    await lab.click('#inspect button');
+    await lab.click('#send');
+    await lab.locator('#status').filter({hasText:'Prompt batch 128'}).waitFor();
+    check(requests.at(-1).adaptive&&requests.at(-1).think==='short'&&requests.at(-1).lab==='direct'&&
+      !await enabled('adaptive')&&!await enabled('direct')&&
+      (await lab.textContent('#status')).includes('3 chunks'),'Adaptive send, dispatch or reset failed');
+    await openOptions();
+    await lab.tap('#adaptive');
+    await done();
+    await lab.click('#reset');
+    await lab.waitForSelector('#intro');
+    check(!await enabled('adaptive')&&await lab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),
+      'Adaptive reset or mobile layout');
     await lab.close();
   }
   const send=async()=>{

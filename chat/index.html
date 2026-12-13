@@ -183,6 +183,24 @@
       </span>
     </div>
   </div>
+  <h3>Prompt processing · Next reply only</h3>
+  <div class="switches">
+    <div class="switch-row">
+      <button id="adaptive" type="button" role="switch" aria-checked="false" disabled aria-labelledby="adaptive-label" aria-describedby="adaptive-info">
+        <span><strong id="adaptive-label">Adaptive prompt batching</strong>
+          <span id="adaptive-info">Requires the updated 32K session. Launch with ./Qwen4.command --resident.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="About adaptive prompt batching" aria-describedby="adaptive-results" aria-controls="adaptive-results" aria-expanded="false">?</button>
+        <span id="adaptive-results" role="tooltip" hidden>
+          <strong>Try a different way of reading a short prompt</strong>
+          <span>At 129–512 tokens, read up to 128 at a time without reusing the prompt cache. Other lengths keep the usual 1,024 limit.</span>
+          <span id="adaptive-result">With drafting on and Thinking off it solved 4/12 repairs vs 3/12. The first words took about 0.2 s longer. Direct tied at 4/12. Test the result.</span>
+        </span>
+      </span>
+    </div>
+  </div>
   <h3>Experimental model modes · Next reply only</h3>
   <p id="lab-unavailable">Model switches are unavailable. On a configured Mac, launch with ./Qwen4.command --lab.</p>
   <p id="lab-modes">Choose one model mode. Each turns off speculative drafting.</p>

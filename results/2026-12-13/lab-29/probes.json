@@ -1,0 +1,58 @@
+[
+  {
+    "request": 1024,
+    "processed": 772,
+    "cached": 13,
+    "batch": 1024,
+    "largest": 768,
+    "chunks": 2
+  },
+  {
+    "request": 1024,
+    "processed": 4,
+    "cached": 781,
+    "batch": 1024,
+    "largest": 4,
+    "chunks": 1
+  },
+  {
+    "request": 128,
+    "processed": 785,
+    "cached": 0,
+    "batch": 128,
+    "largest": 128,
+    "chunks": 8
+  },
+  {
+    "request": 256,
+    "processed": 785,
+    "cached": 0,
+    "batch": 256,
+    "largest": 256,
+    "chunks": 5
+  },
+  {
+    "request": 512,
+    "processed": 785,
+    "cached": 0,
+    "batch": 512,
+    "largest": 512,
+    "chunks": 4
+  },
+  {
+    "request": "auto",
+    "processed": 232,
+    "cached": 0,
+    "batch": 128,
+    "largest": 128,
+    "chunks": 4
+  },
+  {
+    "request": "auto",
+    "processed": 232,
+    "cached": 0,
+    "batch": 128,
+    "largest": 128,
+    "chunks": 4
+  }
+]
