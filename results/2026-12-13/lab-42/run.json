@@ -1,0 +1,131 @@
+{
+  "max_C": 49.562,
+  "min_MiB": 1990,
+  "samples": 130,
+  "rows": [
+    {
+      "name": "reef",
+      "initial": "pass",
+      "flag": false,
+      "local_ms": 0.6009,
+      "manual": {
+        "status": "different",
+        "grade": "value",
+        "seconds": 20.72,
+        "digest": "e214b49df7d140a70179b16436c51867174405d1ec3ffedb4f8f0d37b26a5a00"
+      }
+    },
+    {
+      "name": "brook",
+      "initial": "keys",
+      "flag": true,
+      "local_ms": 0.0924,
+      "focused": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 4.45,
+        "digest": "0b4d460aeedd35897f94908f280f717f36a939624ae7e2c0600adc99b24c74fa"
+      },
+      "manual": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 19.62,
+        "digest": "0b4d460aeedd35897f94908f280f717f36a939624ae7e2c0600adc99b24c74fa"
+      }
+    },
+    {
+      "name": "crest",
+      "initial": "keys",
+      "flag": true,
+      "local_ms": 0.0866,
+      "manual": {
+        "status": "different",
+        "grade": "value",
+        "seconds": 8.0,
+        "digest": "340bf779017bc857b5638acbfd29d3433facdf65419198f09c3c943e481cdadc"
+      },
+      "focused": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 5.2,
+        "digest": "649d66f8d04037e4202965b8dfaec9bc7ae7d5609578a81aa6e8748cdd384b3b"
+      }
+    },
+    {
+      "name": "estuary",
+      "initial": "format",
+      "flag": true,
+      "local_ms": 0.1045,
+      "focused": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 6.68,
+        "digest": "6a6649648a822915c2445a503b986930b4c3fa22997390220df22d6895a6ea53"
+      },
+      "manual": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 7.76,
+        "digest": "6a6649648a822915c2445a503b986930b4c3fa22997390220df22d6895a6ea53"
+      }
+    },
+    {
+      "name": "plain",
+      "initial": "format",
+      "flag": true,
+      "local_ms": 0.087,
+      "manual": {
+        "status": "different",
+        "grade": "value",
+        "seconds": 12.91,
+        "digest": "b6033499e709b839e6c4a4f4041a186bb65a357c602aeb513da28a38e6114ae1"
+      },
+      "focused": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 6.32,
+        "digest": "8d0f9393eedee6c84cf3e795cf1c2bab6a88c974a416dceff12ae74ab80daa3c"
+      }
+    },
+    {
+      "name": "valley",
+      "initial": "pass",
+      "flag": false,
+      "local_ms": 0.093,
+      "manual": {
+        "status": "different",
+        "grade": "pass",
+        "seconds": 14.14,
+        "digest": "2d1362cebe2e6bf8511556535c2e9f2872182acfb6db21aaf950be514fa30ea0"
+      }
+    },
+    {
+      "name": "shoal",
+      "initial": "value",
+      "flag": false,
+      "local_ms": 0.1163,
+      "manual": {
+        "status": "different",
+        "grade": "value",
+        "seconds": 8.68,
+        "digest": "113367e1210ba0aec63451b8d9eb372eda97b9b3cf9e88b36a13051e839a013f"
+      }
+    },
+    {
+      "name": "basin",
+      "initial": "pass",
+      "flag": false,
+      "local_ms": 0.0921,
+      "manual": {
+        "status": "same",
+        "grade": "pass",
+        "seconds": 12.93,
+        "digest": "cdecc53b1f474c7804ade9ec0faceafbdd5d251764b5c88b100ebf6e9394e566"
+      }
+    }
+  ],
+  "prior": {
+    "incorrect_quiet": 5,
+    "correct_quiet": 15
+  }
+}

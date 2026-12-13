@@ -24,6 +24,12 @@ def mock_task(path,data):
                    reasoning_content='hidden test string')
         row=dict(choices=[dict(delta=delta,finish_reason='stop')])
         return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
+    if path!='tokenize' and 'assert fee(3) == 7' in data['messages'][-1]['content']:
+        content='def fee(n): return n * 2'
+        if 'Local review evidence' in data['messages'][-1]['content']:
+            content+=' + 1'
+        row=dict(choices=[dict(delta=dict(content=content,reasoning_content='private'),finish_reason='stop')])
+        return io.BytesIO(b'data: '+json.dumps(row).encode()+bytes([10]))
     return test_server.mock_model(path,data)
 with tempfile.TemporaryDirectory() as td:
     home=pathlib.Path(td).resolve()
@@ -466,6 +472,37 @@ let browser;
     await page.click('#reset');
     await page.waitForSelector('#messages article',{state:'detached'});
     check(await page.getAttribute('#task-switch','aria-checked')==='true','Check task missing after reset');
+    if(plain){
+      await page.click('#options');
+      check(await page.getAttribute('#idle-review','aria-checked')==='false','Idle review default');
+      await page.click('#idle-review');
+      await page.click('#response-options form button');
+      const queue=async()=>{
+        await page.fill('#ask','Implement fee(n) in Python.\nassert fee(3) == 7');
+        await page.click('#send');
+        await page.locator('.idle-state').filter({hasText:'queued'}).waitFor();
+      };
+      await queue();
+      await page.getByRole('button',{name:'Stop',exact:true}).click();
+      check(!await page.locator('.idle-panel').count(),'Stopped check still showing');
+      await queue();
+      await page.fill('#ask','A new request');
+      check(!await page.locator('.idle-panel').count(),'Typing did not cancel');
+      await queue();
+      const first=await page.locator('#messages .answer').last().textContent();
+      await page.locator('.idle-panel.has-finding').waitFor({timeout:22000});
+      check((await page.textContent('.idle-evidence')).includes('fee(3)')&&
+        !await page.locator('.second-opinion').count(),'Missing evidence or automatic review');
+      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Idle panel overflow');
+      await page.click('.idle-repair');
+      await page.locator('.second-opinion').filter({hasText:'Local recheck'}).waitFor();
+      check((await page.textContent('.second-opinion')).includes('2 + 1')&&
+        (await page.locator('#messages article:last-child > .answer').textContent())===first&&
+        !await page.locator('.idle-panel').count(),'Repair lost original or repeated');
+      await page.click('#reset');
+      await page.waitForSelector('#messages article',{state:'detached'});
+      check(await page.getAttribute('#idle-review','aria-checked')==='false','Idle review persisted');
+    }
   }
   await skipTask(page);
   await page.fill('#ask','Keep this draft.');

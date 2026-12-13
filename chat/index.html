@@ -175,6 +175,24 @@
     <h2 id="options-title">Response options</h2>
     <form method="dialog"><button class="primary" type="submit">Done</button></form>
   </div>
+  <h3>After the answer</h3>
+  <div class="switches">
+    <div class="switch-row">
+      <button id="idle-review" type="button" role="switch" aria-checked="false" aria-labelledby="idle-label" aria-describedby="idle-info">
+        <span><strong id="idle-label">Idle review · Trial</strong>
+          <span id="idle-info">After 15 quiet seconds, look for a mismatch in Python examples, calls or JSON. Show a light bulb beside the answer.</span>
+        </span>
+      </button>
+      <span class="help">
+        <button type="button" aria-label="About Idle review" aria-describedby="idle-help" aria-controls="idle-help" aria-expanded="false">?</button>
+        <span id="idle-help" role="tooltip" hidden>
+          <strong>One local check while you read</strong>
+          <span>Uses only this reply and approved inputs. No code runs. Qwen gets a second request only if you ask. Valid JSON can still name the wrong files or values.</span>
+          <span>Typing or leaving the tab stops the check. Check answer takes precedence. New chat or reload turns Idle review off.</span>
+        </span>
+      </span>
+    </div>
+  </div>
   <h3>Local checks</h3>
   <p>Compare two sets of integer results before asking for a repair. Runs entirely in this tab.</p>
   <button id="small-inputs" type="button" aria-haspopup="dialog" aria-controls="probe-panel">Small inputs</button>

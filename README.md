@@ -56,6 +56,14 @@ Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep
 
 [Browser and API access](chat/LAN.md) · [Build instructions](CODING_RUNBOOK.md) · [Privacy](PRIVACY.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
+## Further improvements
+
+**[Idle review](chat/README.md#idle-review) is ready to try in the browser.** Turn it on in Options. After 15 quiet seconds, a 💡 highlights a possible Python or JSON mistake. Ask Qwen for a correction if the evidence looks right. It caught [12 of 16 planted mistakes](quality/idle41/README.md) but [missed all five errors in earlier project answers](quality/idle42/README.md). It stays off by default.
+
+**Bare metal is a longer-term experiment.** The [llm.asm project](https://github.com/alesha-pro/llm.asm) runs Qwen4 directly on an RTX 3090. A Jetson-specific engine could deliver a substantial speedup, but we haven’t measured how much time Linux costs on the Orin. Its integrated GPU and Arm CPU need a different implementation.
+
+I’m [deferring boot experiments](BARE_METAL.md#changes-that-need-an-on-site-fallback) until I can work at the board. They could take several reboots, and I don’t want to rely on Wi-Fi and SSH to recover a machine that might not reconnect. First I’ll profile the current engine, then test with wired access, a local console and a verified recovery path.
+
 ## A note from the author
 
 We shipped these improvements in **under 24 hours**. Git records 21 hours and 43 minutes from the first standalone snapshot (`5662c31`) to the [20-project results](quality/projects39/README.md) (`2b0ebfb`).

@@ -27,6 +27,7 @@ import lab as experiments
 import resident
 import answer_check
 import clarification
+import idle_review
 import shared_work
 import power
 
@@ -81,6 +82,7 @@ class Chat:
         self.task_check=None
         self.draft=None
         self.lock=threading.Lock()
+        self.idle=idle_review.IdleReview(root)
         self.source={}
         self.transcript=[]
         self.proposals=[]
@@ -194,7 +196,7 @@ class Chat:
         emit(dict(understanding=result,ticket=ticket,elapsed=round(time.monotonic()-start,2)))
 
     def ask(self,question,mode,emit,preview=None,think=False,lab='off',verify=False,adaptive=False,
-            check_task=False,fixed='',ticket=None,detail='',tentative=False):
+            check_task=False,fixed='',ticket=None,detail='',tentative=False,idle=False):
         begun=time.monotonic()
         msg,meta=self.plan(question,mode,think,lab,verify,adaptive,check_task,fixed)
         draft=self.draft
@@ -308,7 +310,10 @@ class Chat:
         stages=dict(plan_s=round(planned-begun,3),tokenize_s=round(counted-counting,3),
                     capacity_s=round(checked-counted,3),prompt_ms=timings.get('prompt_ms'),
                     first_final_s=first,total_s=round(end-begun,3))
-        emit(dict(done=stop,draft_reused=reused,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
+        idle_id=None
+        if idle and self.pending_review and stop=='stop':
+            idle_id=self.idle.queue(clarification.confirmed(question,detail),answer,fixed,meta['files'])
+        emit(dict(done=stop,idle_id=idle_id,draft_reused=reused,lab=lab,prompt_batch=batch,review=result,review_id=self.pending_review[0] if self.pending_review else None,
                   thought=observed,proposals=candidates,elapsed=round(end-start,2),stages=stages,rate=timings.get('predicted_per_second'),
                   prompt=timings.get('prompt_n'),cached=timings.get('cache_n')))
 
@@ -352,6 +357,16 @@ class Chat:
 
     def action(self,data,emit):
         op=data.get('op')
+        if op in ('idle_check','idle_stop'):
+            key=data.get('idle_id')
+            if set(data)!={'op','idle_id'} or not isinstance(key,str) or not key:
+                raise ValueError('Invalid idle review.')
+            if op=='idle_stop':
+                self.idle.cancel(key)
+                return emit(dict(state='stopped'))
+            return emit(self.idle.check(key))
+        if op in ('send','prepare','preview','confirm','draft','reset','forget','save','review'):
+            self.idle.cancel()
         if op in ('discard','redirect'):
             # Can run concurrently with generation. Invalidate only this ticket.
             draft=self.draft
@@ -369,16 +384,27 @@ class Chat:
             return emit(dict(power=self.power_reader()))
         if self.root is None and op in ('save','forget','dismiss'):
             raise ValueError('No project is open.')
-        if op=='review':
-            if (set(data)!={'op','review_id'} or not self.pending_review or
+        if op in ('review','idle_repair'):
+            focused=op=='idle_repair'
+            fields={'op','review_id','idle_id'} if focused else {'op','review_id'}
+            if (set(data)!=fields or not self.pending_review or
                     data['review_id']!=self.pending_review[0]):
                 raise ValueError('This reply is no longer available to check. Reload the chat.')
             if self.session is not None and self.session.poll() is not None:
                 raise RuntimeError('The resident session ended. Restart the helper.')
-            emit(dict(checking=True))
             request,answer=self.history[-2:]
-            result=answer_check.review(request['content'],answer['content'],self.pending_review[1],
-                                       post,capacity,short=True)
+            job=self.idle.take(data['idle_id'],answer['content']) if focused else None
+            emit(dict(checking=True))
+            result=answer_check.review(job.repair_prompt() if job else request['content'],
+                                       answer['content'],self.pending_review[1],post,capacity,short=True)
+            if job:
+                result['focused']=True
+                if result.get('suggestion'):
+                    try:
+                        result['remaining']=idle_review.idle_checks.inspect_answer(
+                            job.question,result['suggestion'],job.context)
+                    except Exception:
+                        result['recheck_failed']=True
             self.pending_review=None
             self.reviews[len(self.transcript)-1]=result
             return emit(dict(reviewed=result))
@@ -393,6 +419,10 @@ class Chat:
                 if type(draft) is not bool or (draft and (options['lab']!='off' or options['adaptive'])):
                     raise ValueError('Draft while asking requires standard decoding and batching.')
                 return self.prepare_task(data['question'],data['mode'],emit,data.get('preview'),options,draft)
+            if op in ('send','confirm'):
+                options['idle']=data.get('idle_review',False)
+                if type(options['idle']) is not bool:
+                    raise ValueError('Choose whether to review while idle.')
             if op in ('confirm','draft'):
                 return self.ask(data['question'],data['mode'],emit,ticket=data.get('ticket'),
                                 detail=data.get('detail',''),tentative=op=='draft',**options)
@@ -461,8 +491,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body=json.loads(self.rfile.read(int(size)))
             chat=self.server.chat
-            # Only cancellation and board telemetry may interrupt an active request.
-            if body.get('op') in ('discard','redirect'):
+            # Local idle checks and cancellation must never take the foreground slot.
+            if body.get('op') in ('discard','redirect','idle_check','idle_stop'):
                 return chat.action(body,emit)
             lock=chat.power_lock if body.get('op')=='power_status' else chat.lock
             if not lock.acquire(False): return emit(dict(error='Another request is active.'))

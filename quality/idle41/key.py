@@ -1,0 +1,28 @@
+"""Independent labels and witnesses, never passed to the checker."""
+# Missing keys below would silently pass an erroneous case, so name every control.
+KEY = {
+    'weigh': ('caller', 'two positional inputs, only one accepted'),
+    'redeem': ('caller', 'bonus keyword removed'),
+    'scrub': ('caller', 'new required step missing'),
+    'volume': ('ok', 'w defaults to one'),
+    'bins': ('ok', 'variadic sum'),
+    'cord': ('ok', 'keyword supplied'),
+    'stamp': ('caller', 'tuple expands to two inputs'),
+    'scoop': ('caller', 'n passed by keyword, now positional only'),
+    'tier': ('value', '8 floor divided by 3 is 2, expected 3'),
+    'overflow': ('value', '8 is not greater than 8'),
+    'shift': ('value', 'floor gives -3 rather than -2'),
+    'offset': ('ok', '6 plus 1 is 7'),
+    'opposite': ('ok', 'negation yields 2'),
+    'span': ('value', '9 minus 3 is 6, expected 7'),
+    'trim': ('value', 'input 21 violates the cap despite the passing example'),
+    'floors': ('value', 'rounding 8 thirds and adding 1 yields 4'),
+    'reef': ('ok', 'both file values'),
+    'brook': ('keys', 'missing costs'),
+    'crest': ('keys', 'fees in place of costs'),
+    'estuary': ('format', 'trailing comma'),
+    'plain': ('format', 'introductory prose'),
+    'valley': ('ok', 'key order does not matter'),
+    'shoal': ('value', 'values swapped'),
+    'basin': ('ok', 'whitespace does not matter'),
+}

@@ -235,3 +235,13 @@ dialog::backdrop{background:#10281f66}
 .task-outline p{margin:6px 0 0}
 #assumption-box{margin:10px 0;padding:12px;background:#edf5ee;border-radius:10px;font-size:14px}
 #draft-progress{font-size:13px;color:var(--muted);margin:6px 0 10px}
+
+.idle-panel{margin-top:14px;padding:9px 12px;border-radius:10px;background:#f1f5f2;color:var(--muted);font-size:13px}
+.idle-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.idle-head button{color:inherit;background:transparent;border-color:transparent;padding:4px 8px}
+.idle-head button:hover{background:#ffffffa6;border-color:var(--line)}
+.idle-panel.has-finding{background:#fff8e8;border:1px solid #ead9ac;color:#694710}
+.has-finding .idle-state{font-weight:650;font-size:14px}
+.idle-panel p{margin-top:5px;white-space:pre-wrap}
+.idle-panel .idle-evidence{font-family:ui-monospace,monospace;color:#493613}
+.idle-repair{margin:10px 0 2px;color:var(--green);font-weight:600}

@@ -159,6 +159,90 @@ function residentInfo(){
   byId('lab-cost').textContent='The 32K session stays loaded. Ordinary service returns when you close this helper.';
   byId('lab-modes').textContent='Looping and expert changes require a separate --lab session.';
 }
+// A single quiet-period check, bound to the displayed turn. Never run a model on a timer.
+const idleSwitch=byId('idle-review');
+let idleJob=null;
+function postIdle(op,job){
+  return fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},
+    body:JSON.stringify({op,idle_id:job.id}),keepalive:op==='idle_stop'});
+}
+function clearIdle(cancel=true){
+  const job=idleJob;
+  if(!job)return;
+  idleJob=null;
+  clearTimeout(job.timer);
+  clearTimeout(job.expiry);
+  job.panel.remove();
+  if(cancel)postIdle('idle_stop',job).catch(()=>{});
+}
+function enableIdle(on){
+  idleSwitch.setAttribute('aria-checked',String(on));
+  if(!on)clearIdle();
+  displayLab();
+}
+idleSwitch.onclick=()=>enableIdle(idleSwitch.getAttribute('aria-checked')!=='true');
+window.addEventListener('pagehide',()=>clearIdle());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearIdle();});
+document.addEventListener('input',()=>clearIdle());
+
+function queueIdle(article,id,review){
+  if(!article||!id||!review)return;
+  if(document.hidden){
+    postIdle('idle_stop',{id}).catch(()=>{});
+    return;
+  }
+  clearIdle();
+  const panel=element('section','','idle-panel');
+  const text=element('span','Idle review queued · 15 seconds','idle-state');
+  text.setAttribute('role','status');
+  const stop=element('button','Stop');
+  stop.type='button';
+  stop.onclick=()=>clearIdle();
+  const head=element('div','','idle-head');
+  head.append(text,stop);
+  panel.append(head);
+  article.append(panel);
+  const job=idleJob={id,panel,expiry:setTimeout(()=>clearIdle(),600000)};
+  async function check(){
+    if(job!==idleJob)return;
+    if(busy||pendingTask||review!==reviewId||document.hidden)return clearIdle();
+    text.textContent='Checking the reply locally…';
+    let row;
+    try{
+      const response=await postIdle('idle_check',job);
+      if(!response.ok)throw Error();
+      row=await response.json();
+    }catch{row={state:'unavailable'};}
+    if(job!==idleJob)return;
+    if(row.state==='expired')return clearIdle(false);
+    if(row.state==='queued'||row.state==='checking'){
+      job.timer=setTimeout(check,500);
+      return;
+    }
+    stop.textContent='Dismiss';
+    if(row.state!=='finding'||!row.finding){
+      text.textContent=row.state==='inconclusive'?
+        'Inconclusive · No mismatch detected. Verify the result yourself.':'Idle review unavailable.';
+      return;
+    }
+    const atEnd=thread.scrollHeight-thread.scrollTop-thread.clientHeight<95;
+    const item=row.finding;
+    panel.classList.add('has-finding');
+    text.textContent='💡 '+item.title;
+    const evidence=element('p',item.evidence,'idle-evidence');
+    const tip=element('p',item.suggestion);
+    const repair=element('button','Ask Qwen to recheck · Short','idle-repair');
+    repair.type='button';
+    repair.onclick=()=>{
+      if(job!==idleJob||busy||review!==reviewId)return;
+      run({op:'idle_repair',idle_id:id,review_id:review});
+    };
+    panel.append(evidence,tip,repair,element('p','One model request with this evidence. The original answer stays visible.'));
+    if(atEnd)thread.scrollTop=thread.scrollHeight;
+  }
+  job.timer=setTimeout(check,15000);
+}
+
 function displayLab(){
   const expanded=lab==='k16'||lab==='k16_alpha';
   for(const [id,active] of [['direct-switch',lab==='direct'],['direct',lab==='direct'],['loop',lab==='loop'],['experts',expanded],['calibrate',lab==='k16_alpha']]){
@@ -175,8 +259,9 @@ function displayLab(){
   byId('verify-short').setAttribute('aria-checked',String(verify==='short'));
   byId('adaptive').disabled=busy||!batchAvailable;
   byId('adaptive').setAttribute('aria-checked',String(adaptive));
-  byId('options-summary').textContent=[labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
-  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive;
+  const idle=idleSwitch.getAttribute('aria-checked')==='true'&&!verify;
+  byId('options-summary').textContent=[idle?'Idle review':'',labLabels[lab],adaptive?'Adaptive batch':'',verify==='short'?'Short check':verify?'Check answer':''].filter(Boolean).join(' · ');
+  byId('options-summary').hidden=lab==='off'&&!verify&&!adaptive&&!idle;
 }
 function setLab(value){
   lab=value;
@@ -336,12 +421,21 @@ function showReview(article,review){
   render(suggestion,review.suggestion);
   panel.append(element('summary',prefix+'Alternative from the same model'+elapsed),
     element('p','Compare before using. No tests ran. Follow-ups use the original reply.'),suggestion);
+  if(review.focused){
+    const note=review.remaining?'Local check still flags a mismatch. '+review.remaining.evidence:
+      review.recheck_failed?'Local recheck unavailable.':'Local recheck found no supported mismatch. Verify the change yourself.';
+    panel.append(element('p',note));
+  }
   panel.open=true;
   article.append(panel);
 }
 let busy=false, previewDigest=null;
 async function run({draft,repair:repairing,...data},understanding) {
   if(busy)return;
+  clearIdle(data.op!=='idle_repair');
+  if((data.op==='send'||data.op==='confirm')&&!data.verify&&idleSwitch.getAttribute('aria-checked')==='true'){
+    data.idle_review=true;
+  }
   busy=true;
   for(const item of controls)item.disabled=true;
   let article,body,prepared,answer='',completed=false,effort='off';
@@ -413,6 +507,7 @@ async function run({draft,repair:repairing,...data},understanding) {
           if(data.op==='reset'||data.op==='forget') {
             previewDigest=null;
             pendingReview(null);
+            enableIdle(false);
             fixed.value='';
             enableTask(true);
             adaptive=false;
@@ -489,7 +584,8 @@ async function run({draft,repair:repairing,...data},understanding) {
           pendingReview(row.review_id);
           const stick=thread.scrollHeight-thread.clientHeight-thread.scrollTop<100;
           showReview(article,row.review);
-          if(stick&&row.review)article.lastElementChild.scrollIntoView({block:'nearest'});
+          if(data.idle_review)queueIdle(article,row.idle_id,row.review_id);
+          if(stick&&(row.review||row.idle_id))thread.scrollTop=thread.scrollHeight;
           fixed.value='';
           byId('fixed-box').open=false;
           previewDigest=null;
@@ -515,7 +611,7 @@ async function run({draft,repair:repairing,...data},understanding) {
         }
       }
     }
-    if(data.op==='review'&&!completed)throw Error('Review interrupted. Reload to check the last reply.');
+    if((data.op==='review'||data.op==='idle_repair')&&!completed)throw Error('Review interrupted. Reload to check the last reply.');
     if(data.op==='prepare'&&!completed)throw Error('Task check interrupted. Your draft is unchanged.');
     if((data.op==='send'||data.op==='confirm')&&!completed)throw Error('Reply interrupted. Check the Jetson connection.');
   } catch(error) {

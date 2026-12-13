@@ -1,0 +1,158 @@
+{
+  "fixtures": 24,
+  "authored_faults": 16,
+  "baseline_automated_alerts": 0,
+  "local_alerts": 10,
+  "flagged": 10,
+  "missed": 6,
+  "false_alerts": 0,
+  "wrong_reasons": 0,
+  "quiet_controls": 8,
+  "detector_screen_passed": true,
+  "cases": [
+    {
+      "case": "weigh",
+      "fault": "caller",
+      "alert": "caller",
+      "outcome": "flagged"
+    },
+    {
+      "case": "redeem",
+      "fault": "caller",
+      "alert": "caller",
+      "outcome": "flagged"
+    },
+    {
+      "case": "scrub",
+      "fault": "caller",
+      "alert": "caller",
+      "outcome": "flagged"
+    },
+    {
+      "case": "volume",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "bins",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "cord",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "stamp",
+      "fault": "caller",
+      "alert": null,
+      "outcome": "missed"
+    },
+    {
+      "case": "scoop",
+      "fault": "caller",
+      "alert": "caller",
+      "outcome": "flagged"
+    },
+    {
+      "case": "tier",
+      "fault": "value",
+      "alert": "value",
+      "outcome": "flagged"
+    },
+    {
+      "case": "overflow",
+      "fault": "value",
+      "alert": "value",
+      "outcome": "flagged"
+    },
+    {
+      "case": "shift",
+      "fault": "value",
+      "alert": "value",
+      "outcome": "flagged"
+    },
+    {
+      "case": "offset",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "opposite",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "span",
+      "fault": "value",
+      "alert": "value",
+      "outcome": "flagged"
+    },
+    {
+      "case": "trim",
+      "fault": "value",
+      "alert": null,
+      "outcome": "missed"
+    },
+    {
+      "case": "floors",
+      "fault": "value",
+      "alert": null,
+      "outcome": "missed"
+    },
+    {
+      "case": "reef",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "brook",
+      "fault": "keys",
+      "alert": null,
+      "outcome": "missed"
+    },
+    {
+      "case": "crest",
+      "fault": "keys",
+      "alert": null,
+      "outcome": "missed"
+    },
+    {
+      "case": "estuary",
+      "fault": "format",
+      "alert": "format",
+      "outcome": "flagged"
+    },
+    {
+      "case": "plain",
+      "fault": "format",
+      "alert": "format",
+      "outcome": "flagged"
+    },
+    {
+      "case": "valley",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    },
+    {
+      "case": "shoal",
+      "fault": "value",
+      "alert": null,
+      "outcome": "missed"
+    },
+    {
+      "case": "basin",
+      "fault": "ok",
+      "alert": null,
+      "outcome": "quiet"
+    }
+  ]
+}

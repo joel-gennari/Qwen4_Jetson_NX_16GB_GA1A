@@ -1,0 +1,66 @@
+{
+  "manual": {
+    "solves": 4,
+    "calls": 8,
+    "grades": {
+      "value": 4,
+      "pass": 4
+    },
+    "statuses": {
+      "different": 7,
+      "same": 1
+    },
+    "seconds": 104.76,
+    "gains": [
+      "brook",
+      "estuary"
+    ],
+    "losses": [
+      "reef"
+    ],
+    "passed": [
+      "basin",
+      "brook",
+      "estuary",
+      "valley"
+    ]
+  },
+  "focused": {
+    "solves": 7,
+    "calls": 4,
+    "grades": {
+      "pass": 7,
+      "value": 1
+    },
+    "statuses": {
+      "different": 4
+    },
+    "seconds": 22.65,
+    "gains": [
+      "brook",
+      "crest",
+      "estuary",
+      "plain"
+    ],
+    "losses": [],
+    "passed": [
+      "basin",
+      "brook",
+      "crest",
+      "estuary",
+      "plain",
+      "reef",
+      "valley"
+    ]
+  },
+  "initial": [
+    "basin",
+    "reef",
+    "valley"
+  ],
+  "lost_manual_solves": [],
+  "prior": {
+    "incorrect_quiet": 5,
+    "correct_quiet": 15
+  }
+}

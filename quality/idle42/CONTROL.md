@@ -1,0 +1,3 @@
+# Evidence-only control
+
+After seeing Round 42, test whether adding the finding changes corrections when the order and wording stay fixed. Replay all four flagged cases with identical Short settings and prompts, changing only the local evidence object from {} to the actual card. Alternate order in pairs. Grade strict patches with the original key. Count gained and lost solves and model time. A gain with no losses would support an evidence benefit here. A tie leaves it unproven. This reuses development data. No change to the engine or automatic inference. Use the same idle-board guard, clean exit and health checks.

@@ -1,0 +1,9 @@
+# Idle review · Local detector pilot
+
+13 December 2026. Freeze the following before implementation. We expect a read-only local check to identify some contradictions after delivery without calling a model, reading additional files, executing answers or proposing unverified fixes.
+
+Replay 24 hand-authored two-file examples unchanged with no automated notification and with local analysis. The first eight focus on matching the caller, the next eight on example values and the last eight on strict JSON contracts. Include correct examples and faults outside the intended scope. The independent answer key is unavailable to the detector. Count a detection only when the warning class matches the declared fault. Report other warnings separately, including false alerts on valid answers. Measure format failure separately. The application must preserve the original response and show at most one concrete finding.
+
+The detector passes this development screen with at least half of the faulty cases correctly flagged, no false alerts on correct answers, no wrong reasons, and deterministic results. A pass justifies an opt-in diagnostic only. Otherwise disable the worker and keep manual review. No GPU, model load, execution of synthetic answers, or repository mutation. The helper must stay offline.
+
+The screen compares notifications on the same replies. It does not measure human or model review, fixes per hour, deferred requests, time to first text, cache effects, or any model's coding performance. For a later scheduling test allow 15 quiet seconds, interrupt at 14 seconds and during checking, and let a control complete undisturbed. Require no foreground rejections, less than or equal to one extra second per interrupted first text and no stale notifications. Keep model-based review manual until every API route can yield.

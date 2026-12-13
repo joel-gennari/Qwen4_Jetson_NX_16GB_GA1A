@@ -103,6 +103,16 @@ The model reads the exact same request. The server counts the formatted conversa
 
 Preview describes the rule. Send reports the actual limit and number of chunks after generation. A chunk can be smaller than the limit. In particular, a cached follow-up may need only a short suffix. A different calculation order can affect the answer. Test the result and allow for extra time before the first word. [Measured results](../quality/adaptive29/README.md).
 
+## Idle review
+
+Choose **Options → Idle review · Trial** before sending a question. Leave **Check answer** off, since it takes precedence. After the answer finishes and the tab stays visible for 15 quiet seconds, the chat helper checks the reply locally. This works alongside Check task, including after you confirm a clarification. It skips drafts and truncated replies.
+
+A 💡 shows one possible mismatch and the evidence. For example, if you supplied `assert fee(3) == 7` and Qwen returned `def fee(n): return n * 2`, the check shows that the expression gives 6. It can also catch incompatible call arguments, malformed JSON objects and missing keys in an explicit list. **Inconclusive means you still need to verify the answer.** It can miss wrong values and file choices. [Detection limits](../quality/idle41/README.md) · [Jetson trial](../quality/idle42/README.md)
+
+- **Ask Qwen to recheck · Short** sends one request with the confirmed question, approved inputs, original answer and evidence. It uses up to 512 reasoning tokens and can displace cached context. A different answer appears separately with a local recheck. Follow-ups keep the original. Check the suggestion yourself.
+- **Stop** or **Dismiss** clears the check. Typing, hiding the tab or starting another turn cancels it. Findings expire after ten minutes. A new chat or reload turns the option off.
+- Automatic checks never run generated code, call the model or edit files. Cline and direct API responses are unchanged.
+
 ## Check answer
 
 **Decide after seeing the answer.** Leave Check answer off, test the reply, then choose **Options → Review last answer · Short**. This button appears only for the most recent unchecked answer and makes one new request with a 512-token reasoning budget. You can use it once before sending another question. A stale tab cannot review a different turn. Your draft and any unsent test results stay out of the request. Use Test repair if you want to send evidence. [Measured tradeoffs](../quality/fallback28/README.md)

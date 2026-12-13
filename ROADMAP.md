@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 13 December 2026 · Orin NX 16 GB · single user · through round 40
+Updated 13 December 2026 · Orin NX 16 GB · single user · through round 42
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -78,7 +78,9 @@ A checked box records completed work, including rejected trials. **Keep**, **can
 - [x] **13 December · [Late decision](quality/scene38/README.md).** With a fixed grip the light-only request saved 20.77 s on average. Splitting up front cost 21.16 s. Both corrections failed strict format. A common arm error survived reuse. Keep sharing experimental.
 - [x] **13 December · [20 project edits](quality/projects39/README.md).** Stock with thinking and GA1A with thinking solved 15/20 in 555 and 289 seconds. With scripted clarifications GA1A reached 18 in 513 seconds, gaining four and losing scanner. Review added no solve. Keep Check task and test real repository navigation with independent caller checks.
 - [x] **13 December · [Automatic component reuse](quality/components40/README.md).** Two of three decisions carried a private helper forward. Both paths solved all three. Use bounded scratch only and discard rejected branches. The isolated CLI read the correct file. Test a complete extension session and early reversals before widening scope.
-- [ ] **[Review answers while idle](quality/IDLE_REVIEW.md) · opt-in trial.** Queue up to 20 concerns per reply in a private, expiring project file. Check the highest-value one against a caller, contract or counterexample. Show evidence beside the original and offer one supervised Short repair. Yield to every new request. Compare with manual review on fresh projects. Require more verified fixes per hour, no lost solves and at most one extra second to first text on interrupted follow-ups.
+- [x] **13 December · [Local idle review](quality/idle41/README.md).** A browser light bulb flagged 10/16 planted faults, then 12/16 after a parser fix, with no false alerts on eight controls. It missed all five mistakes on 20 earlier model answers. Keep opt-in and show the evidence.
+- [x] **13 December · [Review flagged replies](quality/idle42/README.md).** On eight hand-written JSON examples, Short review on four warnings reached 7/8 in 23 s of requests versus 4/8 in 105 s reviewing all eight. With prompt structure fixed, adding evidence gained one solve on four reused cases. Keep model requests manual.
+- [ ] **[Extend idle review](quality/IDLE_REVIEW.md).** Test ranked concerns against approved caller checks and diagnostics on unseen projects. Measure verified fixes per hour including user time. Require no lost solves or rejected requests and at most one second extra to first text on interrupted follow-ups. Prove slot release across browser, Cline and direct API before scheduling model work. Require explicit task completion for editor notifications.
 - [ ] **Longer decisions.** Test true multi-minute generations and late reversals on fresh, larger tasks. Track occupied slot time, unnecessary questions, cancellations and confirmed delivery.
 - [ ] **Test implicit ambiguity.** Use fresh complete controls and issues with an unstated convention. Measure missed and irrelevant questions, plan fidelity, review and typing time, cache reuse and complete fixes. Compare the same decision supplied up front against an interactive reply.
 - [ ] **Replicate prompt batching.** Use new multi-function repairs across input lengths with ordinary drafting. Compare automatic, fixed 128 and unchanged controls. Include cached prefixes and check whether the extra first-token latency is worthwhile.
@@ -220,4 +222,4 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ### Operating system replacement
 
-- [ ] **Minimal Linux or bare metal last.** The [earlier 93.5% GPU activity](BARE_METAL.md) included prompt work and cannot isolate OS overhead. The cited llm.asm comparison ran under Linux. Require measured OS cost, independent recovery and a separate test system before reconsidering loss of SSH, drivers or boot access.
+- [ ] **Minimal Linux or bare metal last.** The [earlier 93.5% GPU activity](BARE_METAL.md) included prompt work and cannot isolate OS overhead. The [llm.asm](https://github.com/alesha-pro/llm.asm) RTX 3090 speed comparison ran under Linux. A Jetson port could be valuable, but several reboots could strand a Wi-Fi-only setup. Wait for wired access and a local console. Require measured OS cost, independent recovery and a separate test system before reconsidering loss of SSH, drivers or boot access.

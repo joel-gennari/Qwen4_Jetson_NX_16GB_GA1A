@@ -1,6 +1,10 @@
 # Review answers while idle
 
-**Proposed experiment · 13 December 2026.** Can Qwen find a missed bug while the user reads the answer, without slowing their next request? Start with a read-only browser assistant. Keep the feature off by default.
+**Browser trial · 13 December 2026.** [Options → Idle review](../chat/README.md#idle-review) now checks one completed reply locally. [Round 41](idle41/README.md) caught 12 of 16 planted faults after a parser fix. [Round 42](idle42/README.md) found that a supervised Short review could correct all four flagged JSON examples, but the detector missed five earlier project errors. Keep it opt-in. No model runs on a timer. The ranked queue, editor notifications and cross-client scheduling below remain future work.
+
+## Original proposal
+
+Can Qwen find a missed bug while the user reads the answer, without slowing their next request? Start with a read-only browser assistant. Keep the feature off by default.
 
 [Targeted Short repairs](IMPROVING.md#two-file-repairs-on-boost) raised complete fixes from 22/52 to 36/52. Measured time rose from 268 to 801 seconds. Nine of the remaining 16 misses passed the visible checks. [Small-input search](search23/README.md#measured-result) found one such bug in a set of 12 projects and enabled one extra fix. A [second opinion](review27/README.md) also broke a working answer. Spend idle time looking for evidence and leave the original intact.
 
