@@ -1,5 +1,7 @@
 # Results guide · 2026-12-14
 
+[Round 47 checkpoint](quality/adaptive47/README.md) · On 24 fresh mixed tasks, Qwen4 routing solved 8, longer direct 14 and Opus 5 Medium 24. Corrections paused. Keep routing experimental.
+
 **[Planning and correction on 12 fresh tasks](quality/plan46/README.md)** · Qwen4 solved 6 directly, 8 with a separate plan and 9 with more thinking in one call. Planning plus correction on failed examples solved 11. Opus 5 Medium solved 12 without example feedback. The same screen caught four of four planned failures and only two of six direct failures. [Scoring sensitivity](results/2026-12-14/lab-46/followup.json) changes one planning verdict under a plausible caller convention. Across 32 tasks, planning solved 20, longer direct 18 and short direct 14. Keep these workflows optional.
 
 **[Task decomposition](quality/decomp45/README.md)** · On 20 new Python projects, direct Qwen4 and Check task each solved 8, self-planning 12, Codex planning with Qwen4 implementation 14 and Codex alone 20. Self-planning gained four on the first 12 but tied direct on the harder eight. A single longer call solved 9. Independent review after self-planning reached 13, losing a correct answer. [Evidence-triggered corrections](results/2026-12-14/lab-45/outcomes.json) reached 15/20 in a separate supervised replay. Keep the [two-pass command](quality/decomp45/README.md#try-the-two-pass-workflow) optional.

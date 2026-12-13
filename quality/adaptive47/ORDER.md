@@ -1,0 +1,3 @@
+# Order sensitivity · exploratory
+
+After collecting the predictions and before grading any new solution, seven of 16 coding choices flipped with menu order. None of eight general choices flipped. Predeclare a diagnostic using the existing generations. Ask both ways. If both answers are valid and agree, run that workflow. On disagreement or an invalid label, let Qwen4 design its own strategy (CUSTOM). Never compare solutions or select by grade. Include both prediction calls even on agreement. This experiment tests whether disagreement is a useful warning, at a higher thinking allowance than the main comparison. Keep the original selector as the primary outcome. Compare on the same questions and after the same optional feedback. Treat as exploratory even if it improves.

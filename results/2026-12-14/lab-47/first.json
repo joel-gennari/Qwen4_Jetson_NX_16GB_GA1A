@@ -1,0 +1,3778 @@
+{
+  "guard": {
+    "samples": 3058,
+    "max_C": 50.468,
+    "min_MiB": 2139
+  },
+  "rows": [
+    {
+      "id": "tabs",
+      "arm": "DIRECT",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 305,
+          "prompt_ms": 1499.082,
+          "cache_n": 0,
+          "predicted_n": 1309,
+          "predicted_ms": 34439.264,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 30.93564,
+          "wall_s": 35.94204,
+          "answer_sha256": "4045e2310dbb985d138cbb5419bbc6e9f6ced458fef1af8aad2bcfc923da3840",
+          "prompt_sha256": "1f62b1b3b40d00b0920903c42ecd2f4260e0d7bf40d5503238663d1f0f393ecc",
+          "id": "tabs",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.033885
+    },
+    {
+      "id": "tabs",
+      "arm": "PLAN",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 379,
+          "prompt_ms": 1763.356,
+          "cache_n": 0,
+          "predicted_n": 484,
+          "predicted_ms": 15893.207,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.54784,
+          "wall_s": 17.66001,
+          "answer_sha256": "ae53d8afabe16d53ca95a0de9b41c50dd4ed5e61072eaec11164ef95405fd18e",
+          "prompt_sha256": "3baaf570f85c03712b4eb05d6ff973cb4ddf53fe9efa244270f81a3317c2339d",
+          "id": "tabs",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 514,
+          "prompt_ms": 2164.747,
+          "cache_n": 0,
+          "predicted_n": 829,
+          "predicted_ms": 19365.981,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.83746,
+          "wall_s": 21.53428,
+          "answer_sha256": "589da5e19743dbb08e316c4c7bb8353d23517dbdb53ef71afd52027c4c5fce79",
+          "prompt_sha256": "dd7d1b5dd510c7aa4faa2f6259e4a29ff4d5960c305b499f733826fd6cc39e71",
+          "id": "tabs",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "restricted",
+      "checks": {
+        "unsupported": 64
+      },
+      "grade_s": 0.029035
+    },
+    {
+      "id": "tabs",
+      "arm": "LONG",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 305,
+          "prompt_ms": 1495.058,
+          "cache_n": 0,
+          "predicted_n": 1561,
+          "predicted_ms": 39397.082,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 36.18858,
+          "wall_s": 40.89569,
+          "answer_sha256": "9885f2079507505ca9b4f71ca6c6da6d6db661c1b9d231ca71f2844519cebf6e",
+          "prompt_sha256": "1f62b1b3b40d00b0920903c42ecd2f4260e0d7bf40d5503238663d1f0f393ecc",
+          "id": "tabs",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.029312
+    },
+    {
+      "id": "tabs",
+      "arm": "CUSTOM",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 393,
+          "prompt_ms": 1757.246,
+          "cache_n": 0,
+          "predicted_n": 334,
+          "predicted_ms": 9937.224,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.9833,
+          "wall_s": 11.69765,
+          "answer_sha256": "5cfc77e114bb29be20f083c2ac1f49f8985a49baf7c670823c41962d97c941e0",
+          "prompt_sha256": "656998a6bbfe2ddad22666a4dd32d913d245d07f8d14c2f8777fdd9f2af63a4b",
+          "id": "tabs",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 417,
+          "prompt_ms": 1855.134,
+          "cache_n": 0,
+          "predicted_n": 1237,
+          "predicted_ms": 29845.128,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 27.98965,
+          "wall_s": 31.704,
+          "answer_sha256": "7693bc7f735c86a0dd09377d074c24d31f3273c2d73be4f3d3c2d32c87bb3a4b",
+          "prompt_sha256": "9ae399290ad929712eec769d6fdf9c37c4be71403abd62261d27a69e366b8543",
+          "id": "tabs",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.029936
+    },
+    {
+      "id": "printers",
+      "arm": "DIRECT",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 314,
+          "prompt_ms": 1570.796,
+          "cache_n": 0,
+          "predicted_n": 695,
+          "predicted_ms": 15184.19,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.64427,
+          "wall_s": 16.75822,
+          "answer_sha256": "6c93d9abdbf504feac191cf3de28a7c0223465e4673c5ac0432c09b55475e6e8",
+          "prompt_sha256": "50b1f1bebff76df60fe035e994361a373f9272369abb9b73ec8fe0dd0ecb1213",
+          "id": "printers",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.039261
+    },
+    {
+      "id": "printers",
+      "arm": "PLAN",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 388,
+          "prompt_ms": 1774.086,
+          "cache_n": 0,
+          "predicted_n": 389,
+          "predicted_ms": 10650.766,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.51667,
+          "wall_s": 12.42815,
+          "answer_sha256": "0077a52fc8a4988c893dbc52c7e53478edd88e8ff4899f42e415cad11dfd067b",
+          "prompt_sha256": "f9087453cc8e725e6f9b141d9c50381568d568f97b603ab06fe7125468c9771a",
+          "id": "printers",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 516,
+          "prompt_ms": 2159.796,
+          "cache_n": 0,
+          "predicted_n": 463,
+          "predicted_ms": 9466.453,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.58047,
+          "wall_s": 11.63004,
+          "answer_sha256": "e7ecfa0ac182315ce61723059c3a3f6fad92a6eb2edc8df6c7ae6aa3a730e59d",
+          "prompt_sha256": "bccd66d3689548af85936ff1046bbc84916982b2a9f4178a6c5b5a21e448b4c7",
+          "id": "printers",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 1,
+        "wrong": 63
+      },
+      "grade_s": 0.040191
+    },
+    {
+      "id": "printers",
+      "arm": "LONG",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 314,
+          "prompt_ms": 1575.096,
+          "cache_n": 0,
+          "predicted_n": 695,
+          "predicted_ms": 15328.408,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.78729,
+          "wall_s": 16.90697,
+          "answer_sha256": "6c93d9abdbf504feac191cf3de28a7c0223465e4673c5ac0432c09b55475e6e8",
+          "prompt_sha256": "50b1f1bebff76df60fe035e994361a373f9272369abb9b73ec8fe0dd0ecb1213",
+          "id": "printers",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.038902
+    },
+    {
+      "id": "printers",
+      "arm": "CUSTOM",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 402,
+          "prompt_ms": 1866.703,
+          "cache_n": 0,
+          "predicted_n": 249,
+          "predicted_ms": 7672.17,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.27399,
+          "wall_s": 9.54231,
+          "answer_sha256": "ec8779fe2233f3a74468918130d7e4961b4d47068331ebb2dde1dfda50b96c1e",
+          "prompt_sha256": "c2979a4a9daca9dbaa8f6430c3d31fe82f2f266c6c8bdb3aa02e39b70ba89e47",
+          "id": "printers",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 452,
+          "prompt_ms": 1976.435,
+          "cache_n": 0,
+          "predicted_n": 501,
+          "predicted_ms": 10213.365,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.80583,
+          "wall_s": 12.19312,
+          "answer_sha256": "f2943a481de84f60340457dd32b6f6ccc11afa4eb3b7aa00dafc27aed721c6cc",
+          "prompt_sha256": "94407f7b2685b090cbc6e6b591bec604bb284d7af620f0561f0ba0f2733ebeb4",
+          "id": "printers",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 1,
+        "wrong": 63
+      },
+      "grade_s": 0.036524
+    },
+    {
+      "id": "strip",
+      "arm": "DIRECT",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 289,
+          "prompt_ms": 1458.606,
+          "cache_n": 0,
+          "predicted_n": 1224,
+          "predicted_ms": 33761.449,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 31.73921,
+          "wall_s": 35.22357,
+          "answer_sha256": "9f272d608b12bdb3697cdc9b3293c1099c7786c1ba049f12244b77552495ac09",
+          "prompt_sha256": "dcc960b256e8a0d54395d75ad71668a5841c4043e79d3738b91c296516524f7f",
+          "id": "strip",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 47,
+        "wrong": 17
+      },
+      "grade_s": 0.030185
+    },
+    {
+      "id": "strip",
+      "arm": "PLAN",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 363,
+          "prompt_ms": 1719.32,
+          "cache_n": 0,
+          "predicted_n": 450,
+          "predicted_ms": 14923.019,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.53004,
+          "wall_s": 16.64579,
+          "answer_sha256": "a9dd2b39cde08b6ef0d0498c8794041716f6d273e79bd7e4aa66262a97d3bb5d",
+          "prompt_sha256": "9f608a1a6b385b8b45e7e3fc8a111bb563e562e685f6bf96d66c4ec3f1f3c227",
+          "id": "strip",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 515,
+          "prompt_ms": 2165.424,
+          "cache_n": 0,
+          "predicted_n": 938,
+          "predicted_ms": 22225.613,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.6837,
+          "wall_s": 24.39476,
+          "answer_sha256": "46dbc824af9a4ab9bcf8b73fedd6ef3631012fe8a0194d35b03be150ca19a12d",
+          "prompt_sha256": "0262306cb9005e7f72c05d6e8c10f9b4344df648b9154ea67b154c6ed3dc25bd",
+          "id": "strip",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "KeyError": 49,
+        "pass": 4,
+        "wrong": 11
+      },
+      "grade_s": 0.029584
+    },
+    {
+      "id": "strip",
+      "arm": "LONG",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 289,
+          "prompt_ms": 1455.471,
+          "cache_n": 0,
+          "predicted_n": 1528,
+          "predicted_ms": 42972.813,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 39.73899,
+          "wall_s": 44.43177,
+          "answer_sha256": "1921e2d33f20893bfb4074916cafaafdd984b05840fbc9eb92cdd197090eb569",
+          "prompt_sha256": "dcc960b256e8a0d54395d75ad71668a5841c4043e79d3738b91c296516524f7f",
+          "id": "strip",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 47,
+        "wrong": 17
+      },
+      "grade_s": 0.029277
+    },
+    {
+      "id": "strip",
+      "arm": "CUSTOM",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 377,
+          "prompt_ms": 1712.5,
+          "cache_n": 0,
+          "predicted_n": 339,
+          "predicted_ms": 11182.847,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.63239,
+          "wall_s": 12.89856,
+          "answer_sha256": "6db32fdf2e34eee12bc70398628627b6533690d98bf4b0b07398a2970d9dbe06",
+          "prompt_sha256": "7d2e5b0e7d5a6f1c6c5216141dc35537a3fb9fe55cb5b9fe0c47ea7feb5b478e",
+          "id": "strip",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 406,
+          "prompt_ms": 1860.347,
+          "cache_n": 0,
+          "predicted_n": 1333,
+          "predicted_ms": 35975.512,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 31.39073,
+          "wall_s": 37.83942,
+          "answer_sha256": "5ca2e2a825d9bf49a220e90b5609f1ec20eba6fc6d339af9659ac5bab3017816",
+          "prompt_sha256": "1848f07c63a36c36ac25e50c715a6854d8e1aa7f4b0c1dc104878c1d194d082e",
+          "id": "strip",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "wrong": 55,
+        "pass": 9
+      },
+      "grade_s": 0.028739
+    },
+    {
+      "id": "invoice",
+      "arm": "DIRECT",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 309,
+          "prompt_ms": 1547.602,
+          "cache_n": 0,
+          "predicted_n": 1124,
+          "predicted_ms": 27233.097,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 26.17103,
+          "wall_s": 28.78403,
+          "answer_sha256": "e2b9482a4d3899815cf79e3a9474b95ccdb17406fdbba51d16996ac9107e1047",
+          "prompt_sha256": "dd26556be910b4769ac0792d5ccac6e402cf81f9f1418c0f0813c77633124ff6",
+          "id": "invoice",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028158
+    },
+    {
+      "id": "invoice",
+      "arm": "PLAN",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 383,
+          "prompt_ms": 1766.446,
+          "cache_n": 0,
+          "predicted_n": 463,
+          "predicted_ms": 13231.837,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.14245,
+          "wall_s": 15.00197,
+          "answer_sha256": "4e9de6d00a2ed91f01090f1fcba8f71d7e9251e308686402a04be9d8408226c0",
+          "prompt_sha256": "9938782ba1f76592386524ffb1e963a5988d044db825c28e06207d0ec7afb7bd",
+          "id": "invoice",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 576,
+          "prompt_ms": 2236.714,
+          "cache_n": 0,
+          "predicted_n": 250,
+          "predicted_ms": 5713.651,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.69501,
+          "wall_s": 7.95385,
+          "answer_sha256": "3d3e215cdb52b8996904abb282376ac15f2a6226eafdb118f401fb0aaa14f980",
+          "prompt_sha256": "ec54432f46d2c5c6c3ac279eada388d8bfa3366f35b1cc7a0f54bbf29da2283c",
+          "id": "invoice",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028805
+    },
+    {
+      "id": "invoice",
+      "arm": "LONG",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 309,
+          "prompt_ms": 1549.551,
+          "cache_n": 0,
+          "predicted_n": 1124,
+          "predicted_ms": 26984.418,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 25.92392,
+          "wall_s": 28.53753,
+          "answer_sha256": "e2b9482a4d3899815cf79e3a9474b95ccdb17406fdbba51d16996ac9107e1047",
+          "prompt_sha256": "dd26556be910b4769ac0792d5ccac6e402cf81f9f1418c0f0813c77633124ff6",
+          "id": "invoice",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028613
+    },
+    {
+      "id": "invoice",
+      "arm": "CUSTOM",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 397,
+          "prompt_ms": 1786.281,
+          "cache_n": 0,
+          "predicted_n": 346,
+          "predicted_ms": 11385.585,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.06417,
+          "wall_s": 13.17497,
+          "answer_sha256": "c84ae205d5092de6f71f2a61814f4aacd134cd0a90ca3c98316af1165982cf40",
+          "prompt_sha256": "f28c0c971984a64414f09ed2a4fbfa16e0c36d79ca04154801872b6218d182c8",
+          "id": "invoice",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 433,
+          "prompt_ms": 1893.128,
+          "cache_n": 0,
+          "predicted_n": 1177,
+          "predicted_ms": 26917.791,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 26.15503,
+          "wall_s": 28.81464,
+          "answer_sha256": "b24dbb8d1a062e4888a5e35f97b4eaf1b881cd2eb80944000931ed342155e03d",
+          "prompt_sha256": "d8e696c1c3992ae38f122323e0764a51b6fa0b5e5c07de607f23f5640cda0b9c",
+          "id": "invoice",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028791
+    },
+    {
+      "id": "packets",
+      "arm": "DIRECT",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 312,
+          "prompt_ms": 1531.893,
+          "cache_n": 0,
+          "predicted_n": 785,
+          "predicted_ms": 19151.265,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.64045,
+          "wall_s": 20.68653,
+          "answer_sha256": "2037ce02ceed3f16be5614bbae795c4b88979e7c670a61be1e0bb6d06239e3fb",
+          "prompt_sha256": "d9b5e5657e8fbc5d7cc74cf6bead7edcaea475c2f61022fbc25ed392191377b9",
+          "id": "packets",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028656
+    },
+    {
+      "id": "packets",
+      "arm": "PLAN",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 386,
+          "prompt_ms": 1770.599,
+          "cache_n": 0,
+          "predicted_n": 386,
+          "predicted_ms": 12352.196,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.31945,
+          "wall_s": 14.12622,
+          "answer_sha256": "f7601059dbb065d3b53a68b02452e808fa24e324d70061f25bcfa27bbc6fb2f8",
+          "prompt_sha256": "ffead3b8fe25219588c7b1efd43639f93388e537c7a5b78dfea2cce70382d493",
+          "id": "packets",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 525,
+          "prompt_ms": 2172.984,
+          "cache_n": 0,
+          "predicted_n": 630,
+          "predicted_ms": 14879.285,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.03208,
+          "wall_s": 17.05566,
+          "answer_sha256": "52fce436eb46f2e509f2cd7029e9a4f9593204fba56627e226ef27e12b7933ec",
+          "prompt_sha256": "9ef45d1417f5491564addaa5b00b50f0a02f71e844fa241063207ac29920a221",
+          "id": "packets",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 39,
+        "wrong": 25
+      },
+      "grade_s": 0.027608
+    },
+    {
+      "id": "packets",
+      "arm": "LONG",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 312,
+          "prompt_ms": 1528.985,
+          "cache_n": 0,
+          "predicted_n": 785,
+          "predicted_ms": 19326.568,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.79862,
+          "wall_s": 20.85899,
+          "answer_sha256": "2037ce02ceed3f16be5614bbae795c4b88979e7c670a61be1e0bb6d06239e3fb",
+          "prompt_sha256": "d9b5e5657e8fbc5d7cc74cf6bead7edcaea475c2f61022fbc25ed392191377b9",
+          "id": "packets",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028041
+    },
+    {
+      "id": "packets",
+      "arm": "CUSTOM",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 400,
+          "prompt_ms": 1760.673,
+          "cache_n": 0,
+          "predicted_n": 169,
+          "predicted_ms": 5949.913,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.27271,
+          "wall_s": 7.71397,
+          "answer_sha256": "ce78c1d05f0f5aafa9f7abd76bbc7d41ad21e297b8af7cb5a06663a3d5e561ff",
+          "prompt_sha256": "92e8df3f2f2532cb8f3bd8bd092024ec148fd3df5be3156ee2ba7c62e2594e55",
+          "id": "packets",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 416,
+          "prompt_ms": 1848.249,
+          "cache_n": 0,
+          "predicted_n": 724,
+          "predicted_ms": 18704.846,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.18687,
+          "wall_s": 20.55678,
+          "answer_sha256": "e2521128eb8d890f5ecf4553becdd907e0133180bbd780b5475534275e640cdf",
+          "prompt_sha256": "eb509cfc563f460377f2112628fc39dff156cb335e504f9798738ecb5d3fae35",
+          "id": "packets",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028732
+    },
+    {
+      "id": "marquee",
+      "arm": "DIRECT",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 307,
+          "prompt_ms": 1554.134,
+          "cache_n": 0,
+          "predicted_n": 1166,
+          "predicted_ms": 24908.437,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 20.76014,
+          "wall_s": 26.46608,
+          "answer_sha256": "8217880a31a36793a29a38ee099e313b0840e86c855ccda2baa899c2505332d6",
+          "prompt_sha256": "1834cae6c92dda3b4c40972fa55f536d015f0937cec01a7af6ebc7d3c8d10cdf",
+          "id": "marquee",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.029556
+    },
+    {
+      "id": "marquee",
+      "arm": "PLAN",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 381,
+          "prompt_ms": 1751.903,
+          "cache_n": 0,
+          "predicted_n": 331,
+          "predicted_ms": 10161.417,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.99167,
+          "wall_s": 11.91658,
+          "answer_sha256": "731f032986071968952108ef4a44694ba12c974648d87433ba9f350b9ba27bb4",
+          "prompt_sha256": "721a3e06e2785c13bcfb1e9e92ca9dcb2a0633da8420ab2168c1f34ebfdf176a",
+          "id": "marquee",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 520,
+          "prompt_ms": 2127.436,
+          "cache_n": 0,
+          "predicted_n": 818,
+          "predicted_ms": 16572.137,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.55802,
+          "wall_s": 18.70348,
+          "answer_sha256": "10acd2152a53896079d6992deb7e8d33069d42d5cdf04ec2b4a25b087b83d308",
+          "prompt_sha256": "c2a4954fd2dad368706d519099a3cdf540afe9ce5c9e8b12cb6e00ec075401ff",
+          "id": "marquee",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.029526
+    },
+    {
+      "id": "marquee",
+      "arm": "LONG",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 307,
+          "prompt_ms": 1561.033,
+          "cache_n": 0,
+          "predicted_n": 1166,
+          "predicted_ms": 25062.477,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 20.88678,
+          "wall_s": 26.62731,
+          "answer_sha256": "8217880a31a36793a29a38ee099e313b0840e86c855ccda2baa899c2505332d6",
+          "prompt_sha256": "1834cae6c92dda3b4c40972fa55f536d015f0937cec01a7af6ebc7d3c8d10cdf",
+          "id": "marquee",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.029024
+    },
+    {
+      "id": "marquee",
+      "arm": "CUSTOM",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 395,
+          "prompt_ms": 1796.967,
+          "cache_n": 0,
+          "predicted_n": 221,
+          "predicted_ms": 7592.385,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.97722,
+          "wall_s": 9.39287,
+          "answer_sha256": "5f84d99692f29eef99b1c4feed271e002ebc76330941f96f07fe59f7be8d1b14",
+          "prompt_sha256": "a809536915c770a5f52035acef1febb82ef672e9c3fbea1a9f160198027671cb",
+          "id": "marquee",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 439,
+          "prompt_ms": 1947.374,
+          "cache_n": 0,
+          "predicted_n": 674,
+          "predicted_ms": 13683.567,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.97925,
+          "wall_s": 15.63457,
+          "answer_sha256": "abebcb1d29d88fd64d46b773231cf163cbf09a12aa3c5e0b28389795db995e22",
+          "prompt_sha256": "f97334c7caa68bad9f8007c71560fde476e929b98c2074d15b98f671af437a62",
+          "id": "marquee",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 32,
+        "wrong": 32
+      },
+      "grade_s": 0.0291
+    },
+    {
+      "id": "lineup",
+      "arm": "DIRECT",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 309,
+          "prompt_ms": 1549.64,
+          "cache_n": 0,
+          "predicted_n": 1359,
+          "predicted_ms": 32051.354,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 27.84342,
+          "wall_s": 33.60472,
+          "answer_sha256": "e242dfb09632922032a91dd4758124796443c15e1894c3c97ce4c3c4097520b7",
+          "prompt_sha256": "bad27b1ef6940393adae9fe8ce87ea993d449c97db261333b142995762dc48bc",
+          "id": "lineup",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.030337
+    },
+    {
+      "id": "lineup",
+      "arm": "PLAN",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 383,
+          "prompt_ms": 1761.848,
+          "cache_n": 0,
+          "predicted_n": 689,
+          "predicted_ms": 20961.222,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.31727,
+          "wall_s": 22.72703,
+          "answer_sha256": "b70dee3f66f25ed23a5ccb6214f3f520d602188261df08f7fa8b06b84a3fe84d",
+          "prompt_sha256": "652f8654cd3dc3f086a09ab3b9f8c9a0fdb04fd55451dbef45f0581fdee60723",
+          "id": "lineup",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 523,
+          "prompt_ms": 2183.336,
+          "cache_n": 0,
+          "predicted_n": 853,
+          "predicted_ms": 22120.303,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 17.59135,
+          "wall_s": 24.30727,
+          "answer_sha256": "a8ac864a64c27773321fdeaa3640abddd6f2b16500628853111036dac1ac9089",
+          "prompt_sha256": "78bd8673939d89816fcafc31eaeff75791296e83c37a03377d3d58b740793afc",
+          "id": "lineup",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "TypeError": 64
+      },
+      "grade_s": 0.030662
+    },
+    {
+      "id": "lineup",
+      "arm": "LONG",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 309,
+          "prompt_ms": 1543.165,
+          "cache_n": 0,
+          "predicted_n": 1626,
+          "predicted_ms": 38440.709,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 34.04087,
+          "wall_s": 39.98737,
+          "answer_sha256": "9d6fa2319b41156859b3fa70d08707ffd39e702385fd0edf45d208764ce786b8",
+          "prompt_sha256": "bad27b1ef6940393adae9fe8ce87ea993d449c97db261333b142995762dc48bc",
+          "id": "lineup",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.03145
+    },
+    {
+      "id": "lineup",
+      "arm": "CUSTOM",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 397,
+          "prompt_ms": 1783.898,
+          "cache_n": 0,
+          "predicted_n": 338,
+          "predicted_ms": 10580.058,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.42046,
+          "wall_s": 12.36747,
+          "answer_sha256": "b2bb1eb45472ebfe9bd3972a6f47f29616542cda807dd7985e36710187d6a90a",
+          "prompt_sha256": "3af06b14941ff92946324a61b408b78288f7c60060a12e7762c5c9b6b6af3018",
+          "id": "lineup",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 425,
+          "prompt_ms": 1873.808,
+          "cache_n": 0,
+          "predicted_n": 1396,
+          "predicted_ms": 35795.598,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 31.25618,
+          "wall_s": 37.67315,
+          "answer_sha256": "e14b560655a70f7b71d2842f1cfe8e78f4c114193824e4355881d9c203cc26f5",
+          "prompt_sha256": "dd8154b2dc1c20204a077678a1c84f6969a527da8fb6c0259c25a5fe33e7b2e3",
+          "id": "lineup",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "restricted",
+      "checks": {
+        "unsupported": 64
+      },
+      "grade_s": 0.027569
+    },
+    {
+      "id": "digits",
+      "arm": "DIRECT",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 279,
+          "prompt_ms": 1448.033,
+          "cache_n": 0,
+          "predicted_n": 1130,
+          "predicted_ms": 30232.405,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 29.72712,
+          "wall_s": 31.68428,
+          "answer_sha256": "181e16a286cd8049afdc15907e6e2112175c0adaf05822f876c42066b3f681c4",
+          "prompt_sha256": "3fee556ba4b857f387bdea0cd023d25ffd1f0efafd9b11d119248e2ce137f9eb",
+          "id": "digits",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.027125
+    },
+    {
+      "id": "digits",
+      "arm": "PLAN",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 353,
+          "prompt_ms": 1623.482,
+          "cache_n": 0,
+          "predicted_n": 535,
+          "predicted_ms": 18052.111,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.13418,
+          "wall_s": 19.67871,
+          "answer_sha256": "0157627b1f2a855f39061e92e5275c5fb7add6cfdd9c31d926362f0681216989",
+          "prompt_sha256": "16b88619eed0d68ca12a12f2c94292becb350c32f5dd3852a2ebfae505e8a3e3",
+          "id": "digits",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 520,
+          "prompt_ms": 2123.335,
+          "cache_n": 0,
+          "predicted_n": 653,
+          "predicted_ms": 16405.475,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.79167,
+          "wall_s": 18.53243,
+          "answer_sha256": "5e59f6f498d159fcc2d31c9d59ed0055c33a2dc95f41479713ae78191438badf",
+          "prompt_sha256": "0c06d77e20b16961b1a89faa0ab064defd54042aec11bb3684daae18cd5747a8",
+          "id": "digits",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "ZeroDivisionError": 21,
+        "pass": 6,
+        "wrong": 37
+      },
+      "grade_s": 0.027408
+    },
+    {
+      "id": "digits",
+      "arm": "LONG",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 279,
+          "prompt_ms": 1442.382,
+          "cache_n": 0,
+          "predicted_n": 1374,
+          "predicted_ms": 36609.397,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 36.33489,
+          "wall_s": 38.05507,
+          "answer_sha256": "70c71a4c8b9b68c353f9d1594124eaabc396826ac7d5d233587a4d20396e58e4",
+          "prompt_sha256": "3fee556ba4b857f387bdea0cd023d25ffd1f0efafd9b11d119248e2ce137f9eb",
+          "id": "digits",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.027334
+    },
+    {
+      "id": "digits",
+      "arm": "CUSTOM",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 367,
+          "prompt_ms": 1711.194,
+          "cache_n": 0,
+          "predicted_n": 173,
+          "predicted_ms": 5845.228,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.5957,
+          "wall_s": 7.5595,
+          "answer_sha256": "5c4ef38c67614ce7afbfd56280e58d4ae767483bf6e3c9e50b36856ede9e587e",
+          "prompt_sha256": "a03bfac3add5463748b4ad07e31d41d36f9a94434e12ebde423efd641feda027",
+          "id": "digits",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 380,
+          "prompt_ms": 1729.333,
+          "cache_n": 0,
+          "predicted_n": 1098,
+          "predicted_ms": 32689.003,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 32.97099,
+          "wall_s": 34.42184,
+          "answer_sha256": "9b85be807d471ea72a11da8da6a901b02504c17dc3441828312d1da4e4357daf",
+          "prompt_sha256": "0c31a103b692930776f2a3bcbcf12f1f50f3cf6dbfa939b74048365737150b6f",
+          "id": "digits",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 2,
+        "wrong": 62
+      },
+      "grade_s": 0.027212
+    },
+    {
+      "id": "contest",
+      "arm": "DIRECT",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 321,
+          "prompt_ms": 1549.939,
+          "cache_n": 0,
+          "predicted_n": 953,
+          "predicted_ms": 19543.192,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 17.23303,
+          "wall_s": 21.09651,
+          "answer_sha256": "bf2f83e8a02723ab3d9703a5c47d2b816080121f0da6916ecc664eb08c3b301b",
+          "prompt_sha256": "2402adf6ac3dc94bd8a735c04ca70f23a626c601b38fbf076612355be5d2d4b0",
+          "id": "contest",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028549
+    },
+    {
+      "id": "contest",
+      "arm": "PLAN",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 395,
+          "prompt_ms": 1789.709,
+          "cache_n": 0,
+          "predicted_n": 395,
+          "predicted_ms": 11018.209,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.7775,
+          "wall_s": 12.81118,
+          "answer_sha256": "d13d60a9f8465f5b1eaa5eae5d79fc2272d291b7d387e10f5ee87cd56703d19e",
+          "prompt_sha256": "635a7cddef591b7d3cbcb0f5cfe45686401395cea5f9f27699992a039481f74a",
+          "id": "contest",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 522,
+          "prompt_ms": 2170.048,
+          "cache_n": 0,
+          "predicted_n": 767,
+          "predicted_ms": 16551.335,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.3199,
+          "wall_s": 18.72503,
+          "answer_sha256": "de1e54517514a89af40383fba35ff1111fe4c8aef7e677869a9ca0f0053f3ac4",
+          "prompt_sha256": "eacd14d6d553c3e102c136b62be80fe85d24e0cf0f44fdafdafa95e05a88f44b",
+          "id": "contest",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028886
+    },
+    {
+      "id": "contest",
+      "arm": "LONG",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 321,
+          "prompt_ms": 1550.075,
+          "cache_n": 0,
+          "predicted_n": 953,
+          "predicted_ms": 19744.988,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 17.39926,
+          "wall_s": 21.29843,
+          "answer_sha256": "bf2f83e8a02723ab3d9703a5c47d2b816080121f0da6916ecc664eb08c3b301b",
+          "prompt_sha256": "2402adf6ac3dc94bd8a735c04ca70f23a626c601b38fbf076612355be5d2d4b0",
+          "id": "contest",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.029236
+    },
+    {
+      "id": "contest",
+      "arm": "CUSTOM",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 409,
+          "prompt_ms": 1832.743,
+          "cache_n": 0,
+          "predicted_n": 284,
+          "predicted_ms": 8774.666,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.95295,
+          "wall_s": 10.61091,
+          "answer_sha256": "0506344b7edd51d04f35271601d51cf437b69e6350276067a3edab26bb64c029",
+          "prompt_sha256": "d12d5fee705d02217e34481918ff121436a35f0d19360e685e75bb6fdffab626",
+          "id": "contest",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 448,
+          "prompt_ms": 1918.523,
+          "cache_n": 0,
+          "predicted_n": 1036,
+          "predicted_ms": 24543.945,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 22.06639,
+          "wall_s": 26.46585,
+          "answer_sha256": "31b883280bf8bd19a21afb04010b8a04969d9189979403870fff5a5cb989ff22",
+          "prompt_sha256": "e6b4cbe19acc60f6fafcd694d2c9f727d2486731d58b647cc960b1f7c535d9e7",
+          "id": "contest",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.02916
+    },
+    {
+      "id": "tickets",
+      "arm": "DIRECT",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 307,
+          "prompt_ms": 1541.977,
+          "cache_n": 0,
+          "predicted_n": 1294,
+          "predicted_ms": 36914.806,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 32.64327,
+          "wall_s": 38.46023,
+          "answer_sha256": "1891cccfa71cc6361c35619b869c2fc4fb8681710b7fbd8630a83bcb5888d09e",
+          "prompt_sha256": "1ed343ae4a501dbca38ca08fbdfab0d3387ed0a1c45cd9e6645ca42cac997653",
+          "id": "tickets",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 1,
+        "wrong": 63
+      },
+      "grade_s": 0.027846
+    },
+    {
+      "id": "tickets",
+      "arm": "PLAN",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 381,
+          "prompt_ms": 1741.912,
+          "cache_n": 0,
+          "predicted_n": 483,
+          "predicted_ms": 15598.297,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.38182,
+          "wall_s": 17.34376,
+          "answer_sha256": "5604d7b6214932e90cc1831c5331b86bde7f124dcd15bbcbe26d3400894269b1",
+          "prompt_sha256": "b9886a39578543a4de0d4672d921011f586a4ab61ea0b906ccf6e8b4ebf6b732",
+          "id": "tickets",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 492,
+          "prompt_ms": 2082.221,
+          "cache_n": 0,
+          "predicted_n": 806,
+          "predicted_ms": 23030.423,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.82471,
+          "wall_s": 25.11639,
+          "answer_sha256": "50ebe90a4cd7c278c86ea8096da5b5184f55173b865b74099eab165b7cc1791a",
+          "prompt_sha256": "63ca40d1e56116ca3f1b8c7df8a7c279fadb082912f93ac946659c238199ce11",
+          "id": "tickets",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 24,
+        "wrong": 40
+      },
+      "grade_s": 0.029434
+    },
+    {
+      "id": "tickets",
+      "arm": "LONG",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 307,
+          "prompt_ms": 1539.988,
+          "cache_n": 0,
+          "predicted_n": 1776,
+          "predicted_ms": 50968.372,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 40.60876,
+          "wall_s": 52.51189,
+          "answer_sha256": "8f94032a42191ad5367cc4412c5caae933e2b02d90ba0a58bd2afd04d154e525",
+          "prompt_sha256": "1ed343ae4a501dbca38ca08fbdfab0d3387ed0a1c45cd9e6645ca42cac997653",
+          "id": "tickets",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 1,
+        "wrong": 63
+      },
+      "grade_s": 0.028646
+    },
+    {
+      "id": "tickets",
+      "arm": "CUSTOM",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 395,
+          "prompt_ms": 1781.478,
+          "cache_n": 0,
+          "predicted_n": 322,
+          "predicted_ms": 10920.04,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.37943,
+          "wall_s": 12.70479,
+          "answer_sha256": "2f4c81c122ed4ac1cbfea6f44b65e91ef713d768c69a47c180f3cf3b32312545",
+          "prompt_sha256": "5d48ceb48e80abfdd688b0cb44eb907497cd8497b491a618345c8312742aefe6",
+          "id": "tickets",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 407,
+          "prompt_ms": 1860.959,
+          "cache_n": 0,
+          "predicted_n": 1410,
+          "predicted_ms": 38437.245,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 32.70107,
+          "wall_s": 40.30169,
+          "answer_sha256": "bf72ebf7c30f54c5e7a42630db28184dc7c8003b0ca31aa78a4882236a0a75dd",
+          "prompt_sha256": "a15ffb037f0e63315fe1b09fe50a9141d5ecc521c88f23ab3423d33900dc2f1e",
+          "id": "tickets",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 28,
+        "wrong": 36
+      },
+      "grade_s": 0.028768
+    },
+    {
+      "id": "weave",
+      "arm": "DIRECT",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 296,
+          "prompt_ms": 1465.914,
+          "cache_n": 0,
+          "predicted_n": 1303,
+          "predicted_ms": 31951.822,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 28.5578,
+          "wall_s": 33.42084,
+          "answer_sha256": "4a1ee84e087a3afea512c33f778df972931287bab08571009f0cf57329f6a6d2",
+          "prompt_sha256": "0de6b3448335f666d7678b109c73fd74fa3ea436fd289ce864569438121fcc3b",
+          "id": "weave",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.02828
+    },
+    {
+      "id": "weave",
+      "arm": "PLAN",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 370,
+          "prompt_ms": 1718.012,
+          "cache_n": 0,
+          "predicted_n": 391,
+          "predicted_ms": 12100.33,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.59306,
+          "wall_s": 13.82185,
+          "answer_sha256": "7d328e0b386c502e806d117186861cc12a7ea4a1fe41c76da63ebdabe439da45",
+          "prompt_sha256": "824f0a8230451bef4b0de63293132df3e74c4a4bf37a61f64bb240f2629f062b",
+          "id": "weave",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 521,
+          "prompt_ms": 2120.475,
+          "cache_n": 0,
+          "predicted_n": 767,
+          "predicted_ms": 18138.966,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.01639,
+          "wall_s": 20.26292,
+          "answer_sha256": "b71126fee6415cab6d87f5282e1130e0e47c1bd645b3b3e5b13011f5c4b61dbe",
+          "prompt_sha256": "3e7fbc1945d92545481ec601af775dde3d0f7b3bcd863c2521a26d744b5b16a4",
+          "id": "weave",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "wrong": 51,
+        "pass": 13
+      },
+      "grade_s": 0.028971
+    },
+    {
+      "id": "weave",
+      "arm": "LONG",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 296,
+          "prompt_ms": 1457.047,
+          "cache_n": 0,
+          "predicted_n": 1570,
+          "predicted_ms": 41107.3,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 37.43393,
+          "wall_s": 42.56796,
+          "answer_sha256": "3055730b98fc9629559c9d99eac5b94119294c78fb0f2415bbfe044e1fca62ad",
+          "prompt_sha256": "0de6b3448335f666d7678b109c73fd74fa3ea436fd289ce864569438121fcc3b",
+          "id": "weave",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "wrong": 51,
+        "pass": 13
+      },
+      "grade_s": 0.028516
+    },
+    {
+      "id": "weave",
+      "arm": "CUSTOM",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 384,
+          "prompt_ms": 1710.164,
+          "cache_n": 0,
+          "predicted_n": 264,
+          "predicted_ms": 8828.317,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.11523,
+          "wall_s": 10.54151,
+          "answer_sha256": "8550ad3d228de9801a366e1b7160e9dc26cac030e54d6cb67207f699c1e89aab",
+          "prompt_sha256": "8ec0a92a72befed0855f5884900f95c0d58c5b9f2c2633a03eb255aafd5e55f2",
+          "id": "weave",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 435,
+          "prompt_ms": 1931.75,
+          "cache_n": 0,
+          "predicted_n": 1311,
+          "predicted_ms": 29656.443,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 26.79788,
+          "wall_s": 31.59216,
+          "answer_sha256": "5ba1f8aeaa312cb0a5bab61c4342586c93461cba311fb5b65025b0afcc9d4400",
+          "prompt_sha256": "8c8e3ea13feed30ecf2bc5660c11b2560396c47445e24770fdc4244496bbfb79",
+          "id": "weave",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028356
+    },
+    {
+      "id": "climate",
+      "arm": "DIRECT",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 300,
+          "prompt_ms": 1499.905,
+          "cache_n": 0,
+          "predicted_n": 1307,
+          "predicted_ms": 35257.483,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 31.45211,
+          "wall_s": 36.76077,
+          "answer_sha256": "31d2b2b10156023bc7715753f1d66bdc3de38a2eedb32e68f8941f8c6fd5900c",
+          "prompt_sha256": "71796ec9a09dfed0ad0e9c9480d8c8eae03066d86b0bc3fa63e15a86e1719691",
+          "id": "climate",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 6,
+        "wrong": 58
+      },
+      "grade_s": 0.028256
+    },
+    {
+      "id": "climate",
+      "arm": "PLAN",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 374,
+          "prompt_ms": 1751.497,
+          "cache_n": 0,
+          "predicted_n": 430,
+          "predicted_ms": 13964.226,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.5924,
+          "wall_s": 15.71925,
+          "answer_sha256": "150aa268cc8916c807a030b0b12784c81bfa27f2cfc92b0799e5ee452399ced3",
+          "prompt_sha256": "aca4a22d6657215479fc4763489f0f94aa0ec44100396d7a64279bbdbea97896",
+          "id": "climate",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 523,
+          "prompt_ms": 2184.237,
+          "cache_n": 0,
+          "predicted_n": 907,
+          "predicted_ms": 22140.883,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.23813,
+          "wall_s": 24.32879,
+          "answer_sha256": "efd55a7e13d2154706345ee73dc6dab16fd6ad0c17fe7dabfea376d60e06a746",
+          "prompt_sha256": "568f4e249d2b72809a682a39f7c2363b71eb6b164adc9a85c027f5b77f87b72c",
+          "id": "climate",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 31,
+        "wrong": 32,
+        "IndexError": 1
+      },
+      "grade_s": 0.027901
+    },
+    {
+      "id": "climate",
+      "arm": "LONG",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 300,
+          "prompt_ms": 1497.94,
+          "cache_n": 0,
+          "predicted_n": 1583,
+          "predicted_ms": 43422.709,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 39.2537,
+          "wall_s": 44.92415,
+          "answer_sha256": "b49402da7f3db3a87ed9159a6024bfd979001f0976b3c921586d34d07b0a477f",
+          "prompt_sha256": "71796ec9a09dfed0ad0e9c9480d8c8eae03066d86b0bc3fa63e15a86e1719691",
+          "id": "climate",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 7,
+        "wrong": 57
+      },
+      "grade_s": 0.02797
+    },
+    {
+      "id": "climate",
+      "arm": "CUSTOM",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 388,
+          "prompt_ms": 1760.778,
+          "cache_n": 0,
+          "predicted_n": 277,
+          "predicted_ms": 9387.695,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.71732,
+          "wall_s": 11.152,
+          "answer_sha256": "79b7ee663d93133e17196b3a87930d410e4cf67129033c6cdfa23f015cb14809",
+          "prompt_sha256": "9fccc886411f3f068c8a0aa6b8142545323ad9dfd8fa9089e707940f381c7a6d",
+          "id": "climate",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 444,
+          "prompt_ms": 1946.834,
+          "cache_n": 0,
+          "predicted_n": 1308,
+          "predicted_ms": 34513.822,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 30.83508,
+          "wall_s": 36.46457,
+          "answer_sha256": "ec67828b1dd0e929ac34938f12b995944f6c7e32b6c0479de200c18d243c4fe2",
+          "prompt_sha256": "378f522fab3bb39f592fec8a6922d39b1b41bc9cab4c4a4f9d81a9f123e6fc37",
+          "id": "climate",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 3,
+        "wrong": 61
+      },
+      "grade_s": 0.027998
+    },
+    {
+      "id": "decks",
+      "arm": "DIRECT",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 316,
+          "prompt_ms": 1553.805,
+          "cache_n": 0,
+          "predicted_n": 625,
+          "predicted_ms": 14965.934,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.82323,
+          "wall_s": 16.52307,
+          "answer_sha256": "b6f89a44f024ce4b20a4bb369b598b05f4b72ce19c5ba0149dd021dd89b450bb",
+          "prompt_sha256": "185c6c3b2515444faadf89e1c910e8720433c710a5e15cd2a7c60ef7c877b80d",
+          "id": "decks",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028592
+    },
+    {
+      "id": "decks",
+      "arm": "PLAN",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 390,
+          "prompt_ms": 1761.517,
+          "cache_n": 0,
+          "predicted_n": 349,
+          "predicted_ms": 9487.439,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.23998,
+          "wall_s": 11.25238,
+          "answer_sha256": "f906a0d0912fd71cceb402a110e2b1849ed5aa7f9d6a0d64af4b3edebbd035e5",
+          "prompt_sha256": "7d1cf2b72b3a0078fd591d44ea3ec31d567488ab2969dc20f6fda0b9e1301f52",
+          "id": "decks",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 550,
+          "prompt_ms": 2205.964,
+          "cache_n": 0,
+          "predicted_n": 657,
+          "predicted_ms": 15692.114,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.2381,
+          "wall_s": 17.90153,
+          "answer_sha256": "b2cfff1a55d2a16e9b6c15df75848adbd9a545ef33facecd2448e34462b71525",
+          "prompt_sha256": "1dc2350face7681b460aded5058a4714c16cdb32d2ad6980689dbdf5b37ffdf5",
+          "id": "decks",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028285
+    },
+    {
+      "id": "decks",
+      "arm": "LONG",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 316,
+          "prompt_ms": 1552.884,
+          "cache_n": 0,
+          "predicted_n": 625,
+          "predicted_ms": 14853.628,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.71638,
+          "wall_s": 16.40979,
+          "answer_sha256": "b6f89a44f024ce4b20a4bb369b598b05f4b72ce19c5ba0149dd021dd89b450bb",
+          "prompt_sha256": "185c6c3b2515444faadf89e1c910e8720433c710a5e15cd2a7c60ef7c877b80d",
+          "id": "decks",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.0273
+    },
+    {
+      "id": "decks",
+      "arm": "CUSTOM",
+      "group": "state",
+      "calls": [
+        {
+          "prompt_n": 404,
+          "prompt_ms": 1859.592,
+          "cache_n": 0,
+          "predicted_n": 255,
+          "predicted_ms": 8292.071,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.26476,
+          "wall_s": 10.15492,
+          "answer_sha256": "62caefe3c4eaa53aafaff438c579556361d85706b9355584a0f227e60963793a",
+          "prompt_sha256": "aa94c671639dec69539e514dc95a1a0ca3cefd9137fda521623a3a88186c7183",
+          "id": "decks",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 442,
+          "prompt_ms": 1943.564,
+          "cache_n": 0,
+          "predicted_n": 1154,
+          "predicted_ms": 29488.416,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 29.11654,
+          "wall_s": 31.4353,
+          "answer_sha256": "6021518b9fcdb674888251083b546767f0b4def6ed6e8c34f12b6e38f6c5e806",
+          "prompt_sha256": "f89cf163b5de6e211515b81dbf9c7c713f5b353ef82cebfca6c0fb821a49925f",
+          "id": "decks",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028281
+    },
+    {
+      "id": "keypad",
+      "arm": "DIRECT",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 324,
+          "prompt_ms": 1597.827,
+          "cache_n": 0,
+          "predicted_n": 1310,
+          "predicted_ms": 38003.126,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 33.86794,
+          "wall_s": 39.60502,
+          "answer_sha256": "cacbe6b383a3fe2bcda5b229fa0a708c33585944ff5f37b58d1b5af91a15aa40",
+          "prompt_sha256": "e1a2a8114dbfcdde4f0710bd90c590e0f5759c339ac10071065105b9cc40bc61",
+          "id": "keypad",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 1,
+        "wrong": 63
+      },
+      "grade_s": 0.02915
+    },
+    {
+      "id": "keypad",
+      "arm": "PLAN",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 398,
+          "prompt_ms": 1786.199,
+          "cache_n": 0,
+          "predicted_n": 701,
+          "predicted_ms": 23754.478,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 19.13071,
+          "wall_s": 25.54467,
+          "answer_sha256": "d8b08183629183a12a9dfc9c770c1370dcf4dbc90a5b924620173c12c37decf4",
+          "prompt_sha256": "704884264523532ea0db790978461c476c9088dbc04506ad61a418bf81a3eb24",
+          "id": "keypad",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 550,
+          "prompt_ms": 2209.608,
+          "cache_n": 0,
+          "predicted_n": 753,
+          "predicted_ms": 17182.065,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 14.83418,
+          "wall_s": 19.39569,
+          "answer_sha256": "49b759bed934cbcbd276e2be2cc3a08db9e23ceb30796b80e0d54ea3294e5074",
+          "prompt_sha256": "0bf9516463fea16dd40330e27bf9c7ab284c59a04f19facb31331321d1521733",
+          "id": "keypad",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028383
+    },
+    {
+      "id": "keypad",
+      "arm": "LONG",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 324,
+          "prompt_ms": 1580.153,
+          "cache_n": 0,
+          "predicted_n": 1548,
+          "predicted_ms": 45861.745,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 42.00405,
+          "wall_s": 47.44545,
+          "answer_sha256": "85dde4da2e9c77247785cb96d34cd07cf8a5124c2d0a50fb8139ffee47813add",
+          "prompt_sha256": "e1a2a8114dbfcdde4f0710bd90c590e0f5759c339ac10071065105b9cc40bc61",
+          "id": "keypad",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.027802
+    },
+    {
+      "id": "keypad",
+      "arm": "CUSTOM",
+      "group": "optimization",
+      "calls": [
+        {
+          "prompt_n": 412,
+          "prompt_ms": 1870.3,
+          "cache_n": 0,
+          "predicted_n": 330,
+          "predicted_ms": 10726.978,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.10285,
+          "wall_s": 12.6007,
+          "answer_sha256": "38cb91f33dc1864f2c1d411ed6f73c1ebef06cc9e7a102d5c744435b844a1b85",
+          "prompt_sha256": "725822ee7b19fa1cbdc888dd8cf585c95246275cc2e6beab6d162554f0e682ec",
+          "id": "keypad",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 432,
+          "prompt_ms": 1884.076,
+          "cache_n": 0,
+          "predicted_n": 1258,
+          "predicted_ms": 29839.285,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 27.20339,
+          "wall_s": 31.72714,
+          "answer_sha256": "95463b5ede19a42df50c05bb70a306fc1c718ad2cbe29fc908a62d3aca0d11a3",
+          "prompt_sha256": "6e3db22de1a5caa126acec975fcc17fa9cd7fa13ffa045758cc46ae1db9b6248",
+          "id": "keypad",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "pass": 10,
+        "wrong": 54
+      },
+      "grade_s": 0.027785
+    },
+    {
+      "id": "claims",
+      "arm": "DIRECT",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 322,
+          "prompt_ms": 1588.407,
+          "cache_n": 0,
+          "predicted_n": 644,
+          "predicted_ms": 13275.712,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.96071,
+          "wall_s": 14.86741,
+          "answer_sha256": "1459087691a488022e23242e79bfcf2f66ffe61957887f6d63dbeeac4d07a2bf",
+          "prompt_sha256": "4cd18569524917401b640ddfc8ee136f9f5e40d0cb9582b9d65270b68a13328b",
+          "id": "claims",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.0309
+    },
+    {
+      "id": "claims",
+      "arm": "PLAN",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 396,
+          "prompt_ms": 1794.771,
+          "cache_n": 0,
+          "predicted_n": 375,
+          "predicted_ms": 11706.782,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.24003,
+          "wall_s": 13.50501,
+          "answer_sha256": "84a229baa0f35469e78bd04a20f838cc14b94cccf3f434b0b2add165843508c1",
+          "prompt_sha256": "9bef540f14ea9309a864054379bc96de01ccf5e50fa0e919b59f01a7c3b99b6e",
+          "id": "claims",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 519,
+          "prompt_ms": 2171.23,
+          "cache_n": 0,
+          "predicted_n": 774,
+          "predicted_ms": 18130.466,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.50976,
+          "wall_s": 20.30531,
+          "answer_sha256": "86a25574b1b0ab8a19e18bbb2b6efac0bffd83736a6f7fdcd001a8c1dee18210",
+          "prompt_sha256": "22622a12ed0ef9654361d53147ae3fa97250b7ed4384d6efe8020fed6b023191",
+          "id": "claims",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.02929
+    },
+    {
+      "id": "claims",
+      "arm": "LONG",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 322,
+          "prompt_ms": 1585.617,
+          "cache_n": 0,
+          "predicted_n": 644,
+          "predicted_ms": 13407.94,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.04476,
+          "wall_s": 14.99677,
+          "answer_sha256": "1459087691a488022e23242e79bfcf2f66ffe61957887f6d63dbeeac4d07a2bf",
+          "prompt_sha256": "4cd18569524917401b640ddfc8ee136f9f5e40d0cb9582b9d65270b68a13328b",
+          "id": "claims",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.032049
+    },
+    {
+      "id": "claims",
+      "arm": "CUSTOM",
+      "group": "constraints",
+      "calls": [
+        {
+          "prompt_n": 410,
+          "prompt_ms": 1868.361,
+          "cache_n": 0,
+          "predicted_n": 339,
+          "predicted_ms": 9460.103,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.83225,
+          "wall_s": 11.33169,
+          "answer_sha256": "1bf56b80eda01a471e8cfd49578acf32560596e6587c35d21bce6ae82aed358c",
+          "prompt_sha256": "e17454e8e2751516351222a6f10d5faedcef7fc1878fcd9c7678b72d277d6977",
+          "id": "claims",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 439,
+          "prompt_ms": 1948.752,
+          "cache_n": 0,
+          "predicted_n": 1040,
+          "predicted_ms": 26875.829,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 24.49124,
+          "wall_s": 28.82802,
+          "answer_sha256": "9954de156c2ba7758d64f5ed09f15ad6f99b242387bdf78102f4d389a4bca626",
+          "prompt_sha256": "4670fac9ee5cce9b73d8734d81b0ac71062e59721e326484ac5b86e259cce695",
+          "id": "claims",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028786
+    },
+    {
+      "id": "bells",
+      "arm": "DIRECT",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 341,
+          "prompt_ms": 1624.051,
+          "cache_n": 0,
+          "predicted_n": 809,
+          "predicted_ms": 19274.815,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.48164,
+          "wall_s": 20.90239,
+          "answer_sha256": "6da4d5a7b5c3a14c3e1088246ab29f39836cd59ff74757a8d26e2405eb4e496b",
+          "prompt_sha256": "f885b45fff584b1361812681efe838bdf1e3c5d39222761dec8831270c95c7f4",
+          "id": "bells",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.027991
+    },
+    {
+      "id": "bells",
+      "arm": "PLAN",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 415,
+          "prompt_ms": 1897.929,
+          "cache_n": 0,
+          "predicted_n": 404,
+          "predicted_ms": 11682.219,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.55034,
+          "wall_s": 13.58393,
+          "answer_sha256": "7aaf46242e3b2dcd2b57ace2d295606c02fe6f6fa73a958eeceb2c506100246f",
+          "prompt_sha256": "0de1059d5fe9d527425fc5948e36944b65dbb4780b2714714bd76bc006ee3c28",
+          "id": "bells",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 566,
+          "prompt_ms": 2255.327,
+          "cache_n": 0,
+          "predicted_n": 621,
+          "predicted_ms": 15567.974,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.8864,
+          "wall_s": 17.82711,
+          "answer_sha256": "f405b2e14b59c7aea62f1741da5a511aa89a6ee4ae9d590595d7722004e5b3d1",
+          "prompt_sha256": "68ea2c4dcf0b3ea73bbf5dbc9a40b55d32fb0c19a6c46d08f02be5b9699a70d2",
+          "id": "bells",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028679
+    },
+    {
+      "id": "bells",
+      "arm": "LONG",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 341,
+          "prompt_ms": 1635.043,
+          "cache_n": 0,
+          "predicted_n": 809,
+          "predicted_ms": 19481.734,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.66724,
+          "wall_s": 21.12018,
+          "answer_sha256": "6da4d5a7b5c3a14c3e1088246ab29f39836cd59ff74757a8d26e2405eb4e496b",
+          "prompt_sha256": "f885b45fff584b1361812681efe838bdf1e3c5d39222761dec8831270c95c7f4",
+          "id": "bells",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028163
+    },
+    {
+      "id": "bells",
+      "arm": "CUSTOM",
+      "group": "arithmetic",
+      "calls": [
+        {
+          "prompt_n": 429,
+          "prompt_ms": 1918.601,
+          "cache_n": 0,
+          "predicted_n": 217,
+          "predicted_ms": 6877.238,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.91337,
+          "wall_s": 8.79917,
+          "answer_sha256": "a18f72e9ddde051be9386e54892c9afdf72a2be343a35806353d81fb8ae9d974",
+          "prompt_sha256": "e23911ac57ad549a6c4f2921d2bdd1f6e9bb4ef0ce67e384761cbed26732a94c",
+          "id": "bells",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 473,
+          "prompt_ms": 2014.644,
+          "cache_n": 0,
+          "predicted_n": 406,
+          "predicted_ms": 8082.382,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.06364,
+          "wall_s": 10.10024,
+          "answer_sha256": "c1a670f82cd68d848ca81348a498223376e0743a88e7dbb6085ef886f0ea154a",
+          "prompt_sha256": "d741f714ff53c29cf8a4a221694ee45755cd356b274c0bfc3a1c71aca663a27b",
+          "id": "bells",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 64
+      },
+      "grade_s": 0.028179
+    },
+    {
+      "id": "stars",
+      "arm": "DIRECT",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 185,
+          "prompt_ms": 1176.22,
+          "cache_n": 0,
+          "predicted_n": 1029,
+          "predicted_ms": 23028.297,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 24.12882,
+          "wall_s": 24.20771,
+          "answer_sha256": "65a699905c02619370bcf9207f5a477c3d67130ca71ec6f750e07fe8d510b084",
+          "prompt_sha256": "20465516837ee53e6d7d3d1699f44b7394840e25d70219f26244cce29ddf4d4e",
+          "id": "stars",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "stars",
+      "arm": "PLAN",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 225,
+          "prompt_ms": 1318.413,
+          "cache_n": 0,
+          "predicted_n": 283,
+          "predicted_ms": 7434.505,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 4.4792,
+          "wall_s": 8.75597,
+          "answer_sha256": "9b20cdfd4edc766a3adecbe05e2faa8b5edda37322c47238f73d1a6729a45268",
+          "prompt_sha256": "7d5e9b9539abd166ad1647f9725daa26325cb4606f1db62c5fbd18ac90ac7475",
+          "id": "stars",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 379,
+          "prompt_ms": 1724.383,
+          "cache_n": 0,
+          "predicted_n": 519,
+          "predicted_ms": 11602.407,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.09627,
+          "wall_s": 13.32994,
+          "answer_sha256": "077a70343ec958c93dc3e6ccba2d589218e1cf74a49e2a36b0fd61f1ff6cd96c",
+          "prompt_sha256": "075a2cc6f8e8309ac80f9ed3d2f0d85c3cb6d4fa8fc8e5af9d11fb6615b2ae0b",
+          "id": "stars",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "stars",
+      "arm": "LONG",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 185,
+          "prompt_ms": 1165.762,
+          "cache_n": 0,
+          "predicted_n": 1285,
+          "predicted_ms": 28383.816,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 29.473,
+          "wall_s": 29.55256,
+          "answer_sha256": "4c970004b0678d439f177e77d3cabdb7e9a44df770948ddc2467cbc76b7211c3",
+          "prompt_sha256": "20465516837ee53e6d7d3d1699f44b7394840e25d70219f26244cce29ddf4d4e",
+          "id": "stars",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "stars",
+      "arm": "CUSTOM",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 273,
+          "prompt_ms": 1481.33,
+          "cache_n": 0,
+          "predicted_n": 234,
+          "predicted_ms": 8300.379,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.2289,
+          "wall_s": 9.78466,
+          "answer_sha256": "847199d83ae1f9b29c14b04c3f2ef4dfb04a4303a8f37f6173b9f607716c49b8",
+          "prompt_sha256": "76c7de5d6f1be626a8644e18e3af1f6f46c46b67f6dc3d62a72e224b6082ffaf",
+          "id": "stars",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 286,
+          "prompt_ms": 1448.939,
+          "cache_n": 0,
+          "predicted_n": 1029,
+          "predicted_ms": 24504.508,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 25.79859,
+          "wall_s": 25.95649,
+          "answer_sha256": "5c3e9040008c91509e2d28e5308034b677d4e2cc0b386863d4883bdb747eba1c",
+          "prompt_sha256": "b0bb277c3fee1fda0b2a98f8776a9c4c51c63db71ce528a4d5a05e93aa86327f",
+          "id": "stars",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "ferry",
+      "arm": "DIRECT",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 213,
+          "prompt_ms": 1316.274,
+          "cache_n": 0,
+          "predicted_n": 1028,
+          "predicted_ms": 21302.242,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 22.5428,
+          "wall_s": 22.62156,
+          "answer_sha256": "bdd2d3af3a5a1213497d4f1f7bfcda898274fe9cb5401bbc0190885664708fc2",
+          "prompt_sha256": "01d7136a44156092a31306562ac38948b4c07d9a60d142cf70f98ccbb373b8ce",
+          "id": "ferry",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "ferry",
+      "arm": "PLAN",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 253,
+          "prompt_ms": 1485.766,
+          "cache_n": 0,
+          "predicted_n": 307,
+          "predicted_ms": 8722.871,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.49425,
+          "wall_s": 10.2117,
+          "answer_sha256": "409d9bc0d1a3a0fa05b962318a3cee0e9afc7403b8262f91a4f941d1ea05646c",
+          "prompt_sha256": "bce41f32ef3721e12b60788adea3f061d60dde0d0b9d05cc373f5151a6727839",
+          "id": "ferry",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 407,
+          "prompt_ms": 1869.9,
+          "cache_n": 0,
+          "predicted_n": 516,
+          "predicted_ms": 11077.275,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.79639,
+          "wall_s": 12.95034,
+          "answer_sha256": "a68b412c4282555f15546cf6e1fc42893b7e07f271557ceb021821098dd66c1b",
+          "prompt_sha256": "886cf72fdf43d9cb26697229cb62ddf85775febc216262f1acc5333e59219f24",
+          "id": "ferry",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "ferry",
+      "arm": "LONG",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 213,
+          "prompt_ms": 1315.004,
+          "cache_n": 0,
+          "predicted_n": 1284,
+          "predicted_ms": 26961.87,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 28.20093,
+          "wall_s": 28.28008,
+          "answer_sha256": "29db0c6782dbd5000559ef4d9e953e300e2b479eed26d887ef3f92b921c06a67",
+          "prompt_sha256": "01d7136a44156092a31306562ac38948b4c07d9a60d142cf70f98ccbb373b8ce",
+          "id": "ferry",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "ferry",
+      "arm": "CUSTOM",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 301,
+          "prompt_ms": 1511.782,
+          "cache_n": 0,
+          "predicted_n": 243,
+          "predicted_ms": 7097.186,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.1443,
+          "wall_s": 8.61217,
+          "answer_sha256": "b1e5e8364948f06f5108817303c830b4a21d536652312a1f8b1fbf9e8f3ab07e",
+          "prompt_sha256": "14f20fafb91027712c3943a2698599677c5ff0c324ed5ee1c8cac0b8700f747c",
+          "id": "ferry",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 335,
+          "prompt_ms": 1625.774,
+          "cache_n": 0,
+          "predicted_n": 981,
+          "predicted_ms": 22787.738,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 24.33791,
+          "wall_s": 24.41707,
+          "answer_sha256": "8b940be7fb78aaa6b6567dd7a3987996947460df1c668e698eb92ca77e425349",
+          "prompt_sha256": "a2e0670e17cd86bfc89ed41f71a35d478c2f87ff5ac2b4ac36ac652245a222bf",
+          "id": "ferry",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "marbles",
+      "arm": "DIRECT",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 139,
+          "prompt_ms": 996.062,
+          "cache_n": 0,
+          "predicted_n": 1029,
+          "predicted_ms": 24646.097,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 25.64501,
+          "wall_s": 25.64531,
+          "answer_sha256": "8bcbb4c131df56f7c79066016241cc4bdf4e58db55c4f674e88b22365bd2e2ad",
+          "prompt_sha256": "312ce975a7bd198f998350ccf6a2534fab5ee9910ad0f7debf2fb4a6cca204eb",
+          "id": "marbles",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "marbles",
+      "arm": "PLAN",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 179,
+          "prompt_ms": 1193.7,
+          "cache_n": 0,
+          "predicted_n": 307,
+          "predicted_ms": 9208.205,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.80433,
+          "wall_s": 10.40476,
+          "answer_sha256": "391ef5843eaab1993ded5e0f91df20000d2019255c6662c77889253fa503f779",
+          "prompt_sha256": "77daeafae21cf8d1366e0342875fb2fe189ae46c92f91338f216f13ea3065471",
+          "id": "marbles",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 329,
+          "prompt_ms": 1581.003,
+          "cache_n": 0,
+          "predicted_n": 496,
+          "predicted_ms": 9266.406,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.77231,
+          "wall_s": 10.85067,
+          "answer_sha256": "bf9624d4694297280cd6d038c6f0b261e084bebd5e87d0bcc01790c765d674b0",
+          "prompt_sha256": "caffb49ed803bb830f5f87b97d2eb717a91dbebf23a37fcdfea33c781e0a804f",
+          "id": "marbles",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "marbles",
+      "arm": "LONG",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 139,
+          "prompt_ms": 1010.759,
+          "cache_n": 0,
+          "predicted_n": 1285,
+          "predicted_ms": 32699.497,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 33.63439,
+          "wall_s": 33.71368,
+          "answer_sha256": "8bcbb4c131df56f7c79066016241cc4bdf4e58db55c4f674e88b22365bd2e2ad",
+          "prompt_sha256": "312ce975a7bd198f998350ccf6a2534fab5ee9910ad0f7debf2fb4a6cca204eb",
+          "id": "marbles",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "marbles",
+      "arm": "CUSTOM",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 227,
+          "prompt_ms": 1369.73,
+          "cache_n": 0,
+          "predicted_n": 350,
+          "predicted_ms": 9123.805,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.57905,
+          "wall_s": 10.49646,
+          "answer_sha256": "a24f83aae9da733e18e08286ee5b9d92caa41fdbcde91a9bbabd11a53134dc4c",
+          "prompt_sha256": "d795b6138da956c1b9b013e0160b0a9335b6a9e71493ace2a541f94b7e4d7497",
+          "id": "marbles",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 256,
+          "prompt_ms": 1451.378,
+          "cache_n": 0,
+          "predicted_n": 544,
+          "predicted_ms": 10720.387,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.097,
+          "wall_s": 12.17491,
+          "answer_sha256": "35135aaa6cc23891b40cb3f378c53a17a1127210ce60e125ccf03efcfdaec458",
+          "prompt_sha256": "7599ab4e77e6ac1792a5f970dce7f1654db5e0235f70beaffecc7479869be95a",
+          "id": "marbles",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "lanterns",
+      "arm": "DIRECT",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 128,
+          "prompt_ms": 928.278,
+          "cache_n": 0,
+          "predicted_n": 1353,
+          "predicted_ms": 36443.244,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 29.0187,
+          "wall_s": 37.3749,
+          "answer_sha256": "63feffde620481e535e31e3986d85e0a5352cd3917325e4449f93288ad00c08c",
+          "prompt_sha256": "2ffffed4fa57e17227a991b9545d8bb1f6425c66dcaac3a51c115ae3e709126a",
+          "id": "lanterns",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "lanterns",
+      "arm": "PLAN",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 168,
+          "prompt_ms": 1133.822,
+          "cache_n": 0,
+          "predicted_n": 263,
+          "predicted_ms": 8124.812,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.20614,
+          "wall_s": 9.26152,
+          "answer_sha256": "f437afa26106fd89e13fc3168bc66e0d82e1ca17192b5b1098e1b95fdfb16f9e",
+          "prompt_sha256": "0e2a8cb2ca46e547c6b7524c0aa881e02dca4de584c01ced19f3ab47e7be247f",
+          "id": "lanterns",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 302,
+          "prompt_ms": 1503.628,
+          "cache_n": 0,
+          "predicted_n": 1026,
+          "predicted_ms": 23817.058,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.87112,
+          "wall_s": 25.32405,
+          "answer_sha256": "8ac67626d8706110079c2097d6f032e35298564de4baf504070ae9fb5df83e65",
+          "prompt_sha256": "cb3bca2f27b8c3e31e3f4d8ae2db21825bcbe23edb7bccac5f6173e55f20c99b",
+          "id": "lanterns",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "lanterns",
+      "arm": "LONG",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 128,
+          "prompt_ms": 929.839,
+          "cache_n": 0,
+          "predicted_n": 1286,
+          "predicted_ms": 36377.312,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 37.07473,
+          "wall_s": 37.31038,
+          "answer_sha256": "d7d1ac6eb3d45102fa901c4f089fa86a52323d4462f5258a0f191918e0c9c935",
+          "prompt_sha256": "2ffffed4fa57e17227a991b9545d8bb1f6425c66dcaac3a51c115ae3e709126a",
+          "id": "lanterns",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "lanterns",
+      "arm": "CUSTOM",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 216,
+          "prompt_ms": 1307.83,
+          "cache_n": 0,
+          "predicted_n": 283,
+          "predicted_ms": 8366.867,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.57178,
+          "wall_s": 9.67776,
+          "answer_sha256": "266c363888b5db7dc9625b2c14a5cdae99f1f520cf7e1a362957b257b7ea4e2d",
+          "prompt_sha256": "b0f3ab50fc43550f9e7481fad4a1157e4d8fb2ccc4912013171dd26cd5f0ea5d",
+          "id": "lanterns",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 249,
+          "prompt_ms": 1421.94,
+          "cache_n": 0,
+          "predicted_n": 1029,
+          "predicted_ms": 28886.723,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 30.04785,
+          "wall_s": 30.31212,
+          "answer_sha256": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "prompt_sha256": "a858634725bf96a4d8a210250adfb8c315553163bf4803289fda2002d185f6df",
+          "id": "lanterns",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "shelf",
+      "arm": "DIRECT",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 182,
+          "prompt_ms": 1174.527,
+          "cache_n": 0,
+          "predicted_n": 790,
+          "predicted_ms": 17545.015,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.56529,
+          "wall_s": 18.72261,
+          "answer_sha256": "117c1c16d2503eb50489c735c0267ee2e3b9bff336bba75a4485481be3aacf96",
+          "prompt_sha256": "fa1dc09093dd4bd79a524ed90544f739f35e2d9de3acc66cb944d740083379e2",
+          "id": "shelf",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "shelf",
+      "arm": "PLAN",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 222,
+          "prompt_ms": 1338.13,
+          "cache_n": 0,
+          "predicted_n": 335,
+          "predicted_ms": 10172.167,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.96471,
+          "wall_s": 11.51321,
+          "answer_sha256": "8713bb533666a6f02d085ef7eee6c27495e82f2c4356da1e4c2affc931ee2562",
+          "prompt_sha256": "07b64dd1558c72a5d24c74f7ffd5381c7e8820ceb04edc2ef932b05f7f793230",
+          "id": "shelf",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 390,
+          "prompt_ms": 1751.409,
+          "cache_n": 0,
+          "predicted_n": 520,
+          "predicted_ms": 11376.283,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.89931,
+          "wall_s": 13.13074,
+          "answer_sha256": "46a8c23579dcd3e6f145b016158b208c118e80499081a09dd812c6da609f8e79",
+          "prompt_sha256": "ff22ae4d8e337b9aae92db77f8c1353352e878ddd6d7ebe07049587d4895c017",
+          "id": "shelf",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "shelf",
+      "arm": "LONG",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 182,
+          "prompt_ms": 1171.889,
+          "cache_n": 0,
+          "predicted_n": 790,
+          "predicted_ms": 17739.211,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 18.75588,
+          "wall_s": 18.91395,
+          "answer_sha256": "117c1c16d2503eb50489c735c0267ee2e3b9bff336bba75a4485481be3aacf96",
+          "prompt_sha256": "fa1dc09093dd4bd79a524ed90544f739f35e2d9de3acc66cb944d740083379e2",
+          "id": "shelf",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "shelf",
+      "arm": "CUSTOM",
+      "group": "logic",
+      "calls": [
+        {
+          "prompt_n": 270,
+          "prompt_ms": 1506.073,
+          "cache_n": 0,
+          "predicted_n": 367,
+          "predicted_ms": 10902.373,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.94543,
+          "wall_s": 12.4117,
+          "answer_sha256": "2d3001151fa91c5800efcde2a825a25d12642384d29289848838dab1dfad0bb5",
+          "prompt_sha256": "2b35654b769e10684981a01e16b4151f7ec0dee958215e673ed8155073652e2a",
+          "id": "shelf",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 315,
+          "prompt_ms": 1557.349,
+          "cache_n": 0,
+          "predicted_n": 878,
+          "predicted_ms": 19245.451,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 20.64156,
+          "wall_s": 20.80603,
+          "answer_sha256": "117c1c16d2503eb50489c735c0267ee2e3b9bff336bba75a4485481be3aacf96",
+          "prompt_sha256": "46b10ab94471e42d774406e19410ee88288734976740eec934ce28dbdc6b59e1",
+          "id": "shelf",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "glaze",
+      "arm": "DIRECT",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 192,
+          "prompt_ms": 1222.738,
+          "cache_n": 0,
+          "predicted_n": 1028,
+          "predicted_ms": 27761.0,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 28.83053,
+          "wall_s": 28.98684,
+          "answer_sha256": "7a61b53701befdae0eeeffaecc73f14e20b537bb0f8b91ad7c2936dc63562b25",
+          "prompt_sha256": "58ac9e7778d72819717c9c8e85651f0ef04fbb8987a6b0f78d94968fb4ded692",
+          "id": "glaze",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "glaze",
+      "arm": "PLAN",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 232,
+          "prompt_ms": 1364.539,
+          "cache_n": 0,
+          "predicted_n": 271,
+          "predicted_ms": 8884.985,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 5.27705,
+          "wall_s": 10.25241,
+          "answer_sha256": "1dfa16a278e1664e76f08c86e6d6870b270dc09a1688b895e9ac53952cde56bd",
+          "prompt_sha256": "7448c1622c886ddfd89672a14cc167deb96eb4d90405f0a27e2f4a6ccaed3d1c",
+          "id": "glaze",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 386,
+          "prompt_ms": 1784.346,
+          "cache_n": 0,
+          "predicted_n": 516,
+          "predicted_ms": 14976.661,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 16.68648,
+          "wall_s": 16.76442,
+          "answer_sha256": "c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894",
+          "prompt_sha256": "1c62aa27a1b2ee8163df1a7ddd2bff3115563fc9f9dbf665aa573bc5c6990a64",
+          "id": "glaze",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "glaze",
+      "arm": "LONG",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 192,
+          "prompt_ms": 1235.061,
+          "cache_n": 0,
+          "predicted_n": 1284,
+          "predicted_ms": 34863.357,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 35.94397,
+          "wall_s": 36.10155,
+          "answer_sha256": "7a61b53701befdae0eeeffaecc73f14e20b537bb0f8b91ad7c2936dc63562b25",
+          "prompt_sha256": "58ac9e7778d72819717c9c8e85651f0ef04fbb8987a6b0f78d94968fb4ded692",
+          "id": "glaze",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "glaze",
+      "arm": "CUSTOM",
+      "group": "order",
+      "calls": [
+        {
+          "prompt_n": 280,
+          "prompt_ms": 1438.833,
+          "cache_n": 0,
+          "predicted_n": 337,
+          "predicted_ms": 11449.157,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.23572,
+          "wall_s": 12.89137,
+          "answer_sha256": "84ce748369c9c4aa27204bca8100fe48acbd4f5401e135cf5e4999bf148c64df",
+          "prompt_sha256": "aa98aea6a606df6fa124618832f2b9aa937a35b7042437d3d3424fb15d5b3311",
+          "id": "glaze",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 296,
+          "prompt_ms": 1487.185,
+          "cache_n": 0,
+          "predicted_n": 1028,
+          "predicted_ms": 29582.134,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 30.99154,
+          "wall_s": 31.07247,
+          "answer_sha256": "c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894",
+          "prompt_sha256": "68ec8ecf2141e445aec674c5ac92f652fe9cb0c95ca61e6a6c39ce70e216e0b3",
+          "id": "glaze",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "dye",
+      "arm": "DIRECT",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 145,
+          "prompt_ms": 995.216,
+          "cache_n": 0,
+          "predicted_n": 725,
+          "predicted_ms": 14974.221,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.88941,
+          "wall_s": 15.9723,
+          "answer_sha256": "5dc5ff32733791f40141024af7e52d2a24be3bf0cc5edc4749fcae7a58716220",
+          "prompt_sha256": "7b9f017d0f02c8cf36f94a66fcd0a2fa39a7dfd8860ce1fbc0517e9aa39941d0",
+          "id": "dye",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "dye",
+      "arm": "PLAN",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 185,
+          "prompt_ms": 1190.252,
+          "cache_n": 0,
+          "predicted_n": 439,
+          "predicted_ms": 11574.081,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.02447,
+          "wall_s": 12.7673,
+          "answer_sha256": "d82b28f659d0b2e8b533730f0ffd206fd48cfe2d09d4f6db60492916647a5ae2",
+          "prompt_sha256": "d4771182015e0afed7ac599d51cf5abffdbb25a864e9347d79cf44d49dc18b8b",
+          "id": "dye",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 365,
+          "prompt_ms": 1718.141,
+          "cache_n": 0,
+          "predicted_n": 517,
+          "predicted_ms": 10027.537,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.66995,
+          "wall_s": 11.74889,
+          "answer_sha256": "5cf4e26bd3d87da5e03f80a43a64f1220a1f4ba9e1d6348caea83c06353c3f39",
+          "prompt_sha256": "88120933093ce1a855824085445bec8db2d286562dcab92ea3892262d8474fe7",
+          "id": "dye",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "pass",
+      "checks": {
+        "pass": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "dye",
+      "arm": "LONG",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 145,
+          "prompt_ms": 995.425,
+          "cache_n": 0,
+          "predicted_n": 725,
+          "predicted_ms": 14771.119,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 15.69139,
+          "wall_s": 15.76943,
+          "answer_sha256": "5dc5ff32733791f40141024af7e52d2a24be3bf0cc5edc4749fcae7a58716220",
+          "prompt_sha256": "7b9f017d0f02c8cf36f94a66fcd0a2fa39a7dfd8860ce1fbc0517e9aa39941d0",
+          "id": "dye",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "dye",
+      "arm": "CUSTOM",
+      "group": "quantity",
+      "calls": [
+        {
+          "prompt_n": 233,
+          "prompt_ms": 1372.665,
+          "cache_n": 0,
+          "predicted_n": 369,
+          "predicted_ms": 9782.341,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.31608,
+          "wall_s": 11.15814,
+          "answer_sha256": "4428661b4ff0b8d73003a70378f3ab59978c6df15f2dc98c6e3c7472175744e5",
+          "prompt_sha256": "1b7b63257ea26aac5d53935cc582ac93e9f8d01774e69e09760bd0f40cf066f6",
+          "id": "dye",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 281,
+          "prompt_ms": 1430.418,
+          "cache_n": 0,
+          "predicted_n": 743,
+          "predicted_ms": 15711.56,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 17.0657,
+          "wall_s": 17.14527,
+          "answer_sha256": "5dc5ff32733791f40141024af7e52d2a24be3bf0cc5edc4749fcae7a58716220",
+          "prompt_sha256": "fbf3389162fb08432625ef7e7840cf38f443387a3ce795db485fc21355a87a79",
+          "id": "dye",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "format",
+      "checks": {
+        "format": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "mural",
+      "arm": "DIRECT",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 179,
+          "prompt_ms": 1185.049,
+          "cache_n": 0,
+          "predicted_n": 1029,
+          "predicted_ms": 27218.096,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 28.17162,
+          "wall_s": 28.40584,
+          "answer_sha256": "bba58959c32abe688d9cb5222b97de973002a67c412d6a8c8d2a79ac692f32b7",
+          "prompt_sha256": "bb58e6284529fee0474e067bd856265ee36ab6b2ab4bc61a3d73a37b342c5157",
+          "id": "mural",
+          "arm": "DIRECT",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "mural",
+      "arm": "PLAN",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 219,
+          "prompt_ms": 1328.228,
+          "cache_n": 0,
+          "predicted_n": 302,
+          "predicted_ms": 7735.562,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 4.10979,
+          "wall_s": 9.06659,
+          "answer_sha256": "98c50243196e51561dad852313e62e7216e19f31db94c68f67f134cd7de562b0",
+          "prompt_sha256": "fbf421d4f30c9ad42d5e965e469ea3eabc667970e17a0337290329794d5aae7a",
+          "id": "mural",
+          "arm": "PLAN",
+          "stage": "plan",
+          "budget": 512
+        },
+        {
+          "prompt_n": 396,
+          "prompt_ms": 1769.188,
+          "cache_n": 0,
+          "predicted_n": 517,
+          "predicted_ms": 12314.46,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.85687,
+          "wall_s": 14.08694,
+          "answer_sha256": "0fecf9247f3ddc84db8a804fa3065c013baf6b7c2458c2ba2bf56c2e1d42ddd4",
+          "prompt_sha256": "43fdc89632fcdf5f8ad4eb0c844549f300eddb8bd28f8f88673ee7f8759c4da7",
+          "id": "mural",
+          "arm": "PLAN",
+          "stage": "answer",
+          "budget": 512
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "mural",
+      "arm": "LONG",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 179,
+          "prompt_ms": 1174.008,
+          "cache_n": 0,
+          "predicted_n": 1285,
+          "predicted_ms": 31977.839,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 32.92193,
+          "wall_s": 33.15498,
+          "answer_sha256": "2811745d7b8d8874f6e653d176cefdd19e05e920ce389b9b7e83e5b2dfa546c7",
+          "prompt_sha256": "bb58e6284529fee0474e067bd856265ee36ab6b2ab4bc61a3d73a37b342c5157",
+          "id": "mural",
+          "arm": "LONG",
+          "stage": "answer",
+          "budget": 1280
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    },
+    {
+      "id": "mural",
+      "arm": "CUSTOM",
+      "group": "exact",
+      "calls": [
+        {
+          "prompt_n": 267,
+          "prompt_ms": 1500.723,
+          "cache_n": 0,
+          "predicted_n": 367,
+          "predicted_ms": 9222.515,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 7.4483,
+          "wall_s": 10.72625,
+          "answer_sha256": "915f51a86d8642cc30346eee65ef5a80c9cd7087fc58254466b9428078f19b46",
+          "prompt_sha256": "faf3cfd07220c37b11a09254f7d03b62821c947b03326fe56f3b6d15dbbd03fe",
+          "id": "mural",
+          "arm": "CUSTOM",
+          "stage": "strategy",
+          "budget": 256
+        },
+        {
+          "prompt_n": 340,
+          "prompt_ms": 1610.124,
+          "cache_n": 0,
+          "predicted_n": 1029,
+          "predicted_ms": 22826.244,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 24.36092,
+          "wall_s": 24.43966,
+          "answer_sha256": "1d0ebea552eb43d0b1e1561f6de8ae92e3de7f1abec52399244d1caed7dbdfa6",
+          "prompt_sha256": "f9dd7b582f233fd94b1d6b2980e9223f5758304540597e5ddd38ad574998a4f4",
+          "id": "mural",
+          "arm": "CUSTOM",
+          "stage": "answer",
+          "budget": 1024
+        }
+      ],
+      "status": "behavior",
+      "checks": {
+        "behavior": 1
+      },
+      "grade_s": 0
+    }
+  ]
+}

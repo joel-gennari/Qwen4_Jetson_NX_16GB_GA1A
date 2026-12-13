@@ -1,0 +1,1156 @@
+{
+  "coding": {
+    "workflows": {
+      "DIRECT": {
+        "solved": 12,
+        "total": 16,
+        "failures": {
+          "strip": "behavior",
+          "tickets": "behavior",
+          "climate": "behavior",
+          "keypad": "behavior"
+        },
+        "requests": 16,
+        "tokens": 17037,
+        "generation_tps": 39.98,
+        "request_s": 450.786,
+        "grade_s": 0.477,
+        "solved_per_hour": 95.7,
+        "cutoffs": 0
+      },
+      "PLAN": {
+        "solved": 7,
+        "total": 16,
+        "failures": {
+          "tabs": "restricted",
+          "printers": "behavior",
+          "strip": "behavior",
+          "packets": "behavior",
+          "lineup": "behavior",
+          "digits": "behavior",
+          "tickets": "behavior",
+          "weave": "behavior",
+          "climate": "behavior"
+        },
+        "requests": 32,
+        "tokens": 18741,
+        "generation_tps": 37.58,
+        "request_s": 561.741,
+        "grade_s": 0.473,
+        "solved_per_hour": 44.8,
+        "cutoffs": 0
+      },
+      "LONG": {
+        "solved": 12,
+        "total": 16,
+        "failures": {
+          "strip": "behavior",
+          "tickets": "behavior",
+          "weave": "behavior",
+          "climate": "behavior"
+        },
+        "requests": 16,
+        "tokens": 19367,
+        "generation_tps": 39.29,
+        "request_s": 517.575,
+        "grade_s": 0.472,
+        "solved_per_hour": 83.4,
+        "cutoffs": 0
+      },
+      "CUSTOM": {
+        "solved": 8,
+        "total": 16,
+        "failures": {
+          "printers": "behavior",
+          "strip": "behavior",
+          "marquee": "behavior",
+          "lineup": "restricted",
+          "digits": "behavior",
+          "tickets": "behavior",
+          "climate": "behavior",
+          "keypad": "behavior"
+        },
+        "requests": 32,
+        "tokens": 21520,
+        "generation_tps": 37.84,
+        "request_s": 627.995,
+        "grade_s": 0.464,
+        "solved_per_hour": 45.8,
+        "cutoffs": 0
+      },
+      "pick": {
+        "solved": 7,
+        "total": 16,
+        "failures": {
+          "tabs": "restricted",
+          "printers": "behavior",
+          "strip": "behavior",
+          "packets": "behavior",
+          "lineup": "behavior",
+          "tickets": "behavior",
+          "weave": "behavior",
+          "climate": "behavior",
+          "keypad": "behavior"
+        },
+        "requests": 43,
+        "tokens": 21574,
+        "generation_tps": 36.19,
+        "request_s": 679.264,
+        "grade_s": 0.475,
+        "solved_per_hour": 37.1,
+        "cutoffs": 0
+      },
+      "reverse": {
+        "solved": 9,
+        "total": 16,
+        "failures": {
+          "tabs": "restricted",
+          "printers": "behavior",
+          "strip": "behavior",
+          "packets": "behavior",
+          "digits": "behavior",
+          "tickets": "behavior",
+          "climate": "behavior"
+        },
+        "requests": 42,
+        "tokens": 21317,
+        "generation_tps": 37.0,
+        "request_s": 656.575,
+        "grade_s": 0.472,
+        "solved_per_hour": 49.3,
+        "cutoffs": 0
+      }
+    },
+    "routing": {
+      "only_direct": [
+        "digits",
+        "lineup",
+        "packets",
+        "printers",
+        "tabs",
+        "weave"
+      ],
+      "only_plan": [
+        "keypad"
+      ],
+      "ceiling": 13,
+      "both_fail": [
+        "climate",
+        "strip",
+        "tickets"
+      ],
+      "changed_order": [
+        "lineup",
+        "digits",
+        "contest",
+        "weave",
+        "climate",
+        "keypad",
+        "claims"
+      ],
+      "pick": {
+        "chosen": {
+          "PLAN": 11,
+          "DIRECT": 5
+        },
+        "invalid": [],
+        "correct_when_different": 1,
+        "decisive": 7
+      },
+      "reverse": {
+        "chosen": {
+          "PLAN": 10,
+          "DIRECT": 6
+        },
+        "invalid": [],
+        "correct_when_different": 3,
+        "decisive": 7
+      }
+    },
+    "comparisons": {
+      "DIRECT to pick": {
+        "gains": [],
+        "losses": [
+          "lineup",
+          "packets",
+          "printers",
+          "tabs",
+          "weave"
+        ],
+        "p_two_sided": 0.0625
+      },
+      "DIRECT to CUSTOM": {
+        "gains": [],
+        "losses": [
+          "digits",
+          "lineup",
+          "marquee",
+          "printers"
+        ],
+        "p_two_sided": 0.125
+      },
+      "PLAN to pick": {
+        "gains": [
+          "digits"
+        ],
+        "losses": [
+          "keypad"
+        ],
+        "p_two_sided": 1
+      },
+      "PLAN to CUSTOM": {
+        "gains": [
+          "packets",
+          "tabs",
+          "weave"
+        ],
+        "losses": [
+          "keypad",
+          "marquee"
+        ],
+        "p_two_sided": 1
+      },
+      "LONG to pick": {
+        "gains": [],
+        "losses": [
+          "keypad",
+          "lineup",
+          "packets",
+          "printers",
+          "tabs"
+        ],
+        "p_two_sided": 0.0625
+      },
+      "LONG to CUSTOM": {
+        "gains": [
+          "weave"
+        ],
+        "losses": [
+          "digits",
+          "keypad",
+          "lineup",
+          "marquee",
+          "printers"
+        ],
+        "p_two_sided": 0.21875
+      }
+    },
+    "opus": {
+      "solved": 16,
+      "matched": 16,
+      "missing": [],
+      "failures": {},
+      "by_workflow": {
+        "DIRECT": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "keypad",
+            "strip",
+            "tickets"
+          ],
+          "both": 12,
+          "neither": []
+        },
+        "PLAN": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "digits",
+            "lineup",
+            "packets",
+            "printers",
+            "strip",
+            "tabs",
+            "tickets",
+            "weave"
+          ],
+          "both": 7,
+          "neither": []
+        },
+        "LONG": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "strip",
+            "tickets",
+            "weave"
+          ],
+          "both": 12,
+          "neither": []
+        },
+        "CUSTOM": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "digits",
+            "keypad",
+            "lineup",
+            "marquee",
+            "printers",
+            "strip",
+            "tickets"
+          ],
+          "both": 8,
+          "neither": []
+        },
+        "pick": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "keypad",
+            "lineup",
+            "packets",
+            "printers",
+            "strip",
+            "tabs",
+            "tickets",
+            "weave"
+          ],
+          "both": 7,
+          "neither": []
+        },
+        "reverse": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "digits",
+            "packets",
+            "printers",
+            "strip",
+            "tabs",
+            "tickets"
+          ],
+          "both": 9,
+          "neither": []
+        }
+      }
+    },
+    "consensus": {
+      "custom": [
+        "lineup",
+        "digits",
+        "contest",
+        "weave",
+        "climate",
+        "keypad",
+        "claims"
+      ],
+      "solved": 7,
+      "total": 16,
+      "failures": [
+        "tabs",
+        "printers",
+        "strip",
+        "packets",
+        "lineup",
+        "digits",
+        "tickets",
+        "climate",
+        "keypad"
+      ],
+      "requests": 62,
+      "tokens": 26349,
+      "generation_tps": 35.33,
+      "request_s": 866.383,
+      "grade_s": 0.468,
+      "solved_per_hour": 29.1,
+      "cutoffs": 0
+    }
+  },
+  "general": {
+    "workflows": {
+      "DIRECT": {
+        "solved": 1,
+        "total": 8,
+        "failures": {
+          "stars": "behavior",
+          "ferry": "behavior",
+          "lanterns": "format",
+          "shelf": "format",
+          "glaze": "behavior",
+          "dye": "format",
+          "mural": "behavior"
+        },
+        "requests": 8,
+        "tokens": 8011,
+        "generation_tps": 41.53,
+        "request_s": 201.937,
+        "grade_s": 0,
+        "solved_per_hour": 17.8,
+        "cutoffs": 0
+      },
+      "PLAN": {
+        "solved": 1,
+        "total": 8,
+        "failures": {
+          "stars": "format",
+          "ferry": "behavior",
+          "marbles": "format",
+          "lanterns": "format",
+          "shelf": "behavior",
+          "glaze": "behavior",
+          "mural": "behavior"
+        },
+        "requests": 16,
+        "tokens": 7134,
+        "generation_tps": 40.46,
+        "request_s": 200.419,
+        "grade_s": 0,
+        "solved_per_hour": 18.0,
+        "cutoffs": 0
+      },
+      "LONG": {
+        "solved": 2,
+        "total": 8,
+        "failures": {
+          "ferry": "behavior",
+          "lanterns": "format",
+          "shelf": "format",
+          "glaze": "behavior",
+          "dye": "format",
+          "mural": "behavior"
+        },
+        "requests": 8,
+        "tokens": 9224,
+        "generation_tps": 41.22,
+        "request_s": 232.797,
+        "grade_s": 0,
+        "solved_per_hour": 30.9,
+        "cutoffs": 0
+      },
+      "CUSTOM": {
+        "solved": 0,
+        "total": 8,
+        "failures": {
+          "stars": "behavior",
+          "ferry": "behavior",
+          "marbles": "behavior",
+          "lanterns": "behavior",
+          "shelf": "format",
+          "glaze": "behavior",
+          "dye": "format",
+          "mural": "behavior"
+        },
+        "requests": 16,
+        "tokens": 9811,
+        "generation_tps": 39.48,
+        "request_s": 272.083,
+        "grade_s": 0,
+        "solved_per_hour": 0.0,
+        "cutoffs": 0
+      },
+      "pick": {
+        "solved": 1,
+        "total": 8,
+        "failures": {
+          "stars": "format",
+          "ferry": "behavior",
+          "marbles": "format",
+          "lanterns": "format",
+          "shelf": "behavior",
+          "glaze": "behavior",
+          "mural": "behavior"
+        },
+        "requests": 24,
+        "tokens": 8382,
+        "generation_tps": 37.95,
+        "request_s": 257.593,
+        "grade_s": 0,
+        "solved_per_hour": 14.0,
+        "cutoffs": 0
+      },
+      "reverse": {
+        "solved": 1,
+        "total": 8,
+        "failures": {
+          "stars": "format",
+          "ferry": "behavior",
+          "marbles": "format",
+          "lanterns": "format",
+          "shelf": "behavior",
+          "glaze": "behavior",
+          "mural": "behavior"
+        },
+        "requests": 24,
+        "tokens": 8096,
+        "generation_tps": 39.25,
+        "request_s": 242.962,
+        "grade_s": 0,
+        "solved_per_hour": 14.8,
+        "cutoffs": 0
+      }
+    },
+    "routing": {
+      "only_direct": [
+        "marbles"
+      ],
+      "only_plan": [
+        "dye"
+      ],
+      "ceiling": 2,
+      "both_fail": [
+        "ferry",
+        "glaze",
+        "lanterns",
+        "mural",
+        "shelf",
+        "stars"
+      ],
+      "changed_order": [],
+      "pick": {
+        "chosen": {
+          "PLAN": 8
+        },
+        "invalid": [],
+        "correct_when_different": 1,
+        "decisive": 2
+      },
+      "reverse": {
+        "chosen": {
+          "PLAN": 8
+        },
+        "invalid": [
+          "marbles"
+        ],
+        "correct_when_different": 1,
+        "decisive": 2
+      }
+    },
+    "comparisons": {
+      "DIRECT to pick": {
+        "gains": [
+          "dye"
+        ],
+        "losses": [
+          "marbles"
+        ],
+        "p_two_sided": 1
+      },
+      "DIRECT to CUSTOM": {
+        "gains": [],
+        "losses": [
+          "marbles"
+        ],
+        "p_two_sided": 1
+      },
+      "PLAN to pick": {
+        "gains": [],
+        "losses": [],
+        "p_two_sided": 1
+      },
+      "PLAN to CUSTOM": {
+        "gains": [],
+        "losses": [
+          "dye"
+        ],
+        "p_two_sided": 1
+      },
+      "LONG to pick": {
+        "gains": [
+          "dye"
+        ],
+        "losses": [
+          "marbles",
+          "stars"
+        ],
+        "p_two_sided": 1
+      },
+      "LONG to CUSTOM": {
+        "gains": [],
+        "losses": [
+          "marbles",
+          "stars"
+        ],
+        "p_two_sided": 0.5
+      }
+    },
+    "opus": {
+      "solved": 8,
+      "matched": 8,
+      "missing": [],
+      "failures": {},
+      "by_workflow": {
+        "DIRECT": {
+          "qwen_only": [],
+          "opus_only": [
+            "dye",
+            "ferry",
+            "glaze",
+            "lanterns",
+            "mural",
+            "shelf",
+            "stars"
+          ],
+          "both": 1,
+          "neither": []
+        },
+        "PLAN": {
+          "qwen_only": [],
+          "opus_only": [
+            "ferry",
+            "glaze",
+            "lanterns",
+            "marbles",
+            "mural",
+            "shelf",
+            "stars"
+          ],
+          "both": 1,
+          "neither": []
+        },
+        "LONG": {
+          "qwen_only": [],
+          "opus_only": [
+            "dye",
+            "ferry",
+            "glaze",
+            "lanterns",
+            "mural",
+            "shelf"
+          ],
+          "both": 2,
+          "neither": []
+        },
+        "CUSTOM": {
+          "qwen_only": [],
+          "opus_only": [
+            "dye",
+            "ferry",
+            "glaze",
+            "lanterns",
+            "marbles",
+            "mural",
+            "shelf",
+            "stars"
+          ],
+          "both": 0,
+          "neither": []
+        },
+        "pick": {
+          "qwen_only": [],
+          "opus_only": [
+            "ferry",
+            "glaze",
+            "lanterns",
+            "marbles",
+            "mural",
+            "shelf",
+            "stars"
+          ],
+          "both": 1,
+          "neither": []
+        },
+        "reverse": {
+          "qwen_only": [],
+          "opus_only": [
+            "ferry",
+            "glaze",
+            "lanterns",
+            "marbles",
+            "mural",
+            "shelf",
+            "stars"
+          ],
+          "both": 1,
+          "neither": []
+        }
+      }
+    },
+    "consensus": {
+      "custom": [
+        "marbles"
+      ],
+      "solved": 1,
+      "total": 8,
+      "failures": [
+        "stars",
+        "ferry",
+        "marbles",
+        "lanterns",
+        "shelf",
+        "glaze",
+        "mural"
+      ],
+      "requests": 32,
+      "tokens": 9435,
+      "generation_tps": 37.42,
+      "request_s": 301.552,
+      "grade_s": 0,
+      "solved_per_hour": 11.9,
+      "cutoffs": 0
+    }
+  },
+  "combined": {
+    "workflows": {
+      "DIRECT": {
+        "solved": 13,
+        "total": 24,
+        "failures": {
+          "strip": "behavior",
+          "tickets": "behavior",
+          "climate": "behavior",
+          "keypad": "behavior",
+          "stars": "behavior",
+          "ferry": "behavior",
+          "lanterns": "format",
+          "shelf": "format",
+          "glaze": "behavior",
+          "dye": "format",
+          "mural": "behavior"
+        },
+        "requests": 24,
+        "tokens": 25048,
+        "generation_tps": 40.46,
+        "request_s": 652.723,
+        "grade_s": 0.477,
+        "solved_per_hour": 71.6,
+        "cutoffs": 0
+      },
+      "PLAN": {
+        "solved": 8,
+        "total": 24,
+        "failures": {
+          "tabs": "restricted",
+          "printers": "behavior",
+          "strip": "behavior",
+          "packets": "behavior",
+          "lineup": "behavior",
+          "digits": "behavior",
+          "tickets": "behavior",
+          "weave": "behavior",
+          "climate": "behavior",
+          "stars": "format",
+          "ferry": "behavior",
+          "marbles": "format",
+          "lanterns": "format",
+          "shelf": "behavior",
+          "glaze": "behavior",
+          "mural": "behavior"
+        },
+        "requests": 48,
+        "tokens": 25875,
+        "generation_tps": 38.33,
+        "request_s": 762.16,
+        "grade_s": 0.473,
+        "solved_per_hour": 37.8,
+        "cutoffs": 0
+      },
+      "LONG": {
+        "solved": 14,
+        "total": 24,
+        "failures": {
+          "strip": "behavior",
+          "tickets": "behavior",
+          "weave": "behavior",
+          "climate": "behavior",
+          "ferry": "behavior",
+          "lanterns": "format",
+          "shelf": "format",
+          "glaze": "behavior",
+          "dye": "format",
+          "mural": "behavior"
+        },
+        "requests": 24,
+        "tokens": 28591,
+        "generation_tps": 39.89,
+        "request_s": 750.372,
+        "grade_s": 0.472,
+        "solved_per_hour": 67.1,
+        "cutoffs": 0
+      },
+      "CUSTOM": {
+        "solved": 8,
+        "total": 24,
+        "failures": {
+          "printers": "behavior",
+          "strip": "behavior",
+          "marquee": "behavior",
+          "lineup": "restricted",
+          "digits": "behavior",
+          "tickets": "behavior",
+          "climate": "behavior",
+          "keypad": "behavior",
+          "stars": "behavior",
+          "ferry": "behavior",
+          "marbles": "behavior",
+          "lanterns": "behavior",
+          "shelf": "format",
+          "glaze": "behavior",
+          "dye": "format",
+          "mural": "behavior"
+        },
+        "requests": 48,
+        "tokens": 31331,
+        "generation_tps": 38.34,
+        "request_s": 900.078,
+        "grade_s": 0.464,
+        "solved_per_hour": 32.0,
+        "cutoffs": 0
+      },
+      "pick": {
+        "solved": 8,
+        "total": 24,
+        "failures": {
+          "tabs": "restricted",
+          "printers": "behavior",
+          "strip": "behavior",
+          "packets": "behavior",
+          "lineup": "behavior",
+          "tickets": "behavior",
+          "weave": "behavior",
+          "climate": "behavior",
+          "keypad": "behavior",
+          "stars": "format",
+          "ferry": "behavior",
+          "marbles": "format",
+          "lanterns": "format",
+          "shelf": "behavior",
+          "glaze": "behavior",
+          "mural": "behavior"
+        },
+        "requests": 67,
+        "tokens": 29956,
+        "generation_tps": 36.66,
+        "request_s": 936.858,
+        "grade_s": 0.475,
+        "solved_per_hour": 30.7,
+        "cutoffs": 0
+      },
+      "reverse": {
+        "solved": 10,
+        "total": 24,
+        "failures": {
+          "tabs": "restricted",
+          "printers": "behavior",
+          "strip": "behavior",
+          "packets": "behavior",
+          "digits": "behavior",
+          "tickets": "behavior",
+          "climate": "behavior",
+          "stars": "format",
+          "ferry": "behavior",
+          "marbles": "format",
+          "lanterns": "format",
+          "shelf": "behavior",
+          "glaze": "behavior",
+          "mural": "behavior"
+        },
+        "requests": 66,
+        "tokens": 29413,
+        "generation_tps": 37.6,
+        "request_s": 899.536,
+        "grade_s": 0.472,
+        "solved_per_hour": 40.0,
+        "cutoffs": 0
+      }
+    },
+    "routing": {
+      "only_direct": [
+        "digits",
+        "lineup",
+        "marbles",
+        "packets",
+        "printers",
+        "tabs",
+        "weave"
+      ],
+      "only_plan": [
+        "dye",
+        "keypad"
+      ],
+      "ceiling": 15,
+      "both_fail": [
+        "climate",
+        "ferry",
+        "glaze",
+        "lanterns",
+        "mural",
+        "shelf",
+        "stars",
+        "strip",
+        "tickets"
+      ],
+      "changed_order": [
+        "lineup",
+        "digits",
+        "contest",
+        "weave",
+        "climate",
+        "keypad",
+        "claims"
+      ],
+      "pick": {
+        "chosen": {
+          "PLAN": 19,
+          "DIRECT": 5
+        },
+        "invalid": [],
+        "correct_when_different": 2,
+        "decisive": 9
+      },
+      "reverse": {
+        "chosen": {
+          "PLAN": 18,
+          "DIRECT": 6
+        },
+        "invalid": [
+          "marbles"
+        ],
+        "correct_when_different": 4,
+        "decisive": 9
+      }
+    },
+    "comparisons": {
+      "DIRECT to pick": {
+        "gains": [
+          "dye"
+        ],
+        "losses": [
+          "lineup",
+          "marbles",
+          "packets",
+          "printers",
+          "tabs",
+          "weave"
+        ],
+        "p_two_sided": 0.125
+      },
+      "DIRECT to CUSTOM": {
+        "gains": [],
+        "losses": [
+          "digits",
+          "lineup",
+          "marbles",
+          "marquee",
+          "printers"
+        ],
+        "p_two_sided": 0.0625
+      },
+      "PLAN to pick": {
+        "gains": [
+          "digits"
+        ],
+        "losses": [
+          "keypad"
+        ],
+        "p_two_sided": 1
+      },
+      "PLAN to CUSTOM": {
+        "gains": [
+          "packets",
+          "tabs",
+          "weave"
+        ],
+        "losses": [
+          "dye",
+          "keypad",
+          "marquee"
+        ],
+        "p_two_sided": 1
+      },
+      "LONG to pick": {
+        "gains": [
+          "dye"
+        ],
+        "losses": [
+          "keypad",
+          "lineup",
+          "marbles",
+          "packets",
+          "printers",
+          "stars",
+          "tabs"
+        ],
+        "p_two_sided": 0.0703125
+      },
+      "LONG to CUSTOM": {
+        "gains": [
+          "weave"
+        ],
+        "losses": [
+          "digits",
+          "keypad",
+          "lineup",
+          "marbles",
+          "marquee",
+          "printers",
+          "stars"
+        ],
+        "p_two_sided": 0.0703125
+      }
+    },
+    "opus": {
+      "solved": 24,
+      "matched": 24,
+      "missing": [],
+      "failures": {},
+      "by_workflow": {
+        "DIRECT": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "dye",
+            "ferry",
+            "glaze",
+            "keypad",
+            "lanterns",
+            "mural",
+            "shelf",
+            "stars",
+            "strip",
+            "tickets"
+          ],
+          "both": 13,
+          "neither": []
+        },
+        "PLAN": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "digits",
+            "ferry",
+            "glaze",
+            "lanterns",
+            "lineup",
+            "marbles",
+            "mural",
+            "packets",
+            "printers",
+            "shelf",
+            "stars",
+            "strip",
+            "tabs",
+            "tickets",
+            "weave"
+          ],
+          "both": 8,
+          "neither": []
+        },
+        "LONG": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "dye",
+            "ferry",
+            "glaze",
+            "lanterns",
+            "mural",
+            "shelf",
+            "strip",
+            "tickets",
+            "weave"
+          ],
+          "both": 14,
+          "neither": []
+        },
+        "CUSTOM": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "digits",
+            "dye",
+            "ferry",
+            "glaze",
+            "keypad",
+            "lanterns",
+            "lineup",
+            "marbles",
+            "marquee",
+            "mural",
+            "printers",
+            "shelf",
+            "stars",
+            "strip",
+            "tickets"
+          ],
+          "both": 8,
+          "neither": []
+        },
+        "pick": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "ferry",
+            "glaze",
+            "keypad",
+            "lanterns",
+            "lineup",
+            "marbles",
+            "mural",
+            "packets",
+            "printers",
+            "shelf",
+            "stars",
+            "strip",
+            "tabs",
+            "tickets",
+            "weave"
+          ],
+          "both": 8,
+          "neither": []
+        },
+        "reverse": {
+          "qwen_only": [],
+          "opus_only": [
+            "climate",
+            "digits",
+            "ferry",
+            "glaze",
+            "lanterns",
+            "marbles",
+            "mural",
+            "packets",
+            "printers",
+            "shelf",
+            "stars",
+            "strip",
+            "tabs",
+            "tickets"
+          ],
+          "both": 10,
+          "neither": []
+        }
+      }
+    },
+    "consensus": {
+      "custom": [
+        "lineup",
+        "digits",
+        "contest",
+        "weave",
+        "climate",
+        "keypad",
+        "claims",
+        "marbles"
+      ],
+      "solved": 8,
+      "total": 24,
+      "failures": [
+        "tabs",
+        "printers",
+        "strip",
+        "packets",
+        "lineup",
+        "digits",
+        "tickets",
+        "climate",
+        "keypad",
+        "stars",
+        "ferry",
+        "marbles",
+        "lanterns",
+        "shelf",
+        "glaze",
+        "mural"
+      ],
+      "requests": 94,
+      "tokens": 35784,
+      "generation_tps": 35.86,
+      "request_s": 1167.935,
+      "grade_s": 0.468,
+      "solved_per_hour": 24.6,
+      "cutoffs": 0
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Round 47 · Development screen · 14 December 2026
+
+Hypothesis: Qwen4 can identify which of two equal-thinking workflows will succeed from the problem alone. No code, feedback, test outcomes, group labels or task list supplied to the chooser. Use the same cold greedy 32K boost and 256 thinking tokens for either an open prediction or guidance about the likely error. Strict name only, otherwise fall back to PLAN and count the invalid output. Alternate prompt order. The previous 32 tasks have known outcomes. Replay the chosen 1,024 direct or 512 + 512 planned solver against archived grades. Development only. Select the most solves, then fewest invalid responses, then open prediction on a tie. Check if it beats always planning. Confirm on new problems even after a negative screen.
+
+Run the guarded client on idle boost with verified profile and mapped libraries. Stop on interference or guard failure, keep the existing service and frozen Auto selector unchanged. Omit the chooser to roll back.

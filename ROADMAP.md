@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 14 December 2026 · Orin NX 16 GB · single user · through round 46
+Updated 14 December 2026 · Orin NX 16 GB · single user · through round 47 (paused)
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -20,6 +20,9 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 46
 | 6. Build a dedicated engine | Partly addressed through private extensions to [pinned llama.cpp](snapshots/2026-12-12-boost/upstream). Linux, CUDA and SSH remain. No engine rewrite or bare-metal port. |
 
 ## Next tests
+
+- [x] **14 December · [Adaptive first answers](quality/adaptive47/README.md).** The pilot reached 22/32. Fresh binary routing solved 8/24 vs direct 13 and longer direct 14. Custom strategy got 8, reversed menu 10 and disagreement fallback 8. Opus 5 Medium solved 24. Keep routing off by default. Investigate order sensitivity.
+- [ ] **Resume Round 47.** Nine of 25 correction calls completed before user cancellation. Keep first-pass grades separate. Six harder coding tasks and an eight-question calculation control remain unrun.
 
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
