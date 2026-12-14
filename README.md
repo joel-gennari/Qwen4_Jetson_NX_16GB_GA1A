@@ -6,9 +6,9 @@ GA1A pairs a tuned inference engine with a private coding assistant. Its harness
 
 **Coding across sessions.** [Start Cline from your project](chat/CLINE.md#save-and-resume-cline-tasks) and resume the same task after closing the terminal. The [headless API](chat/CLINE.md#check-context-before-a-long-request) can measure a request against the running model’s context window before you send it for generation. The browser is optional.
 
-**Client results.** After a 653-second break, Cline resumed a live task and answered from the earlier file contents without reading the file again. An earlier immediate resume was blocked by the lab’s memory check. On the Jetson, [GA1A’s default Short workflow](quality/client54/README.md) returned **4/4 correct, complete XML answers** when we replayed saved Cline file results. An extra formatting reminder recovered nothing. [Claude Code](quality/clients53/README.md) also read one approved file through local Qwen4 and answered a follow-up after restart. These small tests cover file reads and delivery. Multi-file editing across restarts still needs testing.
+**Latest result · switching conversations.** When a 25,000-token coding task and a side conversation fit together, keeping the chat in cache was fastest. Across [three Jetson trials](quality/switch55/README.md), the median time for the side exchange and both returns was **5.28 seconds** with full history, **6.50 seconds** with saved model state and **81.52 seconds** with selected history replayed from scratch. All three methods answered **17/18** questions correctly. On a separate test, automatic selection dropped six of eight earlier constraints. GA1A keeps the full request.
 
-**Recent results.** On 12 fresh calculation problems GA1A solved **9 with a bounded tool**, **2 with specialist prompts** and **1 directly**. On three paired trials, saving conversation state cut the median interruption from **72.62 to 5.44 seconds**. [Use the calculator from Cline or the API](chat/CLINE.md#standalone-calculations) · [Review the isolated snapshot test](quality/snapshot52/README.md) · [See the tool-selection plan](ROADMAP.md#priority--choosing-and-checking-computational-tools)
+**Reasoning tools.** On 12 fresh calculation problems GA1A solved **9 with a bounded tool**, **2 with specialist prompts** and **1 directly**. [Use the calculator from Cline or the API](chat/CLINE.md#standalone-calculations) · [See the tool-selection plan](ROADMAP.md#priority--choosing-and-checking-computational-tools)
 
 ## Where do you want to start?
 
@@ -45,11 +45,11 @@ We first tuned how fast Qwen4 generates tokens, then measured how often it solve
 | **Thinking** `169efbc` | On [12 patch-selection tasks](quality/repairs/README.md), Off solved **0/12**, Short **3/12** and Full **6/12**. Ten Off replies failed the required format. |
 | **Clarification** `2b0ebfb` | On [20 project edits](#stock-qwen4-vs-ga1a), GA1A solved **15/20** directly and **18/20** with Check task and scripted user decisions. Four projects improved and one regressed, all with conflicting requirements. |
 | **Test feedback** | On [52 two-file repairs](quality/IMPROVING.md#two-file-repairs-on-boost), examples of failures and 28 targeted retries raised complete fixes from **22 to 36**. Model and grading time rose from 268 to 801 seconds. |
-| **Switching conversations** | In an [isolated 25,000-token test](quality/snapshot52/README.md), saving and restoring state cut the median time for a side question and return from **72.62 to 5.44 seconds**. All answers matched. This remains experimental. |
+| **Switching conversations** | When a side task displaced the original cache, [restoring a snapshot](quality/snapshot52/README.md) cut the median interruption from **72.62 to 5.44 seconds** compared with reading 25,000 tokens again. In the [follow-up](quality/switch55/README.md), both tasks fit together and preserving the cached transcript beat taking snapshots. The trial used one checkpoint per slot after the first run hit the memory guard. Normal server settings are unchanged. |
 | **Planning** | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
 | **Formatting** | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
 
-Our next [conversation switching trial](ROADMAP.md#selective-conversation-history) will test whether a client can leave a coding task, answer an unrelated question and return with the original constraints intact. [Automatic recovery across context windows](LONG_TASKS.md) is still planned.
+Next we’ll test whether [a short interpretation pass by Qwen4](ROADMAP.md#same-model-task-refinement) can prevent misunderstandings without changing the original request. [Automatic recovery across context windows](LONG_TASKS.md) is still planned.
 
 ## Connect to a headless Jetson
 
@@ -73,6 +73,10 @@ python3 -B /path/to/Qwen4/chat/cline_session.py --resume invoices
 
 Named task history includes messages and source excerpts. It stays **unencrypted on this computer** outside the checkout. Each launch gets a new key and requires tool approvals. Omit both options for temporary history. Resuming a task does not increase its context limit.
 
+**What survives a restart?** In a [live file-read test](quality/client54/README.md), Cline answered from saved file contents after a 653-second break. An earlier immediate resume hit the lab’s memory check. In a [separate two-file test](quality/cline55/README.md) with scripted replies, Cline CLI 2.14.0 kept all six answers in its local history but omitted earlier answer markers from the five resumed API requests. One request still contained outdated file contents.
+
+When [returning to a task](chat/CLINE.md#returning-to-a-task), restate decisions that matter and recheck files that may have changed. Use a separate task for unrelated work. The [Claude Code launcher](quality/clients53/README.md) also passed a read and follow-up on one approved file. Multi-file editing across restarts remains unverified.
+
 **Browser defaults.** [Check task](chat/CHECK_TASK.md) looks for missing decisions before answering. [Thinking](chat/README.md#thinking) starts at Short (512 tokens). Choose Full (1,536) for more reasoning. The [reply limit](chat/README.md#keeping-it-fast) is up to 16,384 tokens including thinking, subject to remaining context. [Idle review](#idle-review) starts after three quiet seconds. **Check answer** is a separate optional request.
 
 **Project context.** [Focused search](chat/README.md#choosing-context) selects excerpts for the question. In one [synthetic lookup](results/2026-12-12/lab-06/search.jsonl), three files gave the answer in 1.94 seconds versus 87.46 seconds with the whole 28K input. [Local folders](chat/README.md#local-folders) let you choose files in the browser. [Approved notes](memory/README.md) carry project decisions across chats. Review the [privacy boundaries](PRIVACY.md) before sharing code.
@@ -83,7 +87,7 @@ Named task history includes messages and source excerpts. It stays **unencrypted
 
 Try `/calculate` in [browser chat](chat/README.md#calculator), or choose **Preview** on a standalone question to see whether GA1A suggests the calculator. It shows the selected operation, inputs and result so you can check the interpretation. A [command-line version](quality/calculation51/README.md) is also available.
 
-The strongest [new result](quality/loop51/README.md) came from the calculator. On 12 fresh synthetic problems Qwen4 answered **1/12** directly and **2/12** with specialist instructions. When asked to specify a calculation for a bounded tool, it solved **9/12**. Three calls were invalid. The calculator is opt-in and never executes model-written code.
+The calculator delivered the largest gain in the [reasoning experiments](quality/loop51/README.md). On 12 fresh synthetic problems Qwen4 answered **1/12** directly and **2/12** with specialist instructions. When asked to specify a calculation for a bounded tool, it solved **9/12**. Three calls were invalid. The calculator is opt-in and never executes model-written code.
 
 ## Design specialists
 

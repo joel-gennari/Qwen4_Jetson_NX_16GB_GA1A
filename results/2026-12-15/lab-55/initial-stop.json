@@ -1,0 +1,11 @@
+{
+  "checkpoints": "default",
+  "stage": "standalone smoke",
+  "exit": 1,
+  "stop": "memory guard",
+  "complete_sequences": 0,
+  "samples": 31,
+  "min_MiB": 933,
+  "peak_C": 44.656,
+  "service_restored": true
+}

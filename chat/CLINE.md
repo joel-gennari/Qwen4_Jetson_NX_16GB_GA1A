@@ -32,6 +32,12 @@ If the save contains multiple tasks, add `--task-id 123` using an ID printed by 
 
 **Saved history is unencrypted.** Only the task index, conversation, UI messages and metadata are retained in an owner-only JSON file at `~/.local/share/qwen4/cline/<project-path-hash>/<name>.json`. This may include private paths, source, tool output and any secrets present in messages. Use encrypted local storage, keep the directory out of sync and source control, and remove the relevant file after closing Cline when you no longer need the save. Use the temporary default for sensitive tasks.
 
+## Returning to a task
+
+Keep unrelated questions in a separate task. For example, exit a named session cleanly, use a temporary session for the other question, then resume the named one from the original directory. Restate any decision you depend on and check files that may have changed.
+
+In the [two-file restart test](../quality/cline55/README.md), Cline CLI 2.14.0 displayed the earlier completions locally but omitted their answer markers from resumed API calls. Those calls still contained old file excerpts. Asking “explain that again” may therefore leave the model without the answer you mean. The bridge keeps the request intact.
+
 ## Connect from VS Code
 
 For one workstation, start the [SSH tunnel](../SETUP.md#one-computer-over-ssh). In another terminal at the source root run `python3 -B chat/editor.py`. Keep it open. The listener stays on loopback and prints a temporary API key. For multiple devices on a trusted network, start the [HTTPS gateway](LAN.md#start-on-the-jetson) and [verify its public CA certificate](LAN.md#open-the-browser-link) first. The private browser link is for Project Chat only.

@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 54 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 55 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -15,7 +15,7 @@ Updated 15 December 2026 · Orin NX 16 GB · single user · through round 54 · 
 - [x] **1. [25,000-token snapshot](quality/snapshot52/README.md) · 15 December.** Median save plus restore 1.745 s. Whole switch 72.62 → 5.44 s with exact answers in all pairs. Eligible for step 4. Retain transcript replay as fallback.
 - [x] **2. [Claude Code compatibility](quality/clients53/README.md) · 15 December.** Local Messages read and resume passed. Keep the launcher restricted to one approved file. The GA1A bridge serves Chat Completions.
 - [x] **3. [Compare Cline and Claude Code](quality/client54/README.md) · 15 December.** Both read 3/3 files. Claude Code used less context but one resume hit the memory guard. Cline failed the strict raw XML checks. Default GA1A Short passed 4/4 saved file results with or without a reminder. Keep Cline for editing and the simpler prompt.
-- [ ] **4. [Switch conversations automatically](#selective-conversation-history).** Test local history selection and the cost of returning to both tasks. Use snapshots only if step 1 qualifies them.
+- [x] **4. [Switch conversations automatically](quality/switch55/README.md) · 15 December.** Tested and declined. Median detour 5.28 s with full history, 6.50 s with snapshots and 81.52 s with selected replay. All reached 17/18. The selector lost six earlier constraints in eight extra pairs. Preserve complete API and Cline requests.
 - [ ] **5. [Refine tasks with the same Qwen4](#same-model-task-refinement).** Test interpretation and rewriting separately against the simpler workflow.
 
 [Private historical replay](HISTORICAL_REPLAY.md) can continue in parallel. The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence.
@@ -294,6 +294,8 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 ## Further experiments
 
 ### Selective conversation history
+
+**Round 55 · 15 December · [Comparison](quality/switch55/README.md).** Retain the warm transcript when it fits. The [first short run](results/2026-12-15/lab-55/initial-stop.json) stopped at 933 MiB. Capping the isolated server at one checkpoint passed [all 18 smoke turns](results/2026-12-15/lab-55/smoke.json). In [three matched trios](results/2026-12-15/lab-55/full.json) both returns were correct throughout and full history was fastest. No production setting changed. [Additional pairs](results/2026-12-15/lab-55/constraints.json) retained only 2/8 necessary earlier turns. Manually pinning the entire earlier turn preserved all eight but saved nothing. [Cline](quality/cline55/README.md) merged a new prompt with a previous file result and did not resend earlier completion markers across five restarts. Never discard that combined message. Revisit snapshots when the prior prefix has already been displaced. Test checkpoint capacity separately before changing normal service. Continue with [task refinement](#same-model-task-refinement).
 
 **Hypothesis.** A self-contained question in a long conversation can cost less if we omit unrelated turns. A short request can still depend on the entire task. Test dependence separately from topic, difficulty and thinking budget.
 
