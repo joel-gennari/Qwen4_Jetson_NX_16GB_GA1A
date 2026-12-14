@@ -291,6 +291,10 @@ Compare direct, general review and the requested skill on each task. Preserve th
 - **Retrying every malformed answer.** Replaying [pass one](results/2026-12-12/lab-08/first.jsonl) and the [repeat](results/2026-12-12/lab-08/repeat.jsonl) with Off first and Full only after an invalid patch would solve 5/12 in 319.57 and 316.26 seconds. Full alone solved 6/12 in 316.95 and 313.98 seconds. These estimates add recorded request times and assume no cache benefit. A well-formed wrong answer never triggers a retry.
 - **Repeating rejected experiments unchanged.** [Adaptive drafting](jetson/round7/README.md) slowed coding and changed answers. [Separate Q4_K scratch space](jetson/round8/README.md) saved at most 0.212%. Keep both out of production.
 
+## Jetson research opportunity outside GA1A
+
+[Running Qwen4 on bare metal](BARE_METAL.md) could be an independent Jetson research project. No measurements on the Orin NX establish a speed gain from removing Linux. GA1A will keep Linux, CUDA and SSH and will not pursue a bare-metal port.
+
 ## Discussion required
 
 **Hold all items below until discussed and explicitly approved.** A checkbox is planning only. Keep remote access and the working installation intact. [Hardware research](HARDWARE.md), [power and recovery](POWER.md) and [bare-metal review](BARE_METAL.md) document the constraints.
@@ -303,7 +307,3 @@ Compare direct, general review and the requested skill on each task. Preserve th
 ### Lightning mode · to test later
 
 - [ ] **Lightning control.** Only after supervised reboot-free round trips under load. Verify one-request browser and terminal on/off, immediate cancellation, exclusive slot, independent watchdog, thermal cutoff and automatic restoration on completion, disconnect, timeout, crash or power loss. Stop on failed restore. [Design](POWER.md)
-
-### Operating system replacement
-
-- [ ] **Minimal Linux or bare metal last.** The [earlier 93.5% GPU activity](BARE_METAL.md) included prompt work and cannot isolate OS overhead. The [llm.asm](https://github.com/alesha-pro/llm.asm) RTX 3090 speed comparison ran under Linux. A Jetson port could be valuable, but several reboots could strand a Wi-Fi-only setup. Wait for wired access and a local console. Require measured OS cost, independent recovery and a separate test system before reconsidering loss of SSH, drivers or boot access.

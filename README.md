@@ -201,12 +201,6 @@ New work interrupts review. The [project queue](chat/README.md#project-review) r
 
 [Browser and API access](chat/LAN.md) · [Build instructions](CODING_RUNBOOK.md) · [Privacy](PRIVACY.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
-## Deferred hardware experiments
-
-**Bare metal is a longer-term experiment.** The [llm.asm project](https://github.com/alesha-pro/llm.asm) runs Qwen4 directly on an RTX 3090. We haven’t measured how much time Linux costs on the Orin. Its integrated GPU and Arm CPU need a different implementation.
-
-I’m [deferring boot experiments](BARE_METAL.md#changes-that-need-an-on-site-fallback) until I can work at the board. They could take several reboots, and I don’t want to rely on Wi-Fi and SSH to recover a machine that might not reconnect. First I’ll profile the current engine, then test with wired access, a local console and a verified recovery path.
-
 ## A note from the author
 
 Thanks to **GPT Astra 6.3** for helping me tune Qwen. I asked Claude to take the benchmark but left it out of development. I wasn’t sure how keen it would be to coach the competition. Astra had no such qualms.
