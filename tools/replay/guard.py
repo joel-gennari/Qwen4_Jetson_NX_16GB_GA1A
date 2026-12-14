@@ -58,6 +58,16 @@ class Matches:
         self.files = set()
         self.numbers = set()
 
+    def remember_record(self, record):
+        for field in ("thread", "task"):
+            if len(record[field]) >= 12:
+                self.secrets.add(record[field].encode())
+        for summary in record.get("outcomes", []):
+            self.remember(summary)
+        for message in record["messages"]:
+            for part in message["text"]:
+                self.remember(part)
+
     def remember(self, text):
         self.numbers.update(numbers(text))
         tokens = words(text)
@@ -119,12 +129,12 @@ def sources(common):
         for project, revision, sealed in db.execute("SELECT repo, revision, sealed FROM receipts"):
             record = replay.unpack(cipher, project + revision, sealed)
             replay.require(replay.tag(key, record["commit"]) == revision)
-            for field in ("thread", "task"):
-                if len(record[field]) >= 12:
-                    index.secrets.add(record[field].encode())
-            for message in record["messages"]:
-                for part in message["text"]:
-                    index.remember(part)
+            index.remember_record(record)
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='examples'").fetchone():
+            for project, token, sealed in db.execute("SELECT repo, token, sealed FROM examples"):
+                record = replay.unpack(cipher, b"example-v1" + project + token, sealed)
+                replay.require(replay.request_id(key, record) == token)
+                index.remember_record(record)
     # No silent omission of unreadable files, links or nested repositories.
     pending = [WORK]
     while pending:

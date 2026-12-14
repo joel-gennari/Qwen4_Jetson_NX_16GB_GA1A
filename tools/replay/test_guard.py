@@ -159,3 +159,129 @@ exec '''))
         (run / "summary.txt").write_text("Measure 42,000 monthly database operations from winter")
         self.add("public.md", "Budget 42,000 monthly database operations per environment")
         self.cmd("git", "push", "origin", "main")
+
+    def submit(self, text, **fields):
+        import json
+        event = dict(cwd=str(self.repo), session_id=self.thread, turn_id="turn-1",
+                     hook_event_name="UserPromptSubmit", prompt=text)
+        event.update(fields)
+        proc = subprocess.run([self.cli, "submit"], cwd=self.repo, env=self.env,
+                              input=json.dumps(event), capture_output=True, text=True)
+        self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, "", ""))
+
+    def test_non_commit_capture_and_guard(self):
+        self.submit("before consent")
+        self.cmd(self.cli, "enable-requests")
+        text = "What made the ancient lighthouse change colour after the fog lifted?"
+        self.submit(text)
+        self.submit(text)
+        self.submit("A clarification", turn_id="turn-2")
+        tokens = self.cmd(self.cli, "request-ids").splitlines()
+        self.assertEqual(len(tokens), 2)
+        self.assertNotIn(text.encode(), self.db.read_bytes())
+        self.assertIn("receipts=1", self.cmd(self.cli, "status"))
+        self.add("summary.md", "The ancient lighthouse change colour after the fog lifted")
+        self.assertIn("text overlap", self.blocked("main"))
+        self.cmd(self.cli, "disable-requests")
+        self.submit("ignored while disabled")
+        self.assertIn("text overlap", self.blocked("main"))
+        self.cmd(self.cli, "forget-request", tokens[0])
+        self.assertEqual(self.cmd(self.cli, "request-ids"), tokens[1])
+
+    def test_scoped_and_sensitive(self):
+        self.cmd(self.cli, "enable-requests")
+        self.submit("another checkout", cwd=str(self.home))
+        self.submit("agent instruction", agent_id="child")
+        self.submit("synthetic event", hook_event_name="Stop")
+        self.submit("[no-replay] excluded")
+        self.submit("token=" + "x" * 20)
+        self.env["QWEN_REPLAY_SKIP"] = "1"
+        self.submit("sensitive task")
+        self.env.pop("QWEN_REPLAY_SKIP")
+        (self.db.parent / "paused").touch()
+        self.submit("while paused")
+        self.assertEqual(self.cmd(self.cli, "request-ids"), "")
+
+    def test_reviewed_selection_and_ui_answer(self):
+        import json
+        import sqlite3
+        import replay
+        self.cmd(self.cli, "enable-requests")
+        self.env["CODEX_THREAD_ID"] = self.thread
+        wrapper = "<send_user_message_question_reply>" + json.dumps(
+            [{"question": "Do not save this generated question", "answer": "keep the blue one"}]
+        ) + "</send_user_message_question_reply>"
+        self.session(["Earlier submission", "out of scope", ["new question", wrapper]])
+        self.cmd(self.cli, "remember", "--turns", "3", "1")
+        self.cmd(self.cli, "remember")
+        key = (self.home / ".config/qwen4/replay.key").read_bytes()
+        cipher = replay.AESGCM(replay.tag(key, "replay-v1"))
+        with sqlite3.connect(self.db) as conn:
+            rows = conn.execute("SELECT repo, token, sealed FROM examples ORDER BY rowid").fetchall()
+        conn.close()
+        records = [replay.unpack(cipher, b"example-v1" + repo + token, sealed)
+                   for repo, token, sealed in rows]
+        self.assertEqual([r["messages"][0]["text"] for r in records],
+                         [["Earlier submission"], ["new question"], ["keep the blue one"]])
+        self.assertTrue(all("commit" not in r and r["grade"] == "unreviewed" for r in records))
+
+    def examples(self):
+        import sqlite3
+        import replay
+        key = (self.home / ".config/qwen4/replay.key").read_bytes()
+        cipher = replay.AESGCM(replay.tag(key, "replay-v1"))
+        with sqlite3.connect(self.db) as conn:
+            rows = conn.execute("SELECT repo, token, sealed FROM examples ORDER BY rowid").fetchall()
+        conn.close()
+        return [replay.unpack(cipher, b"example-v1" + repo + token, sealed)
+                for repo, token, sealed in rows]
+
+    def finish(self, summary, *args, fail=False):
+        result = subprocess.run([self.cli, "finish", *args], input=summary, text=True, env=self.env,
+                                cwd=self.repo, capture_output=True)
+        self.assertEqual(bool(result.returncode), fail, result.stderr)
+        self.assertNotIn(summary, result.stdout + result.stderr)
+
+    def test_separate_outcomes_and_commit_links(self):
+        self.cmd(self.cli, "enable-requests")
+        self.env["CODEX_THREAD_ID"] = self.thread
+        self.session(["What was completed?", "Correct the route labels"])
+        summary = "Verified that the northern signposts were installed"
+        self.finish(summary, "--turns", "2", "--related", self.clean)
+        self.submit("Correct the route labels", turn_id="1")
+        sha = self.commit()
+        self.finish("Adjusted two signs")
+        self.finish("Adjusted two signs")
+        question, task = self.examples()
+        self.assertNotIn("receipts", question)
+        self.assertEqual(question["related"], [self.clean])
+        self.assertEqual(question["outcomes"], [summary])
+        self.assertEqual(task["receipts"], [sha])
+        self.assertEqual(task["outcomes"], ["Adjusted two signs"])
+        self.assertNotIn(summary.encode(), self.db.read_bytes())
+        self.env.pop("CODEX_THREAD_ID")
+        self.add("report.md", summary)
+        self.assertIn("text overlap", self.blocked("main"))
+
+    def test_outcome_validation_and_message_choice(self):
+        self.cmd(self.cli, "enable-requests")
+        self.env["CODEX_THREAD_ID"] = self.thread
+        self.session([["first", "second"]])
+        self.finish("Not saved", "--related", "0" * 40, fail=True)
+        self.finish("password=" + "b" * 16, fail=True)
+        self.finish("x" * 321, fail=True)
+        self.assertEqual(self.examples(), [])
+        self.finish("Checked the original", "--message", "2")
+        example, = self.examples()
+        self.assertEqual(example["messages"][0]["text"], ["first"])
+        self.assertEqual(example["outcomes"], ["Checked the original"])
+
+    def test_guide_contains_no_user_input(self):
+        import json
+        self.cmd(self.cli, "enable-requests")
+        event = dict(cwd=str(self.repo), session_id=self.thread, turn_id="active",
+                     hook_event_name="UserPromptSubmit", prompt="a quiet mountainside")
+        result = subprocess.run([self.cli, "submit", "--guide"], input=json.dumps(event), text=True,
+                                env=self.env, cwd=self.repo, capture_output=True, check=True)
+        self.assertNotIn(event["prompt"], result.stdout + result.stderr)
+        self.assertIn("finish", json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])

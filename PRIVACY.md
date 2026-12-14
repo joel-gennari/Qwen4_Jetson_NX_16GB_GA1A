@@ -19,6 +19,10 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 | Editor and API clients | Each client chooses what to transmit, store or run. Review permissions, telemetry and remote providers before using private code. |
 | Benchmark answers | Synthetic programming problems and public inputs. Treat generated code as untrusted. Use the dedicated restricted grader only for reviewed test functions. |
 
+## Optional submission history
+
+[Request capture](HISTORICAL_REPLAY.md#optional-request-history) requires explicit project enablement. The user-level submission hook runs only after Codex trust. It filters by project before reading stdin. It can record questions even if no Git change occurs. Keep outcomes brief and separate from the prompt. Requests, summaries and optional revision references use the encrypted local store. The push guard checks retained text even after capture is disabled. Erasure requires deleting both any request entry and separate commit receipts. Use `[no-replay]` before submission for sensitive work.
+
 ## Derived replay data
 
 Use the [private analysis workspace](HISTORICAL_REPLAY.md#private-analysis-workspace) for all reports and intermediate text, including summaries and model outputs. Do not save them under the checkout, in Git notes, fixtures or issue descriptions. Review even aggregates for rare categories and identifiable combinations. Release only explicitly approved totals. Use synthetic examples for public explanations.

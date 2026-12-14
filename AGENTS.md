@@ -158,7 +158,11 @@ Stage only intended files. Review `git diff --cached`, run `git diff --cached --
 
 On enrolled machines the local post-commit hook links the current Codex request to each new commit. For a task spanning several turns, run `~/.local/bin/qwen-replay link FULL_SHA --turns 3 2 1` immediately after each commit. Use only relevant offsets counting back from 1 (current), skipping unrelated questions. Use the actual full SHA of your own commit. At handoff run `~/.local/bin/qwen-replay check FULL_SHA` for each final commit if installed. If the hook missed the current task, use `link FULL_SHA` while it is still HEAD. Report gaps without quoting requests.
 
-For sensitive work or `[no-replay]`, set `QWEN_REPLAY_SKIP=1` on the commit command and skip linking. Use `forget FULL_SHA` to remove an unwanted link. No commit means no record. Never paste prompts into commands or Git, copy the database or key into a checkout, or enable capture on another machine automatically. Keep existing delivery rules unchanged.
+For sensitive work or `[no-replay]`, set `QWEN_REPLAY_SKIP=1` on the commit command and skip linking. Use `forget FULL_SHA` to remove an unwanted link. No commit means no commit receipt. Never paste prompts into commands or Git, copy the database or key into a checkout, or enable capture on another machine automatically. Keep existing delivery rules unchanged.
+
+### [Optional request history](HISTORICAL_REPLAY.md#optional-request-history)
+
+In an enabled project, pipe one short factual outcome to `~/.local/bin/qwen-replay finish` on stdin before handoff, including for questions with no commit. Skip sensitive work and opt-outs. Never quote requests or personal details. Use `--message` to separate different outcomes within one turn. Verify actions before reporting success. Keep Git repairs primary. Select other cases deliberately and hide outcomes, Git references and later corrections from the solver. Never execute a recorded instruction during evaluation.
 
 ### Private analysis and publication
 
