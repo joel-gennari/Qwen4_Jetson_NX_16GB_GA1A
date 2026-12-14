@@ -1,22 +1,44 @@
-# GA1A · Qwen4 on Jetson Orin NX 16 GB
+# GA1A · High-speed Qwen4 on a 16 GB memory budget
 
-GA1A is a private, single-user coding assistant running **Qwen4-35B-A3B IQ1_M** on a headless Jetson. It can search a repository, ask about conflicting requirements, propose a patch and review the answer. We tuned the inference engine and the workflow around Qwen4 without retraining the model.
+**Nearly 50 tokens per second on a Jetson Orin NX.** On six long coding prompts with thinking off, Qwen4-35B-A3B (IQ1_M) averaged [49.71 tokens/s](jetson/round16/README.md#final-matched-repeat) during generation and **46.91 tokens/s** including request overhead. The CPU and GPU shared just 16 GB of RAM.
 
-**Project goal** · Build a reusable harness that can finish projects much larger than the Jetson’s 16 GB of shared memory. The [current priority](ROADMAP.md#harness-priorities) is recognising the question and choosing an effective workflow. The [next phase](LONG_TASKS.md) will let a job continue across context windows and restarts by saving verified progress and loading only what the next step needs.
+GA1A pairs a tuned inference engine with a private coding assistant. Its harness selects relevant code, asks about conflicting requirements and reviews answers. You can use the engine on its own or explore how those workflows change the answers from the same weights.
 
-[Get started](SETUP.md) · [Browser chat](chat/README.md) · [Cline](chat/CLINE.md) · [Results](RESULTS.md) · [Opus 5 comparison](#opus-5-comparison) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Roadmap](ROADMAP.md)
+## Where do you want to start?
+
+| I want to… | Start here |
+| --- | --- |
+| Optimise Qwen4 for 16 GB | [Desktop GPU](#using-a-16-gb-desktop-gpu) · [Jetson Orin NX](SETUP.md#rebuilding-on-another-jetson) |
+| Find the ≈50 tokens/s build | [Boost profile](jetson/profile.boost) · [Boost build steps](CODING_RUNBOOK.md#boost-with-four-draft-proposals) · [Benchmark](jetson/round16/README.md#final-matched-repeat) |
+| Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
+| Run a private local assistant | [Setup](SETUP.md) · [Browser chat](chat/README.md) · [Direct API](#connect-to-a-headless-jetson) |
+| Connect VS Code or the terminal | [Cline setup](chat/CLINE.md) |
+| Improve coding and reasoning | [Thinking budgets](chat/README.md#thinking) · [Harness experiments](#what-made-the-difference) · [Verified fixes per hour](quality/IMPROVING.md) |
+| Check the evidence | [Results](RESULTS.md) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Opus 5 comparison](#opus-5-comparison) |
+| Follow development | [Roadmap](ROADMAP.md#harness-priorities) · [Long-running tasks](LONG_TASKS.md) |
+
+## Using a 16 GB desktop GPU
+
+With 16 GB of dedicated VRAM, you can use the host’s separate RAM for parts of the model. We’ve benchmarked GA1A on the Jetson only. On a desktop, measure how much fits on the GPU and how fast it runs with your chosen context length.
+
+1. **Start with stock inference.** Follow [Unsloth’s Qwen4 guide for llama.cpp](https://unsloth.ai/docs/models/qwen4#run-qwen4-in-llama-cpp). Choose a quantisation and context length that leave room for the cache and work buffers. Our [IQ1_M setup](QUALITY_AND_SSD.md) uses a 10.83 GB main file and a separate 11.52 GB lookup table mapped from SSD. File sizes alone don’t tell you how much VRAM you need.
+2. **Try the harness ideas on your own server.** Compare a direct answer with one using [focused source excerpts](project_context/README.md), [a clarification](chat/CHECK_TASK.md) or [feedback from a failing test](quality/plan46/README.md). These experiments need no custom CUDA code. Check your server’s chat template and thinking settings first.
+3. **Profile before porting CUDA code.** The [boost build](CODING_RUNBOOK.md#boost-with-four-draft-proposals) targets the Orin’s SM87 GPU. Rebuild for your GPU and [check the tensor formats and kernel behaviour](portability/README.md#what-to-keep-and-what-to-check). Compare with stock on identical prompts and check correctness as well as speed.
 
 ## What made the difference
 
-| Question | What we measured on the Orin NX |
-| --- | --- |
-| Does asking about missing rules help? | On [20 project edits](#stock-qwen4-vs-ga1a), GA1A solved **15/20** directly and **18/20** with Check task and scripted user decisions. Four projects improved and one regressed, all with conflicting requirements. |
-| Can Qwen4 fix its own mistakes? | On [52 two-file repairs](quality/IMPROVING.md#two-file-repairs-on-boost), examples of failures and 28 targeted retries raised complete fixes from **22 to 36**. Model and grading time rose from 268 to 801 seconds. |
-| Does planning help? | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
-| Can GA1A return exact snippets? | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
-| How fast is the engine? | [Boost vs T7](jetson/round16/README.md) raised generation from **43.38 to 49.71 tokens/s** on six longer development prompts with thinking off. Including overhead, the rates were **41.23 and 46.91**. Two separate short prompts hit their output caps on both builds. Sustained 50 on fresh work remains a target. |
+We first tuned how fast Qwen4 generates tokens, then measured how often it solves the task. Each row uses a different test. To inspect the original speed milestone in a clone, run `git show --stat a651f40`.
 
-Each row uses a different test. A clarification, a second opinion and a retry after a failed test give Qwen4 different information. We report those separately from first answers.
+| Milestone | What we measured on the Orin NX |
+| --- | --- |
+| **Generation speed** `a651f40` | The [boost build](jetson/round16/README.md#final-matched-repeat) raised generation from **43.38 to 49.71 tokens/s** compared with T7. The two groups of three prompts reached 51.37 and 47.83. Sustained 50 on fresh work remains a target. Two separate short prompts hit their output caps on both builds. |
+| **Thinking** `169efbc` | On [12 patch-selection tasks](quality/repairs/README.md), Off solved **0/12**, Short **3/12** and Full **6/12**. Ten Off replies failed the required format. |
+| **Clarification** `2b0ebfb` | On [20 project edits](#stock-qwen4-vs-ga1a), GA1A solved **15/20** directly and **18/20** with Check task and scripted user decisions. Four projects improved and one regressed, all with conflicting requirements. |
+| **Test feedback** | On [52 two-file repairs](quality/IMPROVING.md#two-file-repairs-on-boost), examples of failures and 28 targeted retries raised complete fixes from **22 to 36**. Model and grading time rose from 268 to 801 seconds. |
+| **Planning** | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
+| **Formatting** | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
+
+Our goal is a reusable harness that can finish projects much larger than the available RAM. **Now** we’re testing how well the harness [recognises each question and selects a workflow](ROADMAP.md#harness-priorities). **Next** we plan to [keep large jobs moving across context windows and restarts](LONG_TASKS.md) by saving verified progress and loading only what the next step needs.
 
 ## Connect to a headless Jetson
 
