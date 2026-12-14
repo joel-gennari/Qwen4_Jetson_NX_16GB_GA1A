@@ -209,6 +209,4 @@ I’m [deferring boot experiments](BARE_METAL.md#changes-that-need-an-on-site-fa
 
 ## A note from the author
 
-We reached the first 20-project comparison in **under 24 hours**. Git records 21 hours and 43 minutes from the first standalone snapshot (`5662c31`) to the [20-project results](quality/projects39/README.md) (`2b0ebfb`).
-
 Thanks to **GPT Astra 6.3** for helping me tune Qwen. I asked Claude to take the benchmark but left it out of development. I wasn’t sure how keen it would be to coach the competition. Astra had no such qualms.
