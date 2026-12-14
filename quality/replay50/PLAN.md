@@ -1,0 +1,7 @@
+# Full thinking on the five Round 48 questions
+
+14 December 2026. Diagnostic replay requested by the owner. The [five eligible questions](../quiz48/README.md) are used. Only design workflows changed recently, so both browser paths should stay general. Full thinking or a separate Short review may recover at least one exact answer compared with the earlier 0/5 Short. A pass here cannot isolate a cause or justify a new default.
+
+Use the production browser helper at 20c219c on the idle 32K boost service. Alternate local and explicit `/auto-design` order across questions. Each uses a new chat with no tools, files, memory, feedback or reference answers. Keep Check task, Full (1,536 thinking within 16,384 total), normal caching, greedy seed 1 and one Short Check answer (512 within 2,560). Verify the thinking flag without recording reasoning. Stop at a clarification. Score each first answer and each review separately against the two original references, ignoring outer whitespace and optional spaces after commas on run lengths as in Round 48. Treat explanations, wrappers, cutoffs and missing answers as failures. Record formatting separately. Never pick the better answer after grading.
+
+Compare with the existing Opus 5 Medium observations. Do not pool policies, treat a repeated question as new evidence or infer parity from a sample selected by stopping at a miss. Leave profile and service in place. The Round 45 runner holds the lock and guards the client. Revert by discarding the private bundle. No runtime changes.

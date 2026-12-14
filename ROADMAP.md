@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 14 December 2026 · Orin NX 16 GB · single user · through round 49 · round 47 paused
+Updated 14 December 2026 · Orin NX 16 GB · single user · through round 50 · round 47 paused
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -21,6 +21,9 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 49 · 
 
 ## Next tests
 
+- [x] **14 December · [Round 50 Full thinking replay](quality/replay50/README.md).** Both routes kept five known non-design prompts general. Neither first answers nor reviews improved on 0/5 exact. The optional route gave the right probability without reducing it. One review cut off. Keep design routing scoped to design tasks. Use fresh maths and string questions to test calculation support separately from unaided answers.
+- [x] **14 December · [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md).** Verified four downloads, staged all 541 IFEval requests in 34 batches and passed 541 placeholder rows through both official scoring modes. Keep prompts separate from grading metadata. No model score yet.
+- [ ] **Establish a standard baseline.** Freeze a matching GA1A workflow before inspecting grades. Compare direct Full with GA1A on IFEval, keeping first and review answers separate. Report strict prompt accuracy, instruction scores, cutoffs, wins and losses. Use HumanEval+ and MBPP+ for coding once an isolated grader is available. Identify the 12 HumanEval tasks used in Round 32.
 - [x] **14 December · [Round 49 routing and review](quality/verify49/README.md).** The two menus agreed on 15/16 requests and the router chose 13 intended workflows. Local rules got eight. First-pass gains were inconsistent. Keep `/auto-design` optional, with full profiles. On the same 16 questions an ordinary Short review of the routed answers reached 15/16 against 10/16 before review. A specialist reviewer lost a correct answer. Keep the original visible.
 - [x] **14 December · [Exact output and live delivery](quality/verify49/README.md#html-and-css-controls).** The compact frontend instruction lost literal text on fresh input. A plain output reminder preserved every direct solve and passed 6/6 vs 2/6 on final confirmation. Enable the reminder only on the existing automatic bypass. In a separate six-task client check, model selection passed four vs five locally with an extra clarification. Retain local routing and investigate unnecessary questions on new examples.
 - [ ] **Isolate the effect of review.** Compare direct, local and Qwen4 selection with and without the same Short review on unseen tasks. Match overall budgets, include mixed requests and count losses. Keep Round 49 examples out of future confirmation sets.

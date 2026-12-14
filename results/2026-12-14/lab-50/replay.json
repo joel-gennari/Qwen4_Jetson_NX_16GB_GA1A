@@ -1,0 +1,209 @@
+{
+  "guard": {
+    "max_C": 49.625,
+    "min_MiB": 2094,
+    "samples": 786
+  },
+  "rows": [
+    {
+      "id": 4802,
+      "arm": "local",
+      "selected": "general",
+      "finish": "stop",
+      "review": "different",
+      "thought": true,
+      "generated": 1542,
+      "cached": 13,
+      "calls": 3,
+      "wall_s": 70.2921,
+      "pair_sha256": "1d35f7294ac2c77f482097de8f72b05a27d0fa01c4a866ac6b921ad8156c4faa",
+      "prompt_sha256": "7f0b9095c88577e0f5f7dc024f55cb7b7761dbbb1cc017821c3b7f473cfd76d1",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "other format",
+        "integer"
+      ]
+    },
+    {
+      "id": 4802,
+      "arm": "auto",
+      "selected": "general",
+      "finish": "stop",
+      "review": "different",
+      "thought": true,
+      "generated": 1542,
+      "cached": 13,
+      "calls": 5,
+      "wall_s": 65.0478,
+      "pair_sha256": "1d35f7294ac2c77f482097de8f72b05a27d0fa01c4a866ac6b921ad8156c4faa",
+      "prompt_sha256": "7f0b9095c88577e0f5f7dc024f55cb7b7761dbbb1cc017821c3b7f473cfd76d1",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "other format",
+        "integer"
+      ]
+    },
+    {
+      "id": 4811,
+      "arm": "auto",
+      "selected": "general",
+      "finish": "stop",
+      "review": "same",
+      "thought": true,
+      "generated": 1541,
+      "cached": 13,
+      "calls": 5,
+      "wall_s": 60.8651,
+      "pair_sha256": "fccbf5c56a75ad71ed86fa7f47e628d4c436e8f740628f7b6383e1e1828f3809",
+      "prompt_sha256": "02aeff0ebb06f53757c1d8d907bb73cce967d5f25617ac987301af99c604ebf4",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "integer",
+        "integer"
+      ]
+    },
+    {
+      "id": 4811,
+      "arm": "local",
+      "selected": "general",
+      "finish": "stop",
+      "review": "different",
+      "thought": true,
+      "generated": 1543,
+      "cached": 13,
+      "calls": 3,
+      "wall_s": 53.6297,
+      "pair_sha256": "5bfb00ef4a099668bb7a49affdb8c6bcf69646b7e678bf93c28975766d3114e8",
+      "prompt_sha256": "02aeff0ebb06f53757c1d8d907bb73cce967d5f25617ac987301af99c604ebf4",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "other format",
+        "integer"
+      ]
+    },
+    {
+      "id": 4812,
+      "arm": "local",
+      "selected": "general",
+      "finish": "stop",
+      "review": "different",
+      "thought": true,
+      "generated": 1542,
+      "cached": 13,
+      "calls": 3,
+      "wall_s": 80.7756,
+      "pair_sha256": "d7719ca37f7ee78fd2a7b08bd804b04266b3267899a8c53dacc612238840b576",
+      "prompt_sha256": "1a4495305f56f74574159fd73131b5d97f6e7df3f267c9e0804cf9dff662b587",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "fraction",
+        "fraction"
+      ]
+    },
+    {
+      "id": 4812,
+      "arm": "auto",
+      "selected": "general",
+      "finish": "stop",
+      "review": "same",
+      "thought": true,
+      "generated": 1541,
+      "cached": 13,
+      "calls": 5,
+      "wall_s": 89.0573,
+      "pair_sha256": "4073c8084b408cce984c73d313cd046fbb78a2cad46b45bd509f4adc090f6160",
+      "prompt_sha256": "1a4495305f56f74574159fd73131b5d97f6e7df3f267c9e0804cf9dff662b587",
+      "first": "unreduced",
+      "second": "unreduced",
+      "formats": [
+        "fraction",
+        "fraction"
+      ]
+    },
+    {
+      "id": 4813,
+      "arm": "auto",
+      "selected": "general",
+      "finish": "stop",
+      "review": "cutoff",
+      "thought": true,
+      "generated": 1543,
+      "cached": 13,
+      "calls": 5,
+      "wall_s": 93.9818,
+      "pair_sha256": "b7a4e2848afb4df3a3a47c7193506de80949d7f791002122d46166bb94d22782",
+      "prompt_sha256": "c6a2fd77570a851c41ff39b4cf1cb3082933a70ae40a2cf78b844f6a41fff7ed",
+      "first": "miss",
+      "second": "missing",
+      "formats": [
+        "14 letters",
+        "missing"
+      ]
+    },
+    {
+      "id": 4813,
+      "arm": "local",
+      "selected": "general",
+      "finish": "stop",
+      "review": "same",
+      "thought": true,
+      "generated": 1547,
+      "cached": 13,
+      "calls": 3,
+      "wall_s": 52.7307,
+      "pair_sha256": "decf990088a97fb43149a09a368c88fea3309b6776edb624ddb41d9c37fb9433",
+      "prompt_sha256": "c6a2fd77570a851c41ff39b4cf1cb3082933a70ae40a2cf78b844f6a41fff7ed",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "16 letters",
+        "16 letters"
+      ]
+    },
+    {
+      "id": 4814,
+      "arm": "local",
+      "selected": "general",
+      "finish": "stop",
+      "review": "same",
+      "thought": true,
+      "generated": 1570,
+      "cached": 13,
+      "calls": 3,
+      "wall_s": 135.3085,
+      "pair_sha256": "2b8564becc54c4d09caa246c9d52220b34e7d3492cd529d378b314dd97666b5a",
+      "prompt_sha256": "6715fa3daa03fa099bdcb96fc433dbf6d9b2aa53e79074b563ade91efd3dbc4f",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "8 runs",
+        "8 runs"
+      ]
+    },
+    {
+      "id": 4814,
+      "arm": "auto",
+      "selected": "general",
+      "finish": "stop",
+      "review": "same",
+      "thought": true,
+      "generated": 1568,
+      "cached": 13,
+      "calls": 5,
+      "wall_s": 83.8496,
+      "pair_sha256": "1190e9c910d4c6ef45d345f43c68e826108537a183e1e5bba70dbaba66f69d84",
+      "prompt_sha256": "6715fa3daa03fa099bdcb96fc433dbf6d9b2aa53e79074b563ade91efd3dbc4f",
+      "first": "miss",
+      "second": "miss",
+      "formats": [
+        "8 runs",
+        "8 runs"
+      ]
+    }
+  ]
+}
