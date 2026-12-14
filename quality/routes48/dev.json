@@ -1,0 +1,67 @@
+{
+    "before": {
+        "rules_sha256": "3cbdcf925d6bfd18dc0e3d2ed8ed1da7bb45cf8f5f23ddbed068d152f4677c75",
+        "groups": {
+            "C": {
+                "total": 10,
+                "correct": 3,
+                "missed": 7
+            },
+            "F": {
+                "total": 10,
+                "correct": 3,
+                "missed": 7
+            },
+            "W": {
+                "total": 10,
+                "correct": 5,
+                "missed": 5
+            },
+            "G": {
+                "total": 15,
+                "unnecessary": 6,
+                "correct": 9
+            },
+            "X": {
+                "total": 5,
+                "correct": 4,
+                "unnecessary": 1
+            },
+            "M": {
+                "total": 7,
+                "correct": 7
+            }
+        },
+        "predictions": "CGGCGGGGGCFGGGFGFGGGWGGWGGWGWWFGFCGGGWGFGGGFGGGGGFCFWGCFW"
+    },
+    "after": {
+        "rules_sha256": "34876d5b1138a04a22640685d2855ff4641320a9ca47f01ae15fd79c2d6b0a4a",
+        "groups": {
+            "C": {
+                "total": 10,
+                "correct": 10
+            },
+            "F": {
+                "total": 10,
+                "correct": 10
+            },
+            "W": {
+                "total": 10,
+                "correct": 10
+            },
+            "G": {
+                "total": 15,
+                "correct": 15
+            },
+            "X": {
+                "total": 5,
+                "correct": 5
+            },
+            "M": {
+                "total": 7,
+                "correct": 7
+            }
+        },
+        "predictions": "CCCCCCCCCCFFFFFFFFFFWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGCFWGCFW"
+    }
+}

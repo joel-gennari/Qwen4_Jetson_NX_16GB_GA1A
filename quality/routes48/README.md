@@ -1,0 +1,39 @@
+# Request routing · 14 December 2026
+
+**Keep the revised local matcher for further testing.** On 60 fresh synthetic requests with no leading command, the previous matcher chose the intended route 30 times and the revised matcher 46 times. All 16 changes fixed prior errors. Seven explicit choices worked in both versions. A correct route can still produce a poor answer. No model was run in this comparison.
+
+| Expected workflow | [Development](dev.json) before → after | [Confirmation](confirmation.json) before → after |
+| --- | ---: | ---: |
+| Design critique | 3 → 10 / 10 | 3 → 10 / 12 |
+| Frontend implementation | 3 → 10 / 10 | 6 → 10 / 12 |
+| Interface wording | 5 → 10 / 10 | 5 → 6 / 12 |
+| General | 9 → 15 / 15 | 11 → 14 / 18 |
+| Mixed or unclear, stay general | 4 → 5 / 5 | 5 → 6 / 6 |
+| Explicit command | 7 → 7 / 7 | 7 → 7 / 7 |
+| Total including commands | 31 → 57 / 57 | 37 → 53 / 67 |
+
+The previous matcher could veto a request because the user asked to leave the API alone. The [revision](../../chat/specialists.py) ignores excluded changes only when classifying, recognizes more direct UI requests and filters more unrelated software work. The original text, including every constraint, still reaches the model.
+
+The [development prompts](dev.txt) informed these rules. The [confirmation prompts](confirmation.txt) were written at the same time by the same author, frozen before scoring and evaluated once after choosing the revision. They are a deliberately difficult English selection, with no estimate of production frequency. The [plan](PLAN.md) and [hashes](frozen.sha256) record the comparison. Exclude both banks from future independent comparisons.
+
+## Remaining errors
+
+Of 36 specialist requests in confirmation, 26 selected the correct specialist, nine stayed general and one feedback-only request selected frontend. Six of the nine misses involved wording, including a renamed button, a caption and a success toast. False activations on general or mixed prompts fell from eight to four across 24 requests. Remaining failures involved an HTML library, a terminal menu, a service design and a translation tool. Test new wording paraphrases and cases where the same word describes UI or infrastructure. A user can still choose the specialist or use `/plain`.
+
+## Delivery
+
+The [dry run](test_pathways.py) verified all 67 recorded choices across four paths, including mistakes. Browser planning and answer assembly preserved the task, fixed input and attachment. The plain editor, Cline task and Cline continuation kept system and developer instructions intact, applied the expected guidance to the task once and preserved tool messages. Decoy content in these channels did not change the selection. These 268 checks cover request construction only.
+
+## Reproduce
+
+Run in the checkout with the published baseline commit available. Each prediction string has one letter per input line, with G for any general response. The matcher digest covers the rules between the command table and the guidance lookup, independent of changes to the profile text.
+
+```sh
+(cd quality/routes48 && shasum -c frozen.sha256)
+for split in dev confirmation
+do
+  sh quality/routes48/compare.sh "$split" | python3 -B -m json.tool | diff -u "quality/routes48/$split.json" -
+done
+python3 -B -m unittest discover -s quality/routes48
+python3 -B -m unittest discover -s chat -p test_specialists.py
+```

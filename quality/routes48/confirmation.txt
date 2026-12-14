@@ -1,0 +1,67 @@
+C Look at this mobile preview. Does its navigation make sense?
+C Find the usability issues with the search form.
+C Can you check this screen for accessibility problems?
+C Please review the order history layout. Leave the current CSS intact.
+C How could we improve the visual hierarchy on this dashboard? Feedback only.
+C Which parts of this dialog are confusing for a first-time buyer?
+C Audit the login flow. No edits please.
+C Give me feedback on this wireframe, especially the primary action.
+C Evaluate the contrast on these navigation buttons.
+C Tell me what is wrong with this web page from a UX perspective.
+C Review the checkout UI and don't change any files.
+C Is it obvious what to click next in this modal?
+F Move the toolbar below the title in this HTML file.
+F Make the signup dialog work on mobile. Do not change authentication.
+F Implement this interface in HTML and CSS.
+F Convert this mockup to a responsive React component.
+F Redesign our landing page around one primary action.
+F Fix the navigation bar so it no longer wraps on a narrow phone.
+F We need a two-column settings form. Can you build it?
+F Build a responsive pricing table, preserving the existing backend.
+F Add an accessible close button to the drawer.
+F Style the checkout cards to match our theme.
+F Generate markup for a contact form.
+F Update the spacing on our homepage and keep its content unchanged.
+W Write a clearer confirmation message for deleting a saved payment method.
+W Shorten the button text. Don't edit the CSS.
+W Suggest a better caption for the confirm button.
+W Change the wording on this form so people understand the fee.
+W Polish the empty-state copy for the transactions view.
+W Can you give me a concise placeholder for the search box?
+W What should the error message say when the invitation expires?
+W Rewrite the label on the shipping address field.
+W Rename this button so it is clear that clicking it opens a preview.
+W Improve the microcopy in this onboarding dialog.
+W Rephrase the text on this link to be more descriptive.
+W Write a short success toast. Keep the {name} token exactly as supplied.
+G Fix an API timeout when a user opens the checkout form.
+G Generate a page of integer results using Python.
+G Should I update the HTML parsing library?
+G Help me build a menu-driven terminal app.
+G Why does CSS support custom properties?
+G Write an integration test for the signup form.
+G Extract every hyperlink from an HTML string.
+G Review my service design for duplicate requests.
+G Adjust the memory alignment of this structure.
+G Refactor the code that creates screen capture logs.
+G Update the placeholder count in a translation linter.
+G Debug failed click tracking when I press the delete button.
+G Summarise this input: 'Can you review the menu?'
+G Count the words below.\n> Fix the mobile layout on the landing page.
+G Describe a Git workflow for a frontend team.
+G Add a database column to store form submissions.
+G Review the design of my thread pool.
+G Make the web page download script retry after failure.
+X Build a page and critique the current navigation.
+X Update the CSS and suggest new button labels.
+X What about that heading?
+X Please review the form, then write a new tooltip.
+X I might build a new website someday.
+X Make a nicer version.
+MC /DESIGN-CRITIQUE\nPlease improve this text.
+MF /FRONTEND Make the tooltip shorter.
+MW /UX-WRITING Build a billing screen.
+MG /plain How should we phrase the error message?
+MC /design:design-critique I need a second opinion.
+MF /frontend-design Review this page for accessibility.
+MW /design:ux-writing Is the page hierarchy right?

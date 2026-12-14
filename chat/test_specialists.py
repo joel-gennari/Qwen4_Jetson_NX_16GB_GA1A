@@ -155,3 +155,23 @@ class Integration(unittest.TestCase):
         self.assertIn('Still loading.', final)
         self.assertIn('Design critique', final)
         self.assertNotIn('Frontend design', final)
+
+
+class IntentBoundaries(unittest.TestCase):
+    def test_scope_limits_do_not_veto_ui_request(self):
+        for task, expected in [
+                ('Review this layout, but don’t edit the CSS.', 'design-critique'),
+                ('Is the signup form intuitive to a keyboard user?', 'design-critique'),
+                ('Write CSS for the widget without changing the backend.', 'frontend'),
+                ('Move these action buttons. Do not change their labels.', 'frontend'),
+                ('Rephrase the button label. Avoid making any edits.', 'ux-writing')]:
+            with self.subTest(task=task):
+                self.assertEqual(specialists.select(task)['key'], expected)
+
+    def test_no_unrelated_ui_work(self):
+        for task in ['Don’t fix this CSS.', 'Avoid changing the layout.',
+                     'What does typography mean?', 'Fix a CSS extraction script.',
+                     'Review the design of the sort algorithm.', 'Write browser tests for the form.',
+                     'Check the build for a missing HTML asset.', 'The dialog is confusing.']:
+            with self.subTest(task=task):
+                self.assertIsNone(specialists.select(task))

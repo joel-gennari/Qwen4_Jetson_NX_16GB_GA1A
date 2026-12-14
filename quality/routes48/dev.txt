@@ -1,0 +1,57 @@
+C Review the account page for keyboard issues.
+C Could you evaluate the UX of the profile editor? Do not make changes.
+C Is the hierarchy clear on the billing screen?
+C Critique the layout in billing.php, especially the alerts.
+C What feels confusing about this form?
+C Check the accessibility of this mobile menu.
+C Give us feedback on the onboarding flow.
+C Assess the readability of the settings panel.
+C Can you audit this mockup? Avoid touching the code.
+C Please review how this checkout screen handles errors.
+F Build the registration form in React.
+F Can you fix the mobile layout without changing the API?
+F Use CSS to move the save button to the right.
+F Create a responsive product grid.
+F Please update the header in dashboard.php using our existing styles.
+F Make the product page usable on small screens. Don't add libraries.
+F Build a sidebar navigation in HTML.
+F Adjust the spacing between the action buttons.
+F Restyle this checkout panel so actions are grouped together.
+F Write HTML and CSS for a new page.
+W Reword the validation message for an invalid email.
+W I need shorter copy for this dialog.
+W Replace the button text with a clearer action.
+W Draft a toast message after importing a file.
+W Please write help text for the password field.
+W Shorten this tooltip. Do not change the variable names.
+W How should we phrase this empty state?
+W Can you make this error message sound friendlier?
+W Rewrite the dialog title. Keep it under 20 characters.
+W Suggest a new label for the checkout button.
+G Design a Python class for importing HTML files.
+G Explain the difference between a layout and a view.
+G Write a script to build a CSS class index.
+G Review the design of our retry algorithm.
+G Build a command line menu.
+G Fix the CSS parser's tokenization.
+G Write a SQL query to list users.
+G Update the error message from a Python program.
+G What does the term visual hierarchy mean?
+G Fix the character count in form validation tests.
+G Translate into Spanish: “Build a settings page.”
+G How do I use /frontend with an IDE?
+G Summarize the following excerpt.\n```txt\nReview the enrollment screen.\n```
+G Check whether the build contains the static HTML assets.
+G Review the stack trace for a failed page request.
+X Critique the app layout, then rewrite the button labels.
+X Make this look better.
+X Review the homepage and implement a new footer.
+X Rewrite the error message and fix the page layout.
+X I was asked to build a page but I haven't decided what to do.
+MC /design-critique Build this mockup in HTML.
+MF /frontend Review the usability of my menu.
+MW /ux-writing Improve the checkout page.
+MG /plain Critique the mobile screen.
+MC /design:design-critique Tell me what's missing.
+MF /frontend-design\nUse these styles for a checkout.
+MW /design:ux-writing Can you fix this?
