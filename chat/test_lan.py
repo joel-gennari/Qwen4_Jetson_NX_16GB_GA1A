@@ -124,6 +124,8 @@ class GatewayTests(unittest.TestCase):
                     request('/v1/responses', 401, browser, b'{}')
                     request('/ga1a/v1/models', 401, browser)
                     request('/ga1a/v1/chat/completions', 401, browser, b'{}')
+                    request('/ga1a/v1/chat/completions/input_tokens', 401, browser, b'{}')
+                    request('/ga1a/v1/chat/completions/input_tokens', 400, api, b'{}')
                     self.assertFalse(waiting.cancelled())
                     request('/ga1a/v1/responses', 404, api, b'{}')
                     self.assertEqual(json.loads(request('/ga1a/v1/models', 200, api))['data'][0]['id'], 'qwen4')

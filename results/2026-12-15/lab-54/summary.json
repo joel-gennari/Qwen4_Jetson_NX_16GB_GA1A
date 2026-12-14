@@ -1,0 +1,350 @@
+{
+  "model": "Qwen4-35B-A3B IQ1_M",
+  "profile": "boost",
+  "context": 32768,
+  "answer_limit": 3072,
+  "cline": "2.14.0",
+  "claude_code": "2.0.64",
+  "raw": [
+    {
+      "client": "claude",
+      "task": "configuration",
+      "first": true,
+      "resumed": false,
+      "first_s": 47.099,
+      "resumed_s": 12.696,
+      "failure": "RuntimeError",
+      "blocked_auxiliary": 8,
+      "read_valid": true,
+      "count_inputs": [
+        2755,
+        2911,
+        2950
+      ],
+      "output_tokens": [
+        38,
+        3
+      ],
+      "model_call_s": [
+        10.992,
+        0.996
+      ],
+      "min_available_MiB": 1199,
+      "peak_C": 45.593,
+      "stop": "guard on resume",
+      "stop_C": 42.875
+    },
+    {
+      "client": "claude",
+      "task": "dispatch",
+      "first": false,
+      "resumed": true,
+      "first_s": 42.684,
+      "resumed_s": 18.344,
+      "failure": null,
+      "blocked_auxiliary": 8,
+      "read_valid": true,
+      "count_inputs": [
+        2760,
+        2923,
+        2998
+      ],
+      "output_tokens": [
+        37,
+        39,
+        4
+      ],
+      "model_call_s": [
+        11.158,
+        1.715,
+        0.722
+      ],
+      "min_available_MiB": 1279,
+      "peak_C": 45.093
+    },
+    {
+      "client": "claude",
+      "task": "mapping",
+      "first": true,
+      "resumed": true,
+      "first_s": 48.828,
+      "resumed_s": 18.734,
+      "failure": null,
+      "blocked_auxiliary": 8,
+      "read_valid": true,
+      "count_inputs": [
+        2756,
+        2925,
+        2970
+      ],
+      "output_tokens": [
+        38,
+        5,
+        3
+      ],
+      "model_call_s": [
+        10.857,
+        1.05,
+        0.743
+      ],
+      "min_available_MiB": 1401,
+      "peak_C": 45.031
+    },
+    {
+      "client": "cline",
+      "task": "configuration",
+      "first": false,
+      "resumed": false,
+      "first_s": 105.462,
+      "resumed_s": null,
+      "failure": "invalid_completion",
+      "blocked_auxiliary": 0,
+      "read_valid": true,
+      "count_inputs": [
+        11070,
+        11268
+      ],
+      "output_tokens": [
+        40,
+        37
+      ],
+      "model_call_s": [
+        37.276,
+        2.141
+      ],
+      "min_available_MiB": 1263,
+      "peak_C": 46.562
+    },
+    {
+      "client": "cline",
+      "task": "dispatch",
+      "first": false,
+      "resumed": false,
+      "first_s": 107.221,
+      "resumed_s": null,
+      "failure": "invalid_completion",
+      "blocked_auxiliary": 0,
+      "read_valid": true,
+      "count_inputs": [
+        11127,
+        11348
+      ],
+      "output_tokens": [
+        55,
+        55
+      ],
+      "model_call_s": [
+        37.885,
+        2.667
+      ],
+      "min_available_MiB": 1364,
+      "peak_C": 45.906
+    },
+    {
+      "client": "cline",
+      "task": "mapping",
+      "first": false,
+      "resumed": false,
+      "first_s": 106.132,
+      "resumed_s": null,
+      "failure": "invalid_completion",
+      "blocked_auxiliary": 0,
+      "read_valid": true,
+      "count_inputs": [
+        11088,
+        11297
+      ],
+      "output_tokens": [
+        41,
+        5
+      ],
+      "model_call_s": [
+        37.779,
+        1.576
+      ],
+      "min_available_MiB": 1478,
+      "peak_C": 46.0
+    }
+  ],
+  "assisted": [
+    {
+      "client": "ga1a",
+      "task": "probe",
+      "first": true,
+      "resumed": false,
+      "first_s": 94.651,
+      "resumed_s": 65.61,
+      "failure": "headroom",
+      "blocked_auxiliary": 0,
+      "read_valid": true,
+      "count_inputs": [
+        11086,
+        11290,
+        null
+      ],
+      "output_tokens": null,
+      "model_call_s": [
+        48.266,
+        2.598
+      ],
+      "min_available_MiB": 1391,
+      "peak_C": 46.375,
+      "reasoning_budgets": [
+        [
+          256,
+          0
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "client": "ga1a",
+      "task": "probe",
+      "first": true,
+      "resumed": true,
+      "first_s": 86.01,
+      "resumed_s": 69.725,
+      "failure": null,
+      "blocked_auxiliary": 0,
+      "idle_pause_s": 653.279,
+      "read_valid": true,
+      "count_inputs": [
+        11103,
+        11307,
+        11854
+      ],
+      "output_tokens": null,
+      "model_call_s": [
+        48.571,
+        2.583,
+        41.0
+      ],
+      "min_available_MiB": 1504,
+      "peak_C": 46.312,
+      "reasoning_budgets": [
+        [
+          256,
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
+    }
+  ],
+  "delivery": [
+    {
+      "task": "probe",
+      "order": [
+        "base",
+        "reminder"
+      ],
+      "grades": {
+        "base": "pass",
+        "reminder": "pass"
+      },
+      "min_available_MiB": 1792,
+      "peak_C": 46.156,
+      "requests": [
+        {
+          "seconds": 39.083,
+          "thinking": true,
+          "output_tokens": 64,
+          "input_tokens": 11276
+        },
+        {
+          "seconds": 2.731,
+          "thinking": true,
+          "output_tokens": 58,
+          "input_tokens": 11315
+        }
+      ]
+    },
+    {
+      "task": "configuration",
+      "order": [
+        "reminder",
+        "base"
+      ],
+      "grades": {
+        "base": "pass",
+        "reminder": "pass"
+      },
+      "min_available_MiB": 1800,
+      "peak_C": 46.218,
+      "requests": [
+        {
+          "seconds": 38.173,
+          "thinking": true,
+          "output_tokens": 50,
+          "input_tokens": 11306
+        },
+        {
+          "seconds": 2.101,
+          "thinking": true,
+          "output_tokens": 56,
+          "input_tokens": 11267
+        }
+      ]
+    },
+    {
+      "task": "dispatch",
+      "order": [
+        "base",
+        "reminder"
+      ],
+      "grades": {
+        "base": "pass",
+        "reminder": "pass"
+      },
+      "min_available_MiB": 1806,
+      "peak_C": 46.625,
+      "requests": [
+        {
+          "seconds": 38.742,
+          "thinking": true,
+          "output_tokens": 78,
+          "input_tokens": 11347
+        },
+        {
+          "seconds": 3.263,
+          "thinking": true,
+          "output_tokens": 87,
+          "input_tokens": 11386
+        }
+      ]
+    },
+    {
+      "task": "mapping",
+      "order": [
+        "reminder",
+        "base"
+      ],
+      "grades": {
+        "base": "pass",
+        "reminder": "pass"
+      },
+      "min_available_MiB": 1798,
+      "peak_C": 46.468,
+      "requests": [
+        {
+          "seconds": 38.723,
+          "thinking": true,
+          "output_tokens": 69,
+          "input_tokens": 11335
+        },
+        {
+          "seconds": 2.361,
+          "thinking": true,
+          "output_tokens": 66,
+          "input_tokens": 11296
+        }
+      ]
+    }
+  ]
+}

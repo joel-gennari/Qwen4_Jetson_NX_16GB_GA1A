@@ -20,6 +20,9 @@ import shared_work
 import specialists
 import design_route
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from quality.calculation51 import solve as computation
+
 MODELS = ('qwen4', 'qwen4-off')
 
 BASE = '/ga1a/v1'
@@ -28,6 +31,10 @@ PATH = 'v1/chat/completions'
 MAX_BYTES = 1024 * 1024
 MARKER = 'GA1A decision '
 CONFIRM = 'Confirm proposal'
+
+
+class ContextOverflow(ValueError):
+    pass
 
 
 class Conflict(ValueError):
@@ -73,6 +80,52 @@ def payload(body):
 
 def fingerprint(request):
     return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
+
+
+def calculation_task(messages):
+    """Only a leading command in the latest user's first text block can opt in."""
+    content = messages[-1]['content']
+    first = content if isinstance(content, str) else content[0]['text']
+    command = re.match(r'\s*(<task>\s*)?/calculate(?=\s|$|</task>)', first)
+    if not command:
+        return
+    if any(m.get('tool_call_id') or m.get('function_call') for m in messages):
+        raise ValueError('Start a fresh task outside tool conversations.')
+    cline = bool(command[1])
+    question = first[command.end():]
+    if cline:
+        question, end, _ = question.partition('</task>')
+        if not end:
+            raise ValueError('Expected a complete Cline task.')
+    elif isinstance(content, list) and len(content) != 1:
+        raise ValueError('Use a single text block for calculations.')
+    for m in messages[:-1]:
+        if m['role'] in ('system', 'developer'):
+            continue
+        if cline or re.search(r'</?[a-zA-Z]|\[[^\[\]\n]+\] Result:', text(m)):
+            raise ValueError('Start a fresh task outside tool conversations.')
+    question = question.strip()
+    if not question or len(question.encode()) > 16384 or re.search(r'</?[a-zA-Z]', question):
+        raise ValueError('Use a standalone text calculation within 16 KiB.')
+    return question, cline
+
+
+def calculate(client, question, cline):
+    """Return only validated data, never the model's reply or a client tool call."""
+    domain, operation, result = computation.solve(
+        question, lambda prompt: computation.boost_full(client, prompt), explicit=True)
+    refs = computation.calculator.sources(question)
+    inputs = {k:v for k,v in refs.items() if k in operation.values()}
+    data = json.dumps(dict(result=result, operation=operation, inputs=inputs,
+                           domain=domain, thinking='Full', context=32768))
+    if cline:
+        data = data.replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
+        data = '<attempt_completion>\n<result>'+data+'</result>\n</attempt_completion>'
+    # The selected source can be much larger than the model reply. Keep it
+    # inspectable or fail the request, never truncate an operation or its input.
+    if len(data) > 3072 and len(client.request('tokenize', dict(content=data, add_special=False))['tokens']) > 3072:
+        raise ValueError('Calculation record exceeds output allowance.')
+    return [(data, None), ('', 'stop')]
 
 
 def task_specialist(messages, question, choose=None):
@@ -121,6 +174,39 @@ def guided(request, cline, choose=None):
     updated = messages.copy()
     updated[index] = dict(messages[index], content=content)
     return dict(request, messages=updated)
+
+
+def context_budget(body, client, gate=None):
+    """Measure the candidate answer request without running a task check or generation."""
+    request = payload(body)
+    messages = request['messages']
+    if calculation_task(messages) or any(MARKER in text(m) for m in messages):
+        raise ValueError('Use a regular chat request before starting a decision.')
+
+    def dynamic(_):
+        raise ValueError('Select a fixed specialist before counting.')
+
+    cline = any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
+    measured = guided(request, cline, dynamic)
+    if gate:
+        gate.interrupt()
+    return measure_answer(measured, client, measured is not request)
+
+
+def measure_answer(measured, client, guidance_added):
+    slot, = client.request('slots')
+    context = slot['n_ctx']
+    if type(context) is not int or context <= 0:
+        raise RuntimeError('Invalid context size')
+    count = client.request(PATH+'/input_tokens', dict(measured,stream=False))['input_tokens']
+    if type(count) is not int or count < 1:
+        raise RuntimeError('Invalid token count')
+    reserved = measured['max_tokens']
+    remaining = context-count-reserved
+    return dict(object='response.input_tokens', input_tokens=count, context_window=context,
+                max_output_tokens=reserved, remaining_tokens=max(0,remaining),
+                over_by_tokens=max(0,-remaining), fits=remaining>=0,
+                guidance_added=guidance_added)
 
 
 def clarified(request, rule, hint=''):
@@ -311,6 +397,8 @@ class Editor:
         if stop!='stop' or not self.review.enabled:
             return
         try:
+            if calculation_task(body['messages']):
+                return
             answer = cline_review.result(''.join(parts))
             if answer:
                 messages = body['messages']
@@ -410,6 +498,17 @@ class Editor:
                 self.gate.leave()
             pending.done.set()
 
+    def check_cline_size(self, request):
+        # A byte threshold only decides when to ask the server for an exact
+        # count. The template and the active slot determine admission.
+        if self.gate and sum(len(text(m).encode()) for m in request['messages']) >= 24 * 1024:
+            budget = measure_answer(request, computation.Request(self.gate.port), False)
+            if not budget['fits']:
+                raise ContextOverflow(
+                    f"Cline needs {budget['over_by_tokens']} fewer input tokens for a "
+                    f"{budget['context_window']}-token window with {budget['max_output_tokens']} "
+                    "reserved for output. Save progress and narrow the file or tool output.")
+
     def handle(self, body):
         if self.gate:
             self.gate.interrupt()
@@ -444,13 +543,24 @@ class Editor:
                 return pending.result or self.generate(self.answer(pending, original, pending.rule))
             return self.generate(self.answer(pending, original, rule))
 
+        calculation = calculation_task(messages)
+        if calculation:
+            if (body['model'] != 'qwen4' or not self.gate or body.get('stop') or
+                    any(type(body[k]) != int or body[k] < 3072
+                        for k in ('max_tokens','max_completion_tokens') if k in body)):
+                raise ValueError('Calculation needs qwen4, Full thinking and 3072 tokens.')
+            self.plan = self.design_choice = None
+            return calculate(computation.Request(self.gate.port), *calculation)
+
         # Cline adds environment and tool instructions to the actual task. Keep
         # those in the answer request, out of the three-line requirements check.
         task = re.match(r'\s*<task>(.*?)</task>', last, re.S)
         cline = bool(task) or any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
         if cline and not task and previous:
             # Do not re-plan every file read or tool result.
-            return self.generate(guided(request, True, self.previous_choice))
+            answer_request = guided(request, True, self.previous_choice)
+            self.check_cline_size(answer_request)
+            return self.generate(answer_request)
         if cline:
             if not task or not task[1].strip():
                 raise Conflict('Missing Cline task.')
@@ -460,6 +570,8 @@ class Editor:
         prompt = planning[-1]['content']
         self.design_choice = None
         answer_request = guided(request, cline, self.choose_design)
+        if cline:
+            self.check_cline_size(answer_request)
         inventory = last[task.end():] if task else ''
         plan, work = shared_work.inspect(planning, self.post, prompt, inventory=inventory)
         if self.gate and cline:
@@ -535,7 +647,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return self.error(401, 'API key required.')
-        if self.path != BASE+'/chat/completions':
+        measure = self.path == BASE+'/chat/completions/input_tokens'
+        if not measure and self.path != BASE+'/chat/completions':
             return self.error(404, 'Unknown route.')
         size = self.headers.get('Content-Length', '')
         if not size.isdecimal() or len(size)>8 or int(size)>MAX_BYTES:
@@ -547,6 +660,11 @@ class Handler(BaseHTTPRequestHandler):
         self.server.gate.enter()
         try:
             body = json.loads(self.rfile.read(int(size)))
+            if measure:
+                result = context_budget(body, computation.Request(self.server.gate.port), self.server.gate)
+                self.headers_for(200)
+                self.wfile.write(json.dumps(result).encode())
+                return
             events = engine.handle(body)
             common = dict(id='chatcmpl-'+secrets.token_hex(12), model=body['model'], created=int(time.time()))
             if not body.get('stream'):
@@ -582,6 +700,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as ex:
             if started:
                 self.wfile.write(b'data: {"error":{"message":"Incomplete GA1A reply."}}\n\n')
+            elif isinstance(ex, ContextOverflow):
+                self.error(413, str(ex))
             elif isinstance(ex, Conflict):
                 self.error(409, str(ex))
             elif isinstance(ex, (ValueError, KeyError, TypeError)):
@@ -595,6 +715,8 @@ class Handler(BaseHTTPRequestHandler):
 
 @contextmanager
 def serve(key, port=0, model_port=8094, *, idle=True, notify=None, gate=None):
+    if gate and gate.port != model_port:
+        raise ValueError('The review gate and editor must share one model port.')
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     def post(path, body):
         request = urllib.request.Request(f'http://127.0.0.1:{model_port}/'+path,

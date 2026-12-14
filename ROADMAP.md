@@ -1,18 +1,20 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 52 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 54 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
 ## Harness priorities
+
+**Prioritise headless coding through the API and Cline.** Measure verified work across file reads, tool results, restarts and changes of task. Keep the browser available for interactive checks. Only include it in client trials when needed to check shared behaviour.
 
 **Completed · [Round 51](quality/loop51/README.md).** Six passes per suite. MBPP delivery improved while functional totals held. Supplied signatures, maths and strict constraints stay direct after reversals. Exact text and optimisation guidance each added one solve across six cases, provisionally enabled. Bounded tools solved 9/12 fresh and 4/5 on the [known challenges](results/2026-12-14/lab-51/calculations.json). Keep tools opt-in. Next validate on unseen operations and protect valid answers during self-correction. All device jobs finished with the original service healthy.
 
 **Continue in this order.** Take the first unchecked step below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
 
 - [x] **1. [25,000-token snapshot](quality/snapshot52/README.md) · 15 December.** Median save plus restore 1.745 s. Whole switch 72.62 → 5.44 s with exact answers in all pairs. Eligible for step 4. Retain transcript replay as fallback.
-- [ ] **2. [Test Claude Code compatibility](#claude-code-compatibility).** Verify that Qwen4 can handle the client's requests through a local endpoint.
-- [ ] **3. [Compare Cline and Claude Code](#client-comparison).** Use the same coding tasks and model. Prefer an existing client.
+- [x] **2. [Claude Code compatibility](quality/clients53/README.md) · 15 December.** Local Messages read and resume passed. Keep the launcher restricted to one approved file. The GA1A bridge serves Chat Completions.
+- [x] **3. [Compare Cline and Claude Code](quality/client54/README.md) · 15 December.** Both read 3/3 files. Claude Code used less context but one resume hit the memory guard. Cline failed the strict raw XML checks. Default GA1A Short passed 4/4 saved file results with or without a reminder. Keep Cline for editing and the simpler prompt.
 - [ ] **4. [Switch conversations automatically](#selective-conversation-history).** Test local history selection and the cost of returning to both tasks. Use snapshots only if step 1 qualifies them.
 - [ ] **5. [Refine tasks with the same Qwen4](#same-model-task-refinement).** Test interpretation and rewriting separately against the simpler workflow.
 
@@ -20,9 +22,9 @@ Updated 15 December 2026 · Orin NX 16 GB · single user · through round 52 · 
 
 **Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
-- [ ] [Account for context](LONG_TASKS.md#1-account-for-every-request) in browser and Cline. Identify why a request stopped.
+- [ ] [Account for context](LONG_TASKS.md#1-account-for-every-request) in the API and Cline first. Round 54 covers answer sizing and large Cline prompts. Include planner calls, actual usage, cutoffs and stop reasons before marking this complete.
 - [ ] [Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) without losing the goal, confirmed rules or current source.
-- [ ] [Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) privately and resume after restart.
+- [ ] [Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) privately and resume after restart. Named Cline saves cover clean exits. Recovering an interrupted step and verifying the working tree are still open.
 - [ ] [Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) with dependencies and whole-project checks.
 - [ ] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision.
 - [ ] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits.
@@ -50,6 +52,7 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 Our largest opportunity is to help Qwen4 recognise **when to use specialised computation, which operation fits, and how to supply and verify its inputs**. In [Round 51](quality/loop51/README.md#calculations-and-the-opus-replay) instructions alone took 1/12 to 2/12 on fresh synthetic tasks. Adding a bounded calculator reached 9/12. A valid call can still answer the wrong question.
 
 - [x] **15 December · [Browser calculator](chat/README.md#calculator).** Suggest a calculation for a standalone request and support an explicit command. Show the result, chosen arguments and source references separately. Keep ordinary answers and the raw API available.
+- [x] **15 December · [API and Cline calculator](chat/CLINE.md#standalone-calculations).** Use the same bounded operations for standalone text requests. Keep client tool results, system defaults and project inventory outside the calculator.
 - [ ] **Test the decision to use a tool.** Freeze a mix of unseen supported problems, unsupported operations, ambiguous requests and tasks best answered directly. Compare direct, suggested, automatically selected and forced-tool arms at matched budgets. Measure missed opportunities, unnecessary calls, rejected or incorrect arguments, wrong answers from valid calls, corrected answers and damaged correct answers. Keep the direct answer available. Require an independent net gain before enabling automatic calls.
 - [ ] **Retest after every model upgrade.** A stronger model may choose the right tool more often, prepare better inputs and catch wrong results. Keep deterministic operations and verification separate from the model adapter. Extend the [upgrade comparison](portability/HARNESSES.md) to measure those effects alongside planning and self-correction. Use each model's own direct baseline and keep tool-assisted scores distinct.
 
@@ -66,7 +69,7 @@ Follow the [numbered priorities](#harness-priorities). Each step starts with loc
 
 ### Jetson KV snapshot trial
 
-**Completed 15 December · [Round 52](quality/snapshot52/README.md).** All three [paired trials](results/2026-12-15/lab-52/full.json) passed. The isolated trial used warm filesystem caches. Ordinary clients still have no slot controls. Next test Claude Code compatibility.
+**Completed 15 December · [Round 52](quality/snapshot52/README.md).** All three [paired trials](results/2026-12-15/lab-52/full.json) passed. The isolated trial used warm filesystem caches. Ordinary clients still have no slot controls. See [Round 53](quality/clients53/README.md) for the subsequent client test.
 
 **Question · How long does a 25,000-token conversation take to save and restore?** The owner approved an isolated test on 14 December 2026. Use ordinary temporary files on the Jetson SSD. This approval covers saving and restoring a paused slot only. Keep active inference in RAM and the [storage restrictions](#discussion-required) in force.
 
@@ -78,9 +81,13 @@ Follow the [numbered priorities](#harness-priorities). Each step starts with loc
 
 ### Claude Code compatibility
 
+**Round 53 · 15 December.** [The launcher](chat/CLAUDE_CODE.md) supports a restricted read and follow-up. [Evidence](results/2026-12-15/lab-53/summary.json) includes a 404 on the editor Messages route. Keep the native broker separate. Recheck after upgrades using the procedure below.
+
 Use a disposable project, isolated settings and a loopback mock first. Check the Anthropic Messages and token-count routes, streaming, tool calls, approvals, cancellation and the real 32K limit. Disable cloud fallback. Test the raw server separately from the [GA1A bridge](chat/editor.py), which currently accepts Chat Completions with text tools. Verify a read of one synthetic marker and a follow-up through Qwen4 before claiming compatibility. Record any adapter needed.
 
 ### Client comparison
+
+**Round 54 · 15 December.** [The API and Cline](chat/CLINE.md) support context counts, named CLI saves and explicit calculations. In the [assisted test](quality/client54/README.md), immediate resume lacked memory headroom. A separate idle restart passed both answers without another read. The [results](results/2026-12-15/lab-54/summary.json) separate strict delivery from CLI tolerance. Next test switching on new synthetic multi-file tasks, tracking stale source and task continuity.
 
 Compare [Cline](chat/CLINE.md#what-has-been-tested) and Claude Code on identical fresh disposable projects with matched model, budgets, tools and permissions. Check task completion, tool failures, resume behaviour, tokens and elapsed time. Keep generated code inert. Separate raw and harness-assisted results. If Claude Code cannot complete the fixture, record the blocker and retain Cline as the control for step 4.
 
@@ -290,7 +297,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **Hypothesis.** A self-contained question in a long conversation can cost less if we omit unrelated turns. A short request can still depend on the entire task. Test dependence separately from topic, difficulty and thinking budget.
 
-Freeze offline pairs with identical final messages and different earlier rules. Inspect the outgoing context. Start with one local decision in the [browser helper](chat/server.py) before retrieval and prompt assembly. Use the current request and a small record of active constraints and references. Leave specialist selection alone. The first trial needs no new user setting, agent or model call.
+Freeze offline pairs with identical final messages and different earlier rules. Inspect the outgoing context. Start with offline copies of synthetic [editor requests](chat/editor.py) and recorded client tool boundaries. Compare a selected history with the complete transcript before changing production traffic. Keep Cline task IDs, approvals, user decisions and tool results with the correct project. Preserve a recoverable full history. Use the current request and a small record of active constraints and references. Leave specialist selection alone. The first trial needs no new user setting, agent or model call.
 
 | Example | History to include |
 | --- | --- |
@@ -302,7 +309,7 @@ Keep the original request, applicable instructions, confirmed rules and explicit
 
 **Test the return to work.** Compare the current harness with local selection on fresh synthetic conversations. Start with a 25K-token task, ask an independent question of about 800 tokens, follow up on that answer, resume the main task, then revisit the side question. Also test a related question that needs just one earlier decision and a direct continuation with no detour.
 
-Keep the full transcript in the client. Track which turns belong to each task and keep a small record of the goal, confirmed rules and source references. Save the side exchange separately so “explain that again” can refer to its answer. On return, check current files and apply any explicit changes to shared rules. Never silently carry a side answer into the main task. Prototype in browser memory first. [Cline](chat/CLINE.md) owns its own messages and tool exchanges. Repeat with the client chosen in [step 3](#client-comparison) on a disposable project. If [step 1](#jetson-kv-snapshot-trial) passes, compare automatic save and restore against transcript replay separately. Reuse only a matching session, model, template and exact token prefix. Rebuild from the transcript on any mismatch or restore failure.
+Keep the full transcript in the client. Track which turns belong to each task and keep a small record of the goal, confirmed rules and source references. Save the side exchange separately so “explain that again” can refer to its answer. On return, check current files and apply any explicit changes to shared rules. Never silently carry a side answer into the main task. Prototype against the headless API, then repeat in [Cline](chat/CLINE.md) on a disposable project. Cline owns the full messages and tool exchanges. Keep the browser optional. If [step 1](#jetson-kv-snapshot-trial) passes, compare automatic save and restore against transcript replay separately. Reuse only a matching session, model, template and exact token prefix. Rebuild from the transcript on any mismatch or restore failure.
 
 **A saved transcript can reconstruct a request.** The [single slot](jetson/serve) may have lost its cached prefix by then. In [one synthetic 22K comparison](quality/clarify31/README.md#what-did-caching-buy), prompt processing took 2.39 s with reuse and 60.84 s cold. Measure both conditions on 20K–30K inputs. Hold workflow and budgets fixed. Record fresh and reused tokens, time to first text, total time through each return, solves, missed constraints and cutoffs.
 

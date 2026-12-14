@@ -10,8 +10,11 @@ from idle_review import QUIET, TTL
 
 def result(reply):
     """A clean stop can also be a tool request. Require a single final result."""
-    match = re.fullmatch(r'\s*<attempt_completion>\s*<result>(.*?)</result>\s*</attempt_completion>\s*',
-                         reply, re.S)
+    # Cline can include its checklist alongside the result. Never review that
+    # metadata or accept it as a second action, command or partial completion.
+    match = re.fullmatch(r'\s*<attempt_completion>\s*<result>(.*?)</result>\s*'
+                         r'(?:<task_progress>[^<>]{1,2048}</task_progress>\s*)?'
+                         r'</attempt_completion>\s*', reply, re.S)
     if not match:
         return
     answer = match[1].strip()

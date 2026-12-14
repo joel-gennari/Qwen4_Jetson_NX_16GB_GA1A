@@ -23,6 +23,17 @@ class ReviewTests(unittest.TestCase):
         self.addCleanup(self.editor.close)
         self.review = self.editor.review
 
+    def test_progress_is_not_reviewed(self):
+        def reply(extra):
+            return FINAL.replace('</attempt_completion>', extra+'</attempt_completion>')
+        progress = '<task_progress>- [x] Read the file</task_progress>'
+        self.assertEqual(cline_review.result(reply(progress)), ANSWER)
+        for bad in [progress+progress,progress[:-2],progress.replace('Read','<command/>'),
+                    progress.replace('Read','a'*2049)]:
+            self.assertIsNone(cline_review.result(reply(bad)))
+        self.editor.delivered(JOB, [reply(progress)], 'stop')
+        self.assertEqual(self.review.status()['state'], 'queued')
+
     def test_final_only(self):
         for example in ('',ANSWER,'<read_file>demo</read_file>',
                         '<ask_followup_question>demo</ask_followup_question>',

@@ -37,7 +37,7 @@ ${origin} {
 	}
 	@browser path / /app.css /app.js /folders.js /preview.html /api
 	@review path /ga1a/review /ga1a/review/status
-	@editor path /ga1a/v1/models /ga1a/v1/chat/completions
+	@editor path /ga1a/v1/models /ga1a/v1/chat/completions /ga1a/v1/chat/completions/input_tokens
 	@invalidSession {
 		path /api
 		not header X-Session ${browser_key}

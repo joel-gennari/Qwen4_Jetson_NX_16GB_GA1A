@@ -1,10 +1,10 @@
 # Working on large projects with limited RAM
 
-**Design proposal · 14 December 2026 · [Roadmap](ROADMAP.md#harness-priorities)**
+**Design and implementation status · 15 December 2026 · [Roadmap](ROADMAP.md#harness-priorities)**
 
 Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
 
-First improve how the harness recognises a question and chooses a workflow. Before automating larger jobs, [test selective conversation history](ROADMAP.md#selective-conversation-history) on individual turns. Reuse the request accounting below for that comparison. The proposed worker, automatic context renewal and recovery below are future work.
+Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Before automating larger jobs, [test selective conversation history](ROADMAP.md#selective-conversation-history) on individual turns. Reuse the request accounting below for that comparison. The proposed worker, automatic context renewal and recovery below are future work.
 
 ## Where work stops today
 
@@ -14,7 +14,7 @@ First improve how the harness recognises a question and chooses a workflow. Befo
 | [Browser](chat/README.md#keeping-it-fast) | A reply can use up to 16,384 tokens including thinking. The helper preserves history and refuses a new turn with fewer than 3,072 tokens free with thinking or 2,048 with it off. |
 | [Cline](chat/CLINE.md) | The tested CLI assumed 128K. Check both Plan and Act against the active server. One [fixture](chat/CLINE.md#what-has-been-tested) used 11,596 fresh tokens on its first answer request. The [bridge](chat/editor.py) caps each reply at 3,072 including up to 512 for Short thinking. A tool call can end mid-edit even with space left in the window. |
 | Waiting for input or service | Distinguish an approval, a pending or expired clarification, a busy request, a timeout and an interrupted stream. A pending editor decision expires after ten minutes. The bridge's 480-second network timeout applies to upstream I/O. Neither sets a lifetime for the job. |
-| Session lifetime | Cline owns the conversation, tools and workspace on its host. The [isolated launcher](chat/cline_session.py) discards its temporary profile on exit. Keeping inference online cannot continue a job after that client exits. |
+| Session lifetime | Cline owns the conversation, tools and workspace on its host. The [isolated launcher](chat/cline_session.py) discards its temporary profile on exit. [Named saves](chat/CLINE.md#save-and-resume-cline-tasks) can retain task data for a supervised restart. Keys, approvals and pending decisions expire. Keeping inference online cannot continue a job after that client exits. |
 
 Record the actual stop reason, active profile, token counts and remaining allowance before choosing a remedy. The 128K mismatch is a candidate explanation for past interruptions. We have no trace tying it to a particular incident.
 
@@ -23,6 +23,8 @@ Record the actual stop reason, active profile, token counts and remaining allowa
 Use disposable synthetic projects and scripted tools first. Each milestone has a check that can fail independently.
 
 ### 1. Account for every request
+
+**Partial · [Round 54](quality/client54/README.md).** [Count an answer through the API](chat/CLINE.md#check-context-before-a-long-request). Large Cline tasks and tool follow-ups trigger this check automatically. Still needed are per-step actuals, planner and review accounting, cutoff classification and handoff before overflow.
 
 Count the rendered request with the active tokenizer, including specialist instructions, template overhead and tool output. Reserve the reply budget once, including thinking. Check before sending a large tool result. When a single file is too large, request the relevant symbol or range.
 

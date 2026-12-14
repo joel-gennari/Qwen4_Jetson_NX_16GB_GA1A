@@ -10,9 +10,27 @@ From your project in a VS Code terminal, open the [SSH tunnel](../SETUP.md#one-c
 python3 -B /path/to/Qwen4/chat/cline_session.py
 ```
 
-It starts a loopback bridge, verifies **Plan and Act** use the GA1A provider and opens the interactive CLI in Plan mode. It uses a temporary home and profile. History and settings in that profile expire on exit. Your normal extension and CLI settings stay separate. Review tool requests and project integrations. Only launch in a trusted working directory.
+It starts a loopback bridge, verifies the fresh API key and the GA1A provider for **Plan and Act**, disables automatic approvals in the temporary profile and starts the interactive CLI in Plan mode. History expires on exit by default. Your normal extension and CLI settings stay separate. Review tool requests and project integrations. Only launch in a trusted working directory.
 
 **Thinking defaults to Short.** Add `--no-thinking` to turn off answer reasoning. The model IDs below provide the same choice in the extension. Both keep the 256-token task check, prompt cache requests, clarification and automatic [private component reuse](CHECK_TASK.md#automatic-component-reuse). The Jetson supplies the active engine optimizations. Both profiles include model-powered Idle review. Experimental decoding modes, test execution and browser notes are separate.
+
+## Save and resume Cline tasks
+
+To continue a project another day, start in its working directory. Choose a new name, do the work, finish pending decisions and exit Cline normally. Wait for the launcher to print the saved task IDs.
+
+```sh
+python3 -B /path/to/Qwen4/chat/cline_session.py --save invoices
+```
+
+Later, run the following from the **same project directory**.
+
+```sh
+python3 -B /path/to/Qwen4/chat/cline_session.py --resume invoices
+```
+
+If the save contains multiple tasks, add `--task-id 123` using an ID printed by the launcher. Cline opens that exact task with `--taskId`. A clean exit updates the save. Keep one named session open per folder. Each launch gets a new loopback key and provider profile. Approval settings, pending bridge decisions and in-memory drafts expire. Check current files before acting on old context. Resuming can send earlier messages and file excerpts back to the Jetson and still uses the same context window.
+
+**Saved history is unencrypted.** Only the task index, conversation, UI messages and metadata are retained in an owner-only JSON file at `~/.local/share/qwen4/cline/<project-path-hash>/<name>.json`. This may include private paths, source, tool output and any secrets present in messages. Use encrypted local storage, keep the directory out of sync and source control, and remove the relevant file after closing Cline when you no longer need the save. Use the temporary default for sensitive tasks.
 
 ## Connect from VS Code
 
@@ -31,6 +49,38 @@ Use a private provider profile. If Plan and Act have separate model settings, co
 
 The context limit covers system instructions, tools, history, source and output together. The CLI in our test assumed 128K. Set the actual window wherever the client allows it, or keep sessions short and check usage. Only use 49,152 if the board is running **wide**. The one slot serves one generation at a time.
 
+## Standalone calculations
+
+With an idle **32K** server and model **`qwen4`**, start a fresh Cline task with `/calculate Compute 17 times 6.` The command must reach the bridge as literal text. For a text API client, send the following body to `POST /ga1a/v1/chat/completions` with the usual bearer key. Both streaming and ordinary replies are supported.
+
+```json
+{
+  "model": "qwen4",
+  "max_tokens": 3072,
+  "messages": [{"role": "user", "content": "/calculate Compute 17 times 6."}]
+}
+```
+
+The assistant content is JSON. Cline receives the same record inside a single XML completion. For example, check that `operation` contains `{"op":"calc","expr":"17*6"}` and `result` is `"102"`. The record includes the domain, resolved input references, thinking level and context size. **Check the operation and arguments.** A correct calculation can still use the wrong inputs. See the [six supported operations](../quality/calculation51/README.md#supported-operations).
+
+- Give the full question in the current message, up to 16 KiB. Ordinary text chat can keep earlier turns. Only the latest question goes to the calculator. Cline uses the opening task block only. System defaults, conversation history, attached context, environment details and tool results cannot trigger a calculation or provide its inputs. Finish any pending decision first.
+- The command requests one **Full** generation with up to 1,536 thinking tokens inside 3,072 total. Fixed local functions validate and compute the answer. The bridge skips planning, drafting and Idle review for this request. It never executes generated code. The raw `/v1` route stays unchanged.
+- Use a single plain text block without XML in the question. Omit custom stop sequences and allow at least 3,072 output tokens. `qwen4-off`, non-32K slots, tool conversations, invalid operations and oversized records fail without a second attempt. Send a separate ordinary question to return to normal chat.
+
+## Check context before a long request
+
+**Automatic Cline check.** On a new task or tool follow-up with at least 24 KiB of message text after guidance, GA1A counts the rendered prompt before sending the answer request. The byte threshold triggers a check. Admission uses actual tokens and reserves answer space. HTTP 413 reports how many input tokens to remove when the request is too large. Save progress and narrow the next file selection or tool output. This guard does not prune history, renew the context or check private drafts and decision replies.
+
+Send the same text request body and editor API key to `POST /ga1a/v1/chat/completions/input_tokens`. The bridge renders the normal answer prompt with local specialist guidance. It asks the running model server to count input tokens and reads the actual slot capacity. It makes no generation call and never removes messages. This example assumes a local bridge and an API key in the environment.
+
+```sh
+curl -fsS http://127.0.0.1:8095/ga1a/v1/chat/completions/input_tokens \
+  -H "Authorization: Bearer $GA1A_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"qwen4","messages":[{"role":"user","content":"Find the shortest path."}]}'
+```
+
+`remaining_tokens` is space after the input and `max_output_tokens` reservation, which includes thinking. If `fits` is false, `over_by_tokens` gives the minimum amount to remove before trying again. Keep the original goal, user decisions, current source and unresolved failures. Store a checkpoint separately if needed. The count describes this answer request only. Recount when a tool adds output or a clarification changes the prompt. It excludes any separate planner or review call. Use a fixed profile for counting. Dynamic design votes, calculator requests and pending decision transcripts are unsupported. The bridge returns an error for these instead of giving a misleading estimate.
+
 ## Idle review
 
 **On by default** for both GA1A model IDs. Use the updated bridge or gateway with the same `/ga1a/v1` provider settings. Open the **private Cline review link** printed at startup and keep that tab handy. It works alongside the VS Code extension or isolated CLI. The link grants access to the latest warning, which might contain a filename or example value. Keep it private.
@@ -38,6 +88,8 @@ The context limit covers system instructions, tools, history, source and output 
 1. Three seconds after delivering a complete XML `attempt_completion` result, the bridge asks Qwen to review the task, confirmed decisions, visible actions, supplied tool results and final answer. It skips drafts, partial replies and intermediate tool calls. Both model IDs use Short thinking for review.
 2. Qwen probes potential errors across languages and challenges its predictions. The private tab shows 💡 with the evidence and a suggested correction. The standalone bridge and gateway also print a short alert. **Copy question for Cline** prepares a follow-up for you to paste. Nothing is automatically inserted into chat, executed or applied.
 3. A new request through the same bridge or gateway stops the review and discards stale results. The panel refreshes about once a second. The bridge sees Cline input only after submission. Review can displace cached context and cause a [short switching delay](../quality/review44/README.md).
+
+A complete result may include a trailing plain-text task checklist. Only the result is reviewed. Incomplete XML does not start a review.
 
 To opt out, pass `--no-idle-review` to `chat/editor.py`, `chat/lan.py` or `chat/cline_session.py`. Browser chat has its own switch. The gateway’s raw `/v1` routes interrupt reviews but never start one. Direct connections to the model port bypass coordination. [Test results](../quality/IDLE_REVIEW.md#cline-and-browser-checks)
 
@@ -73,11 +125,15 @@ For a certificate error, make sure the process running the extension trusts the 
 
 ## What has been tested
 
+[Round 54](../quality/client54/README.md) covers guarded Jetson runs and raw versus assisted requests. The live editor counted context, rejected an oversized task before generation and returned the correct fraction for an explicit calculator request. Default Short produced four complete answers on four saved file results. After a 653-second pause the real CLI reopened its saved task on the Jetson-backed API and answered correctly without a second read. The memory check had blocked immediate resume in a separate run. Neither trial exercises file edits.
+
+The real CLI also sent a fresh `/calculate` command through the temporary HTTPS gateway. The scripted model received one Full request with only the standalone question and calculator instructions. Cline received the computed result and expression. No Idle review followed. A second fixture reopened saved history using a new CLI home, loopback bridge and API key. Cline answered a follow-up with the original file result and made no additional read. These checks used the CLI in scripted mode. Interactive approvals and live model accuracy need separate verification.
+
 [check_cline.py](check_cline.py) uses **Cline CLI 2.14.0**, Caddy, Python and a temporary home on macOS. From this source root run `python3 -B chat/check_cline.py` with both executables on PATH. It creates a temporary certificate, key and synthetic folder. It launches a real CLI client against the loopback gateway and scripts two streamed replies in place of the model. Cline reads one file using its XML tool protocol and returns the marker on the second request. The test checks the API route, model ID, streaming flag, stripped authorization header, returned marker and final completion.
 
 The fixture exercises raw and GA1A routes. Both GA1A profiles verify the Plan and Act provider. The default used a 256-token check followed by two 512-token reply budgets. With `qwen4-off` the same check ran and both answers had thinking disabled. The updated fixture also gives the final marker the wrong YAML format. With Idle review on, the scripted model flagged the mistake after three extra Short calls in either profile. Turning it off removed those calls. An interactive CLI run with a scripted model also asked a real follow-up and kept an independent helper across a typed correction. Separate tests exercise correction, confirmation, stale history, cancellation and hidden provisional tools.
 
-The [latest isolated session](../quality/components40/README.md) verified both Plan and Act configuration, read the exact marker on the live Jetson and reused 11,623 tokens on the follow-up. The live correction pilot used the editor handler with Cline-shaped messages. The actual extension must be configured separately.
+The [Round 40 isolated session](../quality/components40/README.md) verified both Plan and Act configuration, read the exact marker on the live Jetson and reused 11,623 tokens on the follow-up. The live correction pilot used the editor handler with Cline-shaped messages. The actual extension must be configured separately.
 
 In an earlier test on a 16 GB Orin NX, the real Cline CLI through loopback GA1A and a guarded SSH connection asked to read a synthetic file and reported the exact marker. A test filter allowed only that read and completion. The planner took 6.83 s. The first answer processed 11,596 fresh tokens in a 40.19 s request. The follow-up reused 11,605 tokens and took 3.33 s. These are individual request times. The full VS Code extension workflow, general tool reliability, native tools and LAN throughput remain unverified.
 
