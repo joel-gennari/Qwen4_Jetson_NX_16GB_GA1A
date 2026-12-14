@@ -158,6 +158,13 @@ class Integration(unittest.TestCase):
 
 
 class IntentBoundaries(unittest.TestCase):
+    def test_uncertain_state_and_hypothetical_actions(self):
+        self.assertEqual(specialists.select('Rewrite the error message. Payment might have gone through.')['key'],
+                         'ux-writing')
+        for prompt in ('We might build a website', 'I might want to rewrite this tooltip.',
+                       'Review the caching strategy for this dashboard.'):
+            self.assertIsNone(specialists.select(prompt))
+
     def test_scope_limits_do_not_veto_ui_request(self):
         for task, expected in [
                 ('Review this layout, but don’t edit the CSS.', 'design-critique'),

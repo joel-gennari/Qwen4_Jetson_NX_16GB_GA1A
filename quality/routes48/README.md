@@ -52,4 +52,9 @@ After the first screen, we used both original banks for development. A separate 
 
 Keep the second revision. In this [holdout](holdout.json), it missed half the requests for a specialist and mistook a caching question for a design review. All 124 earlier prompts now match their labels. Those are regression checks only. The expanded pathway test exercises all 174 requests through four delivery paths.
 
-Use revision 99c3b6f for the original reproduction commands and frozen files above. For the holdout use the same scorer with each version of specialists.py on PYTHONPATH, running from the root with the score module on the path. Call `score.summary('holdout')` and compare its output with the corresponding record. The labels and predictions are in file order.
+Use revision 99c3b6f for the original reproduction commands and frozen files above. Use 61308d7 for the second revision and its holdout hashes. For the holdout use the same scorer with each version of specialists.py on PYTHONPATH, running from the root with the score module on the path. Call `score.summary('holdout')` and compare its output with the corresponding record. The labels and predictions are in file order.
+
+
+## After live delivery tests
+
+A payment message used “might” to describe uncertain delivery. The first two revisions treated the task itself as hypothetical. Restrict that filter to hypothetical actions and exclude caching strategy questions. [Rechecking](regression.json) fixed one known false activation in the second bank and preserved the other recorded choices across 174 requests. This is a regression check after seeing the errors. Do not use it to estimate accuracy on unseen requests. Keep the manual commands available.

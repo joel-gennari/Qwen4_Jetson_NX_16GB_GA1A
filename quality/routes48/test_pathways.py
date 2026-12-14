@@ -20,7 +20,7 @@ class Pathways(unittest.TestCase):
         known = list(tasks('dev')) + list(tasks('confirmation'))
         rows = known + list(tasks('holdout'))
         decisions = ''.join(label[-1].replace('X', 'G') for label, _ in known)
-        decisions += json.loads((HERE/'holdout.json').read_text())['second']['predictions']
+        decisions += json.loads((HERE/'regression.json').read_text())['holdout']['predictions']
         self.assertEqual(len(rows), len(decisions))
         chat = server.Chat(None)
         chat.history = [dict(role='user', content='/ux-writing Help me phrase this.'),

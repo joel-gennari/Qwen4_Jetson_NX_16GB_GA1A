@@ -49,10 +49,13 @@ OTHER = re.compile(r'\b(?:backend|back end|database|sql|endpoint|tests?|api|pars
                    r'logs?|stack trace|explain|how does|what does|system design|'
                    r'design pattern|architecture|page cache|memory layout|file layout|data layout|'
                    r'code review|class design|schema|cache key|pagination logic|compiler|'
-                   r'algorithm|script|python|the build|was asked to|might|command line|cli|'
+                   r'algorithm|script|python|the build|was asked to|command line|cli|'
                    r'exception|return only the corrected function|service design|parsing|terminal|'
                    r'linter|command-line|function signature|source code analysis|file system|'
-                   r'network interface|schema design|package manager|code generator)\b')
+                   r'network interface|schema design|package manager|code generator|caching strategy)\b')
+# Uncertainty about the data is often the reason for a wording request.
+# Suppress hypothetical actions, not every task containing the word "might".
+HYPOTHETICAL = re.compile(r'\bmight\s+(?:want to\s+)?(?:'+BUILD+'|'+WRITE+'|'+REVIEW+r')\b')
 
 
 def intent(action, target):
@@ -82,7 +85,7 @@ VISUAL_REQUEST = intent(r'(?:fix|improve|adjust|change|increase|reduce|make)',
 
 def automatic(question):
     prose = EXCLUSION.sub(' ', LITERAL.sub(' ', question).casefold())
-    if OTHER.search(prose) or prose.lstrip().startswith(('/', '<', '{', '[')):
+    if OTHER.search(prose) or HYPOTHETICAL.search(prose) or prose.lstrip().startswith(('/', '<', '{', '[')):
         return None
     if UI_ELEMENT.search(prose) and re.search(r'\b(?:feedback|critique|design review) only\b', prose):
         return 'design-critique'
