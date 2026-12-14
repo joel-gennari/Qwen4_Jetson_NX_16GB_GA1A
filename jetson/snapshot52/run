@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Detached, from ~/qwen4. Retain the experiment lock through restoration.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+[[ $d =~ ^snapshot52-[a-zA-Z0-9]{8,16}$ && ! -L $d && -O $d ]]
+[[ $(stat -c %a "$d") == 700 && $PWD == "$HOME/qwen4" && $EUID != 0 ]]
+mkdir "$d/started"
+trap 'echo $? >"$d/exit"' EXIT
+exec 9>>runs/lock
+flock -n 9
+(cd "$d" && sha256sum --quiet -c inputs.sha256)
+unset LD_PRELOAD LD_LIBRARY_PATH QWEN4_MIXED QWEN4_BUILD GGML_CUDA_GRAPH_CHUNK_SIZE GGML_CUDA_GRAPH_OPT
+exec python3 -B "$d/manager.py" "$@"

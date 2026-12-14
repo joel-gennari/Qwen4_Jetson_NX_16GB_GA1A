@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 51 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 52 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -10,7 +10,7 @@ Updated 15 December 2026 · Orin NX 16 GB · single user · through round 51 · 
 
 **Continue in this order.** Take the first unchecked step below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
 
-- [ ] **1. [Time a 25,000-token KV snapshot](#jetson-kv-snapshot-trial).** Approved for an idle Jetson after the harness work. Measure save and restore separately against reprocessing.
+- [x] **1. [25,000-token snapshot](quality/snapshot52/README.md) · 15 December.** Median save plus restore 1.745 s. Whole switch 72.62 → 5.44 s with exact answers in all pairs. Eligible for step 4. Retain transcript replay as fallback.
 - [ ] **2. [Test Claude Code compatibility](#claude-code-compatibility).** Verify that Qwen4 can handle the client's requests through a local endpoint.
 - [ ] **3. [Compare Cline and Claude Code](#client-comparison).** Use the same coding tasks and model. Prefer an existing client.
 - [ ] **4. [Switch conversations automatically](#selective-conversation-history).** Test local history selection and the cost of returning to both tasks. Use snapshots only if step 1 qualifies them.
@@ -57,6 +57,8 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 Follow the [numbered priorities](#harness-priorities). Each step starts with local fixtures. Keep the working installation unchanged.
 
 ### Jetson KV snapshot trial
+
+**Completed 15 December · [Round 52](quality/snapshot52/README.md).** All three [paired trials](results/2026-12-15/lab-52/full.json) passed. The isolated trial used warm filesystem caches. Ordinary clients still have no slot controls. Next test Claude Code compatibility.
 
 **Question · How long does a 25,000-token conversation take to save and restore?** The owner approved an isolated test on 14 December 2026. Use ordinary temporary files on the Jetson SSD. This approval covers saving and restoring a paused slot only. Keep active inference in RAM and the [storage restrictions](#discussion-required) in force.
 
