@@ -93,7 +93,12 @@ ENCODING = re.compile(r'\b(?:named (?:html )?entit(?:y|ies)|html entit(?:y|ies)|
 DECLARATION = re.compile(r'\bdeclarations?\b')
 
 
-def automatic(question):
+# An output reminder is separate from specialist selection. The caller must
+# opt in to adding it to an ordinary, direct snippet answer.
+FORMAT_REMINDER = ('Follow the requested output format exactly. Omit headings, Markdown, quotes, reasoning and explanations unless explicitly requested. Return only the requested result.')
+
+
+def automatic(question, *, format_hint=False):
     prose = EXCLUSION.sub(' ', LITERAL.sub(' ', question).casefold())
     if OTHER.search(prose) or HYPOTHETICAL.search(prose) or prose.lstrip().startswith(('/', '<', '{', '[')):
         return None
@@ -111,11 +116,11 @@ def automatic(question):
         return 'frontend'
     if matches == {'frontend'} and SNIPPET.search(prose) and (
             ENCODING.search(prose) or DECLARATION.search(prose)):
-        return None
+        return 'format' if format_hint else None
     return matches.pop() if len(matches) == 1 else None
 
 
-def select(question):
+def select(question, *, format_hint=False):
     """Classify only the user request. Keep commands and original wording intact."""
     prefix = PREFIX.match(question)
     if prefix:
@@ -126,7 +131,9 @@ def select(question):
             raise ValueError('Add a task after the specialist command.')
         key = COMMANDS[name]
     else:
-        key = automatic(question)
+        key = automatic(question, format_hint=format_hint)
+        if key == 'format':
+            return dict(key=key, label='Exact output', source='Automatic', guidance=FORMAT_REMINDER)
     if not key:
         return None
     label, steps = PROFILES[key]

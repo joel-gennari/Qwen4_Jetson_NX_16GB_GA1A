@@ -86,7 +86,7 @@ def task_specialist(messages, question, choose=None):
             return specialists.select(header+' '+question)
     if task:
         return design_route.profile(task, choose(task)) if choose else None
-    return specialists.select(question)
+    return specialists.select(question, format_hint=True)
 
 
 def guided(request, cline, choose=None):

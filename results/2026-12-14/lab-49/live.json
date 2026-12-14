@@ -1,0 +1,185 @@
+{
+  "guard": {
+    "max_C": 49.406,
+    "min_MiB": 2165,
+    "samples": 205
+  },
+  "rows": [
+    {
+      "id": "intermission",
+      "arm": "local",
+      "path": "browser",
+      "selected": "frontend",
+      "finish": "stop",
+      "review": "same",
+      "calls": 3,
+      "wall_s": 14.8829,
+      "pair_sha256": "2e03d57e60a3ebc34b9e23e2ee426a2906048b54e9052f486e4f79f067bbfcae",
+      "expected": "frontend",
+      "first": [],
+      "second": []
+    },
+    {
+      "id": "intermission",
+      "arm": "auto",
+      "path": "browser",
+      "selected": "general",
+      "finish": "stop",
+      "review": "same",
+      "calls": 5,
+      "wall_s": 16.0986,
+      "pair_sha256": "2e03d57e60a3ebc34b9e23e2ee426a2906048b54e9052f486e4f79f067bbfcae",
+      "expected": "frontend",
+      "first": [],
+      "second": []
+    },
+    {
+      "id": "bookmarks",
+      "arm": "auto",
+      "path": "browser",
+      "selected": "design-critique",
+      "finish": "stop",
+      "review": "same",
+      "calls": 5,
+      "wall_s": 21.1673,
+      "pair_sha256": "94e557b462dd4b0a47adbf87735a0fcdb356a2a04f146624c0f90b5e52faa05f",
+      "expected": "design-critique",
+      "first": [],
+      "second": []
+    },
+    {
+      "id": "bookmarks",
+      "arm": "local",
+      "path": "browser",
+      "selected": "design-critique",
+      "finish": "stop",
+      "review": "different",
+      "calls": 3,
+      "wall_s": 30.7136,
+      "pair_sha256": "2a693202981b481e609ebe33cecc25eb09a9a448ed4aeb870c1b7d6159a1b3c3",
+      "expected": "design-critique",
+      "first": [],
+      "second": [
+        "mismatch"
+      ]
+    },
+    {
+      "id": "captions",
+      "arm": "local",
+      "path": "browser",
+      "selected": "ux-writing",
+      "finish": "stop",
+      "review": "same",
+      "calls": 3,
+      "wall_s": 17.5195,
+      "pair_sha256": "05c880a17035cfeba9409549477091f4c698297529150d80efdb0a3a19fa8b1e",
+      "expected": "ux-writing",
+      "first": [],
+      "second": []
+    },
+    {
+      "id": "captions",
+      "arm": "auto",
+      "path": "browser",
+      "selected": "ux-writing",
+      "finish": "asked",
+      "review": null,
+      "calls": 3,
+      "wall_s": 15.6886,
+      "pair_sha256": "eb4abcda3f3c7dc66bd7d549225fb503907edb87a236bdbdf673807ccd0330dd",
+      "expected": "ux-writing",
+      "first": [
+        "asked"
+      ],
+      "second": null
+    },
+    {
+      "id": "elevation",
+      "arm": "auto",
+      "path": "editor",
+      "selected": "general",
+      "finish": "stop",
+      "review": null,
+      "calls": 4,
+      "wall_s": 18.5594,
+      "pair_sha256": "b9de3166e64bb125335ee775595b463405580183637dd57e0dc5e7c315db5662",
+      "expected": "design-critique",
+      "first": [
+        "mismatch"
+      ],
+      "second": null
+    },
+    {
+      "id": "elevation",
+      "arm": "local",
+      "path": "editor",
+      "selected": "general",
+      "finish": "stop",
+      "review": null,
+      "calls": 2,
+      "wall_s": 16.4246,
+      "pair_sha256": "b9de3166e64bb125335ee775595b463405580183637dd57e0dc5e7c315db5662",
+      "expected": "design-critique",
+      "first": [
+        "mismatch"
+      ],
+      "second": null
+    },
+    {
+      "id": "carouselgap",
+      "arm": "local",
+      "path": "editor",
+      "selected": "general",
+      "finish": "stop",
+      "review": null,
+      "calls": 2,
+      "wall_s": 9.7986,
+      "pair_sha256": "1f148e8572b9a133b1d82f84dc68d9932a4b0c0d41d57059996bb4a91ee848ce",
+      "expected": "frontend",
+      "first": [],
+      "second": null
+    },
+    {
+      "id": "carouselgap",
+      "arm": "auto",
+      "path": "editor",
+      "selected": "general",
+      "finish": "stop",
+      "review": null,
+      "calls": 4,
+      "wall_s": 11.0184,
+      "pair_sha256": "1f148e8572b9a133b1d82f84dc68d9932a4b0c0d41d57059996bb4a91ee848ce",
+      "expected": "frontend",
+      "first": [],
+      "second": null
+    },
+    {
+      "id": "seats",
+      "arm": "auto",
+      "path": "editor",
+      "selected": "ux-writing",
+      "finish": "stop",
+      "review": null,
+      "calls": 4,
+      "wall_s": 16.6795,
+      "pair_sha256": "55b5416f1b701447afcdab9ec68346be8a8376dac6388cbaf31afc497491c9e5",
+      "expected": "ux-writing",
+      "first": [],
+      "second": null
+    },
+    {
+      "id": "seats",
+      "arm": "local",
+      "path": "editor",
+      "selected": "general",
+      "finish": "stop",
+      "review": null,
+      "calls": 2,
+      "wall_s": 14.425,
+      "pair_sha256": "55b5416f1b701447afcdab9ec68346be8a8376dac6388cbaf31afc497491c9e5",
+      "expected": "ux-writing",
+      "first": [],
+      "second": null
+    }
+  ]
+}

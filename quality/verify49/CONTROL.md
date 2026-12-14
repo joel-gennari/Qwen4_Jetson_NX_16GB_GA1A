@@ -1,0 +1,5 @@
+# Controls for output formatting and literal preservation
+
+Fixed before inspecting scores. On all 16 original prompts give the same final formatting instruction alone without specialist guidance, including on general tasks. Compare with direct and adaptive answers, retaining original strict grades. On the nine used Round 48 literal snippets compare both the formatting instruction and focused frontend with the recorded controls. Require recovery of the damaged button and no lost direct solves before reconsidering the automatic exception. An alternative can be useful without earning a change to defaults.
+
+Keep cold greedy coding, Short 512, within 3,048. Additional independent review comparison uses the same visible adaptive answers and the ordinary Check answer prompt, Short 512 in 2,560. Hold sampling fixed at the first-pass settings to isolate wording. Count any correction of a previously right answer as a loss. This is a comparison of prompts. Real client context and sampling can differ. No grading feedback or generated execution. Roll back by discarding the guarded client.

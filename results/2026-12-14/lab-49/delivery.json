@@ -1,0 +1,49 @@
+{
+  "guard": {
+    "max_C": 48.687,
+    "min_MiB": 2000,
+    "samples": 45
+  },
+  "rows": [
+    {
+      "id": "css_delay",
+      "path": "browser",
+      "calls": 2,
+      "wall_s": 10.3397,
+      "matched": true,
+      "finish": "stop",
+      "answer_sha256": "c14d4a43802fbd0987c33a5b682630fdbfd21a9a4e68bfd8f0d8ef36a816daf7",
+      "failures": []
+    },
+    {
+      "id": "html_units",
+      "path": "editor",
+      "calls": 2,
+      "wall_s": 7.2131,
+      "matched": true,
+      "finish": "stop",
+      "answer_sha256": "a158204d21d29a203d732dadd9c42c63271870ad15a6104284246186ec22eca8",
+      "failures": []
+    },
+    {
+      "id": "css_frame",
+      "path": "editor",
+      "calls": 2,
+      "wall_s": 13.993,
+      "matched": true,
+      "finish": "stop",
+      "answer_sha256": "27ba32e99da2fcbb80afd6040978a9e2c23c1a5fb1199f2b71710c3873ee3a97",
+      "failures": []
+    },
+    {
+      "id": "html_brand",
+      "path": "browser",
+      "calls": 2,
+      "wall_s": 10.6065,
+      "matched": true,
+      "finish": "stop",
+      "answer_sha256": "afeeba55ce144c85221220024d1de560699f639fb2d3fde0817fc769f3e57770",
+      "failures": []
+    }
+  ]
+}

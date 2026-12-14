@@ -1,0 +1,74 @@
+{
+  "choose": {
+    "max_C": 46.687,
+    "min_MiB": 2339,
+    "samples": 55,
+    "calls": 32
+  },
+  "controls": {
+    "max_C": 49.75,
+    "min_MiB": 2279,
+    "samples": 195,
+    "calls": 32
+  },
+  "delivery": {
+    "max_C": 48.687,
+    "min_MiB": 2000,
+    "samples": 45,
+    "calls": 8
+  },
+  "dev": {
+    "max_C": 48.093,
+    "min_MiB": 2291,
+    "samples": 113,
+    "calls": 19
+  },
+  "devcheck": {
+    "max_C": 48.437,
+    "min_MiB": 2296,
+    "samples": 49,
+    "calls": 8
+  },
+  "format": {
+    "max_C": 49.156,
+    "min_MiB": 2096,
+    "samples": 61,
+    "calls": 12
+  },
+  "fresh": {
+    "max_C": 49.093,
+    "min_MiB": 2225,
+    "samples": 151,
+    "calls": 22
+  },
+  "freshcheck": {
+    "max_C": 49.343,
+    "min_MiB": 2289,
+    "samples": 45,
+    "calls": 8
+  },
+  "full": {
+    "max_C": 49.437,
+    "min_MiB": 2279,
+    "samples": 45,
+    "calls": 8
+  },
+  "literal": {
+    "max_C": 49.531,
+    "min_MiB": 2286,
+    "samples": 127,
+    "calls": 18
+  },
+  "live": {
+    "max_C": 49.406,
+    "min_MiB": 2165,
+    "samples": 205,
+    "calls": 40
+  },
+  "snippets": {
+    "max_C": 49.593,
+    "min_MiB": 2278,
+    "samples": 125,
+    "calls": 24
+  }
+}

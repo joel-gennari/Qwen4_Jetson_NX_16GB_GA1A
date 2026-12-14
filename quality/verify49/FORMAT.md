@@ -1,0 +1,5 @@
+# Confirm the general output reminder
+
+The focused frontend candidate failed the confirmation rule by changing literal text. Keep the automatic frontend bypass. The control that only asked for the requested output preserved every direct success on both collections. Check that alternative on six further independent snippets before using it on the bypass path. Keep ordinary local intent detection, general chat, manually forced profiles, tool rules and /plain unchanged. No specialist, selection call or automatic rewrite for these six requests.
+
+Use the same 3,048-token allowance, greedy coding and Short 512, alternate order, compare first answers with and without the plain reminder. Grade exact strings after trimming outer whitespace. Require more fresh exact solves with no lost direct solves, no new content errors and correct browser and editor delivery. Otherwise keep bypass without any added text. Keep results separate from the original comparison. No rendering or execution. Roll back with /plain or revert the local change.

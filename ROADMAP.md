@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 14 December 2026 · Orin NX 16 GB · single user · through round 48 · round 47 paused
+Updated 14 December 2026 · Orin NX 16 GB · single user · through round 49 · round 47 paused
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -21,6 +21,9 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 48 · 
 
 ## Next tests
 
+- [x] **14 December · [Round 49 routing and review](quality/verify49/README.md).** The two menus agreed on 15/16 requests and the router chose 13 intended workflows. Local rules got eight. First-pass gains were inconsistent. Keep `/auto-design` optional, with full profiles. On the same 16 questions an ordinary Short review of the routed answers reached 15/16 against 10/16 before review. A specialist reviewer lost a correct answer. Keep the original visible.
+- [x] **14 December · [Exact output and live delivery](quality/verify49/README.md#html-and-css-controls).** The compact frontend instruction lost literal text on fresh input. A plain output reminder preserved every direct solve and passed 6/6 vs 2/6 on final confirmation. Enable the reminder only on the existing automatic bypass. In a separate six-task client check, model selection passed four vs five locally with an extra clarification. Retain local routing and investigate unnecessary questions on new examples.
+- [ ] **Isolate the effect of review.** Compare direct, local and Qwen4 selection with and without the same Short review on unseen tasks. Match overall budgets, include mixed requests and count losses. Keep Round 49 examples out of future confirmation sets.
 - [x] **14 December · [Adaptive first answers](quality/adaptive47/README.md).** The pilot reached 22/32. Fresh binary routing solved 8/24 vs direct 13 and longer direct 14. Custom strategy got 8, reversed menu 10 and disagreement fallback 8. Opus 5 Medium solved 24. Keep routing off by default. Investigate order sensitivity.
 - [ ] **Resume Round 47.** Nine of 25 correction calls completed before user cancellation. Keep first-pass grades separate. Six harder coding tasks and an eight-question calculation control remain unrun.
 - [x] **14 December · [Design specialists](chat/README.md#design-specialists) · offline implementation.** Three profiles share local request matching and explicit overrides in browser chat and the editor bridge. [Synthetic checks](chat/test_specialists.py) cover selection, isolation, clarification and tool turns. Keep the rules available for the requested prototype. No Jetson quality result yet.

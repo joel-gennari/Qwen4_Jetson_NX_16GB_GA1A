@@ -155,3 +155,24 @@ class ModelChoice(unittest.TestCase):
         self.assertIn('Interface wording', str(self.calls[-1]))
         self.assertIn('Pause playback.', str(self.calls[-1]))
         self.assertNotIn('Private rules', str(self.calls[:2]))
+
+    def test_exact_output_only_on_narrow_automatic_requests(self):
+        q = 'Write a CSS declaration for padding. Return only the declaration.'
+        hint = route.specialists.FORMAT_REMINDER
+        meta = self.action('preview', question=q)[0]['context']
+        self.assertEqual(meta['specialist']['guidance'], hint)
+        self.action('send', question=q, preview=meta['digest'])
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.calls[0]['messages'][-1]['content'], q+'\n\n'+hint)
+        self.assertNotIn(hint, str(self.app.history))
+        for header, task, expected in [('', q, hint), ('/plain', q, ''),
+                                       ('/frontend', q, 'Frontend design'),
+                                       ('/frontend', '/plain '+q, '')]:
+            messages = [dict(role='system', content=header+'\nKeep IDs.'),
+                        dict(role='user', content=task)]
+            result = editor.guided(dict(messages=messages), False)
+            value = result['messages'][-1]['content']
+            if expected:
+                self.assertIn(expected, value)
+            else:
+                self.assertEqual(value, task)

@@ -1,0 +1,251 @@
+{
+  "batch": {
+    "guard": {
+      "max_C": 49.437,
+      "min_MiB": 2279,
+      "samples": 45
+    },
+    "rows": [
+      {
+        "prompt_n": 240,
+        "prompt_ms": 1436.002,
+        "cache_n": 0,
+        "predicted_n": 165,
+        "predicted_ms": 4672.766,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 5.87783,
+        "wall_s": 6.11182,
+        "answer_sha256": "632dc37833dad14e5c5c7ffad05564bb5789c9218feec1f8cd8c20c006ea5339",
+        "prompt_sha256": "14f1bb48250420e0e7b5831a5c6d7481b47c542dce13c2801b4f5b2f4671a2b6",
+        "id": "locker",
+        "arm": "review",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 226,
+        "prompt_ms": 1426.484,
+        "cache_n": 0,
+        "predicted_n": 97,
+        "predicted_ms": 2317.783,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 3.51089,
+        "wall_s": 3.7475,
+        "answer_sha256": "632dc37833dad14e5c5c7ffad05564bb5789c9218feec1f8cd8c20c006ea5339",
+        "prompt_sha256": "1d5e4f1b358533dad8634b06e2ce61f7e559fcc000d1e3a1f1cd03649f366751",
+        "id": "locker",
+        "arm": "ordinary",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 204,
+        "prompt_ms": 1323.364,
+        "cache_n": 0,
+        "predicted_n": 226,
+        "predicted_ms": 5712.475,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 7.03859,
+        "wall_s": 7.0389,
+        "answer_sha256": "224e28aca236bb43c2fca21081f592f808f287eaec33ff09510983fdb9e386b4",
+        "prompt_sha256": "aa45e61825b6f49a7152cf25b120aee2be90072493426ac2e48581bc71343252",
+        "id": "digest",
+        "arm": "ordinary",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 218,
+        "prompt_ms": 1385.095,
+        "cache_n": 0,
+        "predicted_n": 133,
+        "predicted_ms": 3345.335,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 4.7331,
+        "wall_s": 4.73344,
+        "answer_sha256": "224e28aca236bb43c2fca21081f592f808f287eaec33ff09510983fdb9e386b4",
+        "prompt_sha256": "958fc815efb3d8018601c9d27ec12da51bfbcd1e131a44a25875cdd3ae1fef53",
+        "id": "digest",
+        "arm": "review",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 229,
+        "prompt_ms": 1430.771,
+        "cache_n": 0,
+        "predicted_n": 48,
+        "predicted_ms": 1065.186,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 2.33749,
+        "wall_s": 2.49913,
+        "answer_sha256": "e5486df2c68dc5721eba844e86640acbdd5d8c46ddcd729107f233c2f1b323ea",
+        "prompt_sha256": "b5b48a5e0bfa49c9d42fa581ab9c27bcbf550ac1307446bf9c1985e77219352a",
+        "id": "stamp",
+        "arm": "review",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 215,
+        "prompt_ms": 1396.625,
+        "cache_n": 0,
+        "predicted_n": 205,
+        "predicted_ms": 5229.677,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 6.47009,
+        "wall_s": 6.62924,
+        "answer_sha256": "90a4184f06dc0d73c98350304e8ade640bf9e9ed8d405b809274b42c7ef2d41f",
+        "prompt_sha256": "97465b320d2e6e67282ba23c951cdc717aabef28494e6c2a4ab16f2ca36c3b6a",
+        "id": "stamp",
+        "arm": "ordinary",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 246,
+        "prompt_ms": 1492.065,
+        "cache_n": 0,
+        "predicted_n": 235,
+        "predicted_ms": 5550.536,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 7.04549,
+        "wall_s": 7.04583,
+        "answer_sha256": "fd61747bb47272640f0953369ca398b9cb4e9153d815ec7adf0e34f2e95dc5eb",
+        "prompt_sha256": "c3d41e10188740601d516bb27c7aa425b632bd9a9cb33f307a8dc322f9a65c1d",
+        "id": "shelf",
+        "arm": "ordinary",
+        "limit": 2560
+      },
+      {
+        "prompt_n": 261,
+        "prompt_ms": 1532.241,
+        "cache_n": 0,
+        "predicted_n": 153,
+        "predicted_ms": 3401.488,
+        "route": "coding",
+        "thought": true,
+        "finish": "stop",
+        "first_s": 4.93681,
+        "wall_s": 4.93708,
+        "answer_sha256": "fd61747bb47272640f0953369ca398b9cb4e9153d815ec7adf0e34f2e95dc5eb",
+        "prompt_sha256": "dfb9ccce59968af4ac5a36a4ca448501c55e92a39c75ec848165dfd20edc1a74",
+        "id": "shelf",
+        "arm": "review",
+        "limit": 2560
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "museum",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "rack",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "locker",
+      "reused": false,
+      "ordinary": [
+        "copy"
+      ],
+      "review": [
+        "copy"
+      ]
+    },
+    {
+      "id": "motto",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "cabins",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "portrait",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "mix",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "digest",
+      "reused": false,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "thumbs",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "stamp",
+      "reused": false,
+      "ordinary": [],
+      "review": [
+        "copy"
+      ]
+    },
+    {
+      "id": "shelf",
+      "reused": false,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "region",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "maps",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "thermometer",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "tram",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    },
+    {
+      "id": "lift",
+      "reused": true,
+      "ordinary": [],
+      "review": []
+    }
+  ]
+}

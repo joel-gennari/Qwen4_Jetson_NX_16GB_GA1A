@@ -172,7 +172,7 @@ class Chat:
         if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
             raise ValueError('Enter a question under 16 KiB.')
         task=design_route.command(question)
-        specialist=design_route.pending(task) if task else specialists.select(question)
+        specialist=design_route.pending(task) if task else specialists.select(question, format_hint=True)
         if think=='auto' and not self.auto_trial:
             raise ValueError('Automatic thinking is experimental. Select a manual budget.')
         if think=='low' and not self.low_trial:

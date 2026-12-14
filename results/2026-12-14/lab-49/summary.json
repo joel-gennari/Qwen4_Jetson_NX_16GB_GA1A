@@ -1,0 +1,264 @@
+{
+  "dev": {
+    "routes": {
+      "local": 4,
+      "consensus": 5,
+      "disagree": 1,
+      "invalid": 1,
+      "menu1": 6,
+      "menu0": 5
+    },
+    "policies": {
+      "direct": {
+        "passed": 5,
+        "failures": [
+          "museum",
+          "rack",
+          "motto"
+        ],
+        "calls": 8,
+        "generated": 1338,
+        "inputs": 969,
+        "seconds": 40.48
+      },
+      "local": {
+        "passed": 6,
+        "failures": [
+          "museum",
+          "rack"
+        ],
+        "calls": 8,
+        "generated": 1265,
+        "inputs": 1633,
+        "seconds": 40.74
+      },
+      "model": {
+        "passed": 4,
+        "failures": [
+          "rack",
+          "locker",
+          "motto",
+          "digest"
+        ],
+        "calls": 24,
+        "generated": 1679,
+        "inputs": 5719,
+        "seconds": 78.41
+      },
+      "model_review": {
+        "passed": 7,
+        "failures": [
+          "locker"
+        ],
+        "calls": 32,
+        "generated": 2897,
+        "inputs": 7489,
+        "seconds": 118.76
+      },
+      "model_ordinary": {
+        "passed": 7,
+        "failures": [
+          "locker"
+        ],
+        "calls": 32,
+        "generated": 3393,
+        "inputs": 7476,
+        "seconds": 130.93
+      },
+      "local_focus": {
+        "passed": 6,
+        "failures": [
+          "museum",
+          "rack"
+        ],
+        "calls": 8,
+        "generated": 1202,
+        "inputs": 1103,
+        "seconds": 37.9
+      },
+      "adaptive": {
+        "passed": 6,
+        "failures": [
+          "rack",
+          "motto"
+        ],
+        "calls": 24,
+        "generated": 1340,
+        "inputs": 5282,
+        "seconds": 67.38
+      },
+      "adaptive_review": {
+        "passed": 8,
+        "failures": [],
+        "calls": 32,
+        "generated": 2750,
+        "inputs": 7050,
+        "seconds": 113.46
+      },
+      "adaptive_ordinary": {
+        "passed": 7,
+        "failures": [
+          "locker"
+        ],
+        "calls": 32,
+        "generated": 3354,
+        "inputs": 7037,
+        "seconds": 129.31
+      },
+      "assigned": {
+        "passed": 7,
+        "failures": [
+          "rack"
+        ],
+        "calls": 8,
+        "generated": 1190,
+        "inputs": 1347,
+        "seconds": 41.05
+      },
+      "format": {
+        "passed": 7,
+        "failures": [
+          "locker"
+        ],
+        "calls": 8,
+        "generated": 1334,
+        "inputs": 1201,
+        "seconds": 42.1
+      }
+    }
+  },
+  "fresh": {
+    "routes": {
+      "local": 4,
+      "consensus": 8,
+      "disagree": 0,
+      "invalid": 0,
+      "menu1": 8,
+      "menu0": 8
+    },
+    "policies": {
+      "direct": {
+        "passed": 5,
+        "failures": [
+          "stamp",
+          "region",
+          "tram"
+        ],
+        "calls": 8,
+        "generated": 1787,
+        "inputs": 984,
+        "seconds": 54.25
+      },
+      "local": {
+        "passed": 5,
+        "failures": [
+          "stamp",
+          "region",
+          "tram"
+        ],
+        "calls": 8,
+        "generated": 1476,
+        "inputs": 2198,
+        "seconds": 48.42
+      },
+      "model": {
+        "passed": 6,
+        "failures": [
+          "region",
+          "tram"
+        ],
+        "calls": 24,
+        "generated": 1837,
+        "inputs": 6644,
+        "seconds": 85.77
+      },
+      "model_review": {
+        "passed": 7,
+        "failures": [
+          "stamp"
+        ],
+        "calls": 32,
+        "generated": 3054,
+        "inputs": 8623,
+        "seconds": 127.02
+      },
+      "model_ordinary": {
+        "passed": 8,
+        "failures": [],
+        "calls": 32,
+        "generated": 3312,
+        "inputs": 8535,
+        "seconds": 132.98
+      },
+      "local_focus": {
+        "passed": 5,
+        "failures": [
+          "stamp",
+          "region",
+          "tram"
+        ],
+        "calls": 8,
+        "generated": 1627,
+        "inputs": 1246,
+        "seconds": 48.57
+      },
+      "adaptive": {
+        "passed": 4,
+        "failures": [
+          "stamp",
+          "shelf",
+          "region",
+          "tram"
+        ],
+        "calls": 24,
+        "generated": 2095,
+        "inputs": 5520,
+        "seconds": 88.99
+      },
+      "adaptive_review": {
+        "passed": 7,
+        "failures": [
+          "stamp"
+        ],
+        "calls": 32,
+        "generated": 3342,
+        "inputs": 7497,
+        "seconds": 131.24
+      },
+      "adaptive_ordinary": {
+        "passed": 7,
+        "failures": [
+          "stamp"
+        ],
+        "calls": 32,
+        "generated": 3543,
+        "inputs": 7409,
+        "seconds": 136.25
+      },
+      "assigned": {
+        "passed": 4,
+        "failures": [
+          "stamp",
+          "shelf",
+          "region",
+          "tram"
+        ],
+        "calls": 8,
+        "generated": 2063,
+        "inputs": 1362,
+        "seconds": 62.89
+      },
+      "format": {
+        "passed": 6,
+        "failures": [
+          "stamp",
+          "tram"
+        ],
+        "calls": 8,
+        "generated": 1315,
+        "inputs": 1216,
+        "seconds": 41.81
+      }
+    }
+  }
+}

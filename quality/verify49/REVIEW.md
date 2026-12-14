@@ -1,0 +1,3 @@
+# Review the full profiles
+
+After seeing first answers on the sixteen tasks, the shortened guidance lost supported findings and a wording answer on fresh tasks. Leave it off. Reconstruct review of the existing full profiles with consensus routing, keeping the two separate prompts and identical budgets from the first comparison. Reuse only byte-identical reviews from the previous batches. Compare original first answers and both review suggestions for gains and losses. Treat this as a diagnostic, with no unseen cases. Expose any useful alternative only as an opt-in comparison, never as a replacement. Roll back using ordinary chat. No new control flow for tools or automatic code execution.

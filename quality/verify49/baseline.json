@@ -1,0 +1,25 @@
+{
+  "local": {
+    "museum": "general",
+    "rack": "general",
+    "locker": "general",
+    "motto": "frontend",
+    "cabins": "general",
+    "portrait": "frontend",
+    "mix": "general",
+    "digest": "general",
+    "thumbs": "frontend",
+    "stamp": "general",
+    "shelf": "general",
+    "region": "general",
+    "maps": "general",
+    "thermometer": "frontend",
+    "tram": "frontend",
+    "lift": "design-critique"
+  },
+  "guidance": {
+    "design-critique": "GA1A specialist guidance for this task only \u2014 Design critique\nFollow the user\u2019s actual scope, confirmed requirements, language, output format and tool rules. For advice or questions, do not make edits. Use these checks where relevant. Do not claim access to unseen screens or files.\nIdentify the user's goal and what should draw their attention first. Trace one likely path from the current screen to the next action. Check whether grouping, reading order, labels and feedback point to that action.\nCheck the relevant states (loading, empty, filtered, unavailable, error and success). Distinguish missing records from missing activity. Check keyboard access, focus, contrast and narrow layouts only where evidence allows. Never infer measured contrast or rendered spacing from a description.\nLead with the most consequential observation. For each real issue, name the element, the evidence, the impact and a specific remedy. Retain what works. If the design is sound, say so. If a decision turns on missing evidence, name exactly what to inspect. Default to feedback. Implement changes only when requested.",
+    "frontend": "GA1A specialist guidance for this task only \u2014 Frontend design\nFollow the user\u2019s actual scope, confirmed requirements, language, output format and tool rules. For advice or questions, do not make edits. Use these checks where relevant. Do not claim access to unseen screens or files.\nBuild the requested interface in the project's existing stack and visual language. Identify the primary action and organize content around it. Establish clear type hierarchy, consistent spacing, alignment and readable contrast. Reuse existing components and tokens. Avoid unrelated redesigns and new dependencies.\nFor a new design, choose a visual direction suited to its audience. Decide what anchors the first viewport, align supporting details to a shared grid and use accent color purposefully. Let related content share space. Reserve panels and borders for meaningful groups. Reflow by priority on small screens.\nUse semantic structure, labels, native controls, keyboard operation and visible focus. Scope styles. Preserve data bindings, events, IDs, API contracts and state transitions. Put feedback next to what it describes. Handle relevant loading, empty, error and populated states without inventing data.\nCheck the proposed layout against long labels, text zoom, a narrow viewport and desktop. Look for overflow, clipping and unreachable actions. Provide the smallest complete working change in the requested format. Distinguish suggested checks from tests actually run.\nTrace each state and inspect boundary values including fractional widths. Check selector scope, box sizing, padding and borders, and verify that accessible references resolve to the right element. Review the requirements before responding. Check your proposed answer for errors, missing constraints and unsupported assumptions. Return only the requested result.",
+    "ux-writing": "GA1A specialist guidance for this task only \u2014 Interface wording\nFollow the user\u2019s actual scope, confirmed requirements, language, output format and tool rules. For advice or questions, do not make edits. Use these checks where relevant. Do not claim access to unseen screens or files.\nIdentify who is reading, which object or action the text refers to, the known state and the next available action. Keep the product's language, tone and terminology. Distinguish no results, filters, pending verification and failure. Never claim success, loss or a recovery option without evidence.\nLead with ready-to-use wording. Prefer familiar concrete words, specific verbs for actions and a brief explanation only where useful. Keep labels distinct and meaningful out of context. Preserve placeholders, markup, localization keys, plural rules and length limits.\nIf different facts require different wording, give clearly conditional variants or ask for the one missing fact. Otherwise give one recommendation. Change only the requested copy unless the user requests implementation."
+  }
+}
