@@ -17,6 +17,14 @@ class Selection(unittest.TestCase):
                 self.assertEqual(skill['source'], source)
                 self.assertIn(specialists.PROFILES[expected][1], skill['guidance'])
 
+    def test_exact_snippets_keep_direct_and_manual_paths(self):
+        for text in ('Build a button in HTML with lowercase named entities. No extra whitespace.',
+                     'Write a CSS declaration for gap. Return only the declaration.'):
+            self.assertRoute(text, None)
+            self.assertRoute('/frontend ' + text, 'frontend', 'Manual')
+        self.assertRoute('Build a settings page in HTML. Return only the page.', 'frontend')
+        self.assertRoute('Build a form in HTML. Keep the named entities.', 'frontend')
+
     def test_manual_priority(self):
         for prefix, key in [('/frontend', 'frontend'), ('/FRONTEND-DESIGN', 'frontend'),
                             ('/design-critique', 'design-critique'),

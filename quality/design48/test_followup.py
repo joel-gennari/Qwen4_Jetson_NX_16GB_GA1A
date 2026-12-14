@@ -69,3 +69,12 @@ class Followup(unittest.TestCase):
             solve.prepare(root, probe)
             self.assertEqual(json.loads((root/'jobs.json').read_text()), solve.jobs(probe))
             self.assertIn("3060 if arm.startswith('picked-') else 3072", (root/'client.py').read_text())
+
+    def test_literal_policy(self):
+        from chat.specialists import select
+        from quality.design48.literal import CASES
+        from quality.design48.candidate import revised
+        for key, text, _ in CASES:
+            with self.subTest(key=key):
+                self.assertIsNone(select(text))
+                self.assertEqual(select('/frontend ' + text)['guidance'], revised('frontend'))

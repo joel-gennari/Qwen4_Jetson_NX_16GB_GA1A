@@ -13,7 +13,7 @@
 | Released specialist | 9 | 9 | 2,081 | 84.44 |
 | Compact specialist | 9 | 9 | 2,278 | 80.46 |
 
-The [development](../../results/2026-12-14/lab-48/dev.json) and [confirmation](../../results/2026-12-14/lab-48/confirm.json) requests used manual assignment without a slash token. Compact failed to beat the original. The final local rules pick 16/18 intended profiles, missing roster and queue. Both missed tasks passed direct, so the selected branch replay is 18/18. That replay reuses identical inputs. It excludes planner effects.
+The [development](../../results/2026-12-14/lab-48/dev.json) and [confirmation](../../results/2026-12-14/lab-48/confirm.json) requests used manual assignment without a slash token. Compact failed to beat the original. At the time of the run, local rules picked 16/18 intended profiles, missing roster and queue. The later literal-output exception also leaves crumb direct. All three tasks passed direct, so the selected branch replay is 18/18. That replay reuses identical inputs. It excludes planner effects.
 
 ### Less structured tasks
 
@@ -73,6 +73,21 @@ On [12 further short tasks](OUTCOMES.md) the strict menu and its reverse [each c
 
 **The one extra pass masks a real loss.** Critique removed extra formatting on calendar and notice. Frontend dropped part of the button text on chip. Other misses were unwanted text or fences on ledger, mask and grid, plus missing required spaces around the CSS addition operator on offset. All methods failed offset. No answer hit its cap. Ignoring wrappers and extra commentary, direct had the requested value on 11/12 and the other four policies on 10/12. This secondary inspection cannot replace strict grading. The extra exact pass merits further testing. It does not justify enabling the model chooser. The [literal snippet follow-up](LITERAL.md) isolates the frontend loss.
 
+### Exact HTML and CSS snippets
+
+The [extra instruction](literal.py) asked for literal preservation after decoding, required CSS whitespace and no Markdown. The [nine matched cases](../../results/2026-12-14/lab-48/literal.json) used the same Short and output budgets as before. No cutoffs.
+
+| Exact matches | Direct | Frontend | Frontend with literal check |
+| --- | ---: | ---: | ---: |
+| Three replays | 1 | 0 | 2 |
+| Six fresh snippets | 1 | 2 | 5 |
+
+The extra check repaired the replayed CSS and improved fresh results, largely by dropping fences. It still deleted part of the requested button text. That violated the [no-loss rule](LITERAL.md). Keep the proposed instruction out of the client and fall back to ordinary answers for recognized exact entity-encoding or CSS declaration requests. This prioritizes preserving content despite fewer exact passes on the fresh set. A user can still force frontend. The [offline test](test_followup.py) verifies the fallback and override on all nine. Normal layout work retains the earlier frontend change. Use a fresh study to test a safer literal check.
+
+### Run checks
+
+Across [19 guarded batches](../../results/2026-12-14/lab-48/guards.json) there were 493 Jetson calls, including planners, classifications and controls. Seven reached output limits. Two browser tasks paused for clarification. Guard peak was 50.437 °C and minimum available memory was 2,025 MiB. All batches exited normally on the same boost service. The slot was idle at the end. The measurements concern the client helpers in this checkout. Existing sessions were left alone.
+
 ## Reproducing the checks
 
 From the root, run these offline checks. They need no model, private projects or browser credentials.
@@ -94,7 +109,7 @@ python3 -B -m quality.design48.domain prepare "$work/domain"
 python3 -B -m quality.design48.outcomes prepare "$work/decide"
 ```
 
-After each guarded run return its private files to its own staging directory. Use `report` in place of `prepare` locally. Only after the decisions finish, use `python3 -B -m quality.design48.solve prepare "$work/solve" "$work/decide"`. Keep raw answers outside Git. Each recorded measurement includes a visible-answer hash. No hidden reasoning is collected. For the initial live paths use revision 61308d7 of the chat helpers and for the recheck use 108fa26. The [early manifest](../../results/2026-12-14/lab-48/extra.sha256) pins the latter version of the specialist prompts. The frontend manifest pins the final revision. These tests are now development data.
+After each guarded run return its private files to its own staging directory. Use `report` in place of `prepare` locally. Only after the decisions finish, use `python3 -B -m quality.design48.solve prepare "$work/solve" "$work/decide"`. Keep raw answers outside Git. Each recorded measurement includes a visible-answer hash. No hidden reasoning is collected. For the initial live paths use revision 61308d7 of the chat helpers and for the recheck use 108fa26. The [early manifest](../../results/2026-12-14/lab-48/extra.sha256) pins the latter version of the specialist prompts. The frontend manifest pins 7a059fd. Use that revision of the chat helpers for the model-selection and frontend replays above. The later literal-output exception changes automatic selection. These tests are now development data.
 
 ## Paired challenges
 

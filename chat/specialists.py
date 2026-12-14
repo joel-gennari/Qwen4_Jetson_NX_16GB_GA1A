@@ -84,6 +84,15 @@ VISUAL_REQUEST = intent(r'(?:fix|improve|adjust|change|increase|reduce|make)',
                         r'(?:it|this|that) (?:responsive|mobile[- ]friendly))')
 
 
+# In exact HTML encoding and CSS declaration tasks the profile can lose literal
+# text. Explicit commands and system defaults still select the requested profile.
+SNIPPET = re.compile(r'\b(?:return|give|reply|output|supply|provide)\s+(?:only|just|exactly|with only)\b'
+                     r'|\b(?:no (?:extra )?(?:whitespace|markdown|spaces)|without (?:spaces|markdown))\b')
+ENCODING = re.compile(r'\b(?:named (?:html )?entit(?:y|ies)|html entit(?:y|ies)|'
+                      r'encode (?:the |both |all )?[^.\n]{0,48}(?:ampersand|angle bracket)s?)\b')
+DECLARATION = re.compile(r'\bdeclarations?\b')
+
+
 def automatic(question):
     prose = EXCLUSION.sub(' ', LITERAL.sub(' ', question).casefold())
     if OTHER.search(prose) or HYPOTHETICAL.search(prose) or prose.lstrip().startswith(('/', '<', '{', '[')):
@@ -100,6 +109,9 @@ def automatic(question):
             matches.add('frontend')
     if not matches and FOLLOWUP_BUILD.search(prose) and UI_ELEMENT.search(prose):
         return 'frontend'
+    if matches == {'frontend'} and SNIPPET.search(prose) and (
+            ENCODING.search(prose) or DECLARATION.search(prose)):
+        return None
     return matches.pop() if len(matches) == 1 else None
 
 

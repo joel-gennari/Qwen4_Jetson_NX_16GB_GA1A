@@ -88,5 +88,10 @@
     "max_C": 50.437,
     "min_MiB": 2082,
     "samples": 231
+  },
+  "literal": {
+    "max_C": 49.75,
+    "min_MiB": 2080,
+    "samples": 187
   }
 }
