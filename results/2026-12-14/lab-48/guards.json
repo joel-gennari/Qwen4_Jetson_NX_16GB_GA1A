@@ -1,0 +1,92 @@
+{
+  "dev": {
+    "max_C": 48.687,
+    "min_MiB": 2224,
+    "samples": 160
+  },
+  "confirm": {
+    "max_C": 49.312,
+    "min_MiB": 2218,
+    "samples": 170
+  },
+  "paths2": {
+    "max_C": 49.625,
+    "min_MiB": 2054,
+    "samples": 127
+  },
+  "open": {
+    "max_C": 49.843,
+    "min_MiB": 2066,
+    "samples": 216
+  },
+  "quiz": {
+    "max_C": 49.937,
+    "min_MiB": 2153,
+    "samples": 89
+  },
+  "selector": {
+    "max_C": 49.062,
+    "min_MiB": 2152,
+    "samples": 110
+  },
+  "recheck": {
+    "max_C": 49.656,
+    "min_MiB": 2134,
+    "samples": 54
+  },
+  "fresh": {
+    "max_C": 49.781,
+    "min_MiB": 2065,
+    "samples": 153
+  },
+  "modelcheck": {
+    "max_C": 49.031,
+    "min_MiB": 2143,
+    "samples": 80
+  },
+  "tour": {
+    "max_C": 49.531,
+    "min_MiB": 2144,
+    "samples": 60
+  },
+  "replay": {
+    "max_C": 49.656,
+    "min_MiB": 2140,
+    "samples": 84
+  },
+  "planner": {
+    "max_C": 49.875,
+    "min_MiB": 2147,
+    "samples": 115
+  },
+  "domain": {
+    "max_C": 48.812,
+    "min_MiB": 2049,
+    "samples": 87
+  },
+  "frontend": {
+    "max_C": 48.968,
+    "min_MiB": 2139,
+    "samples": 30
+  },
+  "extra": {
+    "max_C": 50.125,
+    "min_MiB": 2050,
+    "samples": 277
+  },
+  "markers": {
+    "max_C": 50.375,
+    "min_MiB": 2025,
+    "samples": 315
+  },
+  "decide": {
+    "max_C": 49.968,
+    "min_MiB": 2091,
+    "samples": 37
+  },
+  "solve": {
+    "max_C": 50.437,
+    "min_MiB": 2082,
+    "samples": 231
+  }
+}

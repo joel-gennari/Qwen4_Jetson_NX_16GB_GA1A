@@ -1,6 +1,6 @@
 # Results guide · 2026-12-14
 
-[Design specialists](chat/README.md#design-specialists) · Browser and editor integration checked with synthetic inputs and scripted answers. [First-pass quality and routing evaluation](ROADMAP.md#specialist-skills-and-adaptive-routing) remains pending. No measured Qwen4 improvement yet for these workflows.
+[Round 48 · Design specialists](quality/design48/README.md) · On 18 constrained tasks, direct scored 17 and all review variants 18. The difference was formatting. On six open tasks, general review passed five, original specialists three and direct two. Only the frontend revision improved criteria on both sets. [Local routing](quality/routes48/README.md) improved from 30 to 46 of 60 and from 27 to 34 of 50 on different tests. A separate Qwen4 selector matched 28/30 fresh labels versus 18/30 locally. On [12 further requests](quality/design48/README.md#can-better-selection-improve-answers), both menus reached 7 exact solves versus 6 direct. Two formatting gains came with one lost label. Keep selection by model experimental.
 
 [Round 47 checkpoint](quality/adaptive47/README.md) · On 24 fresh mixed tasks, Qwen4 routing solved 8, longer direct 14 and Opus 5 Medium 24. Corrections paused. Keep routing experimental.
 

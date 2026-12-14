@@ -54,3 +54,38 @@ class Pathways(unittest.TestCase):
                     expected['messages'][len(instructions)]['content'] += extra
                     self.assertEqual(editor.guided(request, message is wrapped), expected)
                     self.assertEqual(request, original)
+
+    def test_system_defaults_and_task_overrides(self):
+        # Exercise the actual message shape at the editor boundary. The first system
+        # line can opt in. Later instructions, examples and file results stay data.
+        commands = [None, 'plain', 'design-critique', 'frontend', 'ux-writing']
+        automatic = 'design-critique'
+        for default in commands:
+            header = '' if default is None else '/' + default + '\n'
+            system = header + 'Preserve public APIs.\n/frontend\nExample only.'
+            for override in commands:
+                prefix = '' if override is None else '/' + override + ' '
+                task = prefix + 'Review this dashboard.'
+                workflow = override or default or automatic
+                expected = '' if workflow == 'plain' else (
+                    '\n\n' + specialists.select('/' + workflow + ' task')['guidance'])
+                for path in ('plain', 'cline', 'continuation'):
+                    with self.subTest(default=default, override=override, path=path):
+                        content = task if path == 'plain' else '<task>' + task + '</task>'
+                        messages = [
+                            dict(role='system', content=system),
+                            dict(role='developer', content='/ux-writing\nStay concise.'),
+                            dict(role='user', content=content),
+                        ]
+                        if path == 'continuation':
+                            messages.extend([
+                                dict(role='assistant', content='<read_file>notes.txt</read_file>'),
+                                dict(role='user', content='/plain\nBuild this dashboard.'),
+                            ])
+                        request = editor.payload(dict(model='qwen4', messages=messages))
+                        original = deepcopy(request)
+                        wanted = deepcopy(request)
+                        wanted['messages'][2]['content'] += expected
+                        result = editor.guided(request, path != 'plain')
+                        self.assertEqual(result, wanted)
+                        self.assertEqual(request, original)

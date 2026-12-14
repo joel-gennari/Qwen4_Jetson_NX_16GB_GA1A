@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 14 December 2026 · Orin NX 16 GB · single user · through round 47 (paused)
+Updated 14 December 2026 · Orin NX 16 GB · single user · through round 48 · round 47 paused
 
 **Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
 
@@ -24,8 +24,11 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 47 (pa
 - [x] **14 December · [Adaptive first answers](quality/adaptive47/README.md).** The pilot reached 22/32. Fresh binary routing solved 8/24 vs direct 13 and longer direct 14. Custom strategy got 8, reversed menu 10 and disagreement fallback 8. Opus 5 Medium solved 24. Keep routing off by default. Investigate order sensitivity.
 - [ ] **Resume Round 47.** Nine of 25 correction calls completed before user cancellation. Keep first-pass grades separate. Six harder coding tasks and an eight-question calculation control remain unrun.
 - [x] **14 December · [Design specialists](chat/README.md#design-specialists) · offline implementation.** Three profiles share local request matching and explicit overrides in browser chat and the editor bridge. [Synthetic checks](chat/test_specialists.py) cover selection, isolation, clarification and tool turns. Keep the rules available for the requested prototype. No Jetson quality result yet.
-- [ ] **User-selected harnesses.** [Test specialist instructions](#specialist-skills-and-adaptive-routing) for design critique, interface copy and frontend implementation against direct answers and a general review.
-- [ ] **Adaptive harnesses.** [Test skill selection](#specialist-skills-and-adaptive-routing) on a fresh mixed set once a specialist workflow has shown a repeatable gain. Keep explicit user choices authoritative.
+- [x] **14 December · [Round 48 specialist guidance](quality/design48/README.md).** One formatting gain on 18 constrained tasks. General review won the first open comparison. Only frontend gained criteria on both small sets with no losses. Kept that change and all six earlier frontend passes. Kept original critique, wording and planner after ties or regressions.
+- [x] **14 December · [Routing and delivery](quality/routes48/README.md).** Improved local recognition on two banks and added explicit editor defaults. The [live checks](quality/design48/README.md#live-paths) caught a missed payment request and an unnecessary clarification. Fixed the former. The revised domain prompt classified 28/30 fresh requests against 18/30 locally.
+- [x] **14 December · [Paired Opus 5 challenge](quality/quiz48/README.md).** Four correct before a verified letter-counting error. GA1A missed all five unchanged questions. Fixed position markers caused four cutoffs. Retire these tasks and separate deterministic string tools from future unaided comparisons.
+- [x] **14 December · [Adaptive answer comparison](quality/design48/README.md#can-better-selection-improve-answers).** In both menu orders Qwen4 classified 12/12. Exact solves reached 7/12, matching reference guidance, versus 6/12 direct and local. Two formatting gains and one corrupted label. Keep selection by model experimental.
+- [ ] **Next specialist trial.** Collect fresh open-ended UI tasks with mixed or ambiguous intent, include unrelated work and measure first-pass quality, unnecessary questions and unsupported assumptions. Use a second blind reviewer and hand-built renderings for visual comparisons. Keep automatic model selection experimental.
 
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
@@ -205,6 +208,8 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 ## Further experiments
 
 ### Specialist skills and adaptive routing
+
+[Round 48](quality/design48/README.md) tested the text and selection parts of this plan. Rendered comparisons remain open.
 
 **What should Qwen4 do, and who chooses the workflow?** A skill gives the model a procedure for a particular job. A user can request it directly, or a router can select it. Anthropic's [Design Critique](https://github.com/anthropics/knowledge-work-plugins/blob/main/design/skills/design-critique/SKILL.md) prioritizes feedback. [Frontend Design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) guides how to build a UI. [Claude Code](https://code.claude.com/docs/en/skills) supports both manual and automatic selection.
 

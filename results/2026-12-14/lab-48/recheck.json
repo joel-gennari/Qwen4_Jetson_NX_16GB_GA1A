@@ -1,0 +1,70 @@
+{
+  "guard": {
+    "max_C": 49.656,
+    "min_MiB": 2134,
+    "samples": 54
+  },
+  "rows": [
+    {
+      "id": "payment",
+      "path": "browser",
+      "skill": "ux-writing",
+      "matched": true,
+      "finish": "stop",
+      "routes": [
+        "edits",
+        "edits"
+      ],
+      "wall_s": 17.53034,
+      "answer_sha256": "7db470e786d99aa97bfba8180e07c37af48f3d2c26ea6ff8f222bb110903fc6f",
+      "mode": "auto",
+      "failures": []
+    },
+    {
+      "id": "payment",
+      "path": "browser",
+      "skill": "ux-writing",
+      "matched": true,
+      "finish": "stop",
+      "routes": [
+        "edits",
+        "edits"
+      ],
+      "wall_s": 10.80314,
+      "answer_sha256": "7db470e786d99aa97bfba8180e07c37af48f3d2c26ea6ff8f222bb110903fc6f",
+      "mode": "manual",
+      "failures": []
+    },
+    {
+      "id": "clear",
+      "path": "browser",
+      "skill": "frontend",
+      "matched": false,
+      "finish": "asked",
+      "routes": [
+        "coding"
+      ],
+      "wall_s": 12.0014,
+      "answer_sha256": "42f103a0f375d3cf799d15c6551a307bfde8c859342d93e73845a7779dd8f087",
+      "mode": "auto",
+      "failures": [
+        "no_answer"
+      ]
+    },
+    {
+      "id": "clear",
+      "path": "browser",
+      "skill": "frontend",
+      "matched": true,
+      "finish": "stop",
+      "routes": [
+        "coding",
+        "coding"
+      ],
+      "wall_s": 11.32967,
+      "answer_sha256": "1e2e1850521d2be43b6f542ee7a2eefdd0e411bac7ecb2dbefbddb298087958c",
+      "mode": "manual",
+      "failures": []
+    }
+  ]
+}

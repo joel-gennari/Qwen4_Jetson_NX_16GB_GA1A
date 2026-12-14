@@ -1,0 +1,3 @@
+# Follow-up on two missed deliveries
+
+The first automatic run contained an unneeded question on the clear button and a missing specialist when a payment might have settled. Narrow the hypothetical-action filter. Repeat the exact questions, one automatic and one explicit command each, in fresh browser helpers with Check task. Preserve every decision. No automated replies to clarification. Require the right guidance exactly once and the correct response on the payment replay. Inspect the question if the button request blocks again. No effect on original scores or promotion of new answer instructions.

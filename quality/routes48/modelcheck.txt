@@ -1,0 +1,36 @@
+X Give me three alternatives to the offline banner text and write the CSS to keep the banner visible as I scroll.
+W Name the action that puts a cancelled appointment back on the calendar. Two words max for the menu item.
+G The product card API returns duplicate SKU values after a retry. Fix the deduplication step.
+W A badge reads “0 unread” when everything is read. Suggest something less robotic for that badge, under 16 characters.
+F Put the quantity stepper beside the price on wide screens and beneath it below 480px. Keep the existing event handlers.
+W The upload resumes when Wi-Fi returns. Give me one line below the progress bar that says this without blaming the user.
+G My checkout button fires the same analytics event twice. Can you trace which listener registers twice? No edits.
+G Check the attached import routine for unsafe assumptions about date formats in a CSV exported from the admin page.
+C Our settings drawer closes whenever focus leaves it. Flag any keyboard usability problems with that behaviour.
+W Give me a screen reader label for the icon that removes {item} from a wishlist. Keep the token intact.
+C Walk through the attached photo picker as a first-time visitor and list the two biggest sources of friction.
+G Write a shell command to count how many CSS files are newer than the build manifest.
+X Add a compact account switcher to the navbar and draft the sign-out confirmation text for the existing dialog.
+X The order tracker used to be better. Can you sort it out?
+X First point out what makes the basket view hard to scan, then implement your recommended changes in the template.
+C In this booking flow the calendar opens before you choose a location. Where might someone get stuck? Just your assessment.
+C On a phone the receipt total sits below the recommendations. Is that order helpful for someone checking a charge?
+X Can you handle the bit below the chart like we discussed yesterday?
+G We store the sort order of dashboard tiles in Postgres. Write a migration to fill null positions starting at one.
+C The selected fare is marked only by a green border. Is that enough for everyone to tell which ticket is selected?
+W We can’t guarantee a delivery date. Soften the two sentences beside the shipping estimate without promising a refund.
+X Should the date be different there?
+G What does the browser mean by a forced layout in the performance trace? No code, please.
+X There's a warning near the top again. What do you think?
+F Patch the styles so very long filenames wrap inside the upload row instead of pushing the remove icon offscreen.
+X Review the whole registration flow for obstacles and supply new wording for each of the five field hints.
+G I only need the French resource file checked for missing interpolation keys. Don't edit the translations.
+C Compare these two permission prompts for visual emphasis. Which one makes the safer action easier to spot?
+F Add a visible focus ring to the date picker cells in our React view. Leave the colours of selected dates alone.
+F The sticky cart summary covers the last item at 200% zoom. Please send the CSS fix only.
+G The menu of the day rotates every three weekdays. Write a function to return the index for any date, skipping weekends.
+W The cancellation dialog currently says “Proceed?”. Give me a more specific heading that mentions the subscription.
+X We might want to do something with the appointment cards. Any thoughts before I send details?
+F Turn the supplied SVG and title into a reusable Vue masthead with a collapsible mobile nav.
+F Use native controls to code a keyboard-friendly star rating widget. Submit the same integer field we use now.
+G Read the screen dimensions from an image header in Go. No graphics libraries.

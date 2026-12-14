@@ -1,0 +1,3 @@
+# Short open answers
+
+The 18 constrained tasks showed a ceiling. Test whether giving the full specialist advice improves coverage of requirements in six short, less structured tasks. Freeze four binary checks per task. Use identical settings to the first comparison, direct versus general versus the released specialist, no compact arm because it did not win development. Have a reviewer without access to assignment score shuffled responses as text. Strip outer Markdown fences only when checking code. Count full passes and met criteria separately. Never render generated markup. This is an exploratory screen with a model reviewer. Do not deploy or claim a visual quality gain from it. Stop the client to roll back.

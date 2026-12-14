@@ -126,7 +126,7 @@ New work interrupts review. The [project queue](chat/README.md#project-review) r
 
 **Open the latest app on your Mac.** [Qwen4.command](Qwen4.command) starts a fresh chat with the browser and helper files from this checkout. Existing tabs keep their own sessions.
 
-**Design tasks.** GA1A chat and the editor bridge automatically recognize common requests for [design critique, frontend implementation and interface wording](chat/README.md#design-specialists). Start a task with `/design-critique`, `/frontend` or `/ux-writing` to choose, or `/plain` to skip. Browser Preview shows the guidance. Live quality testing is pending.
+**Design tasks.** GA1A chat and the editor bridge automatically recognize common requests for [design critique, frontend implementation and interface wording](chat/README.md#design-specialists). Start a task with `/design-critique`, `/frontend` or `/ux-writing` to choose, or `/plain` to skip. Browser Preview shows the guidance. [Live checks](quality/design48/README.md) found one formatting gain on 18 constrained tasks. General review matched it. [Automatic routing](quality/routes48/README.md) can miss requests, especially when the task is implied.
 
 **Close the laptop during a reply.** [Jetson chat over SSH](chat/README.md#jetson-chat-over-ssh) keeps the conversation on the board. Reopening the launcher rejoins the same version. An update opens a separate chat and keeps the previous one available.
 

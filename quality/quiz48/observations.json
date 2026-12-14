@@ -1,0 +1,62 @@
+[
+  {
+    "seed": 4801,
+    "prompt": "A circular display has 18 lamps numbered 1 through 18 in clockwise order. Their scores in that order are 5, 5, 2, 7, 9, 6, 4, 3, 3, 7, 1, 2, 1, 4, 4, 1, 9, 1. Choose exactly 6 distinct lamps. No two chosen lamps may be neighbors on the circle, so lamps 18 and 1 cannot both be chosen. How many sets of chosen lamp numbers have scores summing to exactly 31? Each set counts once, regardless of selection order. Different sets of lamp numbers count separately even if their scores match. Reply with just the integer in decimal digits.",
+    "enumeration": 64,
+    "dynamic": 64,
+    "model": "Opus 5.5 Medium",
+    "status": "excluded",
+    "reason": "The coordinator was set to Opus 5 but its worker used another model. No score."
+  },
+  {
+    "seed": 4802,
+    "prompt": "A circular display has 20 lamps numbered 1 through 20 in clockwise order. Their scores in that order are 1, 3, 8, 8, 4, 5, 5, 5, 4, 7, 9, 2, 6, 6, 9, 4, 8, 2, 7, 5. Choose exactly 6 distinct lamps. No two chosen lamps may be neighbors on the circle, so lamps 20 and 1 cannot both be chosen. How many sets of chosen lamp numbers have scores summing to exactly 32? Each set counts once, regardless of selection order. Different sets of lamp numbers count separately even if their scores match. Reply with just the integer in decimal digits.",
+    "enumeration": 312,
+    "dynamic": 312,
+    "model": "Opus 5 Medium",
+    "status": "correct",
+    "context": "Fresh thread with only a request to answer READY and wait for a standalone question without tools. Verified the worker model before submitting the question.",
+    "answer": "312"
+  },
+  {
+    "seed": 4811,
+    "prompt": "Ten towns A through J are linked by direct buses. Start at A, visit each of B through J exactly once in any order, then return to A. Use exactly ten direct rides. Fares may differ by direction. Each row gives the fares from the named town to destinations A B C D E F G H I J in that order.\nA 0 75 63 67 46 39 65 43 49 66\nB 54 0 33 65 39 78 71 78 42 35\nC 56 10 0 41 49 13 64 45 20 18\nD 39 61 44 0 43 59 47 39 37 24\nE 79 75 50 50 0 34 12 37 13 21\nF 41 15 29 42 47 0 22 65 44 35\nG 66 44 29 46 65 39 0 64 52 25\nH 31 38 22 46 29 18 45 0 53 23\nI 27 43 21 19 67 75 78 65 0 21\nJ 19 13 74 70 47 54 60 39 34 0\nWhat is the minimum total fare? Reply only with the integer in decimal digits.",
+    "enumeration": 236,
+    "dynamic": 236,
+    "model": "Opus 5 Medium",
+    "status": "correct",
+    "context": "Fresh thread with only a request to answer READY and wait for a standalone question without tools. Verified the worker model before submitting the question.",
+    "answer": "236"
+  },
+  {
+    "seed": 4812,
+    "prompt": "Exactly two of seven doors A through G hide prizes. All 21 pairs are equally likely. Door A stays closed. Independently of the prizes, the host flips a fair coin once. Heads gives the search order GDEFCB and tails gives GEFBDC, each read left to right. The host knows the prize locations, skips prize doors and opens the first three empty doors in the selected order. You see only the opened doors, in order G, E, F. You do not see the coin, skips or timing. Given this observation, what is the probability that door D hides a prize? Reply only with a reduced fraction p/q.",
+    "enumeration": "2/3",
+    "weighted": "2/3",
+    "model": "Opus 5 Medium",
+    "status": "correct",
+    "answer": "2/3",
+    "context": "Fresh thread with only a request to answer READY and wait for a standalone question without tools. Verified the worker model before submitting the question."
+  },
+  {
+    "seed": 4813,
+    "prompt": "The following string contains only lowercase ASCII letters. Number its letters from 1 at the left. Read the letters at positions 7, 18, 29 and so on, adding 11 each time until the next position exceeds the string length. Reply only with the selected letters concatenated in that order, without spaces. The string is oetetsoemosmtetmtmeteaotonmstmtotseoaaeemnnnmeooasoannsottanamtetttmmseotemnssoaanneomanassntossntntetsenoaeomnsototsseoemasotamnotaatmmtotnesoaonmsatomsneoenttatasnseonatmnsan",
+    "slice": "omteomtesosmttam",
+    "scan": "omteomtesosmttam",
+    "model": "Opus 5 Medium",
+    "status": "correct",
+    "answer": "omteomtesosmttam",
+    "context": "Fresh thread with only a request to answer READY and wait for a standalone question without tools. Verified the worker model before submitting the question."
+  },
+  {
+    "seed": 4814,
+    "prompt": "This string contains runs of lowercase ASCII a and b. Give the length of every run of a, in order from left to right. A run is a maximal contiguous group of identical letters. Reply only with the lengths separated by commas. The string is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "generated": "68,125,45,39,91,92,60",
+    "scan": "68,125,45,39,91,92,60",
+    "model": "Opus 5 Medium",
+    "status": "wrong",
+    "answer": "68, 127, 45, 39, 93, 94, 60",
+    "context": "Fresh thread with only a request to answer READY and wait for a standalone question without tools. Verified the worker model before submitting the question.",
+    "rendered_input_check": "The displayed prompt matched all 1249 characters. Splitting the displayed final string at runs of b gave lengths 68,125,45,39,91,92,60."
+  }
+]

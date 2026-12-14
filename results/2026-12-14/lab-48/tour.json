@@ -1,0 +1,49 @@
+{
+  "guard": {
+    "max_C": 49.531,
+    "min_MiB": 2144,
+    "samples": 60
+  },
+  "rows": [
+    {
+      "prompt_n": 419,
+      "prompt_ms": 1821.476,
+      "cache_n": 0,
+      "predicted_n": 583,
+      "predicted_ms": 11156.027,
+      "route": "coding",
+      "thought": true,
+      "finish": "stop",
+      "first_s": 11.39962,
+      "wall_s": 12.98063,
+      "answer_sha256": "9bbe5fc5d84e954cea02da4ea98ad1521c0362964567cb34983a589a0d20bdf4",
+      "prompt_sha256": "02aeff0ebb06f53757c1d8d907bb73cce967d5f25617ac987301af99c604ebf4",
+      "id": "tour4811",
+      "arm": "short",
+      "stage": "answer",
+      "budget": 512,
+      "valid": false,
+      "correct": false
+    },
+    {
+      "prompt_n": 419,
+      "prompt_ms": 1799.677,
+      "cache_n": 0,
+      "predicted_n": 2055,
+      "predicted_ms": 43152.082,
+      "route": "coding",
+      "thought": true,
+      "finish": "stop",
+      "first_s": 44.63335,
+      "wall_s": 44.95476,
+      "answer_sha256": "94caafe78ba2a31dc26ddd89dbcec8c25ba94ade4dbadae33e46cb63644203a7",
+      "prompt_sha256": "02aeff0ebb06f53757c1d8d907bb73cce967d5f25617ac987301af99c604ebf4",
+      "id": "tour4811",
+      "arm": "long",
+      "stage": "answer",
+      "budget": 2048,
+      "valid": false,
+      "correct": false
+    }
+  ]
+}

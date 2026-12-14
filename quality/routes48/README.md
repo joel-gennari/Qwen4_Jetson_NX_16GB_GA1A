@@ -58,3 +58,5 @@ Use revision 99c3b6f for the original reproduction commands and frozen files abo
 ## After live delivery tests
 
 A payment message used “might” to describe uncertain delivery. The first two revisions treated the task itself as hypothetical. Restrict that filter to hypothetical actions and exclude caching strategy questions. [Rechecking](regression.json) fixed one known false activation in the second bank and preserved the other recorded choices across 174 requests. This is a regression check after seeing the errors. Do not use it to estimate accuracy on unseen requests. Keep the manual commands available.
+
+The current [delivery suite](test_pathways.py) also checks all 25 combinations of system default and task override in plain editor chat, a new Cline task and a continuation. All 75 preserved the original system and developer instructions, selected the expected guidance and left tool results untouched. Together with 174 × 4 recorded delivery cases, these make 771 offline construction checks. See the [live comparison](../design48/README.md) for actual model calls. The command matrix tests routing, not whether the model follows every instruction.

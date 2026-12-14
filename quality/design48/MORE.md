@@ -1,0 +1,3 @@
+# Further Opus challenges
+
+After two exact arithmetic problems, test the probability question and subsequent verified Opus 5 tasks on the same Jetson. Use one Short first pass, with a separate longer control on the first verified Opus error, if any. Give only the unchanged question and no feedback or tools. Trim outer whitespace and check against the independent reference exactly. Keep formatting differences separate in the written analysis. No inference from answers by an unintended model or from unfinished tasks. An error found by searching is anecdotal and cannot establish a general advantage.

@@ -1,0 +1,5 @@
+# Transfer a final check
+
+The general self-check met 21 of 24 requirements on the first six open tasks against 19 for specialist guidance and 18 direct. This exploratory follow-up appends one task-specific check and the general review instruction to the existing profile. Compare against the same released profile on six independently prepared fresh prompts. Keep the budget and settings unchanged and alternate order. Use the same masked four-check review procedure. Include the original six in a separate development replay of only the candidate after grading the new tasks. Never mix development and confirmation results.
+
+Decide separately by specialist. Require more total criteria met on development and again on fresh work, no lost full passes and no individual lost criteria on either set. Keep the original on ties. This is an exploratory opt-in candidate screen. Keep any unsupported default unchanged and use new work to test transfer. No deployed model selection. Restore by removing added instructions. No execution.

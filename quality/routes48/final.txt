@@ -1,0 +1,30 @@
+G Shift all overnight report jobs to 03:30 local time and keep them working across daylight saving changes.
+G Can you trace why uploading an avatar creates two identical objects in storage? The browser sends one request.
+C Walk me through any usability issues in the mobile checkout, especially the jump from postage to payment. Leave the code alone.
+W Give me two short alternatives to the text under the password box. It needs to mention the 12-character minimum.
+X Our password reset flow needs some attention. Could you take a look at it for me?
+X Can you check over the usability of the product comparison table and then build a mobile version that fixes the issues you find?
+F On phones, put the product photo above the description. Keep the side-by-side layout on desktop.
+G Add a test to verify that the browser sends the saved language preference in the request headers.
+F Add a visible keyboard focus ring to the icon buttons in our media player, using the existing theme colours.
+C Could you assess this map legend for someone who can't distinguish red from green? Tell me where they'd struggle.
+W I need a one-line caption for a disabled microphone switch explaining that the host has muted everyone.
+X Suggest a clearer title for the cart drawer and add a close button that stays visible as you scroll.
+W We let shoppers collect an order in store. What would you call that option in the delivery dropdown?
+C Here's our new appointment picker. Is it clear which dates still have vacancies and which date I've picked?
+F Replace the row of month links with a native select in the booking form. Keep the selected month when I go back.
+G How do I find out which Git tag first included this change to the home page?
+X The way we do discount codes isn't quite right. Can we revisit it?
+X Can you help me sort out the favourites feature before tomorrow's demo?
+C Review this search page for accessibility. I only need the problems a screen reader user might hit with the sort controls.
+X Tell me where users might get lost in these onboarding screens and write replacement instructions for each step.
+F Make the delivery address fields appear only when the customer chooses home delivery. This is a Vue component.
+G Generate a small set of mock JSON responses for the stock availability service, including timeouts.
+G Review the changes to our invoice numbering algorithm for race conditions during batch imports.
+W Make this button text less vague than "Continue". It takes you to a preview and doesn't submit anything yet.
+F Can you code up this profile card in plain HTML and CSS? The avatar should stay circular even for portrait photos.
+X Build a small progress indicator for the upload panel and draft the status messages we should show at each stage.
+C The team is split over these two mockups. Which makes the total cost easier to spot before committing, and why?
+W Write the on-screen notice people see when their trial has ended but their projects are still available to download.
+G I need a spreadsheet formula that shows the last Friday of each month given any date in column A.
+G Summarise the main themes in the customer interviews and tell me how many people mentioned delayed deliveries.
