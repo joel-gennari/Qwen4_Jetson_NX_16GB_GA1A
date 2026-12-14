@@ -1,6 +1,10 @@
-# Results guide · 2026-12-14
+# Results guide · 2026-12-15
 
-**Current focus** · [Harness selection](ROADMAP.md#harness-priorities) needs separate measures of routing and answer quality. In [Round 49](quality/verify49/README.md), better routing still lost one net first-pass solve. After the current harness evaluation, the [approved 25K snapshot trial](ROADMAP.md#jetson-kv-snapshot-trial) will time save and restore separately. No SSD timings yet. The [22K follow-up](quality/clarify31/README.md#what-did-caching-buy) measured in-memory reuse. The [Cline file read](chat/CLINE.md#what-has-been-tested) establishes a short tool exchange only.
+[Round 51 · Portable specialists](quality/loop51/README.md) · On 12 fresh synthetic tasks direct, guided and calculator-assisted answers solved 1, 2 and 9. On the original five challenges all three unaided conditions scored zero. Assisted GA1A and the earlier Opus run each scored 4/5 with different misses. Full thinking for that replay. Keep tool use separate.
+
+[Six passes per benchmark sample](results/2026-12-14/lab-51/summary.json) · MBPP+ short guidance lifted strict delivery from 6 to 21 of 30 (95 to 361 solves per model-request hour). Functional solves stayed at 21. HumanEval+ candidate 0 lost a functional solve on confirmation. Direct GSM8K led at 49/50. IFEval development improved from 33 to 37 of 40 then lost one net on confirmation. All 150 development routes matched. Six of ten fresh IFEval requests stayed general. [Ten additional functions](results/2026-12-14/lab-51/transfer.json) yielded 8 direct, 6 with full guidance and 9 each with a plan or review, both recovering the same formatting failure.
+
+**Next** · [25K snapshot trial](ROADMAP.md#jetson-kv-snapshot-trial). The [22K follow-up](quality/clarify31/README.md#what-did-caching-buy) measured in-memory reuse.
 
 [Round 50 · Five Opus challenges](quality/replay50/README.md) · Opus 5 Medium scored 4/5 in the original search. GA1A with Full thinking and Check task scored 0/5 with both local and model routing. Both selected general chat throughout. No extra review passed. The optional path produced the correct probability value but failed the request for a reduced fraction. These are selected, previously used tasks. [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md) covers a separate IFEval dry run and coding benchmark options.
 

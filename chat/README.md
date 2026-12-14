@@ -128,6 +128,24 @@ Select Direct decoding, Looping or More experts. Turning one on clears the other
 
 **Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
 
+## Reasoning specialists
+
+The [paired tests](../quality/loop51/README.md) support automatic guidance for exact text and optimisation requests, and a short format reminder for functions described in prose. When the question already supplies a signature, or asks for ordinary maths or a constrained response, the default stays general. The commands below always request the full profile.
+
+Ask normally or start the task with one command. **Preview** shows the selected workflow, its source and the exact extra instructions. The original question remains visible to Qwen4. Commands apply to that request only.
+
+| Example | What the guidance checks |
+| --- | --- |
+| `/math A pump moves 14 litres in two minutes. How much can it move in 17 minutes?` | Units, equations, exact arithmetic and final simplification. |
+| `/algorithm Find a minimum-cost path through this network.` | Valid transitions, ties, boundaries and coverage. For a coding task, preserve the supplied function signature or derive the interface from the description and examples. |
+| `/exact-text Extract every third character from "bfcykdzu".` | Literal characters, indexing, separators, runs and expected output length. |
+| `/constraints Write exactly three sentences about bats. Use no commas.` | Counts, required or excluded content, position and formatting. |
+| `/plain Calculate the median of 4, 7 and 9.` | Skip specialist guidance and snippet reminders. Check task, Thinking and review settings remain independent. |
+
+The [local matcher](specialists.py) uses words from the current request. It looks for a concrete operation and its subject, such as calculating a percentage, finding a shortest path or extracting characters. Simple questions may stay general. Vague, mixed or non-English tasks can be misclassified. Use a command to override the choice. Put the instruction outside code fences and quotation marks. Fixed input, attachments, search results, notes and earlier answers cannot pick the workflow. A system default is available in the [editor bridge](CLINE.md#how-decisions-work).
+
+These instructions add no model calls, calculator or code execution. They use some context and do not guarantee correctness. Checks suggested by the model still need verification. For a separate second opinion, turn on [Check answer](#check-answer). The original answer stays in chat. Raw `/v1` requests bypass the specialists.
+
 ## Design specialists
 
 Ask normally. The updated GA1A helper checks the current question for a clear design request. **Preview** shows the selected specialist, how it was chosen and the exact guidance before sending. A live reply shows the selection beside QWEN4. To steer a particular task, start the question with one command and a space.
@@ -138,13 +156,13 @@ Ask normally. The updated GA1A helper checks the current question for a clear de
 | `/frontend Move the message inside the activity panel and keep both actions usable on mobile.` | Guide implementation, layout, responsive behaviour, focus and preservation of existing controls and data. |
 | `/ux-writing Rewrite the empty-state message. Filters hide all matching activity. A Clear filters button is available.` | Give usable wording that preserves the actual state, available actions and placeholders. |
 | `/auto-design Does this screen make it clear what happened?` | Ask Qwen4 to choose between the three specialists and general chat. Experimental. |
-| `/plain Review this screen.` | Skip all three specialists for this request. Check task and Thinking stay as selected. |
+| `/plain Review this screen.` | Skip specialist guidance for this request. Check task and Thinking stay as selected. |
 
-The [local rules](specialists.py) recognize English requests such as “Review this dashboard”, “Build a settings page” and “Shorten the button label”. They look for a matching action and object. Ambiguous wording can miss or misroute. When several distinct workflows match separate clauses, the helper stays general. Narrow requests for exact HTML entity encoding or CSS declarations use **Exact output**, a short formatting reminder without the full frontend instructions. Use `/plain` for a completely unassisted response. A leading command always wins, including for other languages. The helper also accepts `/design:design-critique`, `/frontend-design` and `/design:ux-writing`. If you change a previewed request, preview it again.
+The [local rules](specialists.py) recognize English requests such as “Review this dashboard”, “Build a settings page” and “Shorten the button label”. They look for a matching action and object. Ambiguous wording can miss or misroute. When several distinct workflows match separate clauses, the helper stays general. Narrow requests for exact HTML entity encoding or CSS declarations use **Exact output**, a short formatting reminder without the full frontend instructions. Use `/plain` to skip automatic guidance. A leading command always wins, including for other languages. The helper also accepts `/design:design-critique`, `/frontend-design` and `/design:ux-writing`. If you change a previewed request, preview it again.
 
 In browser chat only the current question selects the workflow. Put examples or pasted code in **Fixed input** or fenced blocks. Selected files, notes and earlier turns cannot pick a specialist. Include relevant markup, styles or a description of the visible state. This text-only helper cannot inspect a running page on its own.
 
-**Optional model selection.** Start with `/auto-design` to have Qwen4 classify the task twice, with the menu order reversed. Preview shows the possible guidance locally. Sending adds up to two cold requests, up to 12 tokens each. Only matching valid votes apply a specialist. Mixed, uncertain, invalid or failed votes fall back to general chat. Votes use the current question, including text pasted inside it. Keep data in Fixed input or attachments. They never include those fields, project search, notes, history or tool results. A clarification keeps the same choice. [Measured results](../quality/verify49/README.md) support keeping this opt-in.
+**Optional model selection.** Start with `/auto-design` to have Qwen4 choose among design workflows and general chat only. It classifies the task twice, with the menu order reversed. Preview shows the possible guidance locally. Sending adds up to two cold requests, up to 12 tokens each. Only matching valid votes apply a specialist. Mixed, uncertain, invalid or failed votes fall back to general chat. Votes use the current question, including text pasted inside it. Keep data in Fixed input or attachments. They never include those fields, project search, notes, history or tool results. A clarification keeps the same choice. [Measured results](../quality/verify49/README.md) support keeping this opt-in.
 
 **To check the answer**, choose **Options → Check answer → Think while checking** before sending or **Review last answer · Short** afterwards. On strict output requests with `/auto-design`, Short verification uses the ordinary review wording with the coding route and server sampling defaults for penalties. The review is a fresh request to the same model. The first answer stays visible and in history. Verify the suggestion before using it.
 

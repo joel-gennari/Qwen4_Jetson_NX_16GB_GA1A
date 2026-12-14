@@ -1,0 +1,676 @@
+{
+  "campaign": {
+    "batches": 111,
+    "calls": 1084,
+    "max_C": 49.156,
+    "min_MiB": 2172,
+    "seconds": 16399.84,
+    "tokens": 524865
+  },
+  "check": {
+    "direct": {
+      "cases": {
+        "0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "2": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "3": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "5": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.375,
+        "min_MiB": 2308,
+        "samples": 54
+      },
+      "seconds": 51.54,
+      "solved": 1,
+      "tokens": 1954,
+      "total": 6
+    },
+    "profile": {
+      "cases": {
+        "0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "2": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "3": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "5": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "math",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.375,
+        "min_MiB": 2306,
+        "samples": 48
+      },
+      "seconds": 46.0,
+      "solved": 4,
+      "tokens": 1593,
+      "total": 6
+    },
+    "tool": {
+      "cases": {
+        "0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": false
+        },
+        "1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "2": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": false
+        },
+        "3": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": false
+        },
+        "5": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "math",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.406,
+        "min_MiB": 2303,
+        "samples": 90
+      },
+      "seconds": 87.42,
+      "solved": 3,
+      "tokens": 2991,
+      "total": 6
+    }
+  },
+  "check_parser_replay": {
+    "additional_calls": 0,
+    "original_parser": 3,
+    "passed": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "solved": 5
+  },
+  "final": {
+    "automatic": {
+      "cases": {
+        "4802": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4811": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4812": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "general",
+          "valid": true
+        },
+        "4813": {
+          "assisted": false,
+          "finish": "length",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": false
+        },
+        "4814": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.718,
+        "min_MiB": 2172,
+        "samples": 322
+      },
+      "seconds": 320.15,
+      "solved": 0,
+      "tokens": 9258,
+      "total": 5
+    },
+    "direct": {
+      "cases": {
+        "4802": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4811": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4812": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "4813": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "4814": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.656,
+        "min_MiB": 2250,
+        "samples": 273
+      },
+      "seconds": 271.83,
+      "solved": 0,
+      "tokens": 7744,
+      "total": 5
+    },
+    "profile": {
+      "cases": {
+        "4802": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4811": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4812": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "4813": {
+          "assisted": false,
+          "finish": "length",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": false
+        },
+        "4814": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.718,
+        "min_MiB": 2234,
+        "samples": 325
+      },
+      "seconds": 323.91,
+      "solved": 0,
+      "tokens": 9257,
+      "total": 5
+    },
+    "tool": {
+      "cases": {
+        "4802": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4811": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "4812": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "4813": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "4814": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.531,
+        "min_MiB": 2241,
+        "samples": 194
+      },
+      "seconds": 192.06,
+      "solved": 4,
+      "tokens": 6898,
+      "total": 5
+    }
+  },
+  "fresh": {
+    "direct": {
+      "cases": {
+        "count0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "count1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "cycle0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "cycle1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "fraction0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "fraction1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "groups0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "groups1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "odds0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "odds1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "sample0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "sample1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.75,
+        "min_MiB": 2260,
+        "samples": 170
+      },
+      "seconds": 167.85,
+      "solved": 1,
+      "tokens": 6501,
+      "total": 12
+    },
+    "profile": {
+      "cases": {
+        "count0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "count1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "cycle0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "cycle1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "optimization",
+          "valid": true
+        },
+        "fraction0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "fraction1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": true,
+          "selected": "math",
+          "valid": true
+        },
+        "groups0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "groups1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "odds0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "odds1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": true
+        },
+        "sample0": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "sample1": {
+          "assisted": false,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.843,
+        "min_MiB": 2186,
+        "samples": 169
+      },
+      "seconds": 167.3,
+      "solved": 2,
+      "tokens": 5785,
+      "total": 12
+    },
+    "tool": {
+      "cases": {
+        "count0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "count1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "cycle0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "cycle1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "optimization",
+          "valid": true
+        },
+        "fraction0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": false
+        },
+        "fraction1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "math",
+          "valid": false
+        },
+        "groups0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "groups1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        },
+        "odds0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "math",
+          "valid": true
+        },
+        "odds1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "math",
+          "valid": true
+        },
+        "sample0": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": false,
+          "selected": "exact-text",
+          "valid": false
+        },
+        "sample1": {
+          "assisted": true,
+          "finish": "stop",
+          "passed": true,
+          "selected": "exact-text",
+          "valid": true
+        }
+      },
+      "guard": {
+        "max_C": 48.843,
+        "min_MiB": 2271,
+        "samples": 185
+      },
+      "seconds": 182.56,
+      "solved": 9,
+      "tokens": 6463,
+      "total": 12
+    }
+  }
+}

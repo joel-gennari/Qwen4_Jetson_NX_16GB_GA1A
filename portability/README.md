@@ -2,6 +2,10 @@
 
 **The measurements, test suite and source changes travel well. Speed depends on the new checkpoint, tensor formats and runtime.** A fine-tune that keeps the architecture, token IDs and quantization layout is the best prospect for reuse. Even then, changes to draft acceptance can change tokens per second. A new model deserves a separate intelligence assessment.
 
+## Model-independent workflows
+
+[Recheck GA1A after an upgrade](HARNESSES.md). Separate model settings from routing, planning, verification, tools and scoring. Compare the change in each workflow’s benefit against both models’ own direct answers.
+
 ## What to keep and what to check
 
 | Component | Decision for the next release |

@@ -587,13 +587,20 @@ let browser;
     check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
     for(const [prompt,label] of [['Review this dashboard','Design critique · Automatic'],
       ['/auto-design Review this dashboard','Choose design workflow · On send'],
+      ['Write a function that calculates the mean of two numbers.','Algorithmic reasoning · Automatic'],
+      ['Calculate the median of 9, 4 and 6',''],
+      ['/math Compare the two ratios','Mathematical reasoning · Manual'],
+      ['/algorithm Find the best arrangement','Algorithmic reasoning · Manual'],
+      ['/exact-text Reverse this string','Exact text processing · Manual'],
+      ['/constraints Write two lines','Output constraints · Manual'],
+      ['/plain Calculate the median of 9, 4 and 6',''],
       ['/ux-writing Review this dashboard','Interface wording · Manual'],['/plain Review this dashboard','']]){
       await page.fill('#ask',prompt);
       await page.click('#preview');
       await page.waitForSelector('#inspect[open]');
       const preview=await page.textContent('#source');
       check(preview.includes(prompt)&&preview.includes(label)&&
-        preview.includes('GA1A specialist guidance')===!!label,'Wrong specialist preview');
+        (preview.includes('GA1A specialist guidance')||preview.includes('omit backticks'))===!!label,'Wrong specialist preview');
       await page.click('#inspect button');
     }
     await page.fill('#ask','Build a responsive dashboard');

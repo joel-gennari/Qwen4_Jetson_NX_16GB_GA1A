@@ -1,14 +1,14 @@
 # Qwen4 improvement roadmap
 
-Updated 14 December 2026 · Orin NX 16 GB · single user · through round 50 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 51 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
 ## Harness priorities
 
-**Now · Finish the current harness evaluation.** Record the tested workflows, first-pass solves, routing and format errors, [verified fixes per hour](quality/IMPROVING.md) and the decision on defaults in [Results](RESULTS.md) and the [journal](JOURNAL.md). Check for work still running before moving on. A negative result can close this phase.
+**Completed · [Round 51](quality/loop51/README.md).** Six passes per suite. MBPP delivery improved while functional totals held. Supplied signatures, maths and strict constraints stay direct after reversals. Exact text and optimisation guidance each added one solve across six cases, provisionally enabled. Bounded tools solved 9/12 fresh and 4/5 on the [known challenges](results/2026-12-14/lab-51/calculations.json). Keep tools opt-in. Next validate on unseen operations and protect valid answers during self-correction. All device jobs finished with the original service healthy.
 
-**Continue in this order.** Once the current evaluation is complete, take the first unchecked step below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
+**Continue in this order.** Take the first unchecked step below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
 
 - [ ] **1. [Time a 25,000-token KV snapshot](#jetson-kv-snapshot-trial).** Approved for an idle Jetson after the harness work. Measure save and restore separately against reprocessing.
 - [ ] **2. [Test Claude Code compatibility](#claude-code-compatibility).** Verify that Qwen4 can handle the client's requests through a local endpoint.
@@ -44,6 +44,13 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 | 4. Add multi-token prediction and custom CUDA | Shipped. Native MTP was tested. [Boost](jetson/qwen4) uses a separate Q8 DFlash2 drafter, four proposals, a full target verifier and custom SM87 libraries. |
 | 5. Test the 5.3 GB split and predictive caching | Open. [Mapped IQ4_NL embeddings](jetson/serve) use NVMe on demand. Experts and active conversation cache stay in shared RAM. No expert streaming, predictive cache or SSD KV tier deployed. |
 | 6. Build a dedicated engine | Partly addressed through private extensions to [pinned llama.cpp](snapshots/2026-12-12-boost/upstream). Linux, CUDA and SSH remain. No engine rewrite or bare-metal port. |
+
+## Long-term goal · reusable harnesses
+
+Keep strategies, deterministic tools, execution feedback, verification and context selection separate from model settings. Preserve pinned evaluation data, scoring rules, controls and regression evidence. Revisit planning and self-correction on every upgrade, including strategies the current model struggled with. A better underlying model may get more value from the same workflow.
+
+- [x] **14 December · [Upgrade comparison](portability/HARNESSES.md).** Added separate guarded-device and local server adapters. Offline fixtures check positive and negative changes, interrupted stages, prompt integrity and separation across model revisions.
+- [ ] **Every new model.** Run the four paired workflows against that model's own direct control. Compare net gains, losses and recoverable errors to the old model. Repeat tool selection, verified execution feedback and file retrieval tests separately. Use unseen confirmation tasks before changing defaults.
 
 ## Next tests
 

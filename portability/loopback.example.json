@@ -1,0 +1,7 @@
+{
+  "adapter": "loopback-chat",
+  "model": "replace-with-server-model-id",
+  "revision": "replace-with-checkpoint-and-runtime-revision",
+  "port": 8080,
+  "settings": {"temperature": 0, "max_tokens": 3072}
+}

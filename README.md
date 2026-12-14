@@ -25,6 +25,10 @@ With 16 GB of dedicated VRAM, you can use the host’s separate RAM for parts of
 2. **Try the harness ideas on your own server.** Compare a direct answer with one using [focused source excerpts](project_context/README.md), [a clarification](chat/CHECK_TASK.md) or [feedback from a failing test](quality/plan46/README.md). These experiments need no custom CUDA code. Check your server’s chat template and thinking settings first.
 3. **Profile before porting CUDA code.** The [boost build](CODING_RUNBOOK.md#boost-with-four-draft-proposals) targets the Orin’s SM87 GPU. Rebuild for your GPU and [check the tensor formats and kernel behaviour](portability/README.md#what-to-keep-and-what-to-check). Compare with stock on identical prompts and check correctness as well as speed.
 
+## Built to carry forward
+
+[Model independence is a project goal](portability/HARNESSES.md). Keep the calculator, planning, verification, execution feedback and context selection reusable. The upgrade runner replays the same questions with direct answers, specialist guidance, planning and review. It measures whether the next model gets more benefit from each workflow. A stronger model could make planning or self-correction more effective. That remains a hypothesis until we compare both models.
+
 ## What made the difference
 
 We first tuned how fast Qwen4 generates tokens, then measured how often it solves the task. Each row uses a different test. To inspect the original speed milestone in a clone, run `git show --stat a651f40`.
@@ -53,6 +57,12 @@ Our goal is a reusable harness that can finish projects much larger than the ava
 **Browser defaults.** [Check task](chat/CHECK_TASK.md) looks for missing decisions before answering. [Thinking](chat/README.md#thinking) starts at Short (512 tokens). Choose Full (1,536) for more reasoning. The [reply limit](chat/README.md#keeping-it-fast) is up to 16,384 tokens including thinking, subject to remaining context. [Idle review](#idle-review) starts after three quiet seconds. **Check answer** is a separate optional request.
 
 **Project context.** [Focused search](chat/README.md#choosing-context) selects excerpts for the question. In one [synthetic lookup](results/2026-12-12/lab-06/search.jsonl), three files gave the answer in 1.94 seconds versus 87.46 seconds with the whole 28K input. [Local folders](chat/README.md#local-folders) let you choose files in the browser. [Approved notes](memory/README.md) carry project decisions across chats. Review the [privacy boundaries](PRIVACY.md) before sharing code.
+
+## Reasoning specialists
+
+[Automatic and manual selection](chat/README.md#reasoning-specialists) works in browser chat and the GA1A editor endpoint. Exact text and optimisation can trigger full guidance. Functions described in prose can trigger a short delivery reminder. Use `/math`, `/algorithm`, `/exact-text` or `/constraints` for the full checks and `/plain` to skip them.
+
+The strongest [new result](quality/loop51/README.md) came from a separate [calculator command](quality/calculation51/README.md). On 12 fresh synthetic problems Qwen4 answered **1/12** directly and **2/12** with specialist instructions. When asked to specify a calculation for a bounded tool, it solved **9/12**. Three calls were invalid. The calculator is opt-in and never executes model-written code.
 
 ## Design specialists
 
@@ -126,8 +136,11 @@ On [12 mixed questions](quality/stock35/README.md) with only three conflicts, st
 | [12 Python functions](quality/plan46/README.md) | 9/12 direct with 1,024 thinking tokens, 8/12 with a plan | 12/12 |
 | [16 coding and eight reasoning questions](quality/adaptive47/README.md) | 14/24 direct with 1,280 thinking tokens, 8/24 with adaptive selection | 24/24 |
 | [Five selected reasoning challenges](quality/replay50/README.md) | 0/5 with Full thinking on both local and `/auto-design` routes | 4/5 |
+| [Same five, Round 51](quality/loop51/README.md#calculations-and-the-opus-replay) | 0/5 direct, automatic or full specialist. **4/5 with the calculator** | 4/5 from the original run |
 
-The five-question search stopped at the first Opus error. On replay, both GA1A routes kept every question general. The optional route gave **6/9** for a probability of **2/3**, missing the instruction to reduce the fraction. No review recovered an exact pass. Both models missed the repeated-letter counts.
+On the tool-assisted replay GA1A solved the repeated-letter task and missed conditional probability. Opus got those two the other way round. We knew the problem types when designing the tools. These are regression tests.
+
+The five-question search stopped at the first Opus error. In Round 50, both GA1A routes kept every question general. The optional route gave **6/9** for a probability of **2/3**, missing the instruction to reduce the fraction. No review recovered an exact pass. Both models missed the repeated-letter counts.
 
 Claude Project and the Jetson used different runtimes and budgets. Keep first answers separate from the 11/12 after test feedback. These small studies do not establish a general intelligence ranking.
 
@@ -135,7 +148,16 @@ Claude Project and the Jetson used different runtimes and budgets. Keep first an
 
 [Round 32](quality/public32/README.md) used 12 selected HumanEval functions with extra Python restrictions and 17,806 local checks. Short and Check task each solved 10/12. Reviewing six preselected answers increased the total to 11/12. These figures describe the local test only.
 
-[Download and prepare the standard suites](quality/STANDARD_BENCHMARKS.md). Start with **IFEval** for instruction following. For coding, use **HumanEval+** and **MBPP+** with an isolated grader. **GSM8K** measures maths word problems. Downloads and IFEval preparation have been verified. Full benchmark scores are pending.
+[Round 51](quality/loop51/README.md) tested six workflows per suite on fixed samples. The Python screens use local checks in isolated WebAssembly guests. These are development results. Full benchmark scores are pending.
+
+| Sample | Direct | Best strict result | What held up |
+| --- | ---: | ---: | --- |
+| HumanEval+ | 14/30 | 26/30 | The short prompt lost a working function on confirmation. Keep supplied signatures direct. |
+| MBPP+ | 6/30 | 21/30 | Better delivery. Both produced 21 working functions when code fences were ignored. Strict confirmation improved from 1/10 to 6/10. |
+| GSM8K | 49/50 | 49/50 | Direct won. |
+| IFEval | 33/40 | 37/40 | Fresh confirmation fell from 7/10 to 6/10. Keep the full checklist optional. |
+
+[Prepare the standard suites](quality/STANDARD_BENCHMARKS.md) · [Run the headless evaluation](quality/loop51/README.md#before-running) · [Repeat after an upgrade](portability/HARNESSES.md)
 
 <details>
 <summary>Earlier experiments and tradeoffs</summary>

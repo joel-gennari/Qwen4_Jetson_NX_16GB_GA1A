@@ -1060,7 +1060,7 @@ async function run({draft,repair:repairing,...data},understanding) {
 }
 const repair=byId('repair'), outcomes=byId('outcomes');
 const defaultHint=byId('hint').textContent;
-const defaultPrompt='Ask a question or start with /frontend, /design-critique, /ux-writing or /plain';
+const defaultPrompt='Ask a question or start with /math, /algorithm, /exact-text, /constraints, /frontend, /design-critique, /ux-writing or /plain';
 // Local comparisons never execute functions or send either output array.
 const probes=byId('probe-panel'), comparison=byId('comparison'), usePair=byId('use-pair');
 let inputs=[], pair='';

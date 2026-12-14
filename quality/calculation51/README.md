@@ -1,0 +1,40 @@
+# Round 51 · Data-only calculation trial
+
+This optional lab step asks Qwen4 to translate a question into one small calculation. A fixed Python function performs the calculation. The model never supplies Python, executable commands or regular expressions. Browser chat and the raw server do not load this file.
+
+## Try one question
+
+With the [SSH tunnel](../../SETUP.md#one-computer-over-ssh) connected to an idle 32K server, run from the repository root.
+
+```sh
+printf '%s\n' 'What is the exact value of 15 times 3/4 plus 5/8? Give a reduced fraction.' | python3 -B -m quality.calculation51.solve
+```
+
+The local selector accepts maths, combinatorial optimisation and exact text tasks. Choose explicitly with `/math`, `/algorithm` or `/exact-text` when needed. The CLI asks Qwen4 once with Full thinking. Inspect the chosen operation on stderr before relying on the result on stdout. A valid call may use the wrong values. Unsupported or incomplete operations stop without an answer.
+
+## Call sequence
+
+1. Send `calculator.prompt(question)` to the model as one user message with normal thinking enabled. Record whether a thinking signal was seen. Never store the reasoning.
+2. Only after a normal stop, pass the original question and the complete visible reply to `calculator.run(question, reply)`. A successful call returns the plain result. A skipped, malformed, unsupported or oversized request returns `None`. Reject incomplete responses before parsing. Never accept one JSON fragment picked from a longer answer.
+3. Score this result as a **tool-assisted answer**. Report invalid calls and failures. Keep direct, specialist and tool-assisted grades separate. Do not take the best of several attempts. A valid calculation may still misrepresent the problem.
+
+Only [calculator.py](calculator.py) is required on the inference client. [examples.py](examples.py) contains local test expectations and must stay on the grading host. Use the [predeclared plan](../loop51/PLAN.md) for live work.
+
+## Supported operations
+
+| JSON op | Inputs and result |
+| --- | --- |
+| `stride` | Read from a text reference at a one-based start and positive stride through the end. |
+| `runs` | Return the lengths of all maximal runs of one character in the referenced text, separated by commas. |
+| `subsets` | Count unordered sets of indices with the requested size and sum, allowing any spacing or enforcing nonadjacency along a line or cycle. At most 24 values, absolute values summing to at most 4,096 and 65,536 retained states per layer. |
+| `tour` | Find the minimum total cost of a Hamiltonian cycle from a square, directed integer cost matrix of order 2 to 13. Row and column ordering must agree. |
+| `observe` | Given a uniform hidden subset and an independent uniform choice among up to eight scan orders, condition on the first visible labels. Return the reduced probability that a queried label was hidden. Up to 16 distinct, single-character labels. |
+| `calc` | Exact rational arithmetic with ordinary decimal or integer literals, parentheses and the four basic operations. Up to 96 tokens, 256 characters and 256-bit intermediate numerators and denominators. Optional decimal output requires an exact terminating representation within 24 places. |
+
+The parser exposes up to eight references per kind. T references identify unbroken ASCII letters and digits of length 12 or more, plus shorter double-quoted tokens. The longest comes first. V references identify integer lists. M references identify blocks of consecutive integer rows with optional single-letter row labels. Confirm that the selected reference actually corresponds to the requested data. Only the original question supplies T, V and M values. A copied integer vector is accepted only if it exactly matches one extracted from the question. A population may also be given as an array of single-character labels. Set accept_lists=False in run() to reproduce the original stricter parser. The model supplies arithmetic expressions, labels and constraints.
+
+Questions are limited to 16,384 characters and JSON replies and results to 2,048 characters. The parser rejects extra or duplicate keys, unsupported numeric syntax, invalid dimensions, zero divisors and impossible observations. No retries, file access, network operations or code execution occur inside the calculator.
+
+## Verify offline
+
+Run `python3 -B -m unittest discover -s quality/calculation51` from the source checkout. The tests compare the subset and route algorithms against exhaustive searches on small independent examples and check exact arithmetic, probability, text operations and rejected requests. These tests establish calculator behavior only. They do not demonstrate that Qwen4 chooses correct parameters. Omit the calculation step to revert the trial.

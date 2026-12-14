@@ -1,0 +1,131 @@
+{
+  "experiment": {
+    "protocol": "58a4c08b3f338204722c9273858f4fbdfc445fb6e8818ca3e4d37fa65e59b9d9",
+    "questions": "ffc437977399413ca2cbd97804f2ec279d1d33057f1cd8ba70dfdc62f4b3e3d8",
+    "split": "transfer",
+    "workflows": "fa6ceaefe5cb254231e3b9043eb84e56290e3222a2d91048afc1817f54b649d3"
+  },
+  "model": {
+    "adapter": "jetson-boost",
+    "model": "qwen4",
+    "revision": "IQ1_M boost 2026-12-12",
+    "thinking_tokens": 512
+  },
+  "results": {
+    "humaneval": {
+      "direct": {
+        "calls": 10,
+        "gain": 0,
+        "grades": {
+          "HumanEval/101": "wrapper",
+          "HumanEval/15": "pass",
+          "HumanEval/17": "pass",
+          "HumanEval/20": "pass",
+          "HumanEval/32": "error",
+          "HumanEval/50": "pass",
+          "HumanEval/65": "pass",
+          "HumanEval/72": "pass",
+          "HumanEval/79": "pass",
+          "HumanEval/92": "pass"
+        },
+        "lost": [],
+        "outcomes": {
+          "error": 1,
+          "pass": 8,
+          "wrapper": 1
+        },
+        "seconds": 90.11,
+        "solved": 8,
+        "tokens": 3658,
+        "won": []
+      },
+      "planned": {
+        "calls": 20,
+        "gain": 1,
+        "grades": {
+          "HumanEval/101": "pass",
+          "HumanEval/15": "pass",
+          "HumanEval/17": "pass",
+          "HumanEval/20": "pass",
+          "HumanEval/32": "limit",
+          "HumanEval/50": "pass",
+          "HumanEval/65": "pass",
+          "HumanEval/72": "pass",
+          "HumanEval/79": "pass",
+          "HumanEval/92": "pass"
+        },
+        "lost": [],
+        "outcomes": {
+          "limit": 1,
+          "pass": 9
+        },
+        "seconds": 183.17,
+        "solved": 9,
+        "tokens": 6231,
+        "won": [
+          "HumanEval/101"
+        ]
+      },
+      "review": {
+        "calls": 20,
+        "gain": 1,
+        "grades": {
+          "HumanEval/101": "pass",
+          "HumanEval/15": "pass",
+          "HumanEval/17": "pass",
+          "HumanEval/20": "pass",
+          "HumanEval/32": "wrong",
+          "HumanEval/50": "pass",
+          "HumanEval/65": "pass",
+          "HumanEval/72": "pass",
+          "HumanEval/79": "pass",
+          "HumanEval/92": "pass"
+        },
+        "lost": [],
+        "outcomes": {
+          "pass": 9,
+          "wrong": 1
+        },
+        "seconds": 232.82,
+        "solved": 9,
+        "tokens": 8735,
+        "won": [
+          "HumanEval/101"
+        ]
+      },
+      "specialist": {
+        "calls": 10,
+        "gain": -2,
+        "grades": {
+          "HumanEval/101": "pass",
+          "HumanEval/15": "pass",
+          "HumanEval/17": "pass",
+          "HumanEval/20": "wrapper",
+          "HumanEval/32": "limit",
+          "HumanEval/50": "pass",
+          "HumanEval/65": "wrapper",
+          "HumanEval/72": "pass",
+          "HumanEval/79": "pass",
+          "HumanEval/92": "wrong"
+        },
+        "lost": [
+          "HumanEval/20",
+          "HumanEval/65",
+          "HumanEval/92"
+        ],
+        "outcomes": {
+          "limit": 1,
+          "pass": 6,
+          "wrapper": 2,
+          "wrong": 1
+        },
+        "seconds": 108.24,
+        "solved": 6,
+        "tokens": 3966,
+        "won": [
+          "HumanEval/101"
+        ]
+      }
+    }
+  }
+}

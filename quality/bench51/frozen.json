@@ -1,0 +1,22 @@
+{
+  "humaneval": {
+    "dev": "dfd8520ea90e9bcbd89ec1d89126cda82545d2c0cdec26b195e97246edf0932f",
+    "confirm": "7a597e6e1fe0735b5eef685d4a6d88b7684e16f09692e00bd5b3e9500d0c16b0",
+    "transfer": "d5d5730e2f80b700fb28fbc9b19ed0a1322402bf4448621a814bcc0e5a74a2cd"
+  },
+  "mbpp": {
+    "dev": "4cc8ae2d891973f329c6bf53342779755d7f7ce9d8fd4ce21eda43838009fd17",
+    "confirm": "02b79c6f3abbc16bc50b0a862dc1c3385a3b99c6abbdd254fe9d7800df7acdee",
+    "transfer": "e5cc5753e57d9a1e2cd72dcd4719e5306dfaff27c237e57446e53d432e9aceb6"
+  },
+  "gsm8k": {
+    "dev": "28e4513a343098f1e8e535703be5e32e2e38353503adfe310648c40f93977d73",
+    "confirm": "f37d2024ee04e62070f3bca8cb4abaaf220a46b1dbb0bbc1968f018884b58018",
+    "transfer": "d6f032caca5e8f1cd02304c40ea78865b937821b2cd08d6b527ec181c1d45bf2"
+  },
+  "ifeval": {
+    "dev": "f56c0147af995cd5fa0b04a46505de274807adcef8c19815216d5d31c45d2373",
+    "confirm": "a3b5f3583f059d3ef54e6f06b393498aec1a4e273d6fbf629e6d5331876f8b19",
+    "transfer": "f2071d4dfd8e0973fce3aac373469dce0feaed521755542d6a1066f6917ce7df"
+  }
+}

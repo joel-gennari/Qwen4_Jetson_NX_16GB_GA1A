@@ -1,6 +1,6 @@
 # Standard benchmarks for the Jetson
 
-**Start with IFEval.** It tests whether the delivered text follows verifiable instructions. We can use the installed Qwen4 weights and score text without running generated code. For coding ability, prioritize HumanEval+ once isolated grading is available. Use [our project edits](projects39/README.md) alongside these suites to test repository context and clarification.
+Use the [headless campaign](loop51/README.md) to test four [frozen subsets](bench51/README.md) and the [upgrade comparison](../portability/HARNESSES.md) for a new model. Use [project edits](projects39/README.md) alongside these suites to test repository context and clarification. Full IFEval preparation is described below.
 
 On 14 December 2026 we fetched the four files below, checked their hashes, parsed all rows and verified unique IDs or questions. We prepared all 541 IFEval prompts without grading metadata. A dry run with placeholder text produced 541 rows each from the strict and loose scorers. **No model has been scored on the full suites here.**
 
@@ -13,7 +13,7 @@ On 14 December 2026 we fetched the four files below, checked their hashes, parse
 
 ## Download and verify
 
-Run in Bash from the source root. The private temporary directory holds public source data, including reference answers in the coding and maths files. Keep these on the grading host. Only IFEval has a GA1A adapter here. Review the upstream licenses before redistributing data.
+Run in Bash from the source root. The private temporary directory holds public source data, including reference answers in the coding and maths files. Keep these on the grading host. Review the upstream licenses before redistributing data.
 
 ```bash
 umask 077

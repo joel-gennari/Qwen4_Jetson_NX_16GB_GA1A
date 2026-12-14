@@ -1,0 +1,6 @@
+{
+  "adapter": "jetson-boost",
+  "model": "qwen4",
+  "revision": "IQ1_M boost 2026-12-12",
+  "thinking_tokens": 512
+}
