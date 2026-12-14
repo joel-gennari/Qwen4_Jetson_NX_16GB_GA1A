@@ -15,8 +15,12 @@ from score import CODES, tasks
 
 class Pathways(unittest.TestCase):
     def test_delivery(self):
-        rows = list(tasks('confirmation'))
-        decisions = json.loads((HERE/'confirmation.json').read_text())['after']['predictions']
+        # The two initial banks are now regression cases. Check every delivery,
+        # including the known mistakes on the separately authored holdout.
+        known = list(tasks('dev')) + list(tasks('confirmation'))
+        rows = known + list(tasks('holdout'))
+        decisions = ''.join(label[-1].replace('X', 'G') for label, _ in known)
+        decisions += json.loads((HERE/'holdout.json').read_text())['second']['predictions']
         self.assertEqual(len(rows), len(decisions))
         chat = server.Chat(None)
         chat.history = [dict(role='user', content='/ux-writing Help me phrase this.'),

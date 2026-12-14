@@ -1,0 +1,50 @@
+C Take a look at the checkout flow. Where might first-time buyers get stuck?
+C Does it make sense to put the refund history above the balance on this page?
+C Review the mobile version of our booking form for anything hard to reach with a thumb.
+C Which of these two homepage mockups does a better job of drawing attention to the free trial?
+C The edit pencil appears only on hover. Can you flag any usability problems with that interaction?
+C Give me feedback on the reading order of the results screen before we ship it.
+C Critique this sidebar from the point of view of someone managing multiple shops.
+C Can you check whether a keyboard user could get trapped in the date picker? Just report what you find.
+C What feels cluttered about this pricing table, and why?
+C On our sign-up screen, will people notice that the second address is optional? Tell me what you think.
+F Move the search box into the header on wide screens and keep it below the logo on phones.
+F Build a two-column settings page using the existing account components.
+F The last invoice column gets clipped on my phone. Please fix the CSS.
+F Give the selected tab a visible underline that works in dark mode too.
+F Add a show-password toggle next to the password field. Keep the current validation.
+F Turn this list of events into a responsive calendar view in React.
+F Make the checkout footer stick to the bottom without covering the last input.
+F Can you wire up Escape to close the drawer and return focus to the menu trigger?
+F Restyle the product cards to match the spacing and type sizes on the collections page.
+F I need the markup for a compact progress bar with an accessible name and a percentage.
+W What should the banner say when someone's trial has three days left?
+W Shorten the button label for sending a second invitation to a teammate.
+W Give me a friendlier way to say "Invalid coupon" at checkout. The code has expired.
+W Draft a tooltip for the lock icon in the shared calendar.
+W We need a heading for the page people see after unsubscribing. Give me three choices.
+W Can you rewrite this toast to mention that only the draft was saved?
+W Suggest a less technical error message under the postcode field for a missing digit.
+W Name the menu item that lets staff bulk export their receipts. Keep it under twenty characters.
+W Write the empty-state copy for a folder that has never contained any files.
+W Replace "Are you sure?" in the delete dialog with a clear question that includes the album name.
+G Write a migration to backfill missing country codes from the billing address.
+G A duplicate click on Save is creating duplicate orders. Make the server handler idempotent.
+G Explain why a Python list changes when I modify another variable pointing to it.
+G Add a unit test for the hook that retrieves notification counts.
+G The CSV export uses the wrong time zone. Fix the timestamp conversion in the job worker.
+G Review this caching strategy for the dashboard query. I need to know when stale data can leak across tenants.
+G We have a 700-page PDF. Extract the order reference from the first line of each page.
+G Can you turn this meeting transcript into an agenda for next week?
+G How do I undo the last local commit while keeping the changes in my working directory?
+G Design a database schema for tracking versions of a form submitted by customers.
+G Find the memory leak in this Go process that generates thumbnail images.
+G Write a short email to our supplier asking when the next delivery will arrive.
+G Count the number of rows where the status changed from pending to complete twice.
+G The build only fails in CI. Compare these dependency lockfiles and identify the likely cause.
+G Convert this command-line script into a reusable library with a documented public interface.
+X Could you take care of the order details screen?
+X Review this landing page for usability and implement the three most important changes in CSS.
+X I keep getting complaints about the pop-up. Can you help?
+X Write a new headline for the welcome screen and build the responsive sign-up form below it.
+X Something about this section seems off.

@@ -1,0 +1,99 @@
+{
+  "released": {
+    "rules_sha256": "3cbdcf925d6bfd18dc0e3d2ed8ed1da7bb45cf8f5f23ddbed068d152f4677c75",
+    "groups": {
+      "C": {
+        "total": 10,
+        "missed": 6,
+        "wrong_specialist": 1,
+        "correct": 3
+      },
+      "F": {
+        "total": 10,
+        "missed": 7,
+        "correct": 3
+      },
+      "W": {
+        "total": 10,
+        "missed": 7,
+        "correct": 3
+      },
+      "G": {
+        "total": 15,
+        "correct": 14,
+        "unnecessary": 1
+      },
+      "X": {
+        "total": 5,
+        "correct": 4,
+        "unnecessary": 1
+      },
+      "M": {}
+    },
+    "predictions": "GFCGGCCGGGGFFGGGFGGGGWGWGGWGGGGGGGGCGGGGGGGGGGGGFG"
+  },
+  "first": {
+    "rules_sha256": "34876d5b1138a04a22640685d2855ff4641320a9ca47f01ae15fd79c2d6b0a4a",
+    "groups": {
+      "C": {
+        "total": 10,
+        "missed": 6,
+        "wrong_specialist": 1,
+        "correct": 3
+      },
+      "F": {
+        "total": 10,
+        "missed": 7,
+        "correct": 3
+      },
+      "W": {
+        "total": 10,
+        "missed": 6,
+        "correct": 4
+      },
+      "G": {
+        "total": 15,
+        "correct": 14,
+        "unnecessary": 1
+      },
+      "X": {
+        "total": 5,
+        "correct": 4,
+        "unnecessary": 1
+      },
+      "M": {}
+    },
+    "predictions": "GFCGGCCGGGGFFGGGFGGGGWGWGGWGWGGGGGGCGGGGGGGGGGGGFG"
+  },
+  "second": {
+    "rules_sha256": "be62f4eecee5cef947a3d6d932606483c3ef1b3eb37e7fcd020e2b5e63e3d2f5",
+    "groups": {
+      "C": {
+        "total": 10,
+        "missed": 5,
+        "correct": 5
+      },
+      "F": {
+        "total": 10,
+        "correct": 5,
+        "missed": 5
+      },
+      "W": {
+        "total": 10,
+        "correct": 5,
+        "missed": 5
+      },
+      "G": {
+        "total": 15,
+        "correct": 14,
+        "unnecessary": 1
+      },
+      "X": {
+        "total": 5,
+        "correct": 5
+      },
+      "M": {}
+    },
+    "predictions": "GCCGGCCGCGFFFGGGFGFGWWGWGGWGWGGGGGGCGGGGGGGGGGGGGG"
+  }
+}

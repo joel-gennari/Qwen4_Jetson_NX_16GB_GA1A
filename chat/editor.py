@@ -74,6 +74,15 @@ def fingerprint(request):
     return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
 
 
+def task_specialist(messages, question):
+    """Only an explicit command line on the initial system message sets a default."""
+    if not question.lstrip().startswith('/') and messages[0]['role'] == 'system':
+        header = text(messages[0]).strip().splitlines()[0].strip().casefold()
+        if header.startswith('/') and header[1:] in specialists.COMMANDS:
+            return specialists.select(header+' '+question)
+    return specialists.select(question)
+
+
 def guided(request, cline):
     """Add guidance to the original task on a copy, preserving tool results and decision keys."""
     messages = request['messages']
@@ -94,7 +103,7 @@ def guided(request, cline):
             return request
     else:
         question = text(messages[index])
-    specialist = specialists.select(question)
+    specialist = task_specialist(messages, question)
     if not specialist:
         return request
     extra = '\n\n' + specialist['guidance']

@@ -27,15 +27,19 @@ UI = (r'(?:ui|ux|user interface|layout|mockup|wireframe|screen|web ?page|page|ho
       r'website|dashboard|sidebar|navigation|navbar|modal|dialog|form|buttons?|toolbar|menu|'
       r'html|css|front[ -]?end|visual hierarchy|web app|search bar|footer|hero section|pricing table|'
       r'(?:checkout|onboarding|registration|sign[ -]?up|log[ -]?in) flow|'
-      r'(?:responsive|product|image) grid|(?:settings|checkout|side|control) panel)')
+      r'(?:responsive|product|image) grid|(?:settings|checkout|side|control) panel|'
+      r'(?:product|checkout|pricing|profile) cards?|hero banner|navigation bar|'
+      r'web design|site header|dropdown|carousel|dialogue|search box|date picker|'
+      r'checkout flow|mobile preview|mobile view|web form|css grid|html markup)')
 COPY = (r'(?:microcopy|ux (?:copy|writing)|ui (?:copy|text)|wording|tooltips?|placeholder|help text|'
         r'(?:button|field|menu|link|form|tab|dialog|banner|screen|page|interface|tooltip|'
         r'empty[ -]state|error|validation|success|confirmation|toast|notification) '
-        r'(?:copy|labels?|text|messages?|title|caption))')
+        r'(?:copy|labels?|text|messages?|title|caption)|(?:error|success|warning) toast|'
+        r'helper text|hint text|inline error|validation copy|call to action|alt text)')
 REVIEW = (r'(?:critique|review|evaluate|assess|audit|feedback on|what do you think of|'
           r"what(?: is|[’']s) wrong with)")
 WRITE = (r'(?:write|rewrite|reword|(?:re)?phrase|shorten|clarify|simplify|draft|polish|suggest|'
-         r'improve|change|update|fix|review|replace|make|need)')
+         r'improve|change|update|fix|review|replace|make|need|give me|propose|compose|tweak)')
 BUILD = (r'(?:build|design|redesign|implement|create|generate|make|style|restyle|render|code|'
          r'improve|update|fix|add|change|adjust|move|convert)')
 # Filter out excluded changes before looking for competing intents. This is a
@@ -46,7 +50,9 @@ OTHER = re.compile(r'\b(?:backend|back end|database|sql|endpoint|tests?|api|pars
                    r'design pattern|architecture|page cache|memory layout|file layout|data layout|'
                    r'code review|class design|schema|cache key|pagination logic|compiler|'
                    r'algorithm|script|python|the build|was asked to|might|command line|cli|'
-                   r'exception|return only the corrected function)\b')
+                   r'exception|return only the corrected function|service design|parsing|terminal|'
+                   r'linter|command-line|function signature|source code analysis|file system|'
+                   r'network interface|schema design|package manager|code generator)\b')
 
 
 def intent(action, target):
@@ -55,14 +61,20 @@ def intent(action, target):
 
 COPY_REQUEST = intent(WRITE, COPY)
 EMPTY_COPY = intent(r'(?:write|rewrite|reword|phrase|shorten|draft)', r'empty[ -]state')
-COPY_FOR_UI = intent(WRITE + r'\s+(?:the |a |better |new |shorter )*(?:text|label|copy|message) (?:on|for|of)', UI)
-BUTTON_TEXT = intent(r'what should', r'(?:button|label|message|tooltip|link) say')
+COPY_FOR_UI = intent(WRITE + r'\s+(?:the |a |better |clearer |new |shorter |brief |short ){0,4}'
+                     r'(?:text|labels?|copy|message|caption|title|headline) (?:on|for|of|in)',
+                     UI + r'|(?:link|field|banner|toast|tab|input|alert|drawer|empty state)')
+RENAME = intent(r'(?:rename|relabel|better name for|what (?:should|could) (?:we|i) (?:call|label))',
+                r'(?:button|tab|link|field|menu item|action)')
+BUTTON_TEXT = intent(r'what (?:should|could)', r'(?:button|label|message|tooltip|link|toast|banner) (?:say|read)')
 REVIEW_REQUEST = intent(REVIEW, UI + r'|(?:design(?! of)|prototype|usability|accessibility|empty[ -]state)')
 REVIEW_QUESTION = intent(r'(?:^\s*(?:is|are|does|what|which)|check|find)',
-                         r'(?:hierarchy|accessibility|usability|confusing|readable|intuitive|obvious)')
+                         r'(?:hierarchy|accessibility|usability|confusing|readable|intuitive|obvious|'
+                         r'cluttered|clear|visually|easy to|hard to|make sense|stand out|accessible)')
 UI_ELEMENT = re.compile(r'\b' + UI + r'\b')
 BUILD_REQUEST = intent(BUILD, UI)
 MARKUP = intent('write', r'(?:html|css)')
+FOLLOWUP_BUILD = re.compile(r'\b(?:build|implement|create|design|code) (?:it|this|that)\b')
 VISUAL_REQUEST = intent(r'(?:fix|improve|adjust|change|increase|reduce|make)',
                         r'(?:typography|font size|contrast|breakpoints?|mobile layout|'
                         r'(?:it|this|that) (?:responsive|mobile[- ]friendly))')
@@ -72,14 +84,18 @@ def automatic(question):
     prose = EXCLUSION.sub(' ', LITERAL.sub(' ', question).casefold())
     if OTHER.search(prose) or prose.lstrip().startswith(('/', '<', '{', '[')):
         return None
+    if UI_ELEMENT.search(prose) and re.search(r'\b(?:feedback|critique|design review) only\b', prose):
+        return 'design-critique'
     matches = set()
     for clause in re.split(r'[.!?;\n]|\b(?:and then|and|then)\b', prose):
-        if any(pattern.search(clause) for pattern in (COPY_REQUEST, EMPTY_COPY, COPY_FOR_UI, BUTTON_TEXT)):
+        if any(pattern.search(clause) for pattern in (COPY_REQUEST, EMPTY_COPY, COPY_FOR_UI, RENAME, BUTTON_TEXT)):
             matches.add('ux-writing')
         elif REVIEW_REQUEST.search(clause) or (REVIEW_QUESTION.search(clause.strip()) and UI_ELEMENT.search(clause)):
             matches.add('design-critique')
         elif BUILD_REQUEST.search(clause) or VISUAL_REQUEST.search(clause) or MARKUP.search(clause):
             matches.add('frontend')
+    if not matches and FOLLOWUP_BUILD.search(prose) and UI_ELEMENT.search(prose):
+        return 'frontend'
     return matches.pop() if len(matches) == 1 else None
 
 

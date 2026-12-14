@@ -37,3 +37,19 @@ done
 python3 -B -m unittest discover -s quality/routes48
 python3 -B -m unittest discover -s chat -p test_specialists.py
 ```
+
+## Second revision
+
+After the first screen, we used both original banks for development. A separate author prepared [50 more requests](holdout.txt) before seeing the revised rules. They had earlier context about the original classifier. The [follow-up](FOLLOWUP.md) tested phrasing around labels, captions, usability and feedback-only requests, with exclusions for terminal applications, HTML tooling and service design.
+
+| Exact matches | Released | First revision | Second revision |
+| --- | ---: | ---: | ---: |
+| Critique | 3/10 | 3/10 | 5/10 |
+| Frontend | 3/10 | 3/10 | 5/10 |
+| Wording | 3/10 | 4/10 | 5/10 |
+| General or mixed | 18/20 | 18/20 | 19/20 |
+| All requests | 27/50 | 28/50 | 34/50 |
+
+Keep the second revision. In this [holdout](holdout.json), it missed half the requests for a specialist and mistook a caching question for a design review. All 124 earlier prompts now match their labels. Those are regression checks only. The expanded pathway test exercises all 174 requests through four delivery paths.
+
+Use revision 99c3b6f for the original reproduction commands and frozen files above. For the holdout use the same scorer with each version of specialists.py on PYTHONPATH, running from the root with the score module on the path. Call `score.summary('holdout')` and compare its output with the corresponding record. The labels and predictions are in file order.

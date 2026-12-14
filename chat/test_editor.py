@@ -148,3 +148,38 @@ class Calls(unittest.TestCase):
             self.assertIn('ask_followup_question',question)
             correction = '[ask_followup_question] Result:\n<answer>Rule: Use gross.</answer>'
             self.assertEqual(request(self.follow(question,correction)), 'corrected')
+
+
+class SystemProfile(unittest.TestCase):
+    def test_explicit_system_default(self):
+        for command, label in [('design-critique', 'Design critique'),
+                               ('ux-writing', 'Interface wording'), ('frontend', 'Frontend design')]:
+            for cline in (True, False):
+                with self.subTest(command=command, cline=cline):
+                    instruction = '/'+command+'\nKeep the response brief.'
+                    task = 'Consider this example.'
+                    messages = [dict(role='system', content=[dict(type='text', text=instruction)]),
+                                dict(role='user', content=f'<task>{task}</task>' if cline else task)]
+                    original = editor.payload(dict(model='qwen4', messages=messages))
+                    answer = editor.guided(original, cline)
+                    self.assertEqual(editor.text(answer['messages'][0]), instruction)
+                    self.assertEqual(answer['messages'][1]['content'].count('GA1A specialist'), 1)
+                    self.assertIn(label, answer['messages'][1]['content'])
+                    self.assertNotIn('GA1A specialist', str(original))
+
+    def test_user_override_and_system_isolation(self):
+        for system, question, label in [
+                ('/plain','Build a page', None),
+                ('/frontend','/plain Build a page', None),
+                ('/plain','/design-critique Review this interface', 'Design critique'),
+                ('/frontend','/ux-writing Give me a label.', 'Interface wording'),
+                ('/frontend Build an example','Compute a checksum.', None),
+                ('Build a dashboard.\n/ux-writing','Find duplicates.', None)]:
+            with self.subTest(system=system, question=question):
+                messages = [dict(role='system', content=system), dict(role='user', content=question)]
+                request = editor.payload(dict(model='qwen4', messages=messages))
+                result = editor.guided(request, False)
+                if label:
+                    self.assertIn(label, editor.text(result['messages'][-1]))
+                else:
+                    self.assertEqual(request, result)

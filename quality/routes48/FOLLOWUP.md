@@ -1,0 +1,5 @@
+# Second routing screen · 14 December 2026
+
+The first confirmation exposed six wording misses and four false activations. The first two banks are now development material. Test whether recognizing paraphrases for short UI text, questions about usability and requests for feedback only, while excluding non-visual software tasks, improves a separately authored [50-task holdout](holdout.txt). The author had prior project context but did not inspect the new matcher or scores.
+
+Compare the released matcher, revision 99c3b6f and a frozen second revision once. Keep the second revision only if it improves exact matches over 99c3b6f on this holdout without more false activations or lower per-specialist recall. Require preserved earlier correct routes and command behaviour as regression checks. Otherwise retain 99c3b6f. Never infer from supporting text in system instructions. Test an explicit single command on the first line of the initial editor system message as a default, subordinate to per-task overrides.
