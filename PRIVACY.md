@@ -19,7 +19,13 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 | Editor and API clients | Each client chooses what to transmit, store or run. Review permissions, telemetry and remote providers before using private code. |
 | Benchmark answers | Synthetic programming problems and public inputs. Treat generated code as untrusted. Use the dedicated restricted grader only for reviewed test functions. |
 
+## Derived replay data
+
+Use the [private analysis workspace](HISTORICAL_REPLAY.md#private-analysis-workspace) for all reports and intermediate text, including summaries and model outputs. Do not save them under the checkout, in Git notes, fixtures or issue descriptions. Review even aggregates for rare categories and identifiable combinations. Release only explicitly approved totals. Use synthetic examples for public explanations.
+
 ## Before sharing
+
+On a protected checkout, verify `~/.local/bin/qwen-replay guard-status` first. Treat an absent or failing guard as a stop for publication involving private analysis. It complements the following checks.
 
 1. Inspect staged files, generated answers and diffs manually. Check future history for identifying author details and secrets. Exclude local checkout mappings, credentials, chat exports, raw logs, signed download links, proprietary source, model payloads and binaries.
 2. Optionally list private strings, one per line, in `~/.config/qwen4/exclude-terms`. Keep it outside Git. Run `python3 -B tools/audit.py --history` from the root. It reads staged objects, historical files and raw commit records reachable from HEAD, checks result hashes and flags common identifiers, credentials, paths, binaries and network addresses without printing matched text. The synthetic tests include dummy identifiers.

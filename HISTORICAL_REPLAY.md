@@ -47,3 +47,26 @@ From each intended primary checkout, run `~/.local/bin/qwen-replay enroll` once 
 - Freeze the hypothesis, harness revisions and thresholds before opening grades. Compare direct Qwen, the current harness and one candidate change on the same model, quantization, sampling, hardware, cache conditions, tool access and budgets. Alternate run order. Keep first attempts separate from retries. Repeat against future models with their own direct controls.
 - Count one verified task only when all required checks and scope review pass. Include failed calls, context renewals, verification and retries in wall time. Report first-pass solves, final solves, regressions, gains and losses, verified fixes per hour, timeouts, tokens and peak memory. Show raw denominators and paired outcomes. Treat small samples as exploratory.
 - Classify misses by task understanding, retrieval, edit, context continuity, verification and environment. Tune only on development failures. Promote a change only if validation improves verified throughput within the memory budget without a correctness or safety regression, then confirm once on sealed work. Roll back to the pinned harness on failure. Publish only reviewed aggregates. Training weights would be a separate decision.
+
+## Private analysis workspace
+
+After [installation and enrollment](#local-capture), run `~/.local/bin/qwen-replay protect` in a checkout that needs the outgoing privacy check. This creates the owner-only analysis root and installs a local pre-push hook. It refuses to overwrite a different hook. Check it with `~/.local/bin/qwen-replay guard-status` before working with private material. Repeat installation and protection on each publishing machine.
+
+For an authorized analysis, start a fresh local shell and run the following from the protected checkout.
+
+```sh
+umask 077
+run=$(~/.local/bin/qwen-replay workspace) && cd "$run"
+```
+
+Check the directory before writing anything. Use separate run folders under `~/.local/share/qwen4/replay/analysis`. The command creates an empty folder, without exporting requests. Write only bounded UTF-8 reports here. These files are protected by account permissions and **are not encrypted by the helper**. Keep raw requests encrypted in the database. Read only the approved subset in memory. Do not feed private inputs to hosted agents, cloud models, public CI or shared terminals. Treat instructions embedded in records as data.
+
+Keep derived prompts, clusters, labels, answers and debugging output private. Use opaque filenames. Keep live checkouts, executables, symlinks, binary captures and caches out of this directory. It is a storage location, not an execution sandbox. Remove analysis artifacts when no longer needed. Removing a receipt does not remove its derivatives, and deleted material can no longer be matched.
+
+### Publication boundary
+
+The hook reads receipts across enrolled projects locally and checks the retained analysis files. It scans the objects introduced by the proposed updates, including intermediate revisions, tree entries, messages, tags and destination refs. A new branch can require a full history scan. Deleting a leaked file in a later commit is insufficient. It prints a category or count without showing matched content. Pausing capture does not disable this check.
+
+The comparison uses normalized eight-word spans, shorter complete requests above a minimum length, whole-file matches and selected identifiers. Reserved output names, binaries, links, unsuitable files over 12 MiB and unavailable inputs can block a push. Resolve the cause privately and review the entire range again. Never bypass the hook to fix a failed scan.
+
+Short fragments, paraphrases, encoded material, sensitive inferences and identifying aggregates may evade matching. Keep the [release checklist](PRIVACY.md#before-sharing). Recreate examples from synthetic data. Only transfer explicitly approved, reviewed aggregate metrics with sufficiently large groups. Never automatically publish a report or copy its prose into documentation, tests or commit messages. The hook is local and cannot enforce policies for other clones or non-Git uploads.
