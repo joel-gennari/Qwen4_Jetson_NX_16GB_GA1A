@@ -608,3 +608,8 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 
 - Extended [selective history](ROADMAP.md#selective-conversation-history) with a side follow-up and a return to each task. Keep the transcript in the client and measure prefix reuse separately. The [22K comparison](quality/clarify31/README.md#what-did-caching-buy) measured a cached answer and a cold replay. Switching between tasks remains untested.
 - After the local baseline, test [sequential Qwen4 requests](ROADMAP.md#same-model-task-refinement) for uncertain history choices, then compare task wording with history held fixed. Keep [replacement](quality/refinement30/README.md) experimental because it changed requirements. No additional model, live trial or change to browser or Cline behaviour.
+
+## 2026-12-14 · Snapshot and client trial order
+
+- Finish the current harness evaluation before starting the [five ordered tests](ROADMAP.md#harness-priorities). The owner approved the [25,000-token save and restore trial](ROADMAP.md#jetson-kv-snapshot-trial) on an idle Jetson using temporary SSD files. Measure both operations and the full return against cold replay. Five seconds combined is a target. No snapshot has been timed.
+- Test Claude Code compatibility, compare with Cline, then test automatic conversation switching and same-model refinement before longer jobs. This order supersedes the earlier plan to test selective history immediately. Documentation only. No device access or changes to runtime defaults.

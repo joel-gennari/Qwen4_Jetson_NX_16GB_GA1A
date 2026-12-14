@@ -38,7 +38,7 @@ We first tuned how fast Qwen4 generates tokens, then measured how often it solve
 | **Planning** | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
 | **Formatting** | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
 
-Our goal is a reusable harness that can finish projects much larger than the available RAM. **Now** we’re testing how well the harness [recognises each question and selects a workflow](ROADMAP.md#harness-priorities). **Next** we’ll test [how much conversation history each turn needs](ROADMAP.md#selective-conversation-history) before automating [work across context windows and restarts](LONG_TASKS.md).
+Our goal is a reusable harness that can finish projects much larger than the available RAM. **Now** we’re testing how well the harness [recognises each question and selects a workflow](ROADMAP.md#harness-priorities). **Next** we’ll [time saving and restoring a 25,000-token conversation](ROADMAP.md#jetson-kv-snapshot-trial), test Claude Code and compare it with Cline. Conversation switching and same-model task refinement come before [work across context windows and restarts](LONG_TASKS.md).
 
 ## Connect to a headless Jetson
 

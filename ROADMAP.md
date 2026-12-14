@@ -6,11 +6,17 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 50 · 
 
 ## Harness priorities
 
-**Now · Recognise the question and choose the right workflow.** Improve answers to coding, maths, logic and general questions. Compare automatic selection with direct answers and explicit workflow choices on fresh tasks. Score the route, answer correctness and format separately. Track first-pass solves and [correct fixes per hour](quality/IMPROVING.md), including failures, retries and verification.
+**Now · Finish the current harness evaluation.** Record the tested workflows, first-pass solves, routing and format errors, [verified fixes per hour](quality/IMPROVING.md) and the decision on defaults in [Results](RESULTS.md) and the [journal](JOURNAL.md). Check for work still running before moving on. A negative result can close this phase.
 
-**Next · Test [how much history a turn needs](#selective-conversation-history).** Can GA1A answer a side question and its follow-up, then resume the original task without losing a decision or slowing down the next turn? Establish a local baseline before testing [two passes through the same Qwen4](#same-model-task-refinement).
+**Continue in this order.** Once the current evaluation is complete, take the first unchecked step below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
 
-**Collect real coding tasks in parallel.** [Historical Git replay](HISTORICAL_REPLAY.md) links submitted requests to verified revisions locally. Use private, unseen changes to test whether harness improvements transfer beyond standard benchmarks. Keep selective history next.
+- [ ] **1. [Time a 25,000-token KV snapshot](#jetson-kv-snapshot-trial).** Approved for an idle Jetson after the harness work. Measure save and restore separately against reprocessing.
+- [ ] **2. [Test Claude Code compatibility](#claude-code-compatibility).** Verify that Qwen4 can handle the client's requests through a local endpoint.
+- [ ] **3. [Compare Cline and Claude Code](#client-comparison).** Use the same coding tasks and model. Prefer an existing client.
+- [ ] **4. [Switch conversations automatically](#selective-conversation-history).** Test local history selection and the cost of returning to both tasks. Use snapshots only if step 1 qualifies them.
+- [ ] **5. [Refine tasks with the same Qwen4](#same-model-task-refinement).** Test interpretation and rewriting separately against the simpler workflow.
+
+[Private historical replay](HISTORICAL_REPLAY.md) can continue in parallel. The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence.
 
 **Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
@@ -41,11 +47,35 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 
 ## Next tests
 
+Follow the [numbered priorities](#harness-priorities). Each step starts with local fixtures. Keep the working installation unchanged.
+
+### Jetson KV snapshot trial
+
+**Question · How long does a 25,000-token conversation take to save and restore?** The owner approved an isolated test on 14 December 2026. Use ordinary temporary files on the Jetson SSD. This approval covers saving and restoring a paused slot only. Keep active inference in RAM and the [storage restrictions](#discussion-required) in force.
+
+1. **Prepare offline.** Freeze a synthetic conversation with checkable facts near the beginning, middle and end. Count exactly 25,000 tokens in the slot with the active template and tokenizer. Freeze the continuation, expected answers, sampling and budgets. Test the harness against mock save, restore and failure responses.
+2. **Check the idle device.** Follow the [Jetson procedure](AGENTS.md#run-jetson-experiments-safely) and [trial rules](#how-to-decide). Verify free space and slot support on the [pinned build](snapshots/2026-12-12-boost/upstream). Use isolated 32K boost on loopback 18094 with one slot and `--slot-save-path` in a fresh owner-only directory outside Git. Start with a short round trip. Never expose slot controls to clients.
+3. **Measure the interruption.** Record an uninterrupted warm continuation. Then alternate at least three matched pairs. In both arms start from the same 25K prefix and displace it with the same unrelated 800-token request. In the control, resend the full prefix cold. In the candidate, save before switching and restore before resending the identical continuation. Verify actual token reuse and answer parity. Check for stale side-task data and any missing recurrent, index or draft state.
+4. **Report seconds separately.** Give each run and the median for save, restore, their sum, cold prompt processing, time to first answer text on return and the whole detour. Record snapshot bytes, reused and fresh tokens, peak temperature and minimum available RAM. Separate server timings from client wall time. Label warm filesystem cache effects and whether writes were flushed. The [22K cached comparison](quality/clarify31/README.md#what-did-caching-buy) did not measure SSD restore.
+5. **Decide and clean up.** Target a median save plus restore under five seconds. Require correct continuations, no cross-task leakage and a faster full sequence than cold replay before using snapshots in step 4. On failure retain transcript replay. Remove only trial snapshots, keep aggregate evidence and verify restoration of the prior profile, running state and SSH even on failure.
+
+### Claude Code compatibility
+
+Use a disposable project, isolated settings and a loopback mock first. Check the Anthropic Messages and token-count routes, streaming, tool calls, approvals, cancellation and the real 32K limit. Disable cloud fallback. Test the raw server separately from the [GA1A bridge](chat/editor.py), which currently accepts Chat Completions with text tools. Verify a read of one synthetic marker and a follow-up through Qwen4 before claiming compatibility. Record any adapter needed.
+
+### Client comparison
+
+Compare [Cline](chat/CLINE.md#what-has-been-tested) and Claude Code on identical fresh disposable projects with matched model, budgets, tools and permissions. Check task completion, tool failures, resume behaviour, tokens and elapsed time. Keep generated code inert. Separate raw and harness-assisted results. If Claude Code cannot complete the fixture, record the blocker and retain Cline as the control for step 4.
+
+Steps 4 and 5 use the [history selection](#selective-conversation-history) and [same-model refinement](#same-model-task-refinement) protocols below.
+
+## Experiment backlog
+
+These entries track earlier trials and open ideas. Use the [numbered priorities](#harness-priorities) to choose the next task.
+
 - [x] **14 December · [Private request capture](HISTORICAL_REPLAY.md#local-capture).** Local commit hooks and explicit prior-turn selection. Six [fixture tests](tools/replay/test_replay.py) cover grouping, privacy, hook failures and cross-project scope. No model comparison yet.
 - [ ] **[Curate historical tasks](HISTORICAL_REPLAY.md#build-the-private-task-bank).** Prove isolation on synthetic cases first. Review original, documented and reconstructed tasks separately. Validate checks against the base and accepted result, then freeze task families and holdouts.
 - [ ] **[Measure transfer](HISTORICAL_REPLAY.md#first-comparison-and-decision).** Aim for 40 reviewed tasks. Compare direct, current and candidate workflows on verified fixes per hour, regressions, first-pass solves and memory. Keep a project unseen where feasible. Publish only approved aggregates.
-- [ ] **[Selective conversation history](#selective-conversation-history) · offline first.** Freeze paired conversations with identical final messages but different earlier constraints. Check what the harness would send before changing any live request.
-- [ ] **[Same-model task refinement](#same-model-task-refinement) · after the local baseline.** Test whether one short Qwen4 pass improves history selection. Then isolate the effect of rewriting the task for a fresh request. Count the cost of resuming either conversation.
 - [x] **14 December · [Round 50 Full thinking replay](quality/replay50/README.md).** Both routes kept five known non-design prompts general. Neither first answers nor reviews improved on 0/5 exact. The optional route gave the right probability without reducing it. One review cut off. Keep design routing scoped to design tasks. Use fresh maths and string questions to test calculation support separately from unaided answers.
 - [x] **14 December · [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md).** Verified four downloads, staged all 541 IFEval requests in 34 batches and passed 541 placeholder rows through both official scoring modes. Keep prompts separate from grading metadata. No model score yet.
 - [ ] **Establish a standard baseline.** Freeze a matching GA1A workflow before inspecting grades. Compare direct Full with GA1A on IFEval, keeping first and review answers separate. Report strict prompt accuracy, instruction scores, cutoffs, wins and losses. Use HumanEval+ and MBPP+ for coding once an isolated grader is available. Identify the 12 HumanEval tasks used in Round 32.
@@ -243,7 +273,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **Hypothesis.** A self-contained question in a long conversation can cost less if we omit unrelated turns. A short request can still depend on the entire task. Test dependence separately from topic, difficulty and thinking budget.
 
-Start with one local decision in the [browser helper](chat/server.py) before retrieval and prompt assembly. Use the current request and a small record of active constraints and references. Leave specialist selection alone. The first trial needs no new user setting, agent or model call.
+Freeze offline pairs with identical final messages and different earlier rules. Inspect the outgoing context. Start with one local decision in the [browser helper](chat/server.py) before retrieval and prompt assembly. Use the current request and a small record of active constraints and references. Leave specialist selection alone. The first trial needs no new user setting, agent or model call.
 
 | Example | History to include |
 | --- | --- |
@@ -255,7 +285,7 @@ Keep the original request, applicable instructions, confirmed rules and explicit
 
 **Test the return to work.** Compare the current harness with local selection on fresh synthetic conversations. Start with a 25K-token task, ask an independent question of about 800 tokens, follow up on that answer, resume the main task, then revisit the side question. Also test a related question that needs just one earlier decision and a direct continuation with no detour.
 
-Keep the full transcript in the client. Track which turns belong to each task and keep a small record of the goal, confirmed rules and source references. Save the side exchange separately so “explain that again” can refer to its answer. On return, check current files and apply any explicit changes to shared rules. Never silently carry a side answer into the main task. Prototype in browser memory first. [Cline](chat/CLINE.md) owns its own messages and tool exchanges. Test it later with a disposable client fixture.
+Keep the full transcript in the client. Track which turns belong to each task and keep a small record of the goal, confirmed rules and source references. Save the side exchange separately so “explain that again” can refer to its answer. On return, check current files and apply any explicit changes to shared rules. Never silently carry a side answer into the main task. Prototype in browser memory first. [Cline](chat/CLINE.md) owns its own messages and tool exchanges. Repeat with the client chosen in [step 3](#client-comparison) on a disposable project. If [step 1](#jetson-kv-snapshot-trial) passes, compare automatic save and restore against transcript replay separately. Reuse only a matching session, model, template and exact token prefix. Rebuild from the transcript on any mismatch or restore failure.
 
 **A saved transcript can reconstruct a request.** The [single slot](jetson/serve) may have lost its cached prefix by then. In [one synthetic 22K comparison](quality/clarify31/README.md#what-did-caching-buy), prompt processing took 2.39 s with reuse and 60.84 s cold. Measure both conditions on 20K–30K inputs. Hold workflow and budgets fixed. Record fresh and reused tokens, time to first text, total time through each return, solves, missed constraints and cutoffs.
 
@@ -340,7 +370,7 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 - [ ] **Model or engine replacement.** If resident models fail important cases, discuss an isolated LookAtMyQuant 5.3 GB trial before the 3.5 GB split. Start with stock routing, measure misses, latency and quality, then vary hot cache size. Treat cache-biased routing, REAP50 and Tarkh Mobile pruning as separate accuracy risks. InferSSD and Colibri are research leads without local proof.
 - [ ] **Dedicated ARM64 engine.** Consider an orinfer-style Linux prototype only after isolating a bottleneck the existing libraries cannot address. Require a 16 GB fit, full correctness checks and reversible fallback. AGX and RTX numbers cannot predict NX speed.
-- [ ] **System services or storage changes.** The display manager was already inactive. No evidence justifies stripping services. MFlashKV concerns attention history and its reviewed hardware differs. Never give it the mounted system NVMe controller. Any SSD KV research needs a separate device and measured capacity need.
+- [ ] **System services or storage changes.** The display manager was already inactive. No evidence justifies stripping services. MFlashKV concerns attention history and its reviewed hardware differs. Never give it the mounted system NVMe controller. Streaming active KV from SSD still requires a separate device and measured capacity need. The [approved snapshot trial](#jetson-kv-snapshot-trial) uses ordinary files with no driver, device or service configuration changes.
 - [ ] **Super maintenance.** Verify physical carrier, supply, 40 W cooling, off-device NVMe and QSPI backups, independent USB recovery, console and tested restore first. The [runtime snapshot](snapshots/2026-12-12-boost/README.md) alone cannot recover firmware. Only during approved on-site downtime consider a supported flash. Recheck SSH and compare 40 W then MAXN_SUPER with MAXN for sustained speed, quality, power, throttling and heat. A 1,173 MHz ceiling promises no specific gain.
 
 ### Lightning mode · to test later

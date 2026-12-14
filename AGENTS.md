@@ -9,7 +9,7 @@ Apply these instructions throughout this standalone repository. Work from its ro
 3. Pick a [next test](ROADMAP.md#next-tests) for performance work. Before an experiment, state the hypothesis, control, success criteria and rollback. Change one thing at a time. Get explicit approval before [higher-risk work](ROADMAP.md#discussion-required).
 4. Read [privacy rules](PRIVACY.md) before accessing real projects or collecting results. For documentation and local changes leave the Jetson as found. Before a live trial follow the [device procedure](#run-jetson-experiments-safely).
 
-For “keep going”, resume the active task from its last verified step. If no task is active, use the [current priority](ROADMAP.md#harness-priorities) and its next open test. Check the latest evidence before treating a plan as complete. Keep paused trials and reserved tasks separate.
+For “continue”, “keep going” or “next section”, resume active work from its last verified step. Check [Results](RESULTS.md) and the latest [journal](JOURNAL.md) for the harness decision. Once the current evaluation is complete, take the first unchecked step in [Harness priorities](ROADMAP.md#harness-priorities). Record the outcome and evidence there before advancing. Leave unrelated backlog items, paused trials and reserved tasks alone.
 
 ## Pick the right entry point
 
@@ -17,6 +17,7 @@ For “keep going”, resume the active task from its last verified step. If no 
 | --- | --- | --- |
 | Historical Git replay | [Capture and evaluation](HISTORICAL_REPLAY.md), [privacy](PRIVACY.md) | Run the [isolated hook tests](tools/replay/test_replay.py) with the private replay environment. Never use live prompts as fixtures. |
 | Question type, specialist or thinking budget | [Chat guide](chat/README.md), [specialists](chat/specialists.py), [thinking](chat/thinking.py) | Test explicit choices and automatic matches separately. Compare answer quality with a direct reply. |
+| Jetson KV snapshots | [Approved 25K test](ROADMAP.md#jetson-kv-snapshot-trial), [cache footprint](QUALITY_AND_SSD.md#actual-cache-footprint-and-mflashkv-decision) | Prepare synthetic fixtures offline. Wait for harness completion and an idle slot. Approval covers temporary slot files on the Jetson SSD only. |
 | History, slow follow-ups or context limits | [Selective history trial](ROADMAP.md#selective-conversation-history), [browser helper](chat/server.py), [server tests](chat/test_server.py) | Trace retained messages and file reuse. Test the same follow-up with different earlier rules, then return to the cached task. |
 | Retrieval and project memory | [Bundles](project_context/README.md), [index](index/README.md), [search failures](chat/UNSEEN.md), [notes](memory/README.md) | Check exact symbols, stale excerpts and isolation between checkouts. |
 | Coding, maths or reasoning benchmarks | [Quality plan](quality/IMPROVING.md), [standard benchmarks](quality/STANDARD_BENCHMARKS.md), [grading](quality/README.md) | Freeze fresh tasks and the scoring rules. Separate first attempts, retries, tools and format failures. |
@@ -33,7 +34,7 @@ Run the [relevant local tests](#test-locally-first) and follow the [commit check
 
 Build GA1A as a reusable harness for current and future Qwen4 releases, including larger models. The reference system is Qwen4-35B-A3B IQ1_M on a Jetson Orin NX with 16 GB of shared RAM. Help one user understand a large repository, write and edit correct code and recall approved decisions across chats. Keep project data private and SSH reliable. Let work span many context windows within a fixed memory budget.
 
-Follow the [roadmap](ROADMAP.md#harness-priorities) in order. Improve workflow selection and answer quality for coding, maths, logic and general questions. Next test [selective conversation history](ROADMAP.md#selective-conversation-history), including the cost of returning to a cached task. Then develop [long-running work](LONG_TASKS.md) across context windows and restarts. The planned worker does not grant permission to execute answers, edit projects or change services.
+Follow the [roadmap](ROADMAP.md#harness-priorities) in order. Improve workflow selection and answer quality for coding, maths, logic and general questions. Follow the [25K snapshot trial](ROADMAP.md#jetson-kv-snapshot-trial) with Claude Code compatibility, Cline comparison, automatic conversation switching and same-model task refinement, in that order. Then develop [long-running work](LONG_TASKS.md) across context windows and restarts. The planned worker does not grant permission to execute answers, edit projects or change services.
 
 ### Design for the next Qwen4 model
 
