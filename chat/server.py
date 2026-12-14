@@ -31,6 +31,7 @@ import idle_review
 import review_session
 import project_review
 import shared_work
+import specialists
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -103,6 +104,13 @@ def folder_context(attachments):
     return '\n\n'.join(parts),paths
 
 
+def answer_turn(message,meta):
+    # Keep the planner, transcript, stored history and later turns free of the rubric.
+    if 'specialist' in meta:
+        return message+'\n\n'+meta['specialist']['guidance']
+    return message
+
+
 class Chat:
     def __init__(self,root,power_reader=None,session=None):
         self.root=root
@@ -162,6 +170,7 @@ class Chat:
             raise ValueError('This experimental mode is unavailable. Check the private runtime or choose ordinary chat.')
         if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
             raise ValueError('Enter a question under 16 KiB.')
+        specialist=specialists.select(question)
         if think=='auto' and not self.auto_trial:
             raise ValueError('Automatic thinking is experimental. Select a manual budget.')
         if think=='low' and not self.low_trial:
@@ -200,6 +209,10 @@ class Chat:
         if adaptive:
             meta['adaptive']=True
             meta['digest']=hashlib.sha256(('adaptive\0'+meta['digest']).encode()).hexdigest()
+        if specialist:
+            meta['specialist']=specialist
+            meta['bytes']=len(answer_turn(msg,meta).encode())
+            meta['digest']=hashlib.sha256((specialist['guidance']+'\0'+meta['digest']).encode()).hexdigest()
         if check_task:
             meta['check_task']=True
             # Bind both fields separately so moving text across a delimiter invalidates approval.
@@ -228,7 +241,8 @@ class Chat:
         limit=capacity(check_resident=True) if self.session is not None else capacity()
         answer_limit=4096 if meta.get('lab') and self.session is None else limit
         if (self.count(check['messages'])>limit-check['max_tokens'] or
-                self.count(messages)>answer_limit-minimum_reply(meta['budget'])):
+                self.count([*self.history,dict(role='user',content=answer_turn(msg,meta))])>
+                answer_limit-minimum_reply(meta['budget'])):
             raise ValueError('Context full. Use a smaller input or start a new chat.')
         emit(dict(preparing=True))
         start=time.monotonic()
@@ -282,7 +296,7 @@ class Chat:
             if self.task_check[2] and not detail.strip():
                 raise ValueError('Answer the clarification or edit your request.')
             msg=clarification.confirmed(msg,detail)
-            meta['bytes']=len(msg.encode())
+            meta['bytes']=len(answer_turn(msg,meta).encode())
         displayed=clarification.confirmed(clarification.original(question,fixed),detail)
         if meta.get('paths'):
             displayed+='\n\nAttached · '+', '.join(meta['paths'])
@@ -293,10 +307,11 @@ class Chat:
             emit(dict(context=meta))
         candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)]) if self.root and not tentative else []
         messages=[*self.history,dict(role='user',content=msg)]
+        answer_messages=[*self.history,dict(role='user',content=answer_turn(msg,meta))]
         # Count with the deployed tokenizer before generation. Reserve template overhead
         # and the reply allowance. Never silently discard conversation turns.
         counting=time.monotonic()
-        total=self.count(messages)
+        total=self.count(answer_messages)
         counted=time.monotonic()
         isolated=lab!='off' and self.session is None
         if adaptive:
@@ -311,7 +326,6 @@ class Chat:
             if isolated:
                 raise ValueError('The experiment needs a shorter prompt. Start a new chat and choose No new files.')
             raise ValueError('Context full. Start a new chat or switch to focused search.')
-        answer_messages=messages
         if check_task and draft and draft.ticket==ticket:
             if tentative:
                 draft.code=shared_work.prepare(draft.work,post,draft.cancelled)
@@ -320,7 +334,7 @@ class Chat:
                     return emit(dict(ready=False))
             hint=shared_work.file_hint(draft.chain,detail)+shared_work.reference(draft.work,draft.code,detail)
             if hint:
-                enriched=[*messages[:-1],dict(role='user',content=msg+hint)]
+                enriched=[*self.history,dict(role='user',content=answer_turn(msg+hint,meta))]
                 size=self.count(enriched)
                 if size<=limit-minimum:
                     total=size

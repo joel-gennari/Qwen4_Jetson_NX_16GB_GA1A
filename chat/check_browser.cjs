@@ -585,6 +585,24 @@ let browser;
   if(!live){
     if(plain&&!background)await require('./check_folders.cjs')(page,check);
     check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
+    for(const [prompt,label] of [['Review this dashboard','Design critique · Automatic'],
+      ['/ux-writing Review this dashboard','Interface wording · Manual'],['/plain Review this dashboard','']]){
+      await page.fill('#ask',prompt);
+      await page.click('#preview');
+      await page.waitForSelector('#inspect[open]');
+      const preview=await page.textContent('#source');
+      check(preview.includes(prompt)&&preview.includes(label)&&
+        preview.includes('GA1A specialist guidance')===!!label,'Wrong specialist preview');
+      await page.click('#inspect button');
+    }
+    await page.fill('#ask','Build a responsive dashboard');
+    await page.click('#preview');
+    await page.locator('#inspect[open]').filter({hasText:'Frontend design · Automatic'}).waitFor();
+    await page.click('#inspect button');
+    await page.click('#send');
+    await page.locator('#messages .label').filter({hasText:'Frontend design · Automatic'}).waitFor();
+    await page.click('#reset');
+    await page.waitForSelector('#intro');
     let confirmations=0;
     const countConfirm=r=>{if(r.method()==='POST'&&r.url().endsWith('/api')&&r.postDataJSON().op==='confirm')confirmations++;};
     page.on('request',countConfirm);

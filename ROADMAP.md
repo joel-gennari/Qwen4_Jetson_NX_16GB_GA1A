@@ -23,6 +23,7 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 47 (pa
 
 - [x] **14 December · [Adaptive first answers](quality/adaptive47/README.md).** The pilot reached 22/32. Fresh binary routing solved 8/24 vs direct 13 and longer direct 14. Custom strategy got 8, reversed menu 10 and disagreement fallback 8. Opus 5 Medium solved 24. Keep routing off by default. Investigate order sensitivity.
 - [ ] **Resume Round 47.** Nine of 25 correction calls completed before user cancellation. Keep first-pass grades separate. Six harder coding tasks and an eight-question calculation control remain unrun.
+- [x] **14 December · [Design specialists](chat/README.md#design-specialists) · offline implementation.** Three profiles share local request matching and explicit overrides in browser chat and the editor bridge. [Synthetic checks](chat/test_specialists.py) cover selection, isolation, clarification and tool turns. Keep the rules available for the requested prototype. No Jetson quality result yet.
 - [ ] **User-selected harnesses.** [Test specialist instructions](#specialist-skills-and-adaptive-routing) for design critique, interface copy and frontend implementation against direct answers and a general review.
 - [ ] **Adaptive harnesses.** [Test skill selection](#specialist-skills-and-adaptive-routing) on a fresh mixed set once a specialist workflow has shown a repeatable gain. Keep explicit user choices authoritative.
 
@@ -221,7 +222,7 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 **2. Can Qwen4 choose reliably?** Retest only skills that beat both controls on a fresh confirmation set without extra false alarms. On new mixed requests, compare direct answers, a human choice recorded before seeing outputs and Qwen4 selecting from the same skills plus direct. Include unrelated coding tasks. Charge selection to the same total budget. Reverse menu order and count changed choices, unnecessary activations and lost solves. Report answer quality separately from agreement with the human.
 
-Keep automatic selection off unless it beats direct, matches or exceeds human-selected first-pass success in both menu orders and preserves unrelated solves. Report cutoffs and time separately. If routing fails, retain only proven skills as opt-in candidates. Leave normal chat and the paused Round 47 tasks untouched.
+**Prototype and decision.** The requested prototype enables [local rules](chat/specialists.py) for clear English requests. Test these rules alongside the human choice and the proposed model selector. Use the same original task across conditions and inject only the selected guidance so slash command text cannot bias the comparison. Exclude development and browser fixtures. Record misses, false activations, cutoffs and time separately. Disable automatic matching for any profile that loses to direct or breaks unrelated solves. Keep the model selector off unless it beats direct, matches or exceeds human-selected first-pass success in both menu orders and preserves unrelated solves. Keep the paused Round 47 tasks separate.
 
 ### Can Qwen4 resolve ambiguity from the context it already has?
 

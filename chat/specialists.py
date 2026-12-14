@@ -1,0 +1,92 @@
+"""Local, one-task UI guidance. No file access, model call or conversation state."""
+import re
+
+# Each profile is stand-alone. Include only the selected one in the answer request.
+PROFILES = {
+    'design-critique': ('Design critique', """Identify the user's goal and what should draw their attention first. Trace one likely path from the current screen to the next action. Check whether grouping, reading order, labels and feedback point to that action.
+Check the relevant states (loading, empty, filtered, unavailable, error and success). Distinguish missing records from missing activity. Check keyboard access, focus, contrast and narrow layouts only where evidence allows. Never infer measured contrast or rendered spacing from a description.
+Lead with the most consequential observation. For each real issue, name the element, the evidence, the impact and a specific remedy. Retain what works. If the design is sound, say so. If a decision turns on missing evidence, name exactly what to inspect. Default to feedback. Implement changes only when requested."""),
+    'frontend': ('Frontend design', """Build the requested interface in the project's existing stack and visual language. Identify the primary action and organize content around it. Establish clear type hierarchy, consistent spacing, alignment and readable contrast. Reuse existing components and tokens. Avoid unrelated redesigns and new dependencies.
+For a new design, choose a visual direction suited to its audience. Decide what anchors the first viewport, align supporting details to a shared grid and use accent color purposefully. Let related content share space. Reserve panels and borders for meaningful groups. Reflow by priority on small screens.
+Use semantic structure, labels, native controls, keyboard operation and visible focus. Scope styles. Preserve data bindings, events, IDs, API contracts and state transitions. Put feedback next to what it describes. Handle relevant loading, empty, error and populated states without inventing data.
+Check the proposed layout against long labels, text zoom, a narrow viewport and desktop. Look for overflow, clipping and unreachable actions. Provide the smallest complete working change in the requested format. Distinguish suggested checks from tests actually run."""),
+    'ux-writing': ('Interface wording', """Identify who is reading, which object or action the text refers to, the known state and the next available action. Keep the product's language, tone and terminology. Distinguish no results, filters, pending verification and failure. Never claim success, loss or a recovery option without evidence.
+Lead with ready-to-use wording. Prefer familiar concrete words, specific verbs for actions and a brief explanation only where useful. Keep labels distinct and meaningful out of context. Preserve placeholders, markup, localization keys, plural rules and length limits.
+If different facts require different wording, give clearly conditional variants or ask for the one missing fact. Otherwise give one recommendation. Change only the requested copy unless the user requests implementation."""),
+}
+
+COMMANDS = {**{name: name for name in PROFILES}, 'plain': None,
+            'design:design-critique': 'design-critique', 'design:ux-writing': 'ux-writing',
+            'frontend-design': 'frontend'}
+PREFIX = re.compile(r'^\s*/([\w:-]+)(?=\s|$)')
+
+# Match nearby actions and objects outside fenced code, inline code and quotations.
+LITERAL = re.compile(r"(?ms)^[ \t]*>[^\n]*|(```|~~~).*?(?:\1|\Z)|`[^`\n]*`|"
+                     r'''"[^"\n]*"|“[^”\n]*”|(?<!\w)'[^'\n]*'(?=\W|$)''')
+UI = (r'(?:ui|ux|user interface|layout|mockup|wireframe|screen|web ?page|page|homepage|'
+      r'website|dashboard|sidebar|navigation|navbar|modal|dialog|form|button|toolbar|menu|'
+      r'html|css|front[ -]?end|visual hierarchy|web app|search bar|footer|hero section|pricing table)')
+COPY = (r'(?:microcopy|ux (?:copy|writing)|ui (?:copy|text)|wording|tooltips?|placeholder|'
+        r'(?:button|field|menu|link|form|tab|dialog|banner|screen|page|interface|tooltip|'
+        r'empty[ -]state|error|validation|success|confirmation|toast|notification) '
+        r'(?:copy|labels?|text|messages?|title|caption))')
+REVIEW = r'(?:critique|review|evaluate|assess|audit|give (?:me )?feedback on|what do you think of|what.s wrong with)'
+WRITE = r'(?:write|rewrite|reword|phrase|shorten|clarify|simplify|draft|polish|suggest|improve|change|update|fix|review)'
+BUILD = r'(?:build|design|redesign|implement|create|generate|make|style|restyle|render|code|improve|update|fix|add|change)'
+OTHER = re.compile(r'\b(?:backend|back end|database|sql|endpoint|unit tests?|api|parser|regex|'
+                   r'logs?|stack trace|explain|how does|do not|don.t|never|avoid|system design|'
+                   r'design pattern|architecture|page cache|memory layout|file layout|data layout|'
+                   r'code review|class design|schema|cache key|pagination logic|compiler|'
+                   r'command line|cli|exception|test repair|return only the corrected function)\b')
+
+
+def intent(action, target):
+    return re.compile(r'\b' + action + r'\b[^.!?;\n]{0,64}\b(?:' + target + r')\b')
+
+
+COPY_REQUEST = intent(WRITE, COPY)
+EMPTY_COPY = intent(r'(?:write|rewrite|reword|phrase|shorten|draft)', r'empty[ -]state')
+COPY_FOR_UI = intent(WRITE + r'\s+(?:the |a |better |new )*(?:text|label|copy|message) (?:on|for|of)', UI)
+BUTTON_TEXT = intent(r'what should', r'(?:button|label|message|tooltip|link) say')
+REVIEW_REQUEST = intent(REVIEW, UI + r'|(?:design|prototype|usability|accessibility|empty[ -]state)')
+BUILD_REQUEST = intent(BUILD, UI)
+VISUAL_REQUEST = intent(r'(?:fix|improve|adjust|change|increase|reduce|make)',
+                        r'(?:typography|font size|contrast|breakpoints?|mobile layout|'
+                        r'(?:it|this|that) (?:responsive|mobile[- ]friendly))')
+
+
+def automatic(question):
+    prose = LITERAL.sub(' ', question).casefold()
+    if OTHER.search(prose) or prose.lstrip().startswith(('/', '<', '{', '[')):
+        return None
+    matches = set()
+    for clause in re.split(r'[.!?;\n]|\b(?:and then|and|then)\b', prose):
+        if any(pattern.search(clause) for pattern in (COPY_REQUEST, EMPTY_COPY, COPY_FOR_UI, BUTTON_TEXT)):
+            matches.add('ux-writing')
+        elif REVIEW_REQUEST.search(clause):
+            matches.add('design-critique')
+        elif BUILD_REQUEST.search(clause) or VISUAL_REQUEST.search(clause):
+            matches.add('frontend')
+    return matches.pop() if len(matches) == 1 else None
+
+
+def select(question):
+    """Classify only the user request. Keep commands and original wording intact."""
+    prefix = PREFIX.match(question)
+    if prefix:
+        name = prefix[1].casefold()
+        if name not in COMMANDS:
+            return None
+        if not question[prefix.end():].strip():
+            raise ValueError('Add a task after the specialist command.')
+        key = COMMANDS[name]
+    else:
+        key = automatic(question)
+    if not key:
+        return None
+    label, steps = PROFILES[key]
+    guidance = (f'GA1A specialist guidance for this task only — {label}\n'
+                'Follow the user’s actual scope, confirmed requirements, language, output format and tool rules. '
+                'For advice or questions, do not make edits. '
+                'Use these checks where relevant. Do not claim access to unseen screens or files.\n' + steps)
+    return dict(key=key, label=label, source='Manual' if prefix else 'Automatic', guidance=guidance)

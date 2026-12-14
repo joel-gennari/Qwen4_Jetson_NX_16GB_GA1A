@@ -1,5 +1,7 @@
 # Results guide · 2026-12-14
 
+[Design specialists](chat/README.md#design-specialists) · Browser and editor integration checked with synthetic inputs and scripted answers. [First-pass quality and routing evaluation](ROADMAP.md#specialist-skills-and-adaptive-routing) remains pending. No measured Qwen4 improvement yet for these workflows.
+
 [Round 47 checkpoint](quality/adaptive47/README.md) · On 24 fresh mixed tasks, Qwen4 routing solved 8, longer direct 14 and Opus 5 Medium 24. Corrections paused. Keep routing experimental.
 
 **[Planning and correction on 12 fresh tasks](quality/plan46/README.md)** · Qwen4 solved 6 directly, 8 with a separate plan and 9 with more thinking in one call. Planning plus correction on failed examples solved 11. Opus 5 Medium solved 12 without example feedback. The same screen caught four of four planned failures and only two of six direct failures. [Scoring sensitivity](results/2026-12-14/lab-46/followup.json) changes one planning verdict under a plausible caller convention. Across 32 tasks, planning solved 20, longer direct 18 and short direct 14. Keep these workflows optional.

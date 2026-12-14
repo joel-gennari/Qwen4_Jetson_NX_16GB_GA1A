@@ -128,6 +128,23 @@ Select Direct decoding, Looping or More experts. Turning one on clears the other
 
 **Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
 
+## Design specialists
+
+Ask normally. The updated GA1A helper checks the current question for a clear design request. **Preview** shows the selected specialist, how it was chosen and the exact guidance before sending. A live reply shows the selection beside QWEN4. To steer a particular task, start the question with one command and a space.
+
+| Example | Effect |
+| --- | --- |
+| `/design-critique The activity panel is empty below a list of orders. What could confuse someone?` | Review the user's path, hierarchy, feedback and accessibility. Prioritize specific fixes. Default to feedback. |
+| `/frontend Move the message inside the activity panel and keep both actions usable on mobile.` | Guide implementation, layout, responsive behaviour, focus and preservation of existing controls and data. |
+| `/ux-writing Rewrite the empty-state message. Filters hide all matching activity. A Clear filters button is available.` | Give usable wording that preserves the actual state, available actions and placeholders. |
+| `/plain Review this screen.` | Skip all three specialists for this request. Check task and Thinking stay as selected. |
+
+The [local rules](specialists.py) recognize English requests such as “Review this dashboard”, “Build a settings page” and “Shorten the button label”. They look for a matching action and object. Ambiguous wording can miss or misroute. When several distinct workflows match separate clauses, the helper stays general. A leading command always wins, including for other languages. The helper also accepts `/design:design-critique`, `/frontend-design` and `/design:ux-writing`. If you change a previewed request, preview it again.
+
+Only the current question selects the workflow. Put examples or pasted code in **Fixed input** or fenced blocks. Selected files, notes and earlier turns cannot pick a specialist. Include relevant markup, styles or a description of the visible state. This text-only helper cannot inspect a running page on its own.
+
+Selection adds no model call. The helper keeps the original request, including any command. Only the answer request and its private draft receive the extra guidance. It consumes some context and stays out of later chat history. Each new question starts fresh. No new execution, file permissions or automatic changes. [Cline](CLINE.md#how-decisions-work) shares the same profiles for the duration of a task. The raw model UI and `/v1` bypass them. [Live quality comparisons](../ROADMAP.md#specialist-skills-and-adaptive-routing) are pending.
+
 ## Check task
 
 [Check task](CHECK_TASK.md) starts on. The switch and **?** are beside Options. Use up to 16 KiB for your question and 48 KiB for optional **Fixed input**, subject to context limits. Browser text fields can normalize line endings. Preview shows selected files, notes and text without calling the model.

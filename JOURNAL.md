@@ -550,3 +550,9 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 ## 2026-12-14 · Specialist skills and adaptive routing
 
 - [Research and test plan](ROADMAP.md#specialist-skills-and-adaptive-routing). Separate the effect of user-selected instructions from the cost and accuracy of choosing them automatically. Start with critique, interface copy and frontend implementation. Round 47 measured planning choices and provides no estimate of visual quality. Documentation only. No inference, deployment or change to the paused trial.
+
+## 2026-12-14 · Design specialists · Offline implementation
+
+- Added [three workflows](chat/README.md#design-specialists) to GA1A browser chat and the editor bridge. Local English matching starts enabled at the owner's request. Leading commands override it and `/plain` skips the profiles. The [rules](chat/specialists.py) operate independently of Round 47. Only the current answer and any private draft get the guidance. No model call for selection, no weight or native routing changes and no board access.
+- [Offline tests](chat/test_specialists.py) cover command priority, unrelated questions, preview binding, token counting, corrected drafts and Cline tool turns. All 667 tests in 65 suites passed, including three optional contract checks rerun with Jinja2. Browser fixtures passed for project, plain, background and both loopback HTTPS configurations. The first browser test tried to send an edited question with an old preview. Updated the fixture to preview the replacement before sending. The existing stale-preview guard remains intact. Scripted Cline CLI 2.14.0 and private panel checks passed.
+- No live quality score or deployment. [Next comparison](ROADMAP.md#specialist-skills-and-adaptive-routing) measures the workflows and their selection separately on unseen synthetic tasks. Use a fresh chat and `/plain` to bypass guidance on an individual task. Automatic matching can miss or misclassify requests.

@@ -54,6 +54,8 @@ Build a private, single-user coding assistant that can understand a large reposi
 
 - [Round 47](quality/adaptive47/README.md) is paused. Reserve the six unrun challenges, keep the original 24 out of independent trials and leave the adaptive CLI experimental.
 
+- [Design specialists](chat/README.md#design-specialists) use local request matching plus explicit commands in browser chat and the GA1A editor bridge. Keep these rules separate from model-selected planning and native decoding. Preserve manual overrides, the original task and the raw endpoint. Use fresh synthetic tasks for [live evaluation](ROADMAP.md#specialist-skills-and-adaptive-routing).
+
 - [Project review](chat/README.md#project-review) is separate and opt-in per checkout. Keep queue data private, monitor only shared tracked sources, invalidate stale evidence and yield to foreground and answer review. Never apply a proposed fix. Use [synthetic queue checks](chat/test_project_review.py) and browser fixtures for changes.
 
 - [Local folders](chat/README.md#local-folders) belong to the browser. Use only selected text plus the visible default root AGENTS.md selection. Keep handles, indexes and unselected paths out of chat. Limit browser writes to explicit project or guidance creation. [Show preview](chat/README.md#html-preview) requires a user click and one-preview permission for supported Three.js CDNs. Test only with hand-written fixtures. Keep the sandbox separate from the authenticated chat.

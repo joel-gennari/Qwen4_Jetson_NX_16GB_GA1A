@@ -530,6 +530,9 @@ byId('direct-switch').onclick=byId('direct').onclick=()=>setLab(lab==='direct'?'
 byId('loop').onclick=()=>setLab(lab==='loop'?'off':'loop');
 byId('experts').onclick=()=>setLab(lab==='k16'||lab==='k16_alpha'?'off':'k16');
 byId('calibrate').onclick=()=>setLab(lab==='k16_alpha'?'k16':'k16_alpha');
+function specialistLabel(skill) {
+  return skill ? skill.label+' · '+skill.source : '';
+}
 function sources(ctx,preview,question) {
   byId('files').replaceChildren();
   byId('count').textContent=ctx.files.length || '';
@@ -551,7 +554,9 @@ function sources(ctx,preview,question) {
     const batching=ctx.adaptive?'Adaptive prompt batching · 128 at 129–512 tokens, otherwise 1,024. The server counts the full formatted conversation.\n\n':'';
     const check=ctx.check_task?'Check task · 256 thinking tokens before the answer. '+
       (draftWhileAsking()?'Draft privately while awaiting clarification.':'Ask if a decision is missing.')+'\n\n':'';
-    inspect('Context preview',check+trial+batching+second+effort+prior+[additions,ctx.notes,ctx.references,question].filter(Boolean).join('\n\n'));
+    const specialist=ctx.specialist ? specialistLabel(ctx.specialist)+' · Use /plain to skip\n\n' : '';
+    inspect('Context preview',specialist+check+trial+batching+second+effort+prior+
+      [additions,ctx.notes,ctx.references,question,ctx.specialist?.guidance].filter(Boolean).join('\n\n'));
   }
 }
 let reviewing=null;
@@ -758,7 +763,7 @@ async function run({draft,repair:repairing,...data},understanding) {
     data.idle_review=true;
   }
   setBusy(true);
-  let article,body,prepared,following,resumed,answer='',completed=false,effort='off';
+  let article,body,prepared,following,resumed,answer='',completed=false,effort='off',specialist='';
   const follow=data.op==='state'||data.op==='send'||data.op==='confirm'||(background&&data.op==='prepare');
   const controller=new AbortController();
   let lastTick=Date.now(),reconnecting=false;
@@ -926,6 +931,7 @@ async function run({draft,repair:repairing,...data},understanding) {
           if(!!row.context.check_task!==!!data.check_task||!!row.context.adaptive!==!!data.adaptive||(row.context.lab||'off')!==(data.lab||'off')||(row.context.verify||false)!==(data.verify||false))throw Error('Response options changed. Check the chat host and preview again.');
           if(data.op==='preview')previewDigest=row.context.digest;
           effort=row.context.effort;
+          specialist=specialistLabel(row.context.specialist);
           sources(row.context,data.op==='preview',withFixed(data));
           status(data.op==='preview'?'Preview only · Model not called':'Checking context on the Jetson…');
         }
@@ -949,7 +955,7 @@ async function run({draft,repair:repairing,...data},understanding) {
             plan.append(element('summary','Goal and plan'),element('p',understanding.task),element('p',understanding.plan));
             article.append(plan);
           }
-          article.append(element('div','QWEN4','label'),body);
+          article.append(element('div',specialist?'QWEN4 · '+specialist:'QWEN4','label'),body);
           byId('messages').append(element('article',row.confirmed||data.question,'user'),article);
           ask.value='';
           thread.scrollTop=thread.scrollHeight;
@@ -1053,7 +1059,8 @@ async function run({draft,repair:repairing,...data},understanding) {
   }
 }
 const repair=byId('repair'), outcomes=byId('outcomes');
-const defaultHint=byId('hint').textContent, defaultPrompt=ask.placeholder;
+const defaultHint=byId('hint').textContent;
+const defaultPrompt='Ask a question or start with /frontend, /design-critique, /ux-writing or /plain';
 // Local comparisons never execute functions or send either output array.
 const probes=byId('probe-panel'), comparison=byId('comparison'), usePair=byId('use-pair');
 let inputs=[], pair='';

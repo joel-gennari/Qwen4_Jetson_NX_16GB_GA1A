@@ -126,6 +126,8 @@ New work interrupts review. The [project queue](chat/README.md#project-review) r
 
 **Open the latest app on your Mac.** [Qwen4.command](Qwen4.command) starts a fresh chat with the browser and helper files from this checkout. Existing tabs keep their own sessions.
 
+**Design tasks.** GA1A chat and the editor bridge automatically recognize common requests for [design critique, frontend implementation and interface wording](chat/README.md#design-specialists). Start a task with `/design-critique`, `/frontend` or `/ux-writing` to choose, or `/plain` to skip. Browser Preview shows the guidance. Live quality testing is pending.
+
 **Close the laptop during a reply.** [Jetson chat over SSH](chat/README.md#jetson-chat-over-ssh) keeps the conversation on the board. Reopening the launcher rejoins the same version. An update opens a separate chat and keeps the previous one available.
 
 Run [Cline in VS Code or a terminal](chat/CLINE.md) on your workstation and keep your project there. The Jetson handles inference. The GA1A endpoint `/ga1a/v1` defaults to Short thinking and Check task with model `qwen4`. Choose `qwen4-off` to disable only answer thinking. We verified a live file read with Cline CLI. The VS Code extension still needs a full test.

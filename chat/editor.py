@@ -17,6 +17,7 @@ import clarification
 import cline_review
 import review_session
 import shared_work
+import specialists
 
 MODELS = ('qwen4', 'qwen4-off')
 
@@ -71,6 +72,40 @@ def payload(body):
 
 def fingerprint(request):
     return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
+
+
+def guided(request, cline):
+    """Add guidance to the original task on a copy, preserving tool results and decision keys."""
+    messages = request['messages']
+    index = len(messages)-1
+    if cline:
+        # Keep the same skill across tool calls until completion. File contents
+        # and the environment inventory cannot choose a skill.
+        for index in range(index, -1, -1):
+            message = messages[index]
+            if message['role'] == 'assistant' and '<attempt_completion>' in text(message):
+                return request
+            if message['role'] == 'user':
+                task = re.match(r'\s*<task>(.*?)</task>', text(message), re.S)
+                if task:
+                    question = task[1]
+                    break
+        else:
+            return request
+    else:
+        question = text(messages[index])
+    specialist = specialists.select(question)
+    if not specialist:
+        return request
+    extra = '\n\n' + specialist['guidance']
+    content = messages[index]['content']
+    if isinstance(content, list):
+        content = [*content, dict(type='text', text=extra)]
+    else:
+        content += extra
+    updated = messages.copy()
+    updated[index] = dict(messages[index], content=content)
+    return dict(request, messages=updated)
 
 
 def clarified(request, rule, hint=''):
@@ -292,6 +327,7 @@ class Editor:
         yield '', stop
 
     def answer(self, pending, request, rule):
+        request = guided(request, pending.cline)
         hint = (shared_work.file_hint(pending.chain,rule) +
                 shared_work.reference(pending.work,pending.code,rule))
         original = clarified(request,rule)
@@ -386,7 +422,7 @@ class Editor:
         cline = bool(task) or any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
         if cline and not task and previous:
             # Do not re-plan every file read or tool result.
-            return self.generate(request)
+            return self.generate(guided(request, True))
         if cline:
             if not task or not task[1].strip():
                 raise Conflict('Missing Cline task.')
@@ -394,12 +430,13 @@ class Editor:
         else:
             planning = [dict(role=m['role'], content=text(m)) for m in messages]
         prompt = planning[-1]['content']
+        answer_request = guided(request, cline)
         inventory = last[task.end():] if task else ''
         plan, work = shared_work.inspect(planning, self.post, prompt, inventory=inventory)
         if self.gate and cline:
             self.plan = (fingerprint(prompt),{k:plan.get(k,'') for k in ('plan','ask')})
         if not plan['ask']:
-            return self.generate(request)
+            return self.generate(answer_request)
 
         rule = plan.get('assumption', '')
         if re.search(r'[<>\[\]`\x00-\x1f]', rule):

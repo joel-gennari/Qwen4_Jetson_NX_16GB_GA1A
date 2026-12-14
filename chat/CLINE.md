@@ -45,6 +45,8 @@ To opt out, pass `--no-idle-review` to `chat/editor.py`, `chat/lan.py` or `chat/
 
 ## How decisions work
 
+The updated GA1A endpoint selects one of the [design specialists](README.md#design-specialists) from the current Cline task or latest plain text request. Start the task with `/design-critique`, `/frontend`, `/ux-writing` or `/plain` to override automatic selection. The prefix needs to reach the bridge as text. Cline's environment inventory and tool results do not choose a profile. The bridge reapplies the original task's guidance across tool calls until completion. The extra text counts toward the context limit. Approval settings remain yours.
+
 The [editor endpoint](editor.py) uses the running Jetson profile, prompt caching, greedy sampling and Short thinking. It adds Check task before a new Cline task. Qwen reads the task block and can use relative filenames from the supplied inventory, with up to 256 thinking tokens. The answer keeps the full system and user messages, file context and XML instructions, with up to 512 thinking tokens within 3,072 total. Later tool results keep the selected answer setting without another planning call. The editor owns the conversation. Browser history, notes, file indexing and command execution stay outside the bridge.
 
 Clear tasks start immediately after checking. On a conflict, look for a Cline follow-up question. A proposed rule starts one draft in gateway memory. Nothing from that draft reaches Cline until you decide.
