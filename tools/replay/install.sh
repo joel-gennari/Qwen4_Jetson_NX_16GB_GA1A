@@ -16,10 +16,15 @@ if [ ! -x "$base/venv/bin/python3" ]; then
 fi
 "$base/venv/bin/python3" -I -m pip install --only-binary=:all: cryptography==51.0.1
 install -m 600 "$(dirname "$0")/replay.py" "$base/replay.py"
+install -m 600 "$(dirname "$0")/guard.py" "$base/guard.py"
 cat > "$bin" <<'EOF'
 #!/bin/sh
 # Qwen replay launcher
 base="$HOME/.local/share/qwen4/replay"
-exec "$base/venv/bin/python3" -I -B "$base/replay.py" "$@"
+case "${1:-}" in
+    protect|guard-status|workspace|pre-push) script=guard.py ;;
+    *) script=replay.py ;;
+esac
+exec "$base/venv/bin/python3" -I -B "$base/$script" "$@"
 EOF
 chmod 700 "$bin"

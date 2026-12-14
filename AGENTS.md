@@ -159,3 +159,9 @@ Stage only intended files. Review `git diff --cached`, run `git diff --cached --
 On enrolled machines the local post-commit hook links the current Codex request to each new commit. For a task spanning several turns, run `~/.local/bin/qwen-replay link FULL_SHA --turns 3 2 1` immediately after each commit. Use only relevant offsets counting back from 1 (current), skipping unrelated questions. Use the actual full SHA of your own commit. At handoff run `~/.local/bin/qwen-replay check FULL_SHA` for each final commit if installed. If the hook missed the current task, use `link FULL_SHA` while it is still HEAD. Report gaps without quoting requests.
 
 For sensitive work or `[no-replay]`, set `QWEN_REPLAY_SKIP=1` on the commit command and skip linking. Use `forget FULL_SHA` to remove an unwanted link. No commit means no record. Never paste prompts into commands or Git, copy the database or key into a checkout, or enable capture on another machine automatically. Keep existing delivery rules unchanged.
+
+### Private analysis and publication
+
+Before analyzing receipts, read the [workspace rules](HISTORICAL_REPLAY.md#private-analysis-workspace). Use `~/.local/bin/qwen-replay workspace` for each authorized analysis. Keep intermediate files, prompts, labels, logs, answers and paraphrases outside Git. Never paste them into an agent session, commit message or public fixture. Share only explicitly approved, reviewed aggregates. Use synthetic examples for tests.
+
+On this protected checkout, run `~/.local/bin/qwen-replay guard-status` before publishing. Check the whole outgoing history and retain the release audit. Stop on a missing or failed guard. Never bypass it or reveal matching text. Install only on approved machines using the [local setup](HISTORICAL_REPLAY.md#local-capture).

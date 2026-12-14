@@ -46,3 +46,13 @@ projects.json
 control-socket
 /snapshots/*/runtime/
 *.private
+
+# Keep replay analysis and derived reports outside version control.
+replay-analysis/
+replay-workspace/
+replay-exports/
+replay-report.*
+replay_analysis/
+replay_workspace/
+replay_exports/
+replay_report.*
