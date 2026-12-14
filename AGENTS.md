@@ -15,6 +15,7 @@ For “keep going”, resume the active task from its last verified step. If no 
 
 | Task | Start here | First check |
 | --- | --- | --- |
+| Historical Git replay | [Capture and evaluation](HISTORICAL_REPLAY.md), [privacy](PRIVACY.md) | Run the [isolated hook tests](tools/replay/test_replay.py) with the private replay environment. Never use live prompts as fixtures. |
 | Question type, specialist or thinking budget | [Chat guide](chat/README.md), [specialists](chat/specialists.py), [thinking](chat/thinking.py) | Test explicit choices and automatic matches separately. Compare answer quality with a direct reply. |
 | History, slow follow-ups or context limits | [Selective history trial](ROADMAP.md#selective-conversation-history), [browser helper](chat/server.py), [server tests](chat/test_server.py) | Trace retained messages and file reuse. Test the same follow-up with different earlier rules, then return to the cached task. |
 | Retrieval and project memory | [Bundles](project_context/README.md), [index](index/README.md), [search failures](chat/UNSEEN.md), [notes](memory/README.md) | Check exact symbols, stale excerpts and isolation between checkouts. |
@@ -151,3 +152,9 @@ done
 Preserve [historical results](results/) and [snapshot hashes](snapshots/2026-12-12-boost/results.sha256). Append dated experiment decisions, settings, evidence paths and failures to [JOURNAL.md](JOURNAL.md). Record each completed trial, including failures, its effect, decision, evidence and next step in [the roadmap](ROADMAP.md). Update [RESULTS.md](RESULTS.md) and this guide when the baseline, priorities or instructions change.
 
 Stage only intended files. Review `git diff --cached`, run `git diff --cached --check` and `python3 -B tools/audit.py`, then commit locally on `main`. The [audit](tools/audit.py) checks staged content. Add `--history` before sharing to include all commits reachable from HEAD. Inspect it manually too. Exclude raw logs, credentials, binaries, weights and private backups. Do not add a remote, push or publish unless explicitly requested. Follow the [release checklist](PRIVACY.md) before distribution.
+
+### [Private task replay](HISTORICAL_REPLAY.md#local-capture)
+
+On enrolled machines the local post-commit hook links the current Codex request to each new commit. For a task spanning several turns, run `~/.local/bin/qwen-replay link FULL_SHA --turns 3 2 1` immediately after each commit. Use only relevant offsets counting back from 1 (current), skipping unrelated questions. Use the actual full SHA of your own commit. At handoff run `~/.local/bin/qwen-replay check FULL_SHA` for each final commit if installed. If the hook missed the current task, use `link FULL_SHA` while it is still HEAD. Report gaps without quoting requests.
+
+For sensitive work or `[no-replay]`, set `QWEN_REPLAY_SKIP=1` on the commit command and skip linking. Use `forget FULL_SHA` to remove an unwanted link. No commit means no record. Never paste prompts into commands or Git, copy the database or key into a checkout, or enable capture on another machine automatically. Keep existing delivery rules unchanged.

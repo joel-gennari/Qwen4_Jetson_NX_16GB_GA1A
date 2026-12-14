@@ -6,6 +6,7 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 | --- | --- |
 | Project registration and optional SSH socket setting | Private files under ~/.config/qwen4, outside Git |
 | Search indexes, vocabulary and approved notes | `~/.local/share/qwen4` on the helper host (the Jetson or a separate workstation). Paths, word postings and notes can be sensitive. The application does not encrypt them. |
+| [Historical replay](HISTORICAL_REPLAY.md#privacy-and-removal) | Opt-in local Git hook. Encrypted user text and revision links live outside Git, with a separate owner-only key. Exclude both from releases, sync and project context. Use `[no-replay]` for sensitive tasks. No automatic model submission. |
 | Original diagnostic logs and software archives | Outside this repository. Do not publish these backups. |
 | Preview and workload benchmark | Read the checkout on the helper host. LAN Preview sends the question to that host and returns excerpts and notes to the browser. No model submission. Inspect source excerpts before sending. |
 | Send | Submits selected code, question, conversation and recalled notes to your Jetson over loopback or an SSH tunnel. Protect device logs and backups separately. |

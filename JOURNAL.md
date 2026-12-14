@@ -598,3 +598,8 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 ## 2026-12-14 · Selective history before long-running tasks
 
 - [Next experiment](ROADMAP.md#selective-conversation-history). Test one local decision before assembling browser requests. Begin with offline pairs that change the meaning of the same short follow-up. Include the return to a cached task in the comparison. No implementation or change to defaults.
+
+## 2026-12-14 · Private historical replay preparation
+
+- Added [local capture](HISTORICAL_REPLAY.md) and tested Git hooks with disposable checkouts. Six [synthetic tests](tools/replay/test_replay.py) passed. Explicit selections can omit intervening questions. The hook skips unsupported sessions and does not block commits. Cross-project links require separate enrollment and an explicit action.
+- No Jetson change, private model run or quality claim. Next verify that a synthetic failing base and passing reference can be graded without leaking the solution. Keep tuning and sealed cases separate.

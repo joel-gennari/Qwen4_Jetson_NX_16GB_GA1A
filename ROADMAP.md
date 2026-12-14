@@ -10,6 +10,8 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 50 · 
 
 **Next · Test [how much history a turn needs](#selective-conversation-history).** Can GA1A answer a side question quickly and still pick up the original task without losing a decision or slowing down the next turn?
 
+**Collect real coding tasks in parallel.** [Historical Git replay](HISTORICAL_REPLAY.md) links submitted requests to verified revisions locally. Use private, unseen changes to test whether harness improvements transfer beyond standard benchmarks. Keep selective history next.
+
 **Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
 - [ ] [Account for context](LONG_TASKS.md#1-account-for-every-request) in browser and Cline. Identify why a request stopped.
@@ -39,6 +41,9 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 
 ## Next tests
 
+- [x] **14 December · [Private request capture](HISTORICAL_REPLAY.md#local-capture).** Local commit hooks and explicit prior-turn selection. Six [fixture tests](tools/replay/test_replay.py) cover grouping, privacy, hook failures and cross-project scope. No model comparison yet.
+- [ ] **[Curate historical tasks](HISTORICAL_REPLAY.md#build-the-private-task-bank).** Prove isolation on synthetic cases first. Review original, documented and reconstructed tasks separately. Validate checks against the base and accepted result, then freeze task families and holdouts.
+- [ ] **[Measure transfer](HISTORICAL_REPLAY.md#first-comparison-and-decision).** Aim for 40 reviewed tasks. Compare direct, current and candidate workflows on verified fixes per hour, regressions, first-pass solves and memory. Keep a project unseen where feasible. Publish only approved aggregates.
 - [ ] **[Selective conversation history](#selective-conversation-history) · offline first.** Freeze paired conversations with identical final messages but different earlier constraints. Check what the harness would send before changing any live request.
 - [x] **14 December · [Round 50 Full thinking replay](quality/replay50/README.md).** Both routes kept five known non-design prompts general. Neither first answers nor reviews improved on 0/5 exact. The optional route gave the right probability without reducing it. One review cut off. Keep design routing scoped to design tasks. Use fresh maths and string questions to test calculation support separately from unaided answers.
 - [x] **14 December · [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md).** Verified four downloads, staged all 541 IFEval requests in 34 batches and passed 541 placeholder rows through both official scoring modes. Keep prompts separate from grading metadata. No model score yet.
