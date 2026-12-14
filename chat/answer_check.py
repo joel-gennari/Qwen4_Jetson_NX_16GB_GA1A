@@ -12,7 +12,7 @@ def prompt(problem, answer):
             "Return only the final answer in the originally requested format, without review commentary.")
 
 
-def compare(problem, answer, post, capacity, short):
+def compare(problem, answer, post, capacity, short, exact_design=False):
     message = prompt(problem, answer)
     limit = 2560 if short else 2048
     with post('tokenize', dict(content=message, add_special=False)) as response:
@@ -24,6 +24,10 @@ def compare(problem, answer, post, capacity, short):
                    chat_template_kwargs={'enable_thinking':short})
     if short:
         payload['reasoning_budget_tokens'] = 512
+        if exact_design:
+            # Match the isolated specialist verification call.
+            payload.pop('presence_penalty')
+            payload['qwen4_mode'] = 'coding'
     observed = False
     output = []
     finish = None
@@ -56,12 +60,12 @@ def compare(problem, answer, post, capacity, short):
     return dict(status='different', suggestion=result)
 
 
-def review(problem, answer, stop, post, capacity, short=False):
+def review(problem, answer, stop, post, capacity, short=False, exact_design=False):
     if stop not in ('stop','length') or not answer.strip():
         return dict(status='incomplete')
     start = time.monotonic()
     try:
-        result = compare(problem, answer, post, capacity, short)
+        result = compare(problem, answer, post, capacity, short, exact_design)
     except (HTTPException, OSError, RuntimeError, ValueError, KeyError, TypeError, AttributeError):
         # A failed review should not discard the primary reply or leak response text.
         result = dict(status='unavailable')

@@ -586,6 +586,7 @@ let browser;
     if(plain&&!background)await require('./check_folders.cjs')(page,check);
     check(await page.inputValue('#think')==='short'&&await page.isVisible('#fixed-box'),'Task check should start on Short');
     for(const [prompt,label] of [['Review this dashboard','Design critique · Automatic'],
+      ['/auto-design Review this dashboard','Choose design workflow · On send'],
       ['/ux-writing Review this dashboard','Interface wording · Manual'],['/plain Review this dashboard','']]){
       await page.fill('#ask',prompt);
       await page.click('#preview');

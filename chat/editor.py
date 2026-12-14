@@ -18,6 +18,7 @@ import cline_review
 import review_session
 import shared_work
 import specialists
+import design_route
 
 MODELS = ('qwen4', 'qwen4-off')
 
@@ -74,16 +75,21 @@ def fingerprint(request):
     return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
 
 
-def task_specialist(messages, question):
+def task_specialist(messages, question, choose=None):
     """Only an explicit command line on the initial system message sets a default."""
+    task = design_route.command(question)
     if not question.lstrip().startswith('/') and messages[0]['role'] == 'system':
         header = text(messages[0]).strip().splitlines()[0].strip().casefold()
-        if header.startswith('/') and header[1:] in specialists.COMMANDS:
+        if header == design_route.COMMAND:
+            task = question.strip()
+        elif header.startswith('/') and header[1:] in specialists.COMMANDS:
             return specialists.select(header+' '+question)
+    if task:
+        return design_route.profile(task, choose(task)) if choose else None
     return specialists.select(question)
 
 
-def guided(request, cline):
+def guided(request, cline, choose=None):
     """Add guidance to the original task on a copy, preserving tool results and decision keys."""
     messages = request['messages']
     index = len(messages)-1
@@ -103,8 +109,8 @@ def guided(request, cline):
             return request
     else:
         question = text(messages[index])
-    specialist = task_specialist(messages, question)
-    if not specialist:
+    specialist = task_specialist(messages, question, choose)
+    if not specialist or not specialist['guidance']:
         return request
     extra = '\n\n' + specialist['guidance']
     content = messages[index]['content']
@@ -275,6 +281,19 @@ class Editor:
         self.pending = None
         self.lock = threading.RLock()
         self.busy = threading.Lock()
+        self.design_choice = None
+
+    def previous_choice(self, task):
+        # A continuation can replay a vote, never start one from a tool result.
+        cached = self.design_choice
+        if cached and cached[0] == fingerprint(task):
+            return cached[1]
+        return 'general'
+
+    def choose_design(self, task):
+        key = design_route.choose(task, self.post)
+        self.design_choice = (fingerprint(task), key)
+        return key
 
     def discard(self, pending):
         with self.lock:
@@ -336,7 +355,7 @@ class Editor:
         yield '', stop
 
     def answer(self, pending, request, rule):
-        request = guided(request, pending.cline)
+        request = guided(request, pending.cline, self.previous_choice)
         hint = (shared_work.file_hint(pending.chain,rule) +
                 shared_work.reference(pending.work,pending.code,rule))
         original = clarified(request,rule)
@@ -431,7 +450,7 @@ class Editor:
         cline = bool(task) or any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
         if cline and not task and previous:
             # Do not re-plan every file read or tool result.
-            return self.generate(guided(request, True))
+            return self.generate(guided(request, True, self.previous_choice))
         if cline:
             if not task or not task[1].strip():
                 raise Conflict('Missing Cline task.')
@@ -439,7 +458,8 @@ class Editor:
         else:
             planning = [dict(role=m['role'], content=text(m)) for m in messages]
         prompt = planning[-1]['content']
-        answer_request = guided(request, cline)
+        self.design_choice = None
+        answer_request = guided(request, cline, self.choose_design)
         inventory = last[task.end():] if task else ''
         plan, work = shared_work.inspect(planning, self.post, prompt, inventory=inventory)
         if self.gate and cline:

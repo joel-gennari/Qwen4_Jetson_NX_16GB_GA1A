@@ -32,6 +32,7 @@ import review_session
 import project_review
 import shared_work
 import specialists
+import design_route
 import power
 
 JETSON='http://127.0.0.1:8094/'
@@ -106,7 +107,7 @@ def folder_context(attachments):
 
 def answer_turn(message,meta):
     # Keep the planner, transcript, stored history and later turns free of the rubric.
-    if 'specialist' in meta:
+    if meta.get('specialist', {}).get('guidance'):
         return message+'\n\n'+meta['specialist']['guidance']
     return message
 
@@ -170,7 +171,8 @@ class Chat:
             raise ValueError('This experimental mode is unavailable. Check the private runtime or choose ordinary chat.')
         if not isinstance(question,str) or not question.strip() or len(question.encode())>16384:
             raise ValueError('Enter a question under 16 KiB.')
-        specialist=specialists.select(question)
+        task=design_route.command(question)
+        specialist=design_route.pending(task) if task else specialists.select(question)
         if think=='auto' and not self.auto_trial:
             raise ValueError('Automatic thinking is experimental. Select a manual budget.')
         if think=='low' and not self.low_trial:
@@ -225,6 +227,12 @@ class Chat:
         with post('tokenize',dict(content='\n'.join(m['content'] for m in messages),add_special=False)) as response:
             return len(json.load(response)['tokens'])+64*len(messages)+128
 
+    def resolve_design(self,question,msg,meta):
+        if meta.get('specialist',{}).get('key') == 'auto-design':
+            task=design_route.command(question)
+            meta['specialist']=design_route.profile(task,design_route.choose(task,post))
+            meta['bytes']=len(answer_turn(msg,meta).encode())
+
     def prepare_task(self,question,mode,emit,preview,options,draft=False):
         self.draft=None
         self.task_check=None
@@ -232,6 +240,7 @@ class Chat:
         msg,meta=self.plan(question,mode,**options)
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
+        self.resolve_design(question,msg,meta)
         emit(dict(context=meta))
         messages=[*self.history,dict(role='user',content=msg)]
         check=clarification.planning(messages)
@@ -256,10 +265,11 @@ class Chat:
         except clarification.InvalidCheck:
             # No guessed plan, clarification or draft. Require an explicit decision
             # for this particular request before using the original input.
-            self.task_check=(ticket,meta['digest'],False,None)
+            self.task_check=(ticket,meta['digest'],False,None,meta.get('specialist'))
             return emit(dict(check_failed=True,ticket=ticket))
         # Keep the goal and plan out of the answer. A draft rule needs confirmation.
-        self.task_check=(ticket,meta['digest'],bool(result['ask']),{k:result.get(k,'') for k in ('plan','ask')})
+        self.task_check=(ticket,meta['digest'],bool(result['ask']),
+                         {k:result.get(k,'') for k in ('plan','ask')},meta.get('specialist'))
         if draft and result['ask']:
             chain=shared_work.dependencies(question+'\n'+options.get('fixed',''),meta['files'])
             if result.get('assumption') or chain or work:
@@ -277,6 +287,8 @@ class Chat:
             if not self.task_check or self.task_check[:2]!=(ticket,meta['digest']):
                 raise ValueError('The task or context changed. Check the task again.')
             plan=self.task_check[3]
+            if self.task_check[4]:
+                meta['specialist']=self.task_check[4]
             if unchecked is not (plan is None) or (unchecked and (tentative or detail)):
                 raise ValueError('Check the task again or explicitly continue without checking.')
             if tentative:
@@ -303,6 +315,8 @@ class Chat:
         planned=time.monotonic()
         if preview and preview!=meta['digest']:
             raise ValueError('The context changed. Preview again before sending.')
+        if not check_task:
+            self.resolve_design(question,msg,meta)
         if not tentative:
             emit(dict(context=meta))
         candidates=memory.suggest(question,[r['text'] for r in memory.list_notes(self.root)]) if self.root and not tentative else []
@@ -378,12 +392,14 @@ class Chat:
             answer,stop,timings,batch,observed,first=self.generate(
                 payload,lab,isolated,adaptive,begun,emit)
         result=None
+        exact_design=meta.get('specialist',{}).get('exact',False)
         if verify:
             if stop in ('stop','length') and answer.strip():
                 emit(dict(checking=True))
-            result=answer_check.review(msg,answer,stop,post,capacity,short=verify=='short')
+            result=answer_check.review(msg,answer,stop,post,capacity,short=verify=='short',
+                                       exact_design=exact_design)
             self.reviews[len(self.transcript)]=result
-        self.pending_review=(secrets.token_hex(16),stop) if (
+        self.pending_review=(secrets.token_hex(16),stop,exact_design) if (
             not verify and stop in ('stop','length') and answer.strip()) else None
         self.history=messages+[dict(role='assistant',content=answer)]
         self.transcript.append([displayed,answer])
@@ -510,7 +526,8 @@ class Chat:
             job=self.idle.take(data['idle_id'],answer['content']) if focused else None
             emit(dict(checking=True))
             result=answer_check.review(job.repair_prompt() if job else request['content'],
-                                       answer['content'],self.pending_review[1],post,capacity,short=True)
+                                       answer['content'],self.pending_review[1],post,capacity,short=True,
+                                       exact_design=not job and self.pending_review[2])
             if job:
                 result['focused']=True
                 if result.get('suggestion'):
