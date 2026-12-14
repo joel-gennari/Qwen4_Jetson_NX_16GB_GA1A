@@ -594,3 +594,7 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 - [Priority decision](ROADMAP.md#harness-priorities). Keep the 32K boost engine as the reference. Focus first on recognising requests and improving verified answers within the Jetson’s 16 GB of shared RAM. Measure correct fixes per hour alongside first-pass quality.
 - [Next phase](LONG_TASKS.md). Plan for projects that outlast a conversation. Diagnose context limits before automatic renewal, persist progress, plan dependent steps, detect repeated failures and prove recovery before headless operation. First check the [Cline window mismatch](chat/CLINE.md) with synthetic requests. No cause was established for earlier interruptions.
 - Documentation only. No model trial, service change or new permission for background work.
+
+## 2026-12-14 · Selective history before long-running tasks
+
+- [Next experiment](ROADMAP.md#selective-conversation-history). Test one local decision before assembling browser requests. Begin with offline pairs that change the meaning of the same short follow-up. Include the return to a cached task in the comparison. No implementation or change to defaults.

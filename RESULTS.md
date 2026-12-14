@@ -1,6 +1,6 @@
 # Results guide · 2026-12-14
 
-**Current focus** · [Harness selection](ROADMAP.md#harness-priorities) needs separate measures of routing and answer quality. In [Round 49](quality/verify49/README.md), better routing still lost one net first-pass solve. [Work across context windows](LONG_TASKS.md) is planned. The [Cline file read](chat/CLINE.md#what-has-been-tested) establishes a short tool exchange only.
+**Current focus** · [Harness selection](ROADMAP.md#harness-priorities) needs separate measures of routing and answer quality. In [Round 49](quality/verify49/README.md), better routing still lost one net first-pass solve. The [next history selection trial](ROADMAP.md#selective-conversation-history) will use [cached follow-ups](quality/clarify31/README.md#what-did-caching-buy) as a control before [longer jobs](LONG_TASKS.md). The [Cline file read](chat/CLINE.md#what-has-been-tested) establishes a short tool exchange only.
 
 [Round 50 · Five Opus challenges](quality/replay50/README.md) · Opus 5 Medium scored 4/5 in the original search. GA1A with Full thinking and Check task scored 0/5 with both local and model routing. Both selected general chat throughout. No extra review passed. The optional path produced the correct probability value but failed the request for a reduced fraction. These are selected, previously used tasks. [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md) covers a separate IFEval dry run and coding benchmark options.
 

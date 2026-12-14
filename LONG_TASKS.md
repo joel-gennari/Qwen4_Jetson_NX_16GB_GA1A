@@ -4,7 +4,7 @@
 
 Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
 
-First improve how the harness recognises a question and chooses a workflow. Then use those workflows for individual steps of a larger job. The proposed worker, automatic context renewal and recovery below are future work.
+First improve how the harness recognises a question and chooses a workflow. Before automating larger jobs, [test selective conversation history](ROADMAP.md#selective-conversation-history) on individual turns. Reuse the request accounting below for that comparison. The proposed worker, automatic context renewal and recovery below are future work.
 
 ## Where work stops today
 

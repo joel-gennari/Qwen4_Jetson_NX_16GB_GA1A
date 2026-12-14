@@ -8,7 +8,9 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 50 · 
 
 **Now · Recognise the question and choose the right workflow.** Improve answers to coding, maths, logic and general questions. Compare automatic selection with direct answers and explicit workflow choices on fresh tasks. Score the route, answer correctness and format separately. Track first-pass solves and [correct fixes per hour](quality/IMPROVING.md), including failures, retries and verification.
 
-**Next · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
+**Next · Test [how much history a turn needs](#selective-conversation-history).** Can GA1A answer a side question quickly and still pick up the original task without losing a decision or slowing down the next turn?
+
+**Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
 - [ ] [Account for context](LONG_TASKS.md#1-account-for-every-request) in browser and Cline. Identify why a request stopped.
 - [ ] [Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) without losing the goal, confirmed rules or current source.
@@ -37,6 +39,7 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 
 ## Next tests
 
+- [ ] **[Selective conversation history](#selective-conversation-history) · offline first.** Freeze paired conversations with identical final messages but different earlier constraints. Check what the harness would send before changing any live request.
 - [x] **14 December · [Round 50 Full thinking replay](quality/replay50/README.md).** Both routes kept five known non-design prompts general. Neither first answers nor reviews improved on 0/5 exact. The optional route gave the right probability without reducing it. One review cut off. Keep design routing scoped to design tasks. Use fresh maths and string questions to test calculation support separately from unaided answers.
 - [x] **14 December · [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md).** Verified four downloads, staged all 541 IFEval requests in 34 batches and passed 541 placeholder rows through both official scoring modes. Keep prompts separate from grading metadata. No model score yet.
 - [ ] **Establish a standard baseline.** Freeze a matching GA1A workflow before inspecting grades. Compare direct Full with GA1A on IFEval, keeping first and review answers separate. Report strict prompt accuracy, instruction scores, cutoffs, wins and losses. Use HumanEval+ and MBPP+ for coding once an isolated grader is available. Identify the 12 HumanEval tasks used in Round 32.
@@ -229,6 +232,24 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Keep Low opt-in and penalty 1.5.** [Native Low](quality/effort/README.md) cut three line edits 16.34 → 6.63 s but lost one patch format and slowed patch choices. Zero penalty helped patches and slowed edits. Immediate grammar gave Full no final text. [Longer edits](quality/edits_more/README.md) saved about 27% total with Low, higher median and only 5/6 reviewed matches each.
 
 ## Further experiments
+
+### Selective conversation history
+
+**Hypothesis.** A self-contained question in a long conversation can cost less if we omit unrelated turns. A short request can still depend on the entire task. Test dependence separately from topic, difficulty and thinking budget.
+
+Start with one local decision in the [browser helper](chat/server.py) before retrieval and prompt assembly. Use the current request and a small record of active constraints and references. Leave specialist selection alone. The first trial needs no new user setting, agent or model call.
+
+| Example | History to include |
+| --- | --- |
+| “What is 15 × 37?” | Omit earlier turns only when the question stands alone. Test again with an earlier instruction to give answers in hexadecimal. |
+| “Explain that function again.” | Include the identified function, its current source and relevant decisions. If two functions fit, keep the conversation and clarify as needed. |
+| “Push those changes.” | Simulate only. Can a short record of the intended commits, branch and destination resolve “those” as reliably as the full history? Change the branch or add an unrelated commit and require the harness to flag the mismatch. Never push during the test. |
+
+Keep the original request, applicable instructions, confirmed rules and explicit inputs in every path. On uncertainty, pending decisions or stale evidence, use the current behaviour. Leave Cline history and raw inference unchanged. Build a temporary view for both Check task and the answer. Preserve the full transcript. Only count a file as already supplied if the retained turns contain its matching excerpt.
+
+**Test the return to work.** Compare the current harness with selective history on fresh synthetic conversations spanning a main task, a side question and a return to the task. Test cold and [cached](quality/clarify31/README.md#what-did-caching-buy) 20K–30K inputs separately. A short detour can evict the original prompt from the single slot. Hold workflow and budgets fixed. Measure fresh and reused tokens, time to first text, total elapsed time including the return, correct answers, missed constraints and cutoffs.
+
+**Keep it only if** the full sequence is faster on fresh confirmation cases without losing solves, dropping constraints or slowing cached continuations. Otherwise retain the existing path. Consider a separate worker only if measurements show a remaining bottleneck.
 
 ### Specialist skills and adaptive routing
 
