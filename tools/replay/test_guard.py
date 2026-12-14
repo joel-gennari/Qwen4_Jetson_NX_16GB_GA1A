@@ -126,3 +126,36 @@ exec '''))
         output = self.blocked("main")
         self.assertIn("private identifier or key", output)
         self.assertNotIn(key, output)
+
+    def test_email_and_personal_path_without_receipt(self):
+        address = "sample" + "@rain.test"
+        self.cmd("git", "tag", "-a", "contact", "-m", address)
+        result = self.blocked("contact")
+        self.assertIn("release privacy rule", result)
+        self.assertNotIn(address, result)
+        self.add("notes.md", "/Us" + "ers/fiction/Work")
+        self.assertIn("release privacy rule", self.blocked("main"))
+
+    def test_local_exclusion_in_commit_message(self):
+        (self.home / ".config/qwen4/exclude-terms").write_text("fictional orchard")
+        self.cmd("git", "commit", "--allow-empty", "-m", "Tasks for Fictional Orchard")
+        self.assertIn("release privacy rule", self.blocked("main"))
+
+    def test_distinctive_partial_quote_from_report(self):
+        run = Path(self.cmd(self.cli, "workspace"))
+        (run / "summary.txt").write_text(
+            "Please ask the volunteer coordinator about the meeting place tomorrow")
+        self.add("results.md", "Findings on the VOLUNTEER coordinator about the")
+        self.assertIn("text overlap", self.blocked("main"))
+
+    def test_reformatted_private_number(self):
+        run = Path(self.cmd(self.cli, "workspace"))
+        (run / "summary.txt").write_text("The fictional reference number is 000 321 987 654.")
+        self.add("results.md", "Ref 000-321-987-654")
+        self.assertIn("private number", self.blocked("main"))
+
+    def test_grouped_measurement_is_not_two_words(self):
+        run = Path(self.cmd(self.cli, "workspace"))
+        (run / "summary.txt").write_text("Measure 42,000 monthly database operations from winter")
+        self.add("public.md", "Budget 42,000 monthly database operations per environment")
+        self.cmd("git", "push", "origin", "main")

@@ -16,6 +16,7 @@ if [ ! -x "$base/venv/bin/python3" ]; then
 fi
 "$base/venv/bin/python3" -I -m pip install --only-binary=:all: cryptography==51.0.1
 install -m 600 "$(dirname "$0")/replay.py" "$base/replay.py"
+install -m 600 "$(dirname "$0")/../audit.py" "$base/release_audit.py"
 install -m 600 "$(dirname "$0")/guard.py" "$base/guard.py"
 cat > "$bin" <<'EOF'
 #!/bin/sh

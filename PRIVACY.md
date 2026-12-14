@@ -25,7 +25,7 @@ Use the [private analysis workspace](HISTORICAL_REPLAY.md#private-analysis-works
 
 ## Before sharing
 
-On a protected checkout, verify `~/.local/bin/qwen-replay guard-status` first. Treat an absent or failing guard as a stop for publication involving private analysis. It complements the following checks.
+On a protected checkout, verify `~/.local/bin/qwen-replay guard-status` first. Treat an absent or failing guard as a stop for publication involving private analysis. The hook applies an installed copy of the release scanner to outgoing Git objects. Put sensitive names, account labels and distinctive short phrases in the private exclusion file below. Check diffs for paraphrases and contextual clues even after a successful scan. A historical match on a new branch may need manual investigation.
 
 1. Inspect staged files, generated answers and diffs manually. Check future history for identifying author details and secrets. Exclude local checkout mappings, credentials, chat exports, raw logs, signed download links, proprietary source, model payloads and binaries.
 2. Optionally list private strings, one per line, in `~/.config/qwen4/exclude-terms`. Keep it outside Git. Run `python3 -B tools/audit.py --history` from the root. It reads staged objects, historical files and raw commit records reachable from HEAD, checks result hashes and flags common identifiers, credentials, paths, binaries and network addresses without printing matched text. The synthetic tests include dummy identifiers.

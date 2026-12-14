@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import runpy
 import sqlite3
 import stat
 import subprocess
@@ -15,6 +16,11 @@ import unicodedata
 # Isolated Python omits the script directory. Load only the adjacent installed helper.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import replay
+
+# In production use the reviewed, installed copy even when pushing another branch.
+HERE = Path(__file__).resolve().parent
+AUDIT = HERE / "release_audit.py" if HERE == replay.STORE else HERE.parent / "audit.py"
+findings = runpy.run_path(str(AUDIT))["findings"]
 
 WORK = replay.STORE / "analysis"
 HOOK = b'''#!/bin/sh
@@ -38,14 +44,22 @@ def words(text):
     return re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold())
 
 
+def numbers(text):
+    """Keep long digit sequences comparable through changes in phone formatting."""
+    for match in re.finditer(r"(?<![0-9])[0-9](?:[ ().+-]{0,3}[0-9]){8,17}(?![0-9])", text):
+        yield re.sub(r"[^0-9]", "", match.group())
+
+
 class Matches:
     """Keep comparisons in memory. No persistent index or diagnostic excerpts."""
     def __init__(self, key):
         self.secrets = {key, key.hex().encode(), base64.b64encode(key)}
         self.phrases = {}
         self.files = set()
+        self.numbers = set()
 
     def remember(self, text):
+        self.numbers.update(numbers(text))
         tokens = words(text)
         if not tokens:
             return
@@ -54,6 +68,14 @@ class Matches:
             # Very short instructions collide with ordinary code. Match whole files.
             self.files.add(hashlib.sha256(text.strip().encode()).digest())
             return
+        # Also catch substantial partial quotes. Ignore common short word groups.
+        if len(tokens) > 5:
+            for i in range(len(tokens) - 4):
+                span = tuple(tokens[i:i + 5])
+                # A grouped measurement can contribute several numeric tokens.
+                # Require five words here, retaining the full eight-token check.
+                if all(any(c.isalpha() for c in w) for w in span) and sum(map(len, span)) >= 24:
+                    self.phrases.setdefault(5, set()).add(span)
         phrases = self.phrases.setdefault(size, set())
         for i in range(len(tokens) - size + 1):
             phrases.add(tuple(tokens[i:i + size]))
@@ -68,6 +90,12 @@ class Matches:
             raise Blocked("private file")
         if any(secret in data for secret in self.secrets):
             raise Blocked("private identifier or key")
+        # Scan all outgoing text, including messages, tags and tree names.
+        # Keep warnings generic, even if an identifying detail is in a filename.
+        if next(findings(text if name else "outgoing", b"" if name else data), None):
+            raise Blocked("release privacy rule")
+        if not self.numbers.isdisjoint(numbers(text)):
+            raise Blocked("private number")
         tokens = words(text)
         for size, phrases in self.phrases.items():
             if any(tuple(tokens[i:i + size]) in phrases for i in range(len(tokens) - size + 1)):
