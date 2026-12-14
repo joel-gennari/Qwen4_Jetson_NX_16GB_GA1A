@@ -546,3 +546,7 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 
 - Existing MAXN 32K boost, pinned llama.cpp, IQ1_M with Q8 DFlash2 depth four, cold greedy seed 1. [Plans and resume notes](quality/adaptive47/README.md). Pilot 22/32 exceeded fixed planning by two. Fresh [first grades](results/2026-12-14/lab-47/first-summary.json) regressed to 8/24 vs longer direct 14 and Opus 5 Medium 24. Menu reversal changed seven coding choices. No deployment.
 - Pilot, predictions and solver runs exited zero. Peak 50.468 °C and minimum available 2,139 MiB for those runs. Stopped only the retry guard on request after 9/25 calls, exit 130. Profile and libraries verified, original PID healthy with idle slot and lock released. The harder six and computation control remain unrun. No hidden feedback scores. The release audit retains a known local exclusion in chat/index.html.
+
+## 2026-12-14 · Specialist skills and adaptive routing
+
+- [Research and test plan](ROADMAP.md#specialist-skills-and-adaptive-routing). Separate the effect of user-selected instructions from the cost and accuracy of choosing them automatically. Start with critique, interface copy and frontend implementation. Round 47 measured planning choices and provides no estimate of visual quality. Documentation only. No inference, deployment or change to the paused trial.

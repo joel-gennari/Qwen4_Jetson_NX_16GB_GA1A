@@ -23,6 +23,8 @@ Updated 14 December 2026 · Orin NX 16 GB · single user · through round 47 (pa
 
 - [x] **14 December · [Adaptive first answers](quality/adaptive47/README.md).** The pilot reached 22/32. Fresh binary routing solved 8/24 vs direct 13 and longer direct 14. Custom strategy got 8, reversed menu 10 and disagreement fallback 8. Opus 5 Medium solved 24. Keep routing off by default. Investigate order sensitivity.
 - [ ] **Resume Round 47.** Nine of 25 correction calls completed before user cancellation. Keep first-pass grades separate. Six harder coding tasks and an eight-question calculation control remain unrun.
+- [ ] **User-selected harnesses.** [Test specialist instructions](#specialist-skills-and-adaptive-routing) for design critique, interface copy and frontend implementation against direct answers and a general review.
+- [ ] **Adaptive harnesses.** [Test skill selection](#specialist-skills-and-adaptive-routing) on a fresh mixed set once a specialist workflow has shown a repeatable gain. Keep explicit user choices authoritative.
 
 A checked box records completed work, including rejected trials. **Keep**, **candidate**, **reject** and **defer** describe the decision. Check a box after recording the date, comparison, outcome, decision and evidence. Add a new box for any follow-up. Preserve the earlier measurement.
 
@@ -200,6 +202,26 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Keep Low opt-in and penalty 1.5.** [Native Low](quality/effort/README.md) cut three line edits 16.34 → 6.63 s but lost one patch format and slowed patch choices. Zero penalty helped patches and slowed edits. Immediate grammar gave Full no final text. [Longer edits](quality/edits_more/README.md) saved about 27% total with Low, higher median and only 5/6 reviewed matches each.
 
 ## Further experiments
+
+### Specialist skills and adaptive routing
+
+**What should Qwen4 do, and who chooses the workflow?** A skill gives the model a procedure for a particular job. A user can request it directly, or a router can select it. Anthropic's [Design Critique](https://github.com/anthropics/knowledge-work-plugins/blob/main/design/skills/design-critique/SKILL.md) prioritizes feedback. [Frontend Design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) guides how to build a UI. [Claude Code](https://code.claude.com/docs/en/skills) supports both manual and automatic selection.
+
+[SkillsBench v4](https://arxiv.org/abs/2602.12670v4) reported an average pass rate of 33.9% without skills and 50.5% with curated skills across 18 configurations. That gives us a hypothesis to test locally. In [Round 47](quality/adaptive47/README.md), Qwen4 chose between direct answers and planning and solved 8/24 against 14/24 for longer direct answers. Reversing the menu changed 7/16 coding choices. That trial left specialist design skills untested.
+
+**1. Can a user-selected skill improve the answer?** Freeze short, human-written instructions and fresh synthetic tasks before evaluation. Use the same screen in different states and vary what the user asks for.
+
+| Requested skill | Example task | What earns credit |
+| --- | --- | --- |
+| Design critique | Explain why an empty activity panel below a populated list is confusing. | Identify what is empty, explain the likely misunderstanding and prioritize a fix. Flag missing evidence about layout. |
+| Interface copy | Rewrite the message for filtered activity, pending verification or no activity. | Preserve the facts and offer an action available in that state. Ask when the evidence cannot distinguish the states. |
+| Frontend implementation | Propose an HTML/CSS change to clarify which panel owns the message. | Preserve controls and state logic, associate the message with its heading and keep it readable at narrow widths. |
+
+Compare direct, general review and the requested skill on each task. Preserve the original question, evidence, sampling and total generation budget across arms. Include correct screens to measure false alarms. Blind reviewers to the workflow and randomize answer order. Score first-pass success, unsupported claims and regressions separately by skill. For visual comparisons, use hand-built previews of proposals at fixed widths and record any changes needed to reproduce them. Never execute model output. A better critique alone earns no credit for better rendered HTML.
+
+**2. Can Qwen4 choose reliably?** Retest only skills that beat both controls on a fresh confirmation set without extra false alarms. On new mixed requests, compare direct answers, a human choice recorded before seeing outputs and Qwen4 selecting from the same skills plus direct. Include unrelated coding tasks. Charge selection to the same total budget. Reverse menu order and count changed choices, unnecessary activations and lost solves. Report answer quality separately from agreement with the human.
+
+Keep automatic selection off unless it beats direct, matches or exceeds human-selected first-pass success in both menu orders and preserves unrelated solves. Report cutoffs and time separately. If routing fails, retain only proven skills as opt-in candidates. Leave normal chat and the paused Round 47 tasks untouched.
 
 ### Can Qwen4 resolve ambiguity from the context it already has?
 
