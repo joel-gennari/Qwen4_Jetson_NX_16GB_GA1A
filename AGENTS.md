@@ -4,19 +4,51 @@ Apply these instructions throughout this standalone repository. Work from its ro
 
 ## Start every task
 
-1. Run `git status -sb`. Preserve unrelated changes. Read the [overview](README.md), [current results](RESULTS.md) and [roadmap](ROADMAP.md). Choose a test from its [performance checklist](ROADMAP.md#next-tests). Check the latest [journal entries](JOURNAL.md) for rejected approaches. Discuss and obtain explicit approval before starting any [higher-risk work](ROADMAP.md#discussion-required).
-2. Choose the relevant guide below. Read [privacy rules](PRIVACY.md) before accessing real projects or collecting results. Use [setup](SETUP.md) for installation and launch commands. Historical plans and scripts describe specific runs. Check their paths and defaults before reuse.
-3. For experiments, state the hypothesis, comparison, success criteria and rollback before running. Prefer one change at a time. For documentation and local changes, leave the Jetson running as found.
+1. Run `git status -sb` at the repository root. Confirm local `main`, inspect staged and unstaged changes and preserve unrelated work, including edits in the same file.
+2. Read the [overview](README.md), [current results](RESULTS.md) and [roadmap priorities](ROADMAP.md#harness-priorities). Find the relevant row below. Check the latest [journal entries](JOURNAL.md) for the last decision and any rejected approaches.
+3. Pick a [next test](ROADMAP.md#next-tests) for performance work. Before an experiment, state the hypothesis, control, success criteria and rollback. Change one thing at a time. Get explicit approval before [higher-risk work](ROADMAP.md#discussion-required).
+4. Read [privacy rules](PRIVACY.md) before accessing real projects or collecting results. For documentation and local changes leave the Jetson as found. Before a live trial follow the [device procedure](#run-jetson-experiments-safely).
+
+For “keep going”, resume the active task from its last verified step. If no task is active, use the [current priority](ROADMAP.md#harness-priorities) and its next open test. Check the latest evidence before treating a plan as complete. Keep paused trials and reserved tasks separate.
+
+## Pick the right entry point
+
+| Task | Start here | First check |
+| --- | --- | --- |
+| Question type, specialist or thinking budget | [Chat guide](chat/README.md), [specialists](chat/specialists.py), [thinking](chat/thinking.py) | Test explicit choices and automatic matches separately. Compare answer quality with a direct reply. |
+| History, slow follow-ups or context limits | [Selective history trial](ROADMAP.md#selective-conversation-history), [browser helper](chat/server.py), [server tests](chat/test_server.py) | Trace retained messages and file reuse. Test the same follow-up with different earlier rules, then return to the cached task. |
+| Retrieval and project memory | [Bundles](project_context/README.md), [index](index/README.md), [search failures](chat/UNSEEN.md), [notes](memory/README.md) | Check exact symbols, stale excerpts and isolation between checkouts. |
+| Coding, maths or reasoning benchmarks | [Quality plan](quality/IMPROVING.md), [standard benchmarks](quality/STANDARD_BENCHMARKS.md), [grading](quality/README.md) | Freeze fresh tasks and the scoring rules. Separate first attempts, retries, tools and format failures. |
+| Another Qwen4 release, size or precision | [Model comparison](#design-for-the-next-qwen4-model), [memory and storage](QUALITY_AND_SSD.md), [inventory](portability/README.md#inspect-a-candidate) | Compare metadata and memory requirements before loading weights. Run the `portability` suite. |
+| Browser, Cline or LAN | [Browser](chat/README.md), [Cline](chat/CLINE.md), [editor bridge](chat/editor.py), [gateway](chat/LAN.md) | Identify which client owns the history. Start with the [local fixtures](#test-locally-first). |
+| Long jobs or recovery after interruption | [Long-task milestones](LONG_TASKS.md#seven-milestones) | Identify the stop reason. Reproduce on a disposable project before changing how jobs resume. |
+| Setup, profiles or rollback | [Setup](SETUP.md), [known baseline](#known-working-baseline--2026-12-12), [recovery](snapshots/2026-12-12-boost/README.md) | Check the remembered profile and running state. The snapshot shares the SSD. Recovery boot and a clean second-board installation remain untested. |
+| CUDA, drafting or inference routing | [Build runbook](CODING_RUNBOOK.md), [compiled rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py) | Check the [prior GPU work](#before-changing-the-inference-engine) and baseline parity. Change inference routing in the router. |
+| Documentation or release | [Results](RESULTS.md), [journal](JOURNAL.md), [release checklist](PRIVACY.md#before-sharing) | Check claims against saved evidence and verify links in the staged version. |
+
+Run the [relevant local tests](#test-locally-first) and follow the [commit checklist](#finish-the-task). Check paths and defaults before reusing historical scripts.
+
+## Project direction
+
+Build GA1A as a reusable harness for current and future Qwen4 releases, including larger models. The reference system is Qwen4-35B-A3B IQ1_M on a Jetson Orin NX with 16 GB of shared RAM. Help one user understand a large repository, write and edit correct code and recall approved decisions across chats. Keep project data private and SSH reliable. Let work span many context windows within a fixed memory budget.
+
+Follow the [roadmap](ROADMAP.md#harness-priorities) in order. Improve workflow selection and answer quality for coding, maths, logic and general questions. Next test [selective conversation history](ROADMAP.md#selective-conversation-history), including the cost of returning to a cached task. Then develop [long-running work](LONG_TASKS.md) across context windows and restarts. The planned worker does not grant permission to execute answers, edit projects or change services.
+
+### Design for the next Qwen4 model
+
+- Share task selection, context retrieval, approved project memory, planning, tools, verification and recovery across models. Keep model-specific templates, thinking limits, decoding and hardware settings in adapters or configuration. Prefer one simple workflow. Add a special case or extra model call only when fresh tests show a benefit.
+- Test the same harness on newer Qwen4 releases, higher-precision versions of the same checkpoint and larger Qwen4 variants. Record which variable changed. Use a separate qualified host when a candidate exceeds the Jetson’s memory budget. Preserve the working boost installation and follow the [portability checks](portability/README.md#requalification-checklist) for the tokenizer, draft model, cache, quality and speed.
+- For each candidate, first compare direct answers with the unchanged harness on the same fresh tasks under matched budgets. Compare the gain or loss within each model before tuning it. Report first-pass quality, verified results, elapsed time and memory separately. Revisit strategies that failed on the smaller model and confirm any new default on unseen tasks.
 
 ## What to optimize
 
-Build a private, single-user coding assistant that can understand a large repository, generate and edit correct code, and recall approved project decisions across chats. Preserve reliable remote access. Prefer reversible Linux, CUDA and inference-library changes.
-
-Follow the [harness priorities](ROADMAP.md#harness-priorities). Improve question recognition and answer quality first. Next test [selective conversation history](ROADMAP.md#selective-conversation-history), including the cost of returning to a cached task. Then use the [long-task plan](LONG_TASKS.md) to automate work across context windows on a fixed memory budget. Keep workflows portable across models. Use boost as the performance baseline and focus on verified progress. The planned worker does not grant permission to execute answers, edit projects or change services.
+Use boost as the performance baseline. Prefer reversible Linux, CUDA and inference-library changes. Consult the relevant sections below for previous decisions and test cases already used.
 
 - Prioritize [correct fixes per hour](quality/IMPROVING.md), first-pass solves and time to a verified fix. Track **50 sustained generation tokens/s** as a secondary target while preserving answer quality, editing performance and available memory. Reduce first-answer latency on **20K–30K fresh inputs**. Measure cached continuations separately.
 - Improve file selection while protecting exact symbol matches. Keep note saving explicit and project-scoped. Indexes, notes and cached prefixes serve different purposes. None trains the model.
 - Test when thinking earns its extra latency. Keep Off, Short and Full available. The [12-task repair trial](quality/repairs/README.md) lost Full solves under automatic selection. Keep Auto experimental and use fresh tasks for future validation. Report format failures separately. Keep [native Low](quality/effort/README.md) opt-in. Neither Low nor zero penalty passed both development screens. Preserve the [held-out edits](quality/edits/README.md) for a predeclared comparison.
+
+### Repairs and feedback
 
 - [Round 18](quality/repair18/README.md) supports one optional fresh rewrite after visible failure for short Python return expressions. Leave normal chat unchanged. All four task banks and the extra cases are used. Reserve fresh multi-file work for further validation. The prompt helper prints requests only.
 
@@ -30,6 +62,8 @@ Follow the [harness priorities](ROADMAP.md#harness-priorities). Improve question
 
 - [Round 23](quality/norm23/README.md) keeps the private lab opt-in. Preserve idle checks, one guarded turn and restoration. Never combine looping and expert expansion. [Small inputs](quality/search23/README.md) compares user-supplied integer results locally. Do not execute chat answers. Both coding banks and the 12 new projects are used.
 
+### Drafting and answer checks
+
 - [Round 24](jetson/resident24/README.md) allows an opt-in 32K session on idle boost. Keep the per-request router private, maintain the guard and restore the previous service on exit. Separate resident Direct from the 4K lab replay.
 
 - [Round 25](quality/direct25/README.md) keeps automatic drafting. Resident Direct gained two repairs with Off but lost two with Short. Keep all 30 prompts and the six Short repeats outside future independent comparisons.
@@ -39,6 +73,8 @@ Follow the [harness priorities](ROADMAP.md#harness-priorities). Improve question
 - [Check answer](chat/README.md#check-answer) uses an optional second call on the same model with a separate review budget. Always keep the original available. Never treat agreement as a passing test. [Round 27](quality/review27/README.md) uses the earlier 30 and 12 new tasks.
 
 - [Round 28](quality/selective28/README.md) keeps both phase switches isolated. [Review last answer](quality/fallback28/README.md) is manual, one Short pass on the latest unchecked reply. No silent retries or grade-based answer selection.
+
+### Prompt processing and clarification
 
 - [Round 29](quality/adaptive29/README.md) keeps prompt batching opt-in on the updated resident router. This changes the prompt processing schedule for one reply. Keep boost and long-prefix reuse unchanged. Reserve new tasks for confirmation.
 
@@ -50,6 +86,8 @@ Follow the [harness priorities](ROADMAP.md#harness-priorities). Improve question
 
 - [Idle review](quality/IDLE_REVIEW.md) defaults on three seconds after a delivered browser answer or Cline XML completion. Revisit only approved visible work and signals, never rejected drafts or hidden reasoning. Use cancellable Short requests and give foreground traffic priority. The owner accepted a roughly three-second interruption cost in [Round 44](quality/review44/README.md). Preserve the original answer. No automatic execution or edits. Require an explicit action to request a replacement. Keep the [24 fixtures](quality/idle41/README.md), [repair replay](quality/idle42/README.md) and six Round 44 examples out of independent trials.
 
+### Planning and specialist selection
+
 - [Round 45](quality/decomp45/README.md) leaves self-decomposition opt-in for standalone Python tasks. Keep the original request and treat plans as untrusted. Both banks, the reasoning controls, reviews and new example inputs are used. Keep chat defaults unchanged and never execute chat answers.
 
 - [Round 46](quality/plan46/README.md) uses 12 additional single-function tasks, 60 separate feedback examples and 1,008 hidden checks. Keep all out of independent trials. Compare first attempts separately from evidence-based corrections. Keep project replies private and preserve the original task in each solver call.
@@ -59,6 +97,8 @@ Follow the [harness priorities](ROADMAP.md#harness-priorities). Improve question
 - [Round 48](quality/design48/README.md) keeps local matching and the revised frontend check. Preserve explicit per-task commands, opt-in editor system defaults, original messages and the raw endpoint. Keep model domain selection experimental and separate from adaptive planning. Reserve unseen tasks for further tests. All Round 48 banks, including [routing](quality/routes48/README.md) and the [challenge search](quality/quiz48/README.md), are used.
 
 - [Round 49](quality/verify49/README.md) keeps model selection explicit with `/auto-design`. Never use files, system prose or tool results as vote inputs. Keep preview local, use one agreed class for the whole task and retain the original alongside any review suggestion. Keep raw inference unchanged. All Round 49 banks are used.
+
+### Project access and editor boundaries
 
 - [Project review](chat/README.md#project-review) is separate and opt-in per checkout. Keep queue data private, monitor only shared tracked sources, invalidate stale evidence and yield to foreground and answer review. Never apply a proposed fix. Use [synthetic queue checks](chat/test_project_review.py) and browser fixtures for changes.
 
@@ -79,19 +119,13 @@ Follow the [harness priorities](ROADMAP.md#harness-priorities). Improve question
 
 Read the [promotion comparison](jetson/round16/README.md) and [independent checks](quality/round16/README.md) before adding more optimization trials. Reserve the [T7 snapshot](snapshots/2026-12-12-boost/README.md) for rollback. The current launcher uses `--t7` to select that inference path.
 
-## Pick the right entry point
+### Before changing the inference engine
 
-| Task | Read or use |
-| --- | --- |
-| Chat, routing, thinking | [Chat guide](chat/README.md), [chat helper](chat/server.py), [optional LAN gateway](chat/LAN.md), [Cline setup and fixture](chat/CLINE.md), [compiled action rules](jetson/router/ROUTING.md), [route probes](jetson/check_routes.py). Change routing in the router, never by editing this file. |
-| Context, retrieval and memory | [Context bundles](project_context/README.md), [incremental index](index/README.md), [unseen search failures](chat/UNSEEN.md), [saved notes](memory/README.md). |
-| GPU, drafting and long inputs | [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md), [shared selector trial](jetson/round12/README.md), [depth-four trials](jetson/five12/README.md), [expert reuse](dot-experiment/group15/README.md), [launch counters](dot-experiment/count15/README.md) and [draft diagnostics](jetson/prefix15/README.md) before optimizing another operator. |
-| New model, precision or storage | [Quality and SSD tradeoffs](QUALITY_AND_SSD.md), [migration checks](portability/README.md). Requalify tokenizer, draft, cache, quality and speed on each new model. |
-| Rollback | [Verified snapshot and recovery steps](snapshots/2026-12-12-boost/README.md). The device copy shares the SSD. Recovery boot and a clean second-board installation remain untested. |
+Read the [Build runbook](CODING_RUNBOOK.md), [T7 kernels](dot-experiment/round7/README.md), [draft experiment](jetson/round7/README.md), [round seven procedure](ROUND7.md). Adaptive drafting regressed. Check the [T7 trace and Q4_K trial](jetson/round8/README.md), [verification timeline](jetson/round11/README.md), [shared selector trial](jetson/round12/README.md), [depth-four trials](jetson/five12/README.md), [expert reuse](dot-experiment/group15/README.md), [launch counters](dot-experiment/count15/README.md) and [draft diagnostics](jetson/prefix15/README.md) before optimizing another operator.
 
 ## Test locally first
 
-Run relevant suites from the Mac project root. Run the full loop for cross-cutting changes.
+From the Mac project root, run the suite for each changed area. For example, use `python3 -B -m unittest discover -s chat -p 'test_*.py'` for the chat harness. Run the full loop for cross-cutting changes.
 
 ```sh
 for suite in tests chat index memory portability project_context quality dot-experiment/round7 jetson/tune dot-experiment/round11 dot-experiment/replay jetson/round11 dot-experiment/down12 dot-experiment/verify12 dot-experiment/five12 jetson/round12 jetson/five12 dot-experiment/down13 dot-experiment/verify13 dot-experiment/fused13 jetson/shadow13 dot-experiment/iq13 dot-experiment/reuse13 dot-experiment/q814 dot-experiment/group14 dot-experiment/down14 dot-experiment/group15 dot-experiment/count15 jetson/prefix15 jetson/contracts16 quality/round16 jetson/round16 quality/arrays17 quality/feedback17 quality/repair18 quality/round19 quality/loop20 quality/budget21 quality/probe22 quality/norm23 quality/search23 quality/switch24 quality/direct25 quality/accuracy26 quality/review27 quality/fallback28 quality/selective28 quality/adaptive29 quality/refinement30 quality/clarify31 quality/public32 quality/comparison32 quality/draft33 quality/overlap34 quality/stock35 quality/shared36 quality/scene38 quality/projects39 quality/components40 quality/idle41 quality/idle42 quality/review44 quality/decomp45 quality/plan46 quality/adaptive47 quality/routes48 quality/design48 quality/quiz48 quality/verify49 quality/replay50
