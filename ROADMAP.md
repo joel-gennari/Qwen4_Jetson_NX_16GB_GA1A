@@ -2,9 +2,25 @@
 
 Updated 14 December 2026 · Orin NX 16 GB · single user · through round 50 · round 47 paused
 
-**Next priority — correct fixes per hour on fresh tasks.** Count failed attempts and verification time. Track first-pass solves separately. [Quality plan and research](quality/IMPROVING.md).
+**Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
-**Throughput reference — 50 sustained coding tokens/s on fresh work.** [32K boost](jetson/profile.boost) now uses Q8 DFlash2 depth four and expert reuse at the same MAXN setting. In [matched testing](results/2026-12-12/lab-16/confirmation/compare/summary.json), it delivered **51.37 tokens/s** on the original trio and **47.83** on the newer trio. The six tasks combined reached **49.71**, or **46.91** with overhead. Both trios are development workloads. [Live checks](results/2026-12-12/lab-16/live/live.jsonl) verified the promoted path. [T7](jetson/profile.t7) remains available for rollback and [wide](jetson/profile.wide) stays on T7.
+## Harness priorities
+
+**Now · Recognise the question and choose the right workflow.** Improve answers to coding, maths, logic and general questions. Compare automatic selection with direct answers and explicit workflow choices on fresh tasks. Score the route, answer correctness and format separately. Track first-pass solves and [correct fixes per hour](quality/IMPROVING.md), including failures, retries and verification.
+
+**Next · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
+
+- [ ] [Account for context](LONG_TASKS.md#1-account-for-every-request) in browser and Cline. Identify why a request stopped.
+- [ ] [Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) without losing the goal, confirmed rules or current source.
+- [ ] [Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) privately and resume after restart.
+- [ ] [Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) with dependencies and whole-project checks.
+- [ ] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision.
+- [ ] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits.
+- [ ] [Run headless](LONG_TASKS.md#7-run-independently-of-the-editor) with an approved workspace, reconnect, pause and cancel controls.
+
+Keep the current engine as the baseline. Revisit speed tuning when a measured bottleneck limits verified work. Track memory headroom and foreground access throughout.
+
+**Secondary target · 50 sustained coding tokens/s on fresh work.** [32K boost](jetson/profile.boost) now uses Q8 DFlash2 depth four and expert reuse at the same MAXN setting. In [matched testing](results/2026-12-12/lab-16/confirmation/compare/summary.json), it delivered **51.37 tokens/s** on the original trio and **47.83** on the newer trio. The six tasks combined reached **49.71**, or **46.91** with overhead. Both trios are development workloads. [Live checks](results/2026-12-12/lab-16/live/live.jsonl) verified the promoted path. [T7](jetson/profile.t7) remains available for rollback and [wide](jetson/profile.wide) stays on T7.
 
 [Next tests](#next-tests) · [Completed work](#completed-work) · [Further experiments](#further-experiments) · [Discussion required](#discussion-required) · [Results](RESULTS.md)
 

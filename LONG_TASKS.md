@@ -1,0 +1,102 @@
+# Working on large projects with limited RAM
+
+**Design proposal · 14 December 2026 · [Roadmap](ROADMAP.md#harness-priorities)**
+
+Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
+
+First improve how the harness recognises a question and chooses a workflow. Then use those workflows for individual steps of a larger job. The proposed worker, automatic context renewal and recovery below are future work.
+
+## Where work stops today
+
+| Boundary | What to diagnose |
+| --- | --- |
+| [Boost](jetson/profile.boost) | One 32,768-token slot holds the instructions, tools, conversation, excerpts, tool results and the next reply. [Wide](jetson/profile.wide) gives 49,152 tokens on a different profile. Either window can fill. |
+| [Browser](chat/README.md#keeping-it-fast) | A reply can use up to 16,384 tokens including thinking. The helper preserves history and refuses a new turn with fewer than 3,072 tokens free with thinking or 2,048 with it off. |
+| [Cline](chat/CLINE.md) | The tested CLI assumed 128K. Check both Plan and Act against the active server. One [fixture](chat/CLINE.md#what-has-been-tested) used 11,596 fresh tokens on its first answer request. The [bridge](chat/editor.py) caps each reply at 3,072 including up to 512 for Short thinking. A tool call can end mid-edit even with space left in the window. |
+| Waiting for input or service | Distinguish an approval, a pending or expired clarification, a busy request, a timeout and an interrupted stream. A pending editor decision expires after ten minutes. The bridge's 480-second network timeout applies to upstream I/O. Neither sets a lifetime for the job. |
+| Session lifetime | Cline owns the conversation, tools and workspace on its host. The [isolated launcher](chat/cline_session.py) discards its temporary profile on exit. Keeping inference online cannot continue a job after that client exits. |
+
+Record the actual stop reason, active profile, token counts and remaining allowance before choosing a remedy. The 128K mismatch is a candidate explanation for past interruptions. We have no trace tying it to a particular incident.
+
+## Seven milestones
+
+Use disposable synthetic projects and scripted tools first. Each milestone has a check that can fail independently.
+
+### 1. Account for every request
+
+Count the rendered request with the active tokenizer, including specialist instructions, template overhead and tool output. Reserve the reply budget once, including thinking. Check before sending a large tool result. When a single file is too large, request the relevant symbol or range.
+
+**Check** both clients just below and above the limit. Simulate the 128K mismatch, a reply cutoff, a busy bridge and a stale decision. Report the right cause and preserve the original task in every case.
+
+### 2. Renew context before it fills
+
+Start by testing the following thresholds against the current behaviour. They are hypotheses. An exact fit check takes precedence even when one incoming result would skip several thresholds.
+
+| Share of the window in use | Proposed action |
+| --- | --- |
+| Below 60% | Continue with focused retrieval. |
+| 60–75% | Remove duplicate output from the next request and replace stale excerpts with source references. |
+| 75–85% | Prepare a short handoff with the objective, constraints, verified progress, blockers and next step. |
+| At 85% or earlier if necessary | Save the handoff, start a fresh context and reload current evidence. |
+
+Keep the original request and confirmed rules available verbatim. Rebuild from authoritative records each time. A summary can omit a constraint or carry forward a wrong assumption. Preserve tool calls with their results and resolve pending human decisions before changing the history needed to confirm them.
+
+**Check** a task that spans several windows. Plant a requirement in the first turn, change a source file midway and verify both the original rule and the latest file on the final step.
+
+### 3. Save task state outside the conversation
+
+Separate the information by purpose. Keep the job private to its checkout and outside Git under the [privacy rules](PRIVACY.md). Load only the records needed for the next action.
+
+| Information | How to use it |
+| --- | --- |
+| Working context | Current step, selected code, relevant checks and space for the answer. Rebuild on demand. |
+| Project decisions | Read [explicitly approved notes](memory/README.md). Job summaries never become standing rules automatically. |
+| Task progress | Persist the original goal, constraints, dependencies, completed steps, blockers and next action. |
+| Research | Store file and symbol references with revision or content hashes. Refresh stale findings using [focused retrieval](project_context/README.md). |
+| Failed attempts | Record the approach, observed failure and what new evidence would justify a retry. |
+| Execution history | Keep action status, workspace revision, check results and recovery points. Exclude credentials, hidden reasoning and rejected drafts. |
+
+**Check recovery** by restarting once after saving and once during a write. Recover the last complete record, detect a changed checkout and prevent cross-project recall. Bound disk use with explicit retention and cleanup controls.
+
+### 4. Break the goal into verifiable steps
+
+For a whole-application refactor, first map dependencies and establish baseline checks. Split work by behaviour and callers. Choose a workflow for each ready step, retrieve just its files and include a final integration check. A blocked step can wait while independent work proceeds.
+
+**Example handoff** for a synthetic refactor
+
+| Field | Saved value |
+| --- | --- |
+| Goal and constraints | Extract validation without changing the public API or database schema. |
+| Verified | Authentication checks and unchanged caller tests passed at the recorded revision. |
+| Blocked | Moving session handling created a circular import. Investigate dependencies before retrying. |
+| Next | Inspect payment validation and its checkout caller. Compare both against existing contract tests. |
+
+**Check** that a blocked dependency prevents its downstream edits, independent checks can proceed and the job stays incomplete until the application passes its agreed checks.
+
+### 5. Detect stalled work
+
+Compare the failing check, attempted change and new evidence across attempts. On repeated identical failure, stop retrying that approach. Gather missing evidence, split the step or ask for a decision. Honour user limits and cancellation. Report what remains blocked if no productive work is available.
+
+**Check** a scripted loop that repeats the same failed change with different wording. It must stop or change strategy within the declared retry budget.
+
+### 6. Verify changes and recover safely
+
+Record intended actions before execution and reconcile them with actual files and test results after an interruption. Distinguish proposed, applied and verified changes. In an approved isolated workspace, preserve a last verified revision and inspect differences before recovery. Never overwrite unrelated edits or blindly repeat a side effect. Keep normal chat read-only and retain explicit permissions for writes and commands.
+
+**Check** an interruption after an edit but before its result is saved, a failing regression and a concurrent user edit. Resume without duplicate actions, false completion or lost user changes.
+
+### 7. Run independently of the editor
+
+Only after supervised recovery works, prototype an opt-in worker on an always-on host with its own approved workspace and isolated tools. The Jetson is a candidate if the combined workload fits. Let clients submit jobs and reconnect to inspect progress. Yield the single model slot to foreground work. Preserve approvals across disconnects by pausing for any outstanding decision.
+
+**Check independence** by disconnecting the client mid-task, restarting the worker and reconnecting to inspect progress. Test pause and cancellation separately. Confirm progress survives, no approval is bypassed and foreground chat remains available. Review [service changes](ROADMAP.md#discussion-required) before any deployment.
+
+## How to judge the result
+
+Compare the same fresh synthetic refactor under the current harness and the proposed workflow at fixed model, profile and task criteria. Increase total work across successive trials while keeping the 32K window. Include interruptions and failed attempts in elapsed time.
+
+- Measure completed projects, first-pass solves, [verified fixes per hour](quality/IMPROVING.md), regressions and time waiting for decisions.
+- Count renewals, forgotten constraints, stale reads, repeated failures, successful resumes and duplicated actions.
+- Track peak working memory, minimum available shared RAM, swap, disk growth and foreground delay. Check for memory growth as completed steps accumulate.
+
+Success means finishing the agreed work across windows within the device budget, preserving user changes and recovering from interruption. A long run with no verified progress fails. Keep the current supervised path available for rollback.

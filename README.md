@@ -2,6 +2,8 @@
 
 GA1A is a private, single-user coding assistant running **Qwen4-35B-A3B IQ1_M** on a headless Jetson. It can search a repository, ask about conflicting requirements, propose a patch and review the answer. We tuned the inference engine and the workflow around Qwen4 without retraining the model.
 
+**Project goal** · Build a reusable harness that can finish projects much larger than the Jetson’s 16 GB of shared memory. The [current priority](ROADMAP.md#harness-priorities) is recognising the question and choosing an effective workflow. The [next phase](LONG_TASKS.md) will let a job continue across context windows and restarts by saving verified progress and loading only what the next step needs.
+
 [Get started](SETUP.md) · [Browser chat](chat/README.md) · [Cline](chat/CLINE.md) · [Results](RESULTS.md) · [Opus 5 comparison](#opus-5-comparison) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Roadmap](ROADMAP.md)
 
 ## What made the difference
@@ -177,7 +179,7 @@ New work interrupts review. The [project queue](chat/README.md#project-review) r
 
 [Browser and API access](chat/LAN.md) · [Build instructions](CODING_RUNBOOK.md) · [Privacy](PRIVACY.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
-## Further improvements
+## Deferred hardware experiments
 
 **Bare metal is a longer-term experiment.** The [llm.asm project](https://github.com/alesha-pro/llm.asm) runs Qwen4 directly on an RTX 3090. We haven’t measured how much time Linux costs on the Orin. Its integrated GPU and Arm CPU need a different implementation.
 
