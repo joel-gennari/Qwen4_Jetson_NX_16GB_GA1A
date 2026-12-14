@@ -15,6 +15,8 @@ import time
 import urllib.request
 
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent))
+from quality.calculation51 import solve as computation
 for part in ('project_context','index','memory'):
     sys.path.insert(0,str(HERE.parent/part))
 from scope import render_bundle
@@ -211,6 +213,8 @@ class Chat:
         if adaptive:
             meta['adaptive']=True
             meta['digest']=hashlib.sha256(('adaptive\0'+meta['digest']).encode()).hexdigest()
+        if not (fixed or paths or files or notes or lab!='off' or adaptive or self.session):
+            meta['calculator']=computation.domain(question)
         if specialist:
             meta['specialist']=specialist
             meta['bytes']=len(answer_turn(msg,meta).encode())
@@ -467,7 +471,7 @@ class Chat:
             if not self.project_review or set(data)-{'op','action','id'}:
                 raise ValueError('Open a project to use project review.')
             return emit(self.project_review.command(data.get('action'),data.get('id')))
-        if data.get('op') not in ('send','confirm','draft','prepare','review','idle_repair','idle_recheck'):
+        if data.get('op') not in ('send','confirm','draft','prepare','review','idle_repair','idle_recheck','calculate'):
             return self._action(data,emit)
         self.review_gate.enter()
         try:
@@ -477,6 +481,25 @@ class Chat:
 
     def _action(self,data,emit):
         op=data.get('op')
+        if op=='calculate':
+            question=data.get('question')
+            if (set(data)!={'op','question'} or not isinstance(question,str) or
+                    not question.strip() or len(question.encode())>16384):
+                raise ValueError('Enter a standalone calculation within 16 KiB.')
+            if self.session or self.pending_check or self.draft:
+                raise ValueError('Finish the current task and use ordinary 32K chat to calculate.')
+            self.review_gate.interrupt()
+            self.idle.cancel()
+            try:
+                domain,call,answer=computation.solve(
+                    question,lambda text: computation.boost_full(computation.Request(8094),text),
+                    explicit=True)
+            except (computation.Stopped,computation.HTTPException,OSError,RuntimeError,
+                    ValueError,KeyError,TypeError):
+                raise ValueError('No valid calculation. Check the question and idle 32K server, or send normally.') from None
+            refs=computation.calculator.sources(question)
+            inputs={k:v for k,v in refs.items() if k in call.values()}
+            return emit(dict(calculation=dict(domain=domain,operation=call,inputs=inputs,result=answer)))
         if op=='dismiss_check':
             if self.pending_check and self.pending_check[0]['check']['ticket']==data.get('ticket'):
                 self.pending_check=self.task_check=self.draft=None

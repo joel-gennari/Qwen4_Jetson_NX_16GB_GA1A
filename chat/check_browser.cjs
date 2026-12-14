@@ -58,6 +58,7 @@ with tempfile.TemporaryDirectory() as td:
     root=${plain?'None':'test_server.fixture(home)'}
     ${live?'':'server.post=mock_task; server.capacity=lambda:32768'}
     if ${live?'False':'True'}:
+        server.computation.boost_full=lambda client,text: json.dumps(dict(op='calc',expr='9+4'))
         import review_transport,json
         if root:
             with (root/'inventory.py').open('a') as out:
@@ -603,6 +604,19 @@ let browser;
         (preview.includes('GA1A specialist guidance')||preview.includes('omit backticks'))===!!label,'Wrong specialist preview');
       await page.click('#inspect button');
     }
+    const originalMode=await page.inputValue('#mode');
+    if(!plain)await page.selectOption('#mode','off');
+    for(const [prefix,trigger] of [['','#preview'],['/calculate ','#send']]){
+      const task=prefix+'Calculate 9 plus 4.';
+      await page.fill('#ask',task);
+      await page.click(trigger);
+      if(!prefix)await page.click('#calculate');
+      await page.locator('#inspect[open]').filter({hasText:'Tool-assisted result'}).waitFor();
+      check((await page.textContent('#source')).startsWith('13')&&await page.inputValue('#ask')===task,
+        'Calculation must preserve question and show result');
+      await page.click('#inspect button');
+    }
+    if(!plain)await page.selectOption('#mode',originalMode);
     await page.fill('#ask','Build a responsive dashboard');
     await page.click('#preview');
     await page.locator('#inspect[open]').filter({hasText:'Frontend design · Automatic'}).waitFor();

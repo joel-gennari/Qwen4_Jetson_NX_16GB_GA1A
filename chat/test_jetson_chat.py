@@ -92,7 +92,7 @@ class TestJetsonChat(unittest.TestCase):
                 for entry in archive:
                     self.assertTrue(entry.isfile() and '..' not in entry.name and not entry.name.startswith('/'))
                     path=build/entry.name
-                    path.parent.mkdir(exist_ok=True)
+                    path.parent.mkdir(exist_ok=True,parents=True)
                     path.write_bytes(archive.extractfile(entry).read())
             def command(op):
                 return subprocess.check_output([sys.executable,'-B',str(build/'chat/jetson_chat.py'),op],

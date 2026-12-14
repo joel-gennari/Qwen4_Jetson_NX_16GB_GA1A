@@ -26,9 +26,10 @@ SSH = ['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=8','-o','ControlPath
 FILES = ['chat/'+name for name in (
     'jetson_chat.py server.py power.py reported_failure.py thinking.py lab.py resident.py '
     'answer_check.py clarification.py early.py shared_work.py specialists.py design_route.py model_review.py idle_checks.py '
-    'review_transport.py review_session.py idle_review.py project_review.py '
+    'boost_request.py review_transport.py review_session.py idle_review.py project_review.py '
     'index.html preview.html app.css app.js folders.js').split()]
-FILES += ['project_context/scope.py','index/retrieval.py','index/semantic.py','memory/project_memory.py']
+FILES += ['quality/calculation51/calculator.py','quality/calculation51/solve.py',
+          'project_context/scope.py','index/retrieval.py','index/semantic.py','memory/project_memory.py']
 
 
 def bundle():

@@ -4,6 +4,8 @@
 
 GA1A pairs a tuned inference engine with a private coding assistant. Its harness selects relevant code, asks about conflicting requirements and reviews answers. You can use the engine on its own or explore how those workflows change the answers from the same weights.
 
+**Recent results.** On 12 fresh calculation problems GA1A solved **9 with a bounded tool**, **2 with specialist prompts** and **1 directly**. On three paired trials, saving conversation state cut the median interruption from **72.62 to 5.44 seconds**. [Try the calculator](chat/README.md#calculator) · [Review the isolated snapshot test](quality/snapshot52/README.md) · [See the tool-selection plan](ROADMAP.md#priority--choosing-and-checking-computational-tools)
+
 ## Where do you want to start?
 
 | I want to… | Start here |
@@ -63,7 +65,9 @@ Our goal is a reusable harness that can finish projects much larger than the ava
 
 [Automatic and manual selection](chat/README.md#reasoning-specialists) works in browser chat and the GA1A editor endpoint. Exact text and optimisation can trigger full guidance. Functions described in prose can trigger a short delivery reminder. Use `/math`, `/algorithm`, `/exact-text` or `/constraints` for the full checks and `/plain` to skip them.
 
-The strongest [new result](quality/loop51/README.md) came from a separate [calculator command](quality/calculation51/README.md). On 12 fresh synthetic problems Qwen4 answered **1/12** directly and **2/12** with specialist instructions. When asked to specify a calculation for a bounded tool, it solved **9/12**. Three calls were invalid. The calculator is opt-in and never executes model-written code.
+Try `/calculate` in [browser chat](chat/README.md#calculator), or choose **Preview** on a standalone question to see whether GA1A suggests the calculator. It shows the selected operation, inputs and result so you can check the interpretation. A [command-line version](quality/calculation51/README.md) is also available.
+
+The strongest [new result](quality/loop51/README.md) came from the calculator. On 12 fresh synthetic problems Qwen4 answered **1/12** directly and **2/12** with specialist instructions. When asked to specify a calculation for a bounded tool, it solved **9/12**. Three calls were invalid. The calculator is opt-in and never executes model-written code.
 
 ## Design specialists
 

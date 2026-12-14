@@ -128,6 +128,14 @@ Select Direct decoding, Looping or More experts. Turning one on clears the other
 
 **Send with a 4K experiment** requires an idle Jetson. Each experimental turn pauses normal chat, loads a separate 4K session without speculative drafting, generates the answer and restores normal chat. Allow roughly 50 seconds for loading and restoration together, in addition to generation. Other clients can lose access during the switch. Check your selected options after a failure before sending again. The browser does not automatically retry.
 
+## Calculator
+
+For a standalone maths, optimisation or exact-text question, choose **Preview**. If GA1A recognises the task it offers **Calculate with Full thinking**. You can also start the question with `/calculate` and choose **Send**. For example, try `/calculate What is 15 times 3/4 plus 5/8 as a reduced fraction?` The exact result is `95/8`.
+
+GA1A asks Qwen4 for one structured operation and runs a [bounded calculator](../quality/calculation51/README.md#supported-operations) on the helper host. Only the question goes to the model. Include all necessary values in it. This action uses the idle 32K service, Full thinking and a 3,072-token limit. It skips project search, history, notes, attachments, Check task and reviews. Use ordinary chat with empty Fixed input. The result opens separately and leaves the draft and transcript alone.
+
+Check the proposed operation, inputs and source references in the result before relying on it. A valid operation can misinterpret a problem. A rejected operation stops without a second call. Remove the command to send normally. Standard Send and raw API calls do not execute calculations. Restart the updated helper to see this feature.
+
 ## Reasoning specialists
 
 The [paired tests](../quality/loop51/README.md) support automatic guidance for exact text and optimisation requests, and a short format reminder for functions described in prose. When the question already supplies a signature, or asks for ordinary maths or a constrained response, the default stays general. The commands below always request the full profile.

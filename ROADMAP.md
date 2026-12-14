@@ -45,6 +45,14 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 | 5. Test the 5.3 GB split and predictive caching | Open. [Mapped IQ4_NL embeddings](jetson/serve) use NVMe on demand. Experts and active conversation cache stay in shared RAM. No expert streaming, predictive cache or SSD KV tier deployed. |
 | 6. Build a dedicated engine | Partly addressed through private extensions to [pinned llama.cpp](snapshots/2026-12-12-boost/upstream). Linux, CUDA and SSH remain. No engine rewrite or bare-metal port. |
 
+## Priority · choosing and checking computational tools
+
+Our largest opportunity is to help Qwen4 recognise **when to use specialised computation, which operation fits, and how to supply and verify its inputs**. In [Round 51](quality/loop51/README.md#calculations-and-the-opus-replay) instructions alone took 1/12 to 2/12 on fresh synthetic tasks. Adding a bounded calculator reached 9/12. A valid call can still answer the wrong question.
+
+- [x] **15 December · [Browser calculator](chat/README.md#calculator).** Suggest a calculation for a standalone request and support an explicit command. Show the result, chosen arguments and source references separately. Keep ordinary answers and the raw API available.
+- [ ] **Test the decision to use a tool.** Freeze a mix of unseen supported problems, unsupported operations, ambiguous requests and tasks best answered directly. Compare direct, suggested, automatically selected and forced-tool arms at matched budgets. Measure missed opportunities, unnecessary calls, rejected or incorrect arguments, wrong answers from valid calls, corrected answers and damaged correct answers. Keep the direct answer available. Require an independent net gain before enabling automatic calls.
+- [ ] **Retest after every model upgrade.** A stronger model may choose the right tool more often, prepare better inputs and catch wrong results. Keep deterministic operations and verification separate from the model adapter. Extend the [upgrade comparison](portability/HARNESSES.md) to measure those effects alongside planning and self-correction. Use each model's own direct baseline and keep tool-assisted scores distinct.
+
 ## Long-term goal · reusable harnesses
 
 Keep strategies, deterministic tools, execution feedback, verification and context selection separate from model settings. Preserve pinned evaluation data, scoring rules, controls and regression evidence. Revisit planning and self-correction on every upgrade, including strategies the current model struggled with. A better underlying model may get more value from the same workflow.

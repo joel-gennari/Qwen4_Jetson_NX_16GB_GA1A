@@ -1,6 +1,6 @@
 # Round 51 · Data-only calculation trial
 
-This optional lab step asks Qwen4 to translate a question into one small calculation. A fixed Python function performs the calculation. The model never supplies Python, executable commands or regular expressions. Browser chat and the raw server do not load this file.
+This optional lab step asks Qwen4 to translate a question into one small calculation. A fixed Python function performs the calculation. The model never supplies Python, executable commands or regular expressions. The [browser calculator](../../chat/README.md#calculator) and CLI use this module. The raw model server remains unchanged.
 
 ## Try one question
 

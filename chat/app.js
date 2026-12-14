@@ -16,6 +16,7 @@ function status(text,error=false) {
   byId('status').classList.toggle('error',error);
 }
 function inspect(title,text) {
+  byId('calculate')?.remove();
   byId('title').textContent=title;
   byId('source').textContent=text;
   byId('inspect').showModal();
@@ -533,6 +534,17 @@ byId('calibrate').onclick=()=>setLab(lab==='k16_alpha'?'k16':'k16_alpha');
 function specialistLabel(skill) {
   return skill ? skill.label+' · '+skill.source : '';
 }
+function offerCalculation(text){
+  const button=element('button','Calculate with Full thinking');
+  button.type='button';
+  button.id='calculate';
+  button.onclick=()=>{
+    byId('inspect').close();
+    run({op:'calculate',question:text});
+  };
+  byId('source').after(button);
+  byId('source').textContent+='\n\nCalculate uses only the current question. The result stays outside chat.';
+}
 function sources(ctx,preview,question) {
   byId('files').replaceChildren();
   byId('count').textContent=ctx.files.length || '';
@@ -557,6 +569,7 @@ function sources(ctx,preview,question) {
     const specialist=ctx.specialist ? specialistLabel(ctx.specialist)+' · Use /plain to skip\n\n' : '';
     inspect('Context preview',specialist+check+trial+batching+second+effort+prior+
       [additions,ctx.notes,ctx.references,question,ctx.specialist?.guidance].filter(Boolean).join('\n\n'));
+    if(ctx.calculator&&!pendingTask&&repair.value!=='tests')offerCalculation(question);
   }
 }
 let reviewing=null;
@@ -773,7 +786,7 @@ async function run({draft,repair:repairing,...data},understanding) {
     if(Date.now()-lastTick>15000&&!document.hidden)controller.abort();
     lastTick=Date.now();
   },3000):null;
-  status(data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
+  status(data.op==='calculate'?'Calculating with Full thinking…':data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
     if(readAttachments&&['preview','prepare','send'].includes(data.op)){
       const attachments=await readAttachments();
@@ -801,6 +814,15 @@ async function run({draft,repair:repairing,...data},understanding) {
           throw Error('This helper is too old for Check task. Copy your draft and reopen chat from the launcher.');
         }
         if(row.error)throw Error(row.error);
+        if(data.op==='calculate'&&row.calculation){
+          const {result,operation,inputs}=row.calculation;
+          const refs=Object.keys(inputs).length?'\n\nSource inputs\n'+JSON.stringify(inputs,null,2):'';
+          completed=true;
+          inspect('Tool-assisted result',result+'\n\nCheck the operation and values against your question.\n'+
+            JSON.stringify(operation,null,2)+refs+'\n\nOriginal question\n'+data.question);
+          status('Calculation complete · Chat unchanged');
+          continue;
+        }
         if(row.waiting&&data.op==='state'){
           if(!row.progress){
             byId('privacy').textContent='Waiting for the current request to finish…';
@@ -1011,6 +1033,7 @@ async function run({draft,repair:repairing,...data},understanding) {
         }
       }
     }
+    if(data.op==='calculate'&&!completed)throw Error('Calculation interrupted. Your question is unchanged.');
     if(data.op==='state'&&!completed)throw Error('Chat disconnected. Reload to reconnect.');
     if((data.op==='review'||data.op==='idle_repair')&&!completed)throw Error('Review interrupted. Reload to check the last reply.');
     if(data.op==='prepare'&&!completed)throw Error('Task check interrupted. Your draft is unchanged.');
@@ -1060,7 +1083,7 @@ async function run({draft,repair:repairing,...data},understanding) {
 }
 const repair=byId('repair'), outcomes=byId('outcomes');
 const defaultHint=byId('hint').textContent;
-const defaultPrompt='Ask a question or start with /math, /algorithm, /exact-text, /constraints, /frontend, /design-critique, /ux-writing or /plain';
+const defaultPrompt='Ask a question or start with /calculate, /math, /algorithm, /exact-text, /constraints, /frontend, /design-critique, /ux-writing or /plain';
 // Local comparisons never execute functions or send either output array.
 const probes=byId('probe-panel'), comparison=byId('comparison'), usePair=byId('use-pair');
 let inputs=[], pair='';
@@ -1151,6 +1174,19 @@ repair.onchange=()=>{previewDigest=null;updateMode();};
 function question(op){
   let question=ask.value;
   const active=repair.value==='tests';
+  if(/^\s*\/calculate(?:\s|$)/i.test(question)){
+    const text=question.replace(/^\s*\/calculate\s*/i,'');
+    if(!text)return status('Add a complete question after /calculate.',true);
+    if(active||lab!=='off'||resident||adaptive||pendingTask||fixed.value.trim()){
+      return status('Use ordinary chat with a standalone question and empty Fixed input.',true);
+    }
+    if(op==='preview'){
+      inspect('Calculator preview',text);
+      offerCalculation(text);
+      return;
+    }
+    return run({op:'calculate',question:text});
+  }
   if(active){
     if(!question.trim())return status('Describe the rule and paste the failing function.',true);
     const lines=outcomes.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
