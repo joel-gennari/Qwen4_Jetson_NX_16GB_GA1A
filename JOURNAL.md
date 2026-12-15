@@ -759,3 +759,11 @@ On 36 fresh tasks, guided direct solved 33 and the other workflows 32 each. Stan
 ## 16 December 2026 · Round 70 · Recheck coding speed and Q8 projections
 
 [Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time. The 15 December measurement used the unchanged resident 32K IQ1_M depth-four profile. A CUDA test macro shadowed a cleanup variable in the first build. After fixing the name, the [two-seed probe](results/2026-12-16/lab-70/hc/probe.txt) passed 898,560 bitwise checks. Both isolation runs restored the server. No new library was installed.
+
+## 16 December 2026 · Round 71 · Share activation data across rows
+
+[Isolated probe](dot-experiment/down71/README.md) on SM87. Eight layouts against the serving down projections, two seeds, five verifier positions, repeated and distinct experts. All 15,728,640 comparisons matched. Mode 7 qualified for XS and S. XXS slowed on distinct routes. Weighted mixed savings were 14.48% and 14.03%. Try larger tiles before evaluating a model build.
+
+## 16 December 2026 · Round 72 · Promote boost72 on the reference Jetson
+
+[Thirteen layouts](dot-experiment/down72/README.md) passed 25,559,040 bitwise comparisons. Mode 4 for XS/S and mode 5 for XXS saved 31.83% and 31.70% of weighted mixed time. An initial [link attempt](results/2026-12-16/lab-72/build/compile/exit) failed on UTF-8 decoding after checking a binary. Kept the digest, checked raw bytes and rebuilt. The [model comparison](jetson/speed71/README.md) alternated three pairs on IQ1_M 32K, Q8 depth four, thinking off, seed 1. All 32 output hashes matched. Six long tasks improved 49.66 → 52.53 generation tokens/s, 46.84 → 49.40 with request time. Peak 47.968 °C and at least 2,035 MiB available on the candidate. Two earlier short cutoffs remain. [Live checks](results/2026-12-16/lab-72/live/live.jsonl) and [two worker jobs](results/2026-12-16/lab-72/worker/rows.jsonl) passed on the new remembered profile. Keep original boost for rollback and earlier experiments. Next verify larger held-out coding jobs under realistic context pressure.

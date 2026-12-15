@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Run only after the paired comparison and a manual release review.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+(cd "$d" && sha256sum --quiet -c release.sha256)
+sha256sum --quiet -c "$d/boost72.sha256"
+cmp profile profile.boost
+cmp "$d/boost.sha256" boost.sha256
+for target in profile.boost72 boost72.sha256; do
+    [[ ! -e "$target" && ! -L "$target" ]] || exit 2
+done
+cmp "$d/monitor.py" tune/monitor.py
+cmp "$d/bench.py" bench.py
+echo "5e0c0ea5a39e6531635bc566cf56507d29ceaa7adbc14cc3c1ec0c61255d00a9  qwen4" | sha256sum --quiet -c -
+source "$d/isolate"
+# Upstream isolation keeps fd 9 locked until restoration. Replace the normal
+# exit trap only after the original process has stopped. Leave a private backup.
+restore72(){
+    rc=$?
+    trap - EXIT
+    if [[ "$rc" != 0 ]]; then
+        if [[ -f "$out/new.pid" ]] && cmp -s "$out/new.pid" logs/server.pid; then
+            if ss -ntH state established 'sport = :8094' | grep -q .; then
+                echo "Unexpected client. Manual review required." >&2
+                echo "$rc" > "$out/exit"
+                exit "$rc"
+            fi
+            ./qwen4 stop
+        fi
+        if pgrep -x llama-server >/dev/null; then
+            echo "$rc" > "$out/exit"
+            exit "$rc"
+        fi
+        if [[ -f "$out/original" ]]; then cp -p "$out/original" qwen4; fi
+        cp "$out/profile.before" profile
+        for target in profile.boost72 boost72.sha256; do
+            if cmp -s "$d/$target" "$target"; then rm -- "$target"; fi
+        done
+        ./qwen4 start 9>&-
+    fi
+    echo "$rc" > "$out/exit"
+    exit "$rc"
+}
+trap restore72 EXIT
+cp -p qwen4 "$out/original"
+(set -C; cat "$d/profile.boost72" >profile.boost72; cat "$d/boost72.sha256" >boost72.sha256)
+install -m 700 "$d/qwen4" "$out/new"
+mv "$out/new" qwen4
+./qwen4 start boost72 9>&-
+cp logs/server.pid "$out/new.pid"
+check(){
+    cmp profile profile.boost72
+    cmp logs/server.pid "$out/new.pid"
+    pid=$(cat logs/server.pid)
+    [[ $(pgrep -x llama-server) == "$pid" ]]
+    sha256sum --quiet -c boost72.sha256
+    while read -r hash file; do
+        if [[ "$file" == *.so* ]]; then grep -Fq " $(realpath "$file")" "/proc/$pid/maps"; fi
+    done <boost72.sha256
+    curl -fsS --max-time 5 http://127.0.0.1:8094/health
+}
+check
+python3 -B tune/monitor.py "$out/guard.csv" python3 -B "$d/live72.py" >"$out/live.jsonl"
+check
+for branch in "xs mode=4" "xxs mode=5" "s mode=4"; do
+    grep -Fq "GA1A_DOWN72 $branch" "$(cat logs/latest)"
+done

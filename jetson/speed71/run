@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+(cd "$d" && sha256sum --quiet -c inputs.sha256)
+sha256sum --quiet -c "$d/runtime.sha256"
+cmp boost.sha256 "$d/boost.sha256"
+[[ $2 =~ ^[a-z0-9_]+/full$ ]]
+[[ $3 =~ ^[a-f0-9]{64}$ ]]
+gpu=dot-experiment/$2
+echo "$3  $gpu/candidate.so" | sha256sum -c -
+(cd "$gpu" && sha256sum -c qualification.txt)
+source "$d/isolate"
+for i in 0 1 2 3 4 5; do
+    sha256sum --quiet -c boost.sha256
+    echo "$3  $gpu/candidate.so" | sha256sum --quiet -c -
+    python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$d/pair.py" "$out" "$i" "$2" > "$out/$i.jsonl"
+    python3 -B -c 'import json,sys;r=list(map(json.loads,open(sys.argv[1]))); sys.exit(not r or any(t["different"] for t in r if "parsed" not in t))' "$out/$i.jsonl"
+    echo 0 > "$out/$i.exit"
+    echo "Complete $i"
+done

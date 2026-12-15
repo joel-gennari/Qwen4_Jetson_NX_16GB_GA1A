@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# An isolated compile. Never overwrite an existing trial or installed library.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+(cd "$d" && sha256sum --quiet -c inputs.sha256)
+sha256sum --quiet -c "$d/runtime.sha256"
+cmp boost.sha256 "$d/boost.sha256"
+[[ $2 =~ ^down7[12][a-z]?$ ]]
+gpu=dot-experiment/$2
+test ! -e "$gpu/full"
+(cd "$gpu" && sha256sum --quiet -c inputs.sha256 && sha256sum --quiet -c link.sha256)
+source "$d/isolate"
+export PATH="/usr/local/cuda/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+python3 -B tune/monitor.py "$out/link.csv" nice -n 18 python3 -B "$gpu/link.py" >"$out/link.txt" 2>"$out/link.log"
+(cd "$gpu/full" && sha256sum -c qualification.txt)
+cmp "$out/link.txt" "$gpu/full/qualification.txt"
+echo 0 >"$out/link.exit"

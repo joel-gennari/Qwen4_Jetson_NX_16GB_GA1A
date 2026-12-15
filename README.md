@@ -2,9 +2,9 @@
 
 **Run a multi-step coding job entirely from the terminal.** The [headless worker](ga1a_worker/README.md) runs independently of the editor and browser. Give it an isolated workspace, the goal and rules, a dependency plan, and checks for each change. Disconnect and return later to inspect progress, review a diff, pause or cancel. Each step gets a fresh context with its approved files. The worker records progress outside the project and checks earlier work again before reporting completion.
 
-**Nearly 50 tokens per second on a Jetson Orin NX.** On six long coding prompts with thinking off, Qwen4-35B-A3B (IQ1_M) averaged [49.71 tokens/s](jetson/round16/README.md#final-matched-repeat) during generation and **46.91 tokens/s** including request overhead. The CPU and GPU shared just 16 GB of RAM.
+**52.53 tokens per second on a 16 GB Jetson Orin NX.** The [boost72 comparison](jetson/speed71/README.md) ran Qwen4-35B-A3B IQ1_M with thinking off and a 32K context. On six long coding tasks generation rose from 49.66 to **52.53 tokens/s** (+5.77%). Including request time, throughput rose from 46.84 to **49.40 tokens/s**. The faster build produced identical answers on all 32 paired tasks. The [original boost profile](jetson/profile.boost) remains available for rollback.
 
-**12 live edits, 20 independent checks.** The [ferry pricing and audio routing jobs](quality/projects69/README.md) each resumed after a worker restart. Qwen4 updated all 12 JSON files on its first attempt in 55.22 seconds total. All 20 application checks passed. Both plans specified the steps and dependencies.
+**12 live edits, 20 independent checks.** The [ferry pricing and audio routing jobs](quality/projects69/README.md) each resumed after a worker restart. On [boost72](results/2026-12-16/lab-72/worker/rows.jsonl), Qwen4 updated all 12 JSON files on the first attempt in 52.41 seconds total. All 20 application checks passed. Both plans specified the steps and dependencies.
 
 **Measured headless results.** A [live three-file job](quality/worker68live/README.md) completed in 13.03 seconds across a worker restart. All three edits and the unchanged caller passed independent file checks. Across six longer replacements, generation averaged **37.53 tokens/s**. Python reached 56–58, JSON 34–35 and Markdown 31–32 tokens/s. All six replacements matched the expected files byte for byte. A [40-step test](results/2026-12-15/lab-68/scale.json) with a scripted provider completed 40 dependent edits in 40 calls across three worker processes.
 
@@ -36,7 +36,8 @@ GA1A runs a private coding assistant on a headless Jetson. For an interactive se
 | --- | --- |
 | Run a job without an editor | [Worker quick start](#run-a-headless-job) · [Plan format and approvals](ga1a_worker/README.md) · [Evidence](quality/worker68live/README.md) |
 | Optimise Qwen4 for 16 GB | [Desktop GPU](#using-a-16-gb-desktop-gpu) · [Jetson Orin NX](SETUP.md#rebuilding-on-another-jetson) |
-| Find the ≈50 tokens/s build | [Boost profile](jetson/profile.boost) · [Boost build steps](CODING_RUNBOOK.md#boost-with-four-draft-proposals) · [Benchmark](jetson/round16/README.md#final-matched-repeat) |
+| Select the 52.53 tokens/s build | [Boost72](jetson/speed71/README.md) · [Profile selection](SETUP.md#inference-profiles) |
+| Reproduce the earlier 49.71 tokens/s build | [Boost profile](jetson/profile.boost) · [Boost build steps](CODING_RUNBOOK.md#boost-with-four-draft-proposals) · [Benchmark](jetson/round16/README.md#final-matched-repeat) |
 | Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
 | Run a private local assistant | [Setup](SETUP.md) · [Browser chat](chat/README.md) · [Direct API](#connect-to-a-headless-jetson) |
 | Connect VS Code or the terminal | [Cline setup](chat/CLINE.md) · [Read one file with Claude Code](chat/CLAUDE_CODE.md) |

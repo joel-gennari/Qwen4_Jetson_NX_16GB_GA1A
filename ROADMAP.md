@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 16 December 2026 · Orin NX 16 GB · single user · through round 70 · round 47 paused
+Updated 16 December 2026 · Orin NX 16 GB · single user · through round 72 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -40,7 +40,9 @@ The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence
 
 Keep the current engine as the baseline. Revisit speed tuning when a measured bottleneck limits verified work. Track memory headroom and foreground access throughout.
 
-**Secondary target · 50 sustained coding tokens/s on fresh work.** [32K boost](jetson/profile.boost) now uses Q8 DFlash2 depth four and expert reuse at the same MAXN setting. In [matched testing](results/2026-12-12/lab-16/confirmation/compare/summary.json), it delivered **51.37 tokens/s** on the original trio and **47.83** on the newer trio. The six tasks combined reached **49.71**, or **46.91** with overhead. Both trios are development workloads. [Live checks](results/2026-12-12/lab-16/live/live.jsonl) verified the promoted path. [T7](jetson/profile.t7) remains available for rollback and [wide](jetson/profile.wide) stays on T7.
+**Round 72 · 16 December.** [Boost72](jetson/speed71/README.md) reached 52.53 generation tokens/s across the six coding tasks and 52.57 across three fresh prompts. Including request time the rates were 49.40 and 47.46. All 32 pairs matched. Use boost72 on the qualified reference machine. Retain boost as the control for older experiments. Next check long edits and verified completion rates across larger projects.
+
+**Earlier target · 50 sustained coding tokens/s on fresh work.** [32K boost](jetson/profile.boost) now uses Q8 DFlash2 depth four and expert reuse at the same MAXN setting. In [matched testing](results/2026-12-12/lab-16/confirmation/compare/summary.json), it delivered **51.37 tokens/s** on the original trio and **47.83** on the newer trio. The six tasks combined reached **49.71**, or **46.91** with overhead. Both trios are development workloads. [Live checks](results/2026-12-12/lab-16/live/live.jsonl) verified the promoted path. [T7](jetson/profile.t7) remains available for rollback and [wide](jetson/profile.wide) stays on T7.
 
 [Next tests](#next-tests) · [Completed work](#completed-work) · [Further experiments](#further-experiments) · [Discussion required](#discussion-required) · [Results](RESULTS.md)
 
@@ -398,6 +400,8 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 ### Reversible profiling and implementation
 
+- [x] **Round 72 · 16 December.** [Larger tiles](dot-experiment/down72/README.md) cut weighted mixed projection time by 31.83% and 31.70%. [Matched runs](jetson/speed71/README.md) gained 5.77% overall on six long tasks. All three selected branches ran, with no output changes. Keep boost72 and original rollback. Check larger edits independently.
+- [x] **Round 71 · 16 December.** [Sharing activations](dot-experiment/down71/README.md) saved 14.48% and 14.03% on the layer-weighted mixed layout. A distinct-expert slowdown ruled out the XXS variant. Check more rows per warp before linking.
 - [x] **Round 70 · 16 December.** [Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time.
 
 - [x] **[IQ2_XXS CUDA backend and drafting](results/2026-12-15/lab-62/speed.json) · Round 62.** Tuned CUDA won three matched pairs and preserved output hashes, stop reasons and draft counts. Retain group15/full, 512-node graphs and four proposals. These were already the active boost settings.

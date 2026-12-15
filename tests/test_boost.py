@@ -17,7 +17,7 @@ class Boost(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.runtime = Path(work.name).resolve()
         for name in ('qwen4', 'serve', 'profile', 'profile.boost', 'profile.t7', 'profile.wide',
-                     'profile.fast', 'boost.sha256', 't7.sha256', 'fast.sha256'):
+                     'profile.fast', 'profile.boost72', 'boost72.sha256', 'boost.sha256', 't7.sha256', 'fast.sha256'):
             shutil.copy(ROOT / 'jetson' / name, self.runtime)
         # macOS Bash 3.2 treats the empty MTP array as unset. The Jetson's Bash
         # supports it. Disable nounset only in this disposable copy of serve.
@@ -56,6 +56,7 @@ class Boost(unittest.TestCase):
     def test_profiles(self):
         for profile, backend, depth, context, batch, manifest in (
             ('boost', 'group15/full', '4', '32768', '1024', 'boost'),
+            ('boost72', 'down72/full', '4', '32768', '1024', 'boost72'),
             ('t7', 'round7/t7', '3', '32768', '1024', 't7'),
             ('wide', 'round7/t7', '3', '49152', '512', 't7'),
             ('fast', 'round6/t6', '3', '32768', '1024', 'fast'),
@@ -85,7 +86,7 @@ class Boost(unittest.TestCase):
                                     ('-md', 'models/dflash-Qwen4-35B-A3B-Q8_0.gguf'),
                                     ('--spec-type', 'ngram-simple,draft-dflash2')):
                     self.assertEqual(options.get(flag), value, flag)
-                if profile == 'boost':
+                if profile in ('boost', 'boost72'):
                     template = 'contracts16/contract.jinja'
                     expected.extend([template, 'coding-build/shortlist/libllama.so.1'])
                     self.assertEqual(options.get('--chat-template-file'),
@@ -102,6 +103,7 @@ class Boost(unittest.TestCase):
         previous = (self.runtime / 'profile.t7').read_text()
         active.write_text(previous)
         (self.runtime / 'reject').touch()
-        self.assertIn('verification failed', self.launch('boost').stderr)
+        for profile in ('boost','boost72'):
+            self.assertIn('verification failed', self.launch(profile).stderr)
         self.assertEqual(active.read_text(), previous)
         self.assertFalse((self.runtime / 'launched').exists())

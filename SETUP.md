@@ -31,7 +31,7 @@ Open `http://127.0.0.1:8094/` for the runtime's own web UI or use `http://127.0.
 
 ## Inference profiles
 
-On the board, `~/qwen4/qwen4 status` reports the running profile. `~/qwen4/qwen4 start` remembers the last selection. The current default is **boost** (32K, four proposals). Use **t7** for the previous 32K build, **wide** for T7 at 48K or **fast** for T6 at 32K. To switch when all users are idle, close the gateway and run the following on the board, replacing `wide` with your choice.
+On the board, `~/qwen4/qwen4 status` reports the running profile. `~/qwen4/qwen4 start` remembers the last selection. The upgraded reference Jetson now remembers **boost72** (32K, four proposals). This requires the [qualified SM87 build](jetson/speed71/README.md). A new checkout still ships with the earlier **boost** selection. Use **boost** for rollback or before running an older experiment that checks its manifest. Use **t7** for the previous 32K build, **wide** for T7 at 48K or **fast** for T6 at 32K. To switch when all users are idle, close the gateway and run the following on the board, replacing `wide` with your choice.
 
 ```sh
 ~/qwen4/qwen4 stop
@@ -62,7 +62,7 @@ ssh jetson '~/qwen4/qwen4 status'
 python3 -B projects.py list
 ```
 
-The server remembers its last profile. To change, stop the idle server with `./Qwen4.command stop` and select `./Qwen4.command --boost` for 32K, `--t7` for the previous 32K build, `--wide` for T7 at 48K or `--fast` for T6 at 32K. Stopping affects the shared inference process. No background service or reboot is needed. See the [chat guide](chat/README.md).
+The server remembers its last profile. To change, stop the idle server with `./Qwen4.command stop` and select `./Qwen4.command --boost72` for the faster 32K build on an upgraded device, `--boost` for the earlier 32K build, `--t7` for the previous 32K build, `--wide` for T7 at 48K or `--fast` for T6 at 32K. Stopping affects the shared inference process. No background service or reboot is needed. See the [chat guide](chat/README.md).
 
 ## Optional Mac workload registry
 

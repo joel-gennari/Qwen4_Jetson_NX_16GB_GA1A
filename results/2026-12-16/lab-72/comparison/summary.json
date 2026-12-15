@@ -1,0 +1,108 @@
+{
+  "equal": 32,
+  "changed": [],
+  "faster": [
+    "stock",
+    "tiles",
+    "sphere",
+    "calendar",
+    "runsort",
+    "quota"
+  ],
+  "A": {
+    "original": {
+      "tokens": 3102,
+      "generation_s": 60.44394,
+      "wall_s": 64.2046,
+      "generation_tps": 51.3203,
+      "wall_tps": 48.3143
+    },
+    "newer": {
+      "tokens": 2545,
+      "generation_s": 53.26302,
+      "wall_s": 56.3522,
+      "generation_tps": 47.7817,
+      "wall_tps": 45.1624
+    },
+    "combined": {
+      "tokens": 5647,
+      "generation_s": 113.70696,
+      "wall_s": 120.5568,
+      "generation_tps": 49.6627,
+      "wall_tps": 46.841
+    },
+    "differences": {},
+    "max_C": 47.843,
+    "min_MiB": 2114,
+    "short": {
+      "tokens": 1907,
+      "generation_s": 39.60414,
+      "wall_s": 44.5469,
+      "generation_tps": 48.1515,
+      "wall_tps": 42.8088
+    },
+    "edits": {
+      "tokens": 560,
+      "generation_s": 9.72305,
+      "wall_s": 13.9737,
+      "generation_tps": 57.5951,
+      "wall_tps": 40.0753
+    },
+    "fresh": {
+      "tokens": 1186,
+      "generation_s": 23.8844,
+      "wall_s": 26.3237,
+      "generation_tps": 49.6558,
+      "wall_tps": 45.0545
+    }
+  },
+  "B": {
+    "original": {
+      "tokens": 3102,
+      "generation_s": 57.18349,
+      "wall_s": 60.9212,
+      "generation_tps": 54.2464,
+      "wall_tps": 50.9182
+    },
+    "newer": {
+      "tokens": 2545,
+      "generation_s": 50.32264,
+      "wall_s": 53.4014,
+      "generation_tps": 50.5737,
+      "wall_tps": 47.6579
+    },
+    "combined": {
+      "tokens": 5647,
+      "generation_s": 107.50613,
+      "wall_s": 114.3226,
+      "generation_tps": 52.5272,
+      "wall_tps": 49.3953
+    },
+    "differences": {},
+    "max_C": 47.968,
+    "min_MiB": 2035,
+    "short": {
+      "tokens": 1907,
+      "generation_s": 37.45693,
+      "wall_s": 42.3478,
+      "generation_tps": 50.9118,
+      "wall_tps": 45.0319
+    },
+    "edits": {
+      "tokens": 560,
+      "generation_s": 9.43458,
+      "wall_s": 13.6828,
+      "generation_tps": 59.3561,
+      "wall_tps": 40.9273
+    },
+    "fresh": {
+      "tokens": 1186,
+      "generation_s": 22.55852,
+      "wall_s": 24.9909,
+      "generation_tps": 52.5744,
+      "wall_tps": 47.4573
+    }
+  },
+  "gain_pct": 5.768,
+  "qualifies": true
+}

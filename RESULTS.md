@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+**Rounds 71 and 72 · 16 December 2026.** [Boost72](jetson/speed71/README.md) raised the six-task average from 49.66 to 52.53 generation tokens/s and the three new functions from 49.66 to 52.57. All 32 output hashes matched, including the earlier short cutoffs. The [reference device](SETUP.md#inference-profiles) now uses boost72 and retains boost for rollback.
+
 **Round 70 · 16 December 2026.** [Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time.
 
 **Round 69 · 15 December 2026.** [Two live six-step jobs](quality/projects69/README.md) passed 20/20 independent application checks across worker restarts. All 12 JSON edits passed on the first attempt. The scripted controls caught a deliberately incorrect completion in each job. Keep independent checks and test more substantial source changes next.

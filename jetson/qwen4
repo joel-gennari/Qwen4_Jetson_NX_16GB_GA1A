@@ -16,7 +16,7 @@ running() {
 case "${1:-status}" in
   start)
     case "${2:-}" in
-        ''|auto|tuned|project|fast|boost|t7|wide|coding|edits) ;;
+        ''|auto|tuned|project|fast|boost|boost72|t7|wide|coding|edits) ;;
         *) echo "Unknown profile" >&2; exit 2 ;;
     esac
     if [[ -n "${2:-}" ]] && running && ! cmp -s "profile.$2" profile; then
@@ -43,10 +43,10 @@ case "${1:-status}" in
                 spec=draft-dflash2
                 case "${lookup:-0}" in
                     0) ;;
-                    auto|tuned|project|fast|boost|t7|wide|24|48)
-                        if [[ "$lookup" =~ ^(auto|tuned|project|fast|boost|t7|wide)$ ]]; then
+                    auto|tuned|project|fast|boost|boost72|t7|wide|24|48)
+                        if [[ "$lookup" =~ ^(auto|tuned|project|fast|boost|boost72|t7|wide)$ ]]; then
                             router=r2
-                            if [[ "$lookup" =~ ^(fast|boost|t7|wide)$ ]]; then router=r6; fi
+                            if [[ "$lookup" =~ ^(fast|boost|boost72|t7|wide)$ ]]; then router=r6; fi
                             test -r "$PWD/router/$router/libllama-server-impl.so" || {
                                 echo "Missing Qwen4 router. Build router/$router or start coding." >&2
                                 exit 1
@@ -66,8 +66,9 @@ case "${1:-status}" in
                                 elif [[ "$lookup" == fast ]]; then
                                     backend=dot-experiment/round6/t6
                                     args+=(-b 1024 -ub 1024)
-                                elif [[ "$lookup" == boost ]]; then
+                                elif [[ "$lookup" == boost || "$lookup" == boost72 ]]; then
                                     backend=dot-experiment/group15/full
+                                    if [[ "$lookup" == boost72 ]]; then backend=dot-experiment/down72/full; fi
                                     args+=(-b 1024 -ub 1024 --chat-template-file "$PWD/contracts16/contract.jinja")
                                 elif [[ "$lookup" == t7 || "$lookup" == wide ]]; then
                                     backend=dot-experiment/round7/t7

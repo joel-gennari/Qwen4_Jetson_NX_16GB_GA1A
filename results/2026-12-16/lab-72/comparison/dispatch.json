@@ -1,0 +1,44 @@
+[
+  {
+    "index": 0,
+    "arm": "A",
+    "dispatch": {}
+  },
+  {
+    "index": 1,
+    "arm": "B",
+    "dispatch": {
+      "xxs": 5,
+      "s": 4,
+      "xs": 4
+    }
+  },
+  {
+    "index": 2,
+    "arm": "B",
+    "dispatch": {
+      "xxs": 5,
+      "s": 4,
+      "xs": 4
+    }
+  },
+  {
+    "index": 3,
+    "arm": "A",
+    "dispatch": {}
+  },
+  {
+    "index": 4,
+    "arm": "A",
+    "dispatch": {}
+  },
+  {
+    "index": 5,
+    "arm": "B",
+    "dispatch": {
+      "xxs": 5,
+      "s": 4,
+      "xs": 4
+    }
+  }
+]

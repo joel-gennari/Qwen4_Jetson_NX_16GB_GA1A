@@ -1,0 +1,9 @@
+# Round 72 · More rows per warp
+
+[Round 71](../down71/PLAN.md) used 40 registers per thread on its winning mode. Testing two row pairs per warp reduced mixed time for each type compared with one. Try four and eight pairs per warp to spread shared-memory setup over more rows, checking occupancy pressure by changing the warp count. Use the same device kernels, launched with [these settings](score.py), and fresh synthetic seeds 72101 and 72149. Retain mode 7 as a direct control for IQ2_XS and IQ2_S in addition to unchanged mode 0 serving kernels.
+
+Preserve finite bitwise parity for skipped, repeated, mixed and distinct IDs including padded strides. Time 14 rotated modes, one full warmup cycle followed by 24 rounds. Each interval includes eight graph replays including the planner when used. Reverse order within each round on seed two.
+
+For each type select the lowest median at 24 mixed experts on seed one among modes giving at least 10% reduction over the serving kernel and no regression at 40 distinct experts. Also require a strict mixed improvement over the Round 71 winner and no distinct regression against it. Require these criteria again on seed two without reselection. Fall back to the previous winner only if it still meets both original gates, else keep mode 0. Require a 10% weighted mixed reduction against serving on both seeds before linking.
+
+Use the same [isolation wrapper](../../jetson/round12/probes) on idle boost after running local tests with `python3 -B -m unittest discover -s dot-experiment/down72`. Copy this new directory beside down71. The build materializes two pinned files from down71 before compiling. Check telemetry, hashes and exit status before considering inference. Exit the probe or candidate to roll back and verify the original service and profile.
