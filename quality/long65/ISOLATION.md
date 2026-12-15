@@ -1,0 +1,3 @@
+# Long-input qualification
+
+After the medium cases the idle device had 1,474 MiB available, only 274 MiB above the guard. Use the [qualified worker](../../jetson/switch55/README.md) with a single context checkpoint on loopback 18094 for all three long workflows. Keep the regular profile unchanged. No snapshot requests. First require a clean independent launcher smoke, exact answers and restoration. Verify actual request hashes and grades on the Mac. Treat the worker's completion flag only as a transport check. Use fresh scratch directories and wait for full restoration after each job. Hold all inference and grading settings fixed. The checkpoint difference precludes attributing runtime changes to length alone.

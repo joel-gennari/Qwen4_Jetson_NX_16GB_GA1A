@@ -1,0 +1,7 @@
+# Does a visible draft change a focused judgment?
+
+A retrospective test on five selected examples with an identifiable discrepancy or omission. Compare one call seeing the original conversation and fixed material with one seeing that same source plus the interpreter's actual private visible draft. Neither sees prior reviews or solver replies. Present the identical two concrete readings in both conditions. Reverse their order in a separate pair to check position sensitivity. Keep decoding, formatting guidance and 1,024 thinking plus 512 additional tokens fixed. No retries or feedback.
+
+Hypothesis: exposure to a mistaken draft can pull a judgment away from the original. A lost correct choice under both option orders on the same case is evidence of that sensitivity. A stable correct choice under both orders shows the model can distinguish the readings when explicitly prompted. A stable miss even without the draft is consistent with a comprehension problem. Mixed orders are inconclusive. This small targeted test provides the competing readings, unlike open-ended evaluation. It cannot separate the contributions of model architecture, weights or training. It provides no overall solve-rate estimate.
+
+Use a fresh guarded client, no changes to the service. Stop the client for rollback. Keep option keys, answers and raw drafts local to the grading host outside the staged input except for the draft in the exposed condition.

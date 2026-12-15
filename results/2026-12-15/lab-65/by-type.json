@@ -1,0 +1,56 @@
+{
+  "code": {
+    "content": 0,
+    "delivery": 0,
+    "direct": 4,
+    "guided_both": 4,
+    "guided_direct": 4,
+    "guided_distilled": 4,
+    "n": 4
+  },
+  "decision": {
+    "content": 0,
+    "delivery": 3,
+    "direct": 1,
+    "guided_both": 4,
+    "guided_direct": 4,
+    "guided_distilled": 4,
+    "n": 4
+  },
+  "extraction": {
+    "content": 1,
+    "delivery": 0,
+    "direct": 3,
+    "guided_both": 4,
+    "guided_direct": 4,
+    "guided_distilled": 3,
+    "n": 4
+  },
+  "math": {
+    "content": 0,
+    "delivery": 4,
+    "direct": 0,
+    "guided_both": 4,
+    "guided_direct": 4,
+    "guided_distilled": 4,
+    "n": 4
+  },
+  "reasoning": {
+    "content": 0,
+    "delivery": 2,
+    "direct": 0,
+    "guided_both": 2,
+    "guided_direct": 2,
+    "guided_distilled": 2,
+    "n": 2
+  },
+  "writing": {
+    "content": 0,
+    "delivery": 0,
+    "direct": 2,
+    "guided_both": 1,
+    "guided_direct": 2,
+    "guided_distilled": 1,
+    "n": 2
+  }
+}

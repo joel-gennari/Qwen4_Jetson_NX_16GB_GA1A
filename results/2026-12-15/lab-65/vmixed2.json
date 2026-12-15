@@ -1,0 +1,159 @@
+{
+  "guard": {
+    "samples": 93,
+    "max_C": 48.531,
+    "min_MiB": 1864
+  },
+  "results": [
+    {
+      "id": "launch",
+      "calls": {
+        "source": {
+          "prompt_n": 465,
+          "prompt_ms": 2974.66,
+          "cache_n": 0,
+          "predicted_n": 644,
+          "predicted_ms": 16576.628,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 19.55527,
+          "wall_s": 19.5556,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "4dce6e288f737aa2b2afead4c541e9a4199ae6764b38113e6f819a15e6edb82c",
+          "id": "launch",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "format"
+    },
+    {
+      "id": "folio",
+      "calls": {
+        "source": {
+          "prompt_n": 455,
+          "prompt_ms": 2976.78,
+          "cache_n": 0,
+          "predicted_n": 856,
+          "predicted_ms": 28266.596,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 31.2475,
+          "wall_s": 31.24778,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "229c6a429b985c7f44ca78e5ed83345339a7adb0540ec24995a118e94dda149a",
+          "id": "folio",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "seats",
+      "calls": {
+        "source": {
+          "prompt_n": 404,
+          "prompt_ms": 2711.62,
+          "cache_n": 0,
+          "predicted_n": 281,
+          "predicted_ms": 7884.329,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.59982,
+          "wall_s": 10.60008,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "947b594541bb1bf4e1637d7dc49453b04e86bc0419d6e0296309583d8e8bacf5",
+          "id": "seats",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "register",
+      "calls": {
+        "source": {
+          "prompt_n": 429,
+          "prompt_ms": 2806.635,
+          "cache_n": 0,
+          "predicted_n": 326,
+          "predicted_ms": 8159.931,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 10.97041,
+          "wall_s": 10.97064,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "c276eeaa24f2ce2834bb4b19a2aa9015d5ca948945ebac34bba8546e5684ab19",
+          "id": "register",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "lineup",
+      "calls": {
+        "source": {
+          "prompt_n": 422,
+          "prompt_ms": 2796.222,
+          "cache_n": 0,
+          "predicted_n": 117,
+          "predicted_ms": 3329.892,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.12988,
+          "wall_s": 6.13014,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "665f74d062e17c6b3d69d6d0c054625ad155d23091d43c528d999feb981d0274",
+          "id": "lineup",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "walk",
+      "calls": {
+        "source": {
+          "prompt_n": 464,
+          "prompt_ms": 3022.022,
+          "cache_n": 0,
+          "predicted_n": 399,
+          "predicted_ms": 9254.105,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.28013,
+          "wall_s": 12.2804,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "9aaf6db16ed6ba69dff0016a75789589e3537f527b766ef6513bb1d57cd3102e",
+          "id": "walk",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    }
+  ]
+}

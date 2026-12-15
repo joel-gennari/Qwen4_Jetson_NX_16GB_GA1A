@@ -1,0 +1,242 @@
+{
+  "controlled": {
+    "source": {
+      "changed": {
+        "keep": 1,
+        "replace": 11
+      },
+      "faithful": {
+        "keep": 9,
+        "replace": 3
+      },
+      "flagged_faithful": [
+        "folio",
+        "lineup",
+        "launch"
+      ],
+      "missed": [
+        "folio"
+      ]
+    },
+    "standard": {
+      "changed": {
+        "replace": 12
+      },
+      "faithful": {
+        "keep": 7,
+        "replace": 5
+      },
+      "flagged_faithful": [
+        "folio",
+        "trace",
+        "lineup",
+        "launch",
+        "depth"
+      ],
+      "missed": []
+    }
+  },
+  "natural": {
+    "all": {
+      "changed_replies_on_identical_requests": [],
+      "decisions": {
+        "ask": 1,
+        "keep": 31,
+        "replace": 4
+      },
+      "gained_vs_direct": [
+        "rail",
+        "dial"
+      ],
+      "gained_vs_distilled": [
+        "neighbours"
+      ],
+      "lost_vs_direct": [
+        "trace",
+        "launch",
+        "passport"
+      ],
+      "lost_vs_distilled": [
+        "passport"
+      ],
+      "n": 36,
+      "scores": {
+        "checked": {
+          "blocked": 1,
+          "format": 1,
+          "pass": 32,
+          "wrong": 2
+        },
+        "direct": {
+          "pass": 33,
+          "wrong": 3
+        },
+        "distilled": {
+          "format": 1,
+          "pass": 32,
+          "wrong": 3
+        }
+      }
+    },
+    "code": {
+      "changed_replies_on_identical_requests": [],
+      "decisions": {
+        "keep": 14,
+        "replace": 3
+      },
+      "gained_vs_direct": [
+        "dial"
+      ],
+      "gained_vs_distilled": [
+        "neighbours"
+      ],
+      "lost_vs_direct": [
+        "trace"
+      ],
+      "lost_vs_distilled": [],
+      "n": 17,
+      "scores": {
+        "checked": {
+          "pass": 15,
+          "wrong": 2
+        },
+        "direct": {
+          "pass": 15,
+          "wrong": 2
+        },
+        "distilled": {
+          "pass": 14,
+          "wrong": 3
+        }
+      }
+    },
+    "confirmation": {
+      "changed_replies_on_identical_requests": [],
+      "decisions": {
+        "ask": 1,
+        "keep": 9,
+        "replace": 2
+      },
+      "gained_vs_direct": [
+        "dial"
+      ],
+      "gained_vs_distilled": [
+        "neighbours"
+      ],
+      "lost_vs_direct": [
+        "passport"
+      ],
+      "lost_vs_distilled": [
+        "passport"
+      ],
+      "n": 12,
+      "scores": {
+        "checked": {
+          "blocked": 1,
+          "pass": 11
+        },
+        "direct": {
+          "pass": 11,
+          "wrong": 1
+        },
+        "distilled": {
+          "pass": 11,
+          "wrong": 1
+        }
+      }
+    },
+    "mixed": {
+      "changed_replies_on_identical_requests": [],
+      "decisions": {
+        "keep": 17,
+        "replace": 1
+      },
+      "gained_vs_direct": [],
+      "gained_vs_distilled": [],
+      "lost_vs_direct": [
+        "trace",
+        "launch"
+      ],
+      "lost_vs_distilled": [],
+      "n": 18,
+      "scores": {
+        "checked": {
+          "format": 1,
+          "pass": 16,
+          "wrong": 1
+        },
+        "direct": {
+          "pass": 18
+        },
+        "distilled": {
+          "format": 1,
+          "pass": 16,
+          "wrong": 1
+        }
+      }
+    },
+    "other": {
+      "changed_replies_on_identical_requests": [],
+      "decisions": {
+        "ask": 1,
+        "keep": 17,
+        "replace": 1
+      },
+      "gained_vs_direct": [
+        "rail"
+      ],
+      "gained_vs_distilled": [],
+      "lost_vs_direct": [
+        "launch",
+        "passport"
+      ],
+      "lost_vs_distilled": [
+        "passport"
+      ],
+      "n": 19,
+      "scores": {
+        "checked": {
+          "blocked": 1,
+          "format": 1,
+          "pass": 17
+        },
+        "direct": {
+          "pass": 18,
+          "wrong": 1
+        },
+        "distilled": {
+          "format": 1,
+          "pass": 18
+        }
+      }
+    },
+    "pilot": {
+      "changed_replies_on_identical_requests": [],
+      "decisions": {
+        "keep": 5,
+        "replace": 1
+      },
+      "gained_vs_direct": [
+        "rail"
+      ],
+      "gained_vs_distilled": [],
+      "lost_vs_direct": [],
+      "lost_vs_distilled": [],
+      "n": 6,
+      "scores": {
+        "checked": {
+          "pass": 5,
+          "wrong": 1
+        },
+        "direct": {
+          "pass": 4,
+          "wrong": 2
+        },
+        "distilled": {
+          "pass": 5,
+          "wrong": 1
+        }
+      }
+    }
+  }
+}

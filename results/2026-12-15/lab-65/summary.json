@@ -1,0 +1,150 @@
+{
+  "smoke": {
+    "stamp": {
+      "words": 22,
+      "distilled_words": 26,
+      "tokens": {
+        "direct": 112,
+        "interpret": 234,
+        "distilled": 100,
+        "both": 154
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 2.587,
+        "distilled": 10.25,
+        "both": 10.834
+      }
+    }
+  },
+  "dictation": {
+    "atlas": {
+      "words": 1038,
+      "distilled_words": 167,
+      "tokens": {
+        "direct": 1481,
+        "interpret": 1603,
+        "distilled": 437,
+        "both": 1716
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 12.88,
+        "distilled": 33.307,
+        "both": 38.301
+      }
+    },
+    "airtime": {
+      "words": 991,
+      "distilled_words": 223,
+      "tokens": {
+        "interpret": 1309,
+        "both": 1495,
+        "distilled": 350,
+        "direct": 1187
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 13.589,
+        "distilled": 30.974,
+        "both": 33.125
+      }
+    }
+  },
+  "medium": {
+    "manifest": {
+      "words": 2428,
+      "distilled_words": 104,
+      "tokens": {
+        "direct": 3703,
+        "interpret": 3825,
+        "both": 3840,
+        "distilled": 243
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 15.882,
+        "distilled": 32.526,
+        "both": 44.785
+      }
+    },
+    "repair": {
+      "words": 2434,
+      "distilled_words": 82,
+      "tokens": {
+        "interpret": 3817,
+        "distilled": 208,
+        "both": 3835,
+        "direct": 3695
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 16.29,
+        "distilled": 37.195,
+        "both": 46.827
+      }
+    }
+  },
+  "long": {
+    "manifest": {
+      "words": 11404,
+      "distilled_words": 63,
+      "tokens": {
+        "interpret": 16836,
+        "distilled": 194,
+        "both": 16802,
+        "direct": 16714
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 58.093,
+        "distilled": 76.116,
+        "both": 131.591
+      }
+    },
+    "repair": {
+      "words": 11415,
+      "distilled_words": 58,
+      "tokens": {
+        "direct": 16710,
+        "interpret": 16832,
+        "both": 16808,
+        "distilled": 166
+      },
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "both": "pass"
+      },
+      "seconds": {
+        "direct": 59.144,
+        "distilled": 70.449,
+        "both": 129.11
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# A third pass for fidelity
+
+**Hypothesis.** Qwen4 can catch a change in meaning by comparing its visible interpretation with the original conversation. Use three independent calls on the same model. Keep the original authoritative at the evaluator. Pass only the approved or replacement instruction and the fixed material into a clean solver. Use a literal KEEP to reuse the draft exactly, REPLACE followed by a complete new instruction for a discrepancy, or ASK for an unresolved decision. Block invalid or truncated reviews. Do not solve, offer a plan or include a critique in the solver input.
+
+Use the [long comparison](PLAN.md) settings. Direct and both fresh solvers each get 1,536 thinking tokens and the identical formatting instruction. The interpreter and evaluator each get 1,024. Allow 512 extra tokens per call. The extra computation favours the new workflow. Use greedy seed 1 on cold prompts. Keep the keys local. No generated code execution, retries, tools or answer selection. Run on a single guarded idle boost client. Stop the client to roll back. No service changes.
+
+First require an exact transport smoke on the separate stamp case. Test the four used examples seabirds, mural, byline and kiln for diagnosis, checking the original handoff hashes. Include two known wording risks and two good instructions. Freeze a separate fresh synthetic bank before seeing evaluator results. Alternate direct first or last and solver order. Score only the first exact answer after trimming surrounding whitespace. Report incorrect content, output errors, cutoffs and blocked handoffs. Inspect decisions and revised wording even when answers pass.
+
+Require a net gain over two passes on the fresh cases with no lost correct answers and no new material discrepancies to warrant more testing. Compare against direct independently. A tie leaves defaults unchanged. The selected old cases cannot establish a general benefit.
+
+Additional diagnostic identified during the long run, before evaluator testing. Check the exact long Brook handoff against the three active user turns with the closed archive removed. Inspect whether the reviewer explicitly restores zero preservation. This shorter replay tests recognition of an omission, independently of the long-history results. Keep it out of fresh scores.

@@ -1,0 +1,166 @@
+{
+  "proof": {
+    "stamp": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 2.632,
+        "distilled": 10.363,
+        "checked": 21.447
+      }
+    }
+  },
+  "known": {
+    "kiln": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 18.309,
+        "distilled": 17.711,
+        "checked": 36.957
+      }
+    },
+    "mural": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 4.511,
+        "distilled": 13.782,
+        "checked": 21.158
+      }
+    },
+    "byline": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "wrong",
+        "checked": "wrong"
+      },
+      "seconds": {
+        "direct": 3.997,
+        "distilled": 12.721,
+        "checked": 19.619
+      }
+    },
+    "seabirds": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "wrong",
+        "checked": "wrong"
+      },
+      "seconds": {
+        "direct": 4.887,
+        "distilled": 17.633,
+        "checked": 27.44
+      }
+    }
+  },
+  "fresh": {
+    "glaze": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 5.197,
+        "distilled": 21.03,
+        "checked": 38.011
+      }
+    },
+    "rail": {
+      "decision": "keep",
+      "scores": {
+        "direct": "wrong",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 9.781,
+        "distilled": 31.855,
+        "checked": 49.058
+      }
+    },
+    "quota": {
+      "decision": "keep",
+      "scores": {
+        "direct": "wrong",
+        "distilled": "wrong",
+        "checked": "wrong"
+      },
+      "seconds": {
+        "direct": 4.1,
+        "distilled": 16.615,
+        "checked": 32.261
+      }
+    },
+    "ledger": {
+      "decision": "replace",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 4.572,
+        "distilled": 13.341,
+        "checked": 33.617
+      }
+    },
+    "relay": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 5.205,
+        "distilled": 18.506,
+        "checked": 30.759
+      }
+    },
+    "edition": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 4.483,
+        "distilled": 15.632,
+        "checked": 32.215
+      }
+    }
+  },
+  "brook": {
+    "repair": {
+      "decision": "keep",
+      "scores": {
+        "direct": "pass",
+        "distilled": "pass",
+        "checked": "pass"
+      },
+      "seconds": {
+        "direct": 4.675,
+        "distilled": 3.293,
+        "checked": 16.972
+      }
+    }
+  }
+}

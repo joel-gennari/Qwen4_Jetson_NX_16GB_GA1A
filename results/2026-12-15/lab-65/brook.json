@@ -1,0 +1,86 @@
+{
+  "guard": {
+    "samples": 27,
+    "max_C": 47.812,
+    "min_MiB": 1872
+  },
+  "results": [
+    {
+      "id": "repair",
+      "calls": {
+        "direct": {
+          "prompt_n": 278,
+          "prompt_ms": 2210.783,
+          "cache_n": 0,
+          "predicted_n": 85,
+          "predicted_ms": 2459.873,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 4.22682,
+          "wall_s": 4.6747,
+          "answer_sha256": "dc9c44d564a953be1fb15a9701d63ecfbb280ff2d2f220a80d01216a6c5942f5",
+          "prompt_sha256": "3fda587de2e4e384607af5b865f1039dd8da5d89493136e6048a93b67fea321b",
+          "id": "repair",
+          "stage": "direct",
+          "budget": 1536,
+          "grade": "pass"
+        },
+        "evaluate": {
+          "prompt_n": 519,
+          "prompt_ms": 3236.504,
+          "cache_n": 0,
+          "predicted_n": 359,
+          "predicted_ms": 10490.382,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.73096,
+          "wall_s": 13.73119,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "25c8739c27ff42b310278413d3debd1bc17546b437c5974bc4c0b88af1967640",
+          "id": "repair",
+          "stage": "evaluate",
+          "budget": 1024,
+          "decision": "keep"
+        },
+        "distilled": {
+          "prompt_n": 166,
+          "prompt_ms": 1212.697,
+          "cache_n": 0,
+          "predicted_n": 84,
+          "predicted_ms": 2077.149,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 2.9003,
+          "wall_s": 3.29313,
+          "answer_sha256": "dc9c44d564a953be1fb15a9701d63ecfbb280ff2d2f220a80d01216a6c5942f5",
+          "prompt_sha256": "0f2546f4af31e3bb0b60e2296de5cd8bcb48f2f9388d775aa15228bd17d9a029",
+          "id": "repair",
+          "stage": "distilled",
+          "budget": 1536,
+          "grade": "pass"
+        },
+        "checked": {
+          "prompt_n": 166,
+          "prompt_ms": 1195.785,
+          "cache_n": 0,
+          "predicted_n": 84,
+          "predicted_ms": 2041.913,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 2.84763,
+          "wall_s": 3.24082,
+          "answer_sha256": "dc9c44d564a953be1fb15a9701d63ecfbb280ff2d2f220a80d01216a6c5942f5",
+          "prompt_sha256": "0f2546f4af31e3bb0b60e2296de5cd8bcb48f2f9388d775aa15228bd17d9a029",
+          "id": "repair",
+          "stage": "checked",
+          "budget": 1536,
+          "grade": "pass"
+        }
+      }
+    }
+  ]
+}

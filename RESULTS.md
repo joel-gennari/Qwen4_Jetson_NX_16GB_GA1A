@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+[Round 65 · Long requests and two evaluators](quality/long65/README.md) · All three approaches passed the four long tasks, including two repeated with 390 archive entries. Guided direct scored 33/36 on fresh conversations. Distilled and both three-pass variants scored 32/36 each. Standard review gained one code answer but lost one extraction to clarification. Keep full requests and verify behaviour independently.
+
 [Round 64 · Conversational task distillation](quality/distill64/README.md) · On 20 short synthetic conversations, full history gave 10 exact answers, a fresh solver with the distilled request gave 12 and both texts together gave 16. Adding identical output guidance gave 20, 18 and 19. On six longer requests the standard distilled workflow solved all six versus five directly and five with tighter wording. Keep chat and Cline unchanged. One extra longer solve needs independent replication.
 
 [Round 63 · Planning across modules](quality/modules63/README.md) · A [scripted booking project](results/2026-12-15/lab-63/summary.json) resumed all 15 checkpoint generations and allowed independent work during a blocker. A lost leading zero kept the job open until the caller and full application passed. Two API handoffs and two Cline handoffs preserved selected evidence after correcting CLI whitespace loss. The test used local providers and fixed edits. IQ1_M boost remains unchanged.

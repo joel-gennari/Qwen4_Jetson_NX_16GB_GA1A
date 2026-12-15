@@ -1,0 +1,5 @@
+# Recheck natural drafts with the second evaluator
+
+Freeze the source-first evaluator from the [controlled comparison](EXTENSION.md) before inspecting the controlled or confirmation results. Replay every fresh visible handoff on the same original inputs after the standard tests, including the confirmation bank. Also inspect the four known requests separately. Treat the new comparison as exploratory. No new independent tasks are created by rerunning a reviewer.
+
+Hold the conversation, proposed task, model, solver and budgets constant. Verify hashes of the original review request and private draft before changing the system instruction. Use the previous solver response for an unchanged full request. For a replacement, run the same guided fresh solver. Block invalid responses. No retries or answer selection. Count improved and lost strict solves versus both the original draft and standard evaluator, and inspect changes in meaning. Prefer further study only if gains outweigh losses with no new material error and replicate on the confirmation group. Keep defaults unchanged.

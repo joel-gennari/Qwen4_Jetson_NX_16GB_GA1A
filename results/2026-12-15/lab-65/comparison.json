@@ -1,0 +1,548 @@
+{
+  "comparison": {
+    "all": {
+      "n": 36,
+      "scores": {
+        "checked": {
+          "blocked": 1,
+          "format": 1,
+          "pass": 32,
+          "wrong": 2
+        },
+        "direct": {
+          "pass": 33,
+          "wrong": 3
+        },
+        "distilled": {
+          "format": 1,
+          "pass": 32,
+          "wrong": 3
+        },
+        "source": {
+          "format": 1,
+          "pass": 32,
+          "wrong": 3
+        }
+      },
+      "source_vs": {
+        "checked": {
+          "lost": [
+            "neighbours"
+          ],
+          "won": [
+            "passport"
+          ]
+        },
+        "direct": {
+          "lost": [
+            "trace",
+            "launch",
+            "neighbours"
+          ],
+          "won": [
+            "rail",
+            "dial"
+          ]
+        },
+        "distilled": {
+          "lost": [],
+          "won": []
+        }
+      },
+      "verdicts": {
+        "source": {
+          "keep": 34,
+          "replace": 2
+        },
+        "standard": {
+          "ask": 1,
+          "keep": 31,
+          "replace": 4
+        }
+      }
+    },
+    "code": {
+      "n": 17,
+      "scores": {
+        "checked": {
+          "pass": 15,
+          "wrong": 2
+        },
+        "direct": {
+          "pass": 15,
+          "wrong": 2
+        },
+        "distilled": {
+          "pass": 14,
+          "wrong": 3
+        },
+        "source": {
+          "pass": 14,
+          "wrong": 3
+        }
+      },
+      "source_vs": {
+        "checked": {
+          "lost": [
+            "neighbours"
+          ],
+          "won": []
+        },
+        "direct": {
+          "lost": [
+            "trace",
+            "neighbours"
+          ],
+          "won": [
+            "dial"
+          ]
+        },
+        "distilled": {
+          "lost": [],
+          "won": []
+        }
+      },
+      "verdicts": {
+        "source": {
+          "keep": 15,
+          "replace": 2
+        },
+        "standard": {
+          "keep": 14,
+          "replace": 3
+        }
+      }
+    },
+    "confirmation": {
+      "n": 12,
+      "scores": {
+        "checked": {
+          "blocked": 1,
+          "pass": 11
+        },
+        "direct": {
+          "pass": 11,
+          "wrong": 1
+        },
+        "distilled": {
+          "pass": 11,
+          "wrong": 1
+        },
+        "source": {
+          "pass": 11,
+          "wrong": 1
+        }
+      },
+      "source_vs": {
+        "checked": {
+          "lost": [
+            "neighbours"
+          ],
+          "won": [
+            "passport"
+          ]
+        },
+        "direct": {
+          "lost": [
+            "neighbours"
+          ],
+          "won": [
+            "dial"
+          ]
+        },
+        "distilled": {
+          "lost": [],
+          "won": []
+        }
+      },
+      "verdicts": {
+        "source": {
+          "keep": 11,
+          "replace": 1
+        },
+        "standard": {
+          "ask": 1,
+          "keep": 9,
+          "replace": 2
+        }
+      }
+    },
+    "other": {
+      "n": 19,
+      "scores": {
+        "checked": {
+          "blocked": 1,
+          "format": 1,
+          "pass": 17
+        },
+        "direct": {
+          "pass": 18,
+          "wrong": 1
+        },
+        "distilled": {
+          "format": 1,
+          "pass": 18
+        },
+        "source": {
+          "format": 1,
+          "pass": 18
+        }
+      },
+      "source_vs": {
+        "checked": {
+          "lost": [],
+          "won": [
+            "passport"
+          ]
+        },
+        "direct": {
+          "lost": [
+            "launch"
+          ],
+          "won": [
+            "rail"
+          ]
+        },
+        "distilled": {
+          "lost": [],
+          "won": []
+        }
+      },
+      "verdicts": {
+        "source": {
+          "keep": 19
+        },
+        "standard": {
+          "ask": 1,
+          "keep": 17,
+          "replace": 1
+        }
+      }
+    },
+    "splits": {
+      "confirm1": {
+        "n": 6,
+        "scores": {
+          "checked": {
+            "pass": 6
+          },
+          "direct": {
+            "pass": 6
+          },
+          "distilled": {
+            "pass": 5,
+            "wrong": 1
+          },
+          "source": {
+            "pass": 5,
+            "wrong": 1
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [
+              "neighbours"
+            ],
+            "won": []
+          },
+          "direct": {
+            "lost": [
+              "neighbours"
+            ],
+            "won": []
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 5,
+            "replace": 1
+          },
+          "standard": {
+            "keep": 5,
+            "replace": 1
+          }
+        }
+      },
+      "confirm2": {
+        "n": 6,
+        "scores": {
+          "checked": {
+            "blocked": 1,
+            "pass": 5
+          },
+          "direct": {
+            "pass": 5,
+            "wrong": 1
+          },
+          "distilled": {
+            "pass": 6
+          },
+          "source": {
+            "pass": 6
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [],
+            "won": [
+              "passport"
+            ]
+          },
+          "direct": {
+            "lost": [],
+            "won": [
+              "dial"
+            ]
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 6
+          },
+          "standard": {
+            "ask": 1,
+            "keep": 4,
+            "replace": 1
+          }
+        }
+      },
+      "fresh": {
+        "n": 6,
+        "scores": {
+          "checked": {
+            "pass": 5,
+            "wrong": 1
+          },
+          "direct": {
+            "pass": 4,
+            "wrong": 2
+          },
+          "distilled": {
+            "pass": 5,
+            "wrong": 1
+          },
+          "source": {
+            "pass": 5,
+            "wrong": 1
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [],
+            "won": []
+          },
+          "direct": {
+            "lost": [],
+            "won": [
+              "rail"
+            ]
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 6
+          },
+          "standard": {
+            "keep": 5,
+            "replace": 1
+          }
+        }
+      },
+      "known": {
+        "n": 4,
+        "scores": {
+          "checked": {
+            "pass": 2,
+            "wrong": 2
+          },
+          "direct": {
+            "pass": 4
+          },
+          "distilled": {
+            "pass": 2,
+            "wrong": 2
+          },
+          "source": {
+            "pass": 2,
+            "wrong": 2
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [],
+            "won": []
+          },
+          "direct": {
+            "lost": [
+              "byline",
+              "seabirds"
+            ],
+            "won": []
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 4
+          },
+          "standard": {
+            "keep": 4
+          }
+        }
+      },
+      "mixed1": {
+        "n": 6,
+        "scores": {
+          "checked": {
+            "pass": 5,
+            "wrong": 1
+          },
+          "direct": {
+            "pass": 6
+          },
+          "distilled": {
+            "pass": 5,
+            "wrong": 1
+          },
+          "source": {
+            "pass": 5,
+            "wrong": 1
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [],
+            "won": []
+          },
+          "direct": {
+            "lost": [
+              "trace"
+            ],
+            "won": []
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 5,
+            "replace": 1
+          },
+          "standard": {
+            "keep": 5,
+            "replace": 1
+          }
+        }
+      },
+      "mixed2": {
+        "n": 6,
+        "scores": {
+          "checked": {
+            "format": 1,
+            "pass": 5
+          },
+          "direct": {
+            "pass": 6
+          },
+          "distilled": {
+            "format": 1,
+            "pass": 5
+          },
+          "source": {
+            "format": 1,
+            "pass": 5
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [],
+            "won": []
+          },
+          "direct": {
+            "lost": [
+              "launch"
+            ],
+            "won": []
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 6
+          },
+          "standard": {
+            "keep": 6
+          }
+        }
+      },
+      "mixed3": {
+        "n": 6,
+        "scores": {
+          "checked": {
+            "pass": 6
+          },
+          "direct": {
+            "pass": 6
+          },
+          "distilled": {
+            "pass": 6
+          },
+          "source": {
+            "pass": 6
+          }
+        },
+        "source_vs": {
+          "checked": {
+            "lost": [],
+            "won": []
+          },
+          "direct": {
+            "lost": [],
+            "won": []
+          },
+          "distilled": {
+            "lost": [],
+            "won": []
+          }
+        },
+        "verdicts": {
+          "source": {
+            "keep": 6
+          },
+          "standard": {
+            "keep": 6
+          }
+        }
+      }
+    }
+  },
+  "telemetry": {
+    "calls": 332,
+    "finishes": {
+      "stop": 332
+    },
+    "jobs": 25,
+    "max_C": 49.187,
+    "min_MiB": 1462
+  }
+}

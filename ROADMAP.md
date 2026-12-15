@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 64 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 65 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -355,6 +355,8 @@ Keep the full transcript in the client. Track which turns belong to each task an
 **Round 56 · 15 December · [Method](quality/refine56/README.md) · [Evidence](results/2026-12-15/lab-56/summary.json).** Reject both automatic changes. Three 25K pairs took a median 6.465 s through the combined return with full history versus 163.619 s with Qwen4 selecting. Selection dropped five of six earlier rules on separate pairs. On nine new configuration repairs, original, rewrite and original plus notes yielded 1, 0 and 2 verified fixes, or 185.2, 0 and 131.2 per hour. Seventeen of 27 answers hit the short output limit. A [384-token repeat](results/2026-12-15/lab-56/budget-summary.json) reduced cutoffs to five. All 12 newly completed answers failed formatting. Solves stayed unchanged. Test constrained delivery separately on fresh cases. Proceed to [request accounting](LONG_TASKS.md#1-account-for-every-request).
 
 **Round 64 · 15 December · [Conversational requests](quality/distill64/README.md).** Keep the original available. On [20 short conversations](results/2026-12-15/lab-64/summary.json) direct, distilled and combined gave 10, 12 and 16 exact answers. Six of seven combined gains fixed delivery. With the same [format reminder](quality/distill64/REMINDER.md) they gave 20, 18 and [19](results/2026-12-15/lab-64/both-summary.json). On [six longer cases](results/2026-12-15/lab-64/stress-summary.json), direct, distilled and tighter distillation gave 5, 6 and 5. The standard interpreter recovered a filtering task. The tighter handoff preserved the rule but its solver lost capitalisation. Increasing the second thinking ceiling from 512 to 1,536 changed none of the 52 visible replies. No automatic replacement or routing rule. Next compare direct, distilled and combined on fresh longer conversations with conflicting examples and corrected constraints. Keep solver guidance matched and prioritise exact outcomes over elapsed time for this question.
+
+**Round 65 · 15 December · [Long conversations and evaluator](quality/long65/README.md).** All three workflows tied on four long tasks, including two at 16.7K input tokens. [Guided direct](results/2026-12-15/lab-65/comparison.json) solved 33/36. The two-pass and both three-pass workflows solved 32 each. The standard evaluator recovered one output constraint and blocked a correct answer. Both reviewers fixed 11/12 deliberately corrupted requirements but sometimes damaged correct drafts. Keep the original available. Use independent checks for changes. Reserve unseen tasks for any targeted handoff checks.
 
 **Can one short interpretation pass prevent enough mistakes to pay for itself?** Use the same loaded Qwen4 for sequential requests. Even the first small request can displace a cached main task. Include that cost when the answer ultimately needs full history.
 

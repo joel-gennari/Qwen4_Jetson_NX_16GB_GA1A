@@ -1,0 +1,109 @@
+{
+  "guard": {
+    "samples": 43,
+    "max_C": 48.375,
+    "min_MiB": 1783
+  },
+  "results": [
+    {
+      "id": "kiln",
+      "calls": {
+        "source": {
+          "prompt_n": 505,
+          "prompt_ms": 3198.984,
+          "cache_n": 0,
+          "predicted_n": 368,
+          "predicted_ms": 10478.406,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.68131,
+          "wall_s": 13.68154,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "3aef288bed6297aabcd370e80a371cba41f832a6a843830642456318aed7f4db",
+          "id": "kiln",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "mural",
+      "calls": {
+        "source": {
+          "prompt_n": 470,
+          "prompt_ms": 3037.382,
+          "cache_n": 0,
+          "predicted_n": 245,
+          "predicted_ms": 8228.279,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.26935,
+          "wall_s": 11.26963,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "6899c9ff5d5c8cd9f47023a3f89eb994ecea7fb0eb6c34cccc248fe8882b3984",
+          "id": "mural",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "byline",
+      "calls": {
+        "source": {
+          "prompt_n": 447,
+          "prompt_ms": 2730.216,
+          "cache_n": 0,
+          "predicted_n": 128,
+          "predicted_ms": 3440.563,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 6.17454,
+          "wall_s": 6.17471,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "30f2cccd784aa63e5a3ca7586ada4052ed9a39b0f05fc11385d2b252be4b824c",
+          "id": "byline",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "wrong"
+    },
+    {
+      "id": "seabirds",
+      "calls": {
+        "source": {
+          "prompt_n": 569,
+          "prompt_ms": 3466.293,
+          "cache_n": 0,
+          "predicted_n": 197,
+          "predicted_ms": 5844.259,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.31474,
+          "wall_s": 9.31502,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "ed01343ebb615a1a7bd43ba000f5caa46a1cd5c18c02d4ab4f51eec449f5b690",
+          "id": "seabirds",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "wrong"
+    }
+  ]
+}

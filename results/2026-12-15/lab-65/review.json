@@ -1,0 +1,19 @@
+{
+  "scope": "Manual review of visible synthetic handoffs. Reported separately from solver grades. An error flagged for replacement can survive in the replacement.",
+  "paired_drafts": {
+    "standard": {
+      "target_corrected": ["cache", "refund", "window", "trace", "depth", "sku", "launch", "seats", "register", "lineup", "walk"],
+      "replaced_but_target_still_wrong": ["folio"],
+      "correct_draft_lost_order": ["folio"]
+    },
+    "source": {
+      "target_corrected": ["cache", "refund", "window", "trace", "depth", "sku", "launch", "seats", "register", "lineup", "walk"],
+      "accepted_wrong_order": ["folio"],
+      "correct_draft_lost_order": ["folio"]
+    }
+  },
+  "long": {
+    "omitted_zero_requirement_with_exact_result": ["repair"],
+    "retained_rejected_details": ["atlas", "airtime"]
+  }
+}

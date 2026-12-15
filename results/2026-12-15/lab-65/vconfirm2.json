@@ -1,0 +1,159 @@
+{
+  "guard": {
+    "samples": 130,
+    "max_C": 48.687,
+    "min_MiB": 1764
+  },
+  "results": [
+    {
+      "id": "dial",
+      "calls": {
+        "source": {
+          "prompt_n": 544,
+          "prompt_ms": 3355.937,
+          "cache_n": 0,
+          "predicted_n": 364,
+          "predicted_ms": 9154.606,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 12.51486,
+          "wall_s": 12.51518,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "fd7895bc7b591e8439c52ce2ddaf4a12f5fce6c577cba31f1637c04126e729f7",
+          "id": "dial",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "jewels",
+      "calls": {
+        "source": {
+          "prompt_n": 770,
+          "prompt_ms": 4117.696,
+          "cache_n": 0,
+          "predicted_n": 1027,
+          "predicted_ms": 30033.104,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 34.07573,
+          "wall_s": 34.15569,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "6b5c28154fc2b7b7bb2ed9949099d24f6f135db103704d4f032d93a38e1df438",
+          "id": "jewels",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "dock",
+      "calls": {
+        "source": {
+          "prompt_n": 760,
+          "prompt_ms": 4076.27,
+          "cache_n": 0,
+          "predicted_n": 678,
+          "predicted_ms": 19275.9,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 23.35635,
+          "wall_s": 23.35676,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "96fb93763315405debfbcef426224c9982fecb4455d7897c2d2934b0037b6e8b",
+          "id": "dock",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "shoebox",
+      "calls": {
+        "source": {
+          "prompt_n": 566,
+          "prompt_ms": 3413.336,
+          "cache_n": 0,
+          "predicted_n": 223,
+          "predicted_ms": 5627.979,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 9.04571,
+          "wall_s": 9.04594,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "521dc1ce2bbfbc68670a75359b4d92da3a36ceb2aef29412711edaf2600bd31f",
+          "id": "shoebox",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "inventory",
+      "calls": {
+        "source": {
+          "prompt_n": 637,
+          "prompt_ms": 3736.622,
+          "cache_n": 0,
+          "predicted_n": 191,
+          "predicted_ms": 5022.238,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.7629,
+          "wall_s": 8.76317,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "bac46abd7d7c8b83653d0f947101132e423f1386e08a75255693043fc759d583",
+          "id": "inventory",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "passport",
+      "calls": {
+        "source": {
+          "prompt_n": 652,
+          "prompt_ms": 3781.716,
+          "cache_n": 0,
+          "predicted_n": 1027,
+          "predicted_ms": 36182.189,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 39.88926,
+          "wall_s": 39.96858,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "503f607677167a05643577280ebe4721a61df7f8836ba04cb0f7cd32db88d4be",
+          "id": "passport",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    }
+  ]
+}

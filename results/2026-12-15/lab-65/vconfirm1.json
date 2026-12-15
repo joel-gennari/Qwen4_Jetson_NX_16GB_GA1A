@@ -1,0 +1,177 @@
+{
+  "guard": {
+    "samples": 130,
+    "max_C": 48.625,
+    "min_MiB": 1789
+  },
+  "results": [
+    {
+      "id": "neighbours",
+      "calls": {
+        "source": {
+          "prompt_n": 581,
+          "prompt_ms": 3460.303,
+          "cache_n": 0,
+          "predicted_n": 1027,
+          "predicted_ms": 34424.495,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 37.88959,
+          "wall_s": 37.88982,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "7a741abb69100c03460e38a5d604146b992b7594e1284cc470019442964e5335",
+          "id": "neighbours",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "wrong"
+    },
+    {
+      "id": "pollen",
+      "calls": {
+        "source": {
+          "prompt_n": 564,
+          "prompt_ms": 3399.577,
+          "cache_n": 0,
+          "predicted_n": 200,
+          "predicted_ms": 5068.736,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 8.47243,
+          "wall_s": 8.47267,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "ffcfac9de5543060fe1ba9fb58b6786a19f673ea4f143cda652836b9d84f00c4",
+          "id": "pollen",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "punchcard",
+      "calls": {
+        "source": {
+          "prompt_n": 680,
+          "prompt_ms": 3736.36,
+          "cache_n": 0,
+          "predicted_n": 305,
+          "predicted_ms": 10111.557,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.85191,
+          "wall_s": 13.85216,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "076f2d40155e73152bda707c47e1e8f631907f8c72472780aac480e1fff84d27",
+          "id": "punchcard",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "parade",
+      "calls": {
+        "source": {
+          "prompt_n": 591,
+          "prompt_ms": 3463.358,
+          "cache_n": 0,
+          "predicted_n": 381,
+          "predicted_ms": 9704.778,
+          "route": "coding",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 13.17237,
+          "wall_s": 13.17261,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "8f2008cac3d152cf82befe53bcb4dc1fa6a0115a9c0ff88496f130d1f00284ef",
+          "id": "parade",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    },
+    {
+      "id": "tiebreak",
+      "calls": {
+        "source": {
+          "prompt_n": 751,
+          "prompt_ms": 3999.214,
+          "cache_n": 0,
+          "predicted_n": 1180,
+          "predicted_ms": 36778.064,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 38.04601,
+          "wall_s": 40.78215,
+          "answer_sha256": "d0ebc24f09e6e2ff8467bebcd4e5cfd173b24d6fe8c3bc53d6aa7d87f9bed8e2",
+          "prompt_sha256": "362dc4a1f6effef1b8f4c945ec86adfff2e9092affded8405fdb5b8dc3a4419c",
+          "id": "tiebreak",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "replace"
+        },
+        "revised": {
+          "prompt_n": 295,
+          "prompt_ms": 1791.133,
+          "cache_n": 0,
+          "predicted_n": 27,
+          "predicted_ms": 573.914,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 2.36804,
+          "wall_s": 2.36828,
+          "answer_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "prompt_sha256": "b3ede659996d223139f76c09dd743440634473a00df3a1ffc2271433f8ce4d54",
+          "id": "tiebreak",
+          "stage": "revised",
+          "budget": 1536,
+          "grade": "pass"
+        }
+      },
+      "unchanged": false,
+      "score": "pass"
+    },
+    {
+      "id": "weatherboard",
+      "calls": {
+        "source": {
+          "prompt_n": 500,
+          "prompt_ms": 2860.9,
+          "cache_n": 0,
+          "predicted_n": 268,
+          "predicted_ms": 8844.229,
+          "route": "edits",
+          "thought": true,
+          "finish": "stop",
+          "first_s": 11.70873,
+          "wall_s": 11.70898,
+          "answer_sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+          "prompt_sha256": "91a88a7ccfb3c974e76e5c7e700ef318c878c69bf49fcde267f7c439a79292a6",
+          "id": "weatherboard",
+          "stage": "source",
+          "budget": 1024,
+          "decision": "keep"
+        }
+      },
+      "unchanged": true,
+      "score": "pass"
+    }
+  ]
+}
