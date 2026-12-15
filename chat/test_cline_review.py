@@ -133,10 +133,13 @@ class ReviewTests(unittest.TestCase):
                 page = request('GET',editor.PANEL,{})
                 self.assertNotIn(api.review_key.encode(),page)
                 self.assertNotIn(b'fixture',page)
-                with patch.object(api.engine,'generate',return_value=[
+                with patch.object(editor.computation,'Request') as counter, \
+                     patch.object(api.engine,'generate',return_value=[
                         (FINAL[:12],None),(FINAL[12:],None),('','stop')]), \
                      patch.object(editor.shared_work,'inspect',return_value=({'ask':False},None)), \
                      patch.object(cline_review,'QUIET',.04):
+                    counter.return_value.request.side_effect = lambda path, *a: (
+                        [dict(n_ctx=32768)] if path=='slots' else dict(input_tokens=30))
                     out = request('POST',editor.BASE+'/chat/completions',auth,json.dumps(dict(JOB,stream=stream)))
                     if stream:
                         self.assertTrue(out.endswith(b'data: [DONE]\n\n'))

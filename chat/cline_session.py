@@ -167,8 +167,7 @@ def main():
         with task_history(home,Path.cwd(),name,resume=args.resume is not None,selected=args.task_id) as extra:
             print('Review every tool request.','Task history expires on exit.' if name is None else
                   'Saved task history includes project data and is unencrypted.')
-            if not args.no_idle_review:
-                print(f'Private Idle review link   {api.review_link}',flush=True)
+            print(f'Private usage and review link   {api.review_link}',flush=True)
             if subprocess.call(cmd+['--tui','--plan',*extra],env=env):
                 raise RuntimeError('Cline exited unsuccessfully. Saved history was not replaced.')
         return 0

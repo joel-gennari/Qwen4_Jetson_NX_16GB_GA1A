@@ -52,7 +52,7 @@ Set the model to `qwen4`. Use the printed API key in the client's private creden
 
 | Client protocol | Base URL | Routes |
 | --- | --- | --- |
-| GA1A text Chat Completions · Cline XML | `https://<host>:8443/ga1a/v1` | GET `/ga1a/v1/models`, POST `/ga1a/v1/chat/completions` |
+| GA1A text Chat Completions · Cline XML | `https://<host>:8443/ga1a/v1` | GET `/ga1a/v1/models` and [`/ga1a/v1/usage`](CLINE.md#see-what-stopped-a-request), POST `/ga1a/v1/chat/completions` and `/ga1a/v1/chat/completions/input_tokens` |
 | Raw OpenAI Chat Completions | `https://<host>:8443/v1` | GET `/v1/models`, POST `/v1/chat/completions` and `/v1/chat/completions/input_tokens` |
 | OpenAI Responses | Same as above | POST `/v1/responses` and `/v1/responses/input_tokens` |
 | Anthropic Messages | `https://<host>:8443` | POST `/v1/messages` and `/v1/messages/count_tokens` |

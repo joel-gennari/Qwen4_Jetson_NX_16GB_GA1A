@@ -17,6 +17,10 @@ h2{font-size:1.1rem;margin:0}
 p{margin:.5rem 0 0}
 #evidence{font: .94rem/1.6 ui-monospace,monospace;margin:1rem 0}
 button{margin-top:1rem;color:white;background:#175641;border:0;border-radius:9px;padding:.75rem 1rem;font:inherit;cursor:pointer}
+#usage{margin-top:1rem;font-variant-numeric:tabular-nums}
+#steps{padding:0;list-style:none;margin:.8rem 0 0}
+#steps li{border-top:1px solid #d8e1d8;padding:.65rem 0;font-size:.9rem}
+#steps small{display:block;font-size:.84rem;color:#51655b}
 footer{font-size:.87rem;padding:1.1rem .1rem}
 </style>
 <main>
@@ -27,6 +31,11 @@ footer{font-size:.87rem;padding:1.1rem .1rem}
     <p id="evidence" hidden></p>
     <p id="detail"></p>
     <button id="copy" hidden>Copy question for Cline</button>
+  </section>
+  <section id="usage" hidden>
+    <h2>Latest request</h2>
+    <p id="outcome" role="status"></p>
+    <ul id="steps"></ul>
   </section>
   <footer>Qwen reviews the last task and revisits possible mistakes after 3 quiet seconds. A new task stops the review and may take a moment to start. No code runs or files change.</footer>
 </main>
@@ -70,15 +79,55 @@ copy.onclick=async()=>{
     if(current===id)copy.textContent='Copied · Paste into Cline to ask';
   }catch{if(current===id)copy.textContent='Select and copy the evidence above';}
 };
+const usage=document.querySelector('#usage'), steps=document.querySelector('#steps');
+const outcomes={
+  running:'In progress',stop:'Reply complete',tool_requested:'Tool requested. Check approvals in Cline.',
+  cutoff:'Output limit reached. Check for an incomplete answer or tool call.',
+  busy:'Bridge busy. Wait for the active request.',pending:'Waiting for your decision.',
+  stale_decision:'Stale decision. Reopen the original task and check the current question.',
+  context_overflow:'Context full. Save the goal, rules and progress. Ask for a symbol or smaller file range.',
+  body_too_large:'Request exceeds the bridge limit. Narrow the file or tool output.',
+  interrupted:'Reply interrupted. Check the last completed step before retrying.',
+  count_failed:'Could not measure context. Check the model connection.',
+  reused_draft:'Confirmed answer delivered',cancelled:'Cancelled',timeout:'Model request timed out.',
+  wrong_window:'The calculator requires a 32K slot.',invalid:'Request or task check failed.',
+  error:'Model request failed.'
+};
+let lastUsage;
+function showUsage(request){
+  const id=JSON.stringify(request);
+  if(id===lastUsage)return;
+  lastUsage=id;
+  steps.replaceChildren();
+  usage.hidden=!request;
+  const outcome=document.querySelector('#outcome');
+  outcome.textContent='';
+  if(!request)return;
+  outcome.textContent=outcomes[request.status]||'Unknown status';
+  for(const row of request.steps){
+    const item=document.createElement('li'), counts=document.createElement('small');
+    const n=value=>value?.toLocaleString()??'—';
+    item.textContent=row.phase[0].toUpperCase()+row.phase.slice(1)+' · '+row.status.replaceAll('_',' ');
+    if(row.input_tokens!=null){
+      const capacity=n(row.input_tokens)+' input + '+n(row.max_output_tokens)+' reserved of '+n(row.context_window);
+      const room=row.over_by_tokens?n(row.over_by_tokens)+' over limit':n(row.remaining_tokens)+' spare';
+      const actual='Actual input '+n(row.prompt_tokens)+' · output '+n(row.completion_tokens);
+      counts.textContent=capacity+' · '+room+'. '+actual;
+      item.append(counts);
+    }
+    steps.append(item);
+  }
+}
 async function poll(){
   try{
     if(!key)return show('expired');
     const response=await fetch('/ga1a/review/status',{headers:{'X-Review-Key':key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4000)});
-    if(response.status===403)return show('expired');
+    if(response.status===403){showUsage();return show('expired');}
     if(!response.ok)throw Error();
     const row=await response.json();
     show(row.state,row.finding,row.model);
-  }catch{show('offline');}
+    showUsage(row.usage?.[0]);
+  }catch{showUsage();show('offline');}
   setTimeout(poll,1000);
 }
 poll();

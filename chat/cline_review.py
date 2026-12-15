@@ -63,7 +63,7 @@ class Review:
                 status['model'] = self.report or {'state':'checking'}
             return status
 
-    def queue(self, question, answer, *, context=None, plan=None):
+    def queue(self, question, answer, *, context=None, plan=None, turn=None):
         if not self.enabled or not question or not answer or (not self.gate and len(question)>20000):
             return
         with self.lock:
@@ -74,6 +74,7 @@ class Review:
             self.deadline = time.monotonic()+TTL
             if self.gate and context:
                 self.request = self.gate.reserve()
+                self.request.turn = turn
             timer = threading.Timer(QUIET, self._inspect, args=(question,answer,context,plan))
             timer.daemon = True
             self.timer = timer

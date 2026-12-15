@@ -13,6 +13,7 @@ class Stopped(Exception):
 class Request:
     def __init__(self,port,timeout=600):
         self.port = port
+        self.turn = None
         self.lock = threading.Lock()
         self.signal = threading.Event()
         self.socket = None
@@ -58,15 +59,19 @@ class Request:
     def infer(self,prompt):
         slot, = self.request('slots')
         if slot['is_processing']:
+            if self.turn:
+                self.turn.skipped('review', 'busy', slot)
             raise Stopped()
-        size = len(self.request('tokenize',dict(content=prompt,add_special=False))['tokens'])
         limit = 2560
-        if size+192+limit>slot['n_ctx']:
-            raise ValueError('Review needs more context.')
         body = dict(model='qwen4',messages=[dict(role='user',content=prompt)],
                     temperature=0,seed=1,presence_penalty=1.5,stream=True,cache_prompt=True,
                     chat_template_kwargs={'enable_thinking':True},reasoning_budget_tokens=512,
                     max_tokens=limit)
+        if self.turn:
+            return self.turn.infer('review', self, slot, body)
+        size = len(self.request('tokenize',dict(content=prompt,add_special=False))['tokens'])
+        if size+192+limit>slot['n_ctx']:
+            raise ValueError('Review needs more context.')
         return self.request('v1/chat/completions',body,self.read)
 
     def read(self,stream):

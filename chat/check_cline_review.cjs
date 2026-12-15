@@ -7,6 +7,10 @@ with editor.serve(secrets.token_urlsafe(32)) as api:
     print(api.review_link,flush=True)
     for line in sys.stdin:
         api.engine.review.cancel()
+        if line.strip()=='overflow':
+            turn=api.engine.usage.start(None)
+            turn.update(status='context_overflow',steps=[dict(phase='answer',status='context_overflow',
+                input_tokens=29697,max_output_tokens=3072,context_window=32768,over_by_tokens=1)])
         if line.strip()=='result':
             api.engine.delivered(dict(messages=[dict(role='user',content='<task>assert fee(3) == 7</task>')]),
                  ['<attempt_completion><result>def fee(n): return n*2</result></attempt_completion>'],'stop')
@@ -44,6 +48,11 @@ let browser;
   child.stdin.write('cancel\n');
   await wait('Waiting');
   if(await page.isVisible('#copy')||await page.textContent('#evidence'))throw Error('Stale evidence');
-  console.log('Cline panel passed authentication, timing, warning, copy, reload and cancellation.');
+  child.stdin.write('overflow\n');
+  await page.locator('#outcome').filter({hasText:'Context full'}).waitFor();
+  if(!(await page.textContent('#steps')).includes('1 over limit')||
+     !await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    throw Error('Missing usage or mobile overflow');
+  console.log('Cline panel passed usage, authentication, timing, warning, copy, reload and cancellation.');
 })().catch(e=>{console.error(e.message.split(/https?:/)[0]);process.exitCode=1})
   .finally(async()=>{child.stdin.end();if(browser)await browser.close()});

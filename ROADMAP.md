@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 56 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 57 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -16,13 +16,13 @@ Updated 15 December 2026 · Orin NX 16 GB · single user · through round 56 · 
 - [x] **2. [Claude Code compatibility](quality/clients53/README.md) · 15 December.** Local Messages read and resume passed. Keep the launcher restricted to one approved file. The GA1A bridge serves Chat Completions.
 - [x] **3. [Compare Cline and Claude Code](quality/client54/README.md) · 15 December.** Both read 3/3 files. Claude Code used less context but one resume hit the memory guard. Cline failed the strict raw XML checks. Default GA1A Short passed 4/4 saved file results with or without a reminder. Keep Cline for editing and the simpler prompt.
 - [x] **4. [Switch conversations automatically](quality/switch55/README.md) · 15 December.** Tested and declined. Median detour 5.28 s with full history, 6.50 s with snapshots and 81.52 s with selected replay. All reached 17/18. The selector lost six earlier constraints in eight extra pairs. Preserve complete API and Cline requests.
-- [x] **5. [Refine tasks with the same Qwen4](quality/refine56/README.md) · 15 December.** Keep full history and the original request. A model selector scored 15/21 versus 21/21 with full history. Notes added one repair but reduced verified fixes per hour. Rewriting lost one. Next account for context in the API and Cline.
+- [x] **5. [Refine tasks with the same Qwen4](quality/refine56/README.md) · 15 December.** Keep full history and the original request. A model selector scored 15/21 versus 21/21 with full history. Notes added one repair but reduced verified fixes per hour. Rewriting lost one.
 
 [Private historical replay](HISTORICAL_REPLAY.md) can continue in parallel. The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence.
 
 **Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
-- [ ] [Account for context](LONG_TASKS.md#1-account-for-every-request) in the API and Cline first. Round 54 covers answer sizing and large Cline prompts. Include planner calls, actual usage, cutoffs and stop reasons before marking this complete.
+- [x] **[Account for context](LONG_TASKS.md#1-account-for-every-request) · Round 57 · 15 December.** The API and Cline now check every model phase and report [usage and stop reasons](chat/CLINE.md#see-what-stopped-a-request). Both [scripted clients](chat/test_request_usage.py) accepted an exact fit on 32K and stopped one token over despite a 128K client setting. Keep manual handoff. Next test renewal across windows with a changed file.
 - [ ] [Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) without losing the goal, confirmed rules or current source.
 - [ ] [Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) privately and resume after restart. Named Cline saves cover clean exits. Recovering an interrupted step and verifying the working tree are still open.
 - [ ] [Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) with dependencies and whole-project checks.

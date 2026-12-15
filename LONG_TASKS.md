@@ -4,7 +4,7 @@
 
 Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
 
-Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Before automating larger jobs, [test selective conversation history](ROADMAP.md#selective-conversation-history) on individual turns. Reuse the request accounting below for that comparison. The proposed worker, automatic context renewal and recovery below are future work.
+Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The proposed worker, automatic context renewal and recovery below are future work.
 
 ## Where work stops today
 
@@ -24,11 +24,11 @@ Use disposable synthetic projects and scripted tools first. Each milestone has a
 
 ### 1. Account for every request
 
-**Partial · [Round 54](quality/client54/README.md).** [Count an answer through the API](chat/CLINE.md#check-context-before-a-long-request). Large Cline tasks and tool follow-ups trigger this check automatically. Still needed are per-step actuals, planner and review accounting, cutoff classification and handoff before overflow.
+**Implemented · Round 57 · 15 December 2026.** [Measure a candidate answer](chat/CLINE.md#check-context-before-a-long-request) or [inspect a completed request](chat/CLINE.md#see-what-stopped-a-request). Before each generation the editor bridge checks the fully rendered prompt against the active slot and reserves output once, including thinking. A large tool result can stop a request before generation. The client keeps the task and can ask for a smaller file range. This is a supervised handoff. Automated renewal comes next.
 
-Count the rendered request with the active tokenizer, including specialist instructions, template overhead and tool output. Reserve the reply budget once, including thinking. Check before sending a large tool result. When a single file is too large, request the relevant symbol or range.
+**Local acceptance test.** The [scripted provider](chat/test_request_usage.py) reported a 32,768-token window while both text and Cline envelopes claimed 128K. With 3,072 reserved, 29,695 and 29,696 input tokens fit. At 29,697 the bridge returned 413 without generating. The planner similarly accepted 32,000 and rejected 32,001 with 768 reserved. Checks covered cutoffs, busy and stale decisions, reuse of confirmed work, corrected inputs, missing usage and review overflow. An oversized correction kept the decision open.
 
-**Check** both clients just below and above the limit. Simulate the 128K mismatch, a reply cutoff, a busy bridge and a stale decision. Report the right cause and preserve the original task in every case.
+The [installed Cline CLI fixture](chat/check_cline.py) exercised a disposable file read, both answer profiles and three review calls with scripted responses through loopback HTTPS. The API and private panel reported the same counts. [Panel tests](chat/check_cline_review.cjs) checked overflow instructions on a narrow screen. Token counts were supplied by the test provider. Neither live counting overhead nor VS Code approvals were measured.
 
 ### 2. Renew context before it fills
 

@@ -19,6 +19,7 @@ import review_session
 import shared_work
 import specialists
 import design_route
+from request_usage import ContextOverflow, History, PATH, measure_answer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quality.calculation51 import solve as computation
@@ -27,14 +28,9 @@ MODELS = ('qwen4', 'qwen4-off')
 
 BASE = '/ga1a/v1'
 PANEL = '/ga1a/review'
-PATH = 'v1/chat/completions'
 MAX_BYTES = 1024 * 1024
 MARKER = 'GA1A decision '
 CONFIRM = 'Confirm proposal'
-
-
-class ContextOverflow(ValueError):
-    pass
 
 
 class Conflict(ValueError):
@@ -110,10 +106,10 @@ def calculation_task(messages):
     return question, cline
 
 
-def calculate(client, question, cline):
+def calculate(client, question, cline, turn=None):
     """Return only validated data, never the model's reply or a client tool call."""
     domain, operation, result = computation.solve(
-        question, lambda prompt: computation.boost_full(client, prompt), explicit=True)
+        question, lambda prompt: computation.boost_full(client, prompt, turn=turn), explicit=True)
     refs = computation.calculator.sources(question)
     inputs = {k:v for k,v in refs.items() if k in operation.values()}
     data = json.dumps(dict(result=result, operation=operation, inputs=inputs,
@@ -191,22 +187,6 @@ def context_budget(body, client, gate=None):
     if gate:
         gate.interrupt()
     return measure_answer(measured, client, measured is not request)
-
-
-def measure_answer(measured, client, guidance_added):
-    slot, = client.request('slots')
-    context = slot['n_ctx']
-    if type(context) is not int or context <= 0:
-        raise RuntimeError('Invalid context size')
-    count = client.request(PATH+'/input_tokens', dict(measured,stream=False))['input_tokens']
-    if type(count) is not int or count < 1:
-        raise RuntimeError('Invalid token count')
-    reserved = measured['max_tokens']
-    remaining = context-count-reserved
-    return dict(object='response.input_tokens', input_tokens=count, context_window=context,
-                max_output_tokens=reserved, remaining_tokens=max(0,remaining),
-                over_by_tokens=max(0,-remaining), fits=remaining>=0,
-                guidance_added=guidance_added)
 
 
 def clarified(request, rule, hint=''):
@@ -361,6 +341,7 @@ class Editor:
     def __init__(self, post, ttl=600, *, idle=True, notify=None, gate=None):
         self.gate = gate
         self.plan = None
+        self.usage = History()
         self.review = cline_review.Review(idle,notify,gate)
         self.post = post
         self.ttl = ttl
@@ -376,8 +357,8 @@ class Editor:
             return cached[1]
         return 'general'
 
-    def choose_design(self, task):
-        key = design_route.choose(task, self.post)
+    def choose_design(self, task, turn=None):
+        key = design_route.choose(task, turn.post('design', self.post) if turn else self.post)
         self.design_choice = (fingerprint(task), key)
         return key
 
@@ -392,7 +373,7 @@ class Editor:
         self.review.cancel(close=True)
         self.discard(self.pending)
 
-    def delivered(self, body, parts, stop):
+    def delivered(self, body, parts, stop, turn=None):
         # Called only after flushing the actual response, never for private drafts.
         if stop!='stop' or not self.review.enabled:
             return
@@ -408,16 +389,20 @@ class Editor:
                 if context and self.plan and self.plan[0]==fingerprint(context[0][0]['content']):
                     plan = self.plan[1]
                 if question or context:
-                    self.review.queue(question or context[0][-1]['content'],answer,context=context,plan=plan)
+                    self.review.queue(question or context[0][-1]['content'],answer,context=context,plan=plan,turn=turn)
                 self.plan = None
         except Exception:
             # A failed diagnostic must not append errors to a completed stream.
             return
 
-    def generate(self, request, cancel=None):
+    def generate(self, request, cancel=None, *, turn=None, checked=None):
         stop = None
         thinking = not request['chat_template_kwargs']['enable_thinking']
-        with self.post(PATH, request) as stream:
+        post = self.post
+        if turn:
+            post = turn.post('draft' if cancel else 'answer', post, checked=checked,
+                             cancelled=cancel.is_set if cancel else None)
+        with post(PATH, request) as stream:
             for line in stream:
                 if cancel and cancel.is_set():
                     return
@@ -442,7 +427,7 @@ class Editor:
             raise RuntimeError('Incomplete answer.')
         yield '', stop
 
-    def answer(self, pending, request, rule):
+    def answer(self, pending, request, rule, turn=None):
         request = guided(request, pending.cline, self.previous_choice)
         hint = (shared_work.file_hint(pending.chain,rule) +
                 shared_work.reference(pending.work,pending.code,rule))
@@ -450,6 +435,10 @@ class Editor:
         if not hint:
             return original
         enriched = clarified(request,rule,hint)
+        if turn:
+            if not measure_answer(enriched, turn.client_factory())['fits']:
+                return original
+            return enriched
         # Cline's system message alone can exceed 40 KiB. Check the actual
         # token count before spending any of the 32K slot on optional hints.
         messages = enriched['messages']
@@ -464,23 +453,24 @@ class Editor:
                 return original
         return enriched
 
-    def draft(self, pending, request):
+    def draft(self, pending, request, turn=None):
         if self.gate:
             self.gate.enter()
         try:
             parts = []
             size = 0
-            code = shared_work.prepare(pending.work, self.post, pending.cancel)
+            post = turn.post('component', self.post, cancelled=pending.cancel.is_set) if turn else self.post
+            code = shared_work.prepare(pending.work, post, pending.cancel)
             with self.lock:
                 if pending.cancel.is_set():
                     return
                 pending.code = code
                 if not pending.rule:
                     return
-            proposal = self.answer(pending, request, pending.rule)
+            proposal = self.answer(pending, request, pending.rule, turn)
             if pending.cancel.is_set():
                 return
-            for part, stop in self.generate(proposal, pending.cancel):
+            for part, stop in self.generate(proposal, pending.cancel, turn=turn):
                 size += len(part.encode())
                 if size > MAX_BYTES:
                     return
@@ -498,50 +488,62 @@ class Editor:
                 self.gate.leave()
             pending.done.set()
 
-    def check_cline_size(self, request):
-        # A byte threshold only decides when to ask the server for an exact
-        # count. The template and the active slot determine admission.
-        if self.gate and sum(len(text(m).encode()) for m in request['messages']) >= 24 * 1024:
-            budget = measure_answer(request, computation.Request(self.gate.port), False)
-            if not budget['fits']:
-                raise ContextOverflow(
-                    f"Cline needs {budget['over_by_tokens']} fewer input tokens for a "
-                    f"{budget['context_window']}-token window with {budget['max_output_tokens']} "
-                    "reserved for output. Save progress and narrow the file or tool output.")
-
-    def handle(self, body):
+    def handle(self, body, turn=None):
         if self.gate:
             self.gate.interrupt()
         self.review.cancel()
         request = payload(body)
         messages = request['messages']
+        cline = any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
+        if turn:
+            turn.update(model=body['model'], client='cline' if cline else 'api')
         last = text(messages[-1])
         previous = text(messages[-2]).strip() if len(messages)>1 and messages[-2]['role']=='assistant' else ''
         with self.lock:
             pending = self.pending
             if pending and fingerprint(request) == pending.key:
+                if turn:
+                    turn.update(status='pending')
                 return [(pending.question, None), ('', 'stop')]
             if pending or MARKER in previous:
                 if not pending or previous != pending.question or fingerprint(
                         dict(request, messages=messages[:-2])) != pending.key:
+                    if turn:
+                        turn.update(status='stale_decision' if MARKER in previous else 'pending')
                     raise Conflict('Pending or stale decision. Use the original conversation or start fresh after expiry.')
                 action, rule = choice(messages[-1], pending.cline)
                 if action == CONFIRM and not pending.rule:
                     raise Conflict('Supply a complete rule.')
-                pending.timer.cancel()
-                self.pending = None
-                if action != CONFIRM:
+                if action == 'Cancel':
+                    self.discard(pending)
+                elif action != CONFIRM:
                     pending.cancel.set()
                     pending.result = ()
         if pending:
             if action == 'Cancel':
-                pending.clear()
+                if turn:
+                    turn.update(status='cancelled')
                 return [('Cancelled. No draft was released.', None), ('', 'stop')]
             pending.done.wait()
             original = dict(request, messages=messages[:-2])
-            if action == CONFIRM:
-                return pending.result or self.generate(self.answer(pending, original, pending.rule))
-            return self.generate(self.answer(pending, original, rule))
+            reuse = action == CONFIRM and pending.result
+            if not reuse:
+                answer = self.answer(pending, original, pending.rule if action == CONFIRM else rule, turn)
+                checked = turn.check('answer', answer) if turn else None
+            # An oversized correction must leave the decision open. The client
+            # can supply a shorter rule or cancel without replaying the plan.
+            with self.lock:
+                if self.pending is not pending:
+                    if turn:
+                        turn.update(status='stale_decision')
+                    raise Conflict('Expired decision. Start again with the original request.')
+                pending.timer.cancel()
+                self.pending = None
+            if reuse:
+                if turn:
+                    turn.update(status='reused_draft')
+                return reuse
+            return self.generate(answer, turn=turn, checked=checked)
 
         calculation = calculation_task(messages)
         if calculation:
@@ -550,17 +552,16 @@ class Editor:
                         for k in ('max_tokens','max_completion_tokens') if k in body)):
                 raise ValueError('Calculation needs qwen4, Full thinking and 3072 tokens.')
             self.plan = self.design_choice = None
-            return calculate(computation.Request(self.gate.port), *calculation)
+            return calculate(computation.Request(self.gate.port), *calculation, turn=turn)
 
         # Cline adds environment and tool instructions to the actual task. Keep
         # those in the answer request, out of the three-line requirements check.
         task = re.match(r'\s*<task>(.*?)</task>', last, re.S)
-        cline = bool(task) or any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
         if cline and not task and previous:
             # Do not re-plan every file read or tool result.
             answer_request = guided(request, True, self.previous_choice)
-            self.check_cline_size(answer_request)
-            return self.generate(answer_request)
+            checked = turn.check('answer', answer_request) if turn else None
+            return self.generate(answer_request, turn=turn, checked=checked)
         if cline:
             if not task or not task[1].strip():
                 raise Conflict('Missing Cline task.')
@@ -569,15 +570,15 @@ class Editor:
             planning = [dict(role=m['role'], content=text(m)) for m in messages]
         prompt = planning[-1]['content']
         self.design_choice = None
-        answer_request = guided(request, cline, self.choose_design)
-        if cline:
-            self.check_cline_size(answer_request)
+        answer_request = guided(request, cline, lambda task: self.choose_design(task, turn))
+        checked = turn.check('answer', answer_request) if turn else None
         inventory = last[task.end():] if task else ''
-        plan, work = shared_work.inspect(planning, self.post, prompt, inventory=inventory)
+        post = turn.post('planner', self.post) if turn else self.post
+        plan, work = shared_work.inspect(planning, post, prompt, inventory=inventory)
         if self.gate and cline:
             self.plan = (fingerprint(prompt),{k:plan.get(k,'') for k in ('plan','ask')})
         if not plan['ask']:
-            return self.generate(answer_request)
+            return self.generate(answer_request, turn=turn, checked=checked)
 
         rule = plan.get('assumption', '')
         if re.search(r'[<>\[\]`\x00-\x1f]', rule):
@@ -587,11 +588,13 @@ class Editor:
                           work=work, chain=shared_work.dependencies(prompt))
         with self.lock:
             self.pending = pending
+            if turn:
+                turn.update(status='pending')
             pending.timer = threading.Timer(self.ttl, self.discard, args=(pending,))
             pending.timer.daemon = True
             pending.timer.start()
             if rule or work:
-                threading.Thread(target=self.draft, args=(pending, request), daemon=True).start()
+                threading.Thread(target=self.draft, args=(pending, request, turn), daemon=True).start()
             else:
                 pending.done.set()
         return [(pending.question, None), ('', 'stop')]
@@ -630,10 +633,14 @@ class Handler(BaseHTTPRequestHandler):
             if not secrets.compare_digest(key,self.server.review_key.encode()):
                 return self.error(403, 'Review link required.')
             self.headers_for(200)
-            self.wfile.write(json.dumps(self.server.engine.review.status()).encode())
+            self.wfile.write(json.dumps(dict(self.server.engine.review.status(), usage=self.server.engine.usage.recent())).encode())
             return
         if not self.authorized():
             return self.error(401, 'API key required.')
+        if self.path == BASE+'/usage':
+            self.headers_for(200)
+            self.wfile.write(json.dumps(dict(requests=self.server.engine.usage.recent())).encode())
+            return
         if self.path == '/ga1a/foreground':
             self.server.gate.interrupt()
             self.headers_for(204)
@@ -650,23 +657,32 @@ class Handler(BaseHTTPRequestHandler):
         measure = self.path == BASE+'/chat/completions/input_tokens'
         if not measure and self.path != BASE+'/chat/completions':
             return self.error(404, 'Unknown route.')
+        engine = self.server.engine
+        port = self.server.gate.port
+        turn = None if measure else engine.usage.start(lambda: computation.Request(port))
         size = self.headers.get('Content-Length', '')
         if not size.isdecimal() or len(size)>8 or int(size)>MAX_BYTES:
-            return self.error(413, 'Expected a bounded JSON body.')
-        engine = self.server.engine
+            if turn:
+                turn.update(status='body_too_large')
+            return self.error(413, 'Expected a JSON body of at most 1 MiB. Narrow the tool output or file range.')
+        # Read the validated, bounded body before testing the lock. Closing a
+        # socket with unread POST data can reset it before the client sees 409.
+        raw = self.rfile.read(int(size))
         if not engine.busy.acquire(False):
+            if turn:
+                turn.update(status='busy')
             return self.error(409, 'Another request is active.')
         started = False
         self.server.gate.enter()
         try:
-            body = json.loads(self.rfile.read(int(size)))
+            body = json.loads(raw)
             if measure:
                 result = context_budget(body, computation.Request(self.server.gate.port), self.server.gate)
                 self.headers_for(200)
                 self.wfile.write(json.dumps(result).encode())
                 return
-            events = engine.handle(body)
-            common = dict(id='chatcmpl-'+secrets.token_hex(12), model=body['model'], created=int(time.time()))
+            events = engine.handle(body, turn)
+            common = dict(id=turn.row['id'], model=body['model'], created=int(time.time()))
             if not body.get('stream'):
                 rows = list(events)
                 message = dict(role='assistant', content=''.join(part for part, _ in rows))
@@ -675,7 +691,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers_for(200)
                 self.wfile.write(json.dumps(result).encode())
                 self.wfile.flush()
-                engine.delivered(body,[message['content']],rows[-1][1])
+                turn.finish(rows[-1][1], message['content'])
+                engine.delivered(body,[message['content']],rows[-1][1],turn)
                 return
             self.headers_for(200, 'text/event-stream')
             started = True
@@ -693,17 +710,23 @@ class Handler(BaseHTTPRequestHandler):
                 send(dict(content=part) if part else {}, stop)
             self.wfile.write(b'data: [DONE]\n\n')
             self.wfile.flush()
+            turn.finish(stop, ''.join(parts))
             if size<=20000:
-                engine.delivered(body,parts,stop)
+                engine.delivered(body,parts,stop,turn)
         except (BrokenPipeError, ConnectionResetError):
-            pass
+            if turn:
+                turn.update(status='interrupted')
         except Exception as ex:
+            if turn:
+                turn.failed(ex)
             if started:
                 self.wfile.write(b'data: {"error":{"message":"Incomplete GA1A reply."}}\n\n')
             elif isinstance(ex, ContextOverflow):
                 self.error(413, str(ex))
             elif isinstance(ex, Conflict):
                 self.error(409, str(ex))
+            elif isinstance(ex, TimeoutError):
+                self.error(504, 'Model request timed out. Check service status before retrying.')
             elif isinstance(ex, (ValueError, KeyError, TypeError)):
                 self.error(400, 'Invalid request or incomplete check. Review the task and try again.')
             else:
@@ -749,8 +772,7 @@ if __name__ == '__main__':
         sys.exit('Use an interactive terminal to keep the key out of logs.')
     try:
         with serve(secrets.token_urlsafe(32), 8095, idle=not args.no_idle_review, notify=notify) as http:
-            if not args.no_idle_review:
-                print(f'Private Idle review link   {http.review_link}')
+            print(f'Private usage and review link   {http.review_link}')
             print(f'GA1A API base   http://127.0.0.1:{http.server_port}{BASE}   Model qwen4')
             print(f'API key         {http.key}')
             print('Keep the key private. Press Control-C to close.')

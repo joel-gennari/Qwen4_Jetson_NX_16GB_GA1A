@@ -36,6 +36,8 @@ class Calculation(unittest.TestCase):
             self.calls.append((path, data))
             if path=='slots':
                 return [self.slot]
+            if path==editor.PATH+'/input_tokens':
+                return dict(input_tokens=self.tokens)
             if path=='tokenize':
                 return dict(tokens=[1]*self.tokens)
             self.assertEqual(path, editor.PATH)

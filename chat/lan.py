@@ -126,8 +126,7 @@ def main():
                 server.serve(root, power_reader=power.local_reader(), session=session) as http, \
                 gateway(http, args.ip, model_port=18094 if args.resident else 8094,
                         idle=not args.no_idle_review,notify=editor.notify) as (proxy, key, ca):
-            if not args.no_idle_review:
-                print(f'Cline review link      {http.review_link}')
+            print(f'Cline usage and review link   {http.review_link}')
             print(f'Public CA certificate  {ca}')
             print(f'Browser link           {http.origin}/#{http.key}')
             print(f'GA1A editor API        {http.origin}{editor.BASE}   Model qwen4')

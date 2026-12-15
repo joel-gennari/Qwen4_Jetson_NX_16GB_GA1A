@@ -74,4 +74,6 @@ class Budget(unittest.TestCase):
                 conn.close()
             http.engine.post.assert_not_called()
             self.model.request.side_effect = [[dict(n_ctx=49152)],dict(input_tokens=30000)]
-            http.engine.check_cline_size(dict(self.task,messages=examples[0],max_tokens=3072))
+            turn = http.engine.usage.start(lambda: self.model)
+            report = turn.check('answer', dict(self.task,messages=examples[0],max_tokens=3072))
+            self.assertEqual(report['remaining_tokens'],16080)

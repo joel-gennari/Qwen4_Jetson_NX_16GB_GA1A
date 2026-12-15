@@ -75,7 +75,9 @@ The assistant content is JSON. Cline receives the same record inside a single XM
 
 ## Check context before a long request
 
-**Automatic Cline check.** On a new task or tool follow-up with at least 24 KiB of message text after guidance, GA1A counts the rendered prompt before sending the answer request. The byte threshold triggers a check. Admission uses actual tokens and reserves answer space. HTTP 413 reports how many input tokens to remove when the request is too large. Save progress and narrow the next file selection or tool output. This guard does not prune history, renew the context or check private drafts and decision replies.
+**Automatic checks.** The bridge now measures each model request against the active slot before generation, even for short inputs and tool replies. It counts the rendered messages, specialist guidance, tool results and template. If the answer alone cannot fit, GA1A stops before Check task. The planner, any design votes, calculator, draft, shared component and each idle review call must also fit their own window. An optional step can fail independently. The bridge keeps the original messages.
+
+**If you see HTTP 413**, check the reported shortage. Keep the original goal, confirmed rules, progress and outstanding failures in your client. Request a symbol or a range of lines from a large file and narrow tool output. Retry the same task with the smaller result. A correction that fails the size check leaves the question open until expiry. The separate 1 MiB JSON body limit applies before token counting. The bridge never silently trims, increases the context window or starts a new task.
 
 Send the same text request body and editor API key to `POST /ga1a/v1/chat/completions/input_tokens`. The bridge renders the normal answer prompt with local specialist guidance. It asks the running model server to count input tokens and reads the actual slot capacity. It makes no generation call and never removes messages. This example assumes a local bridge and an API key in the environment.
 
@@ -87,9 +89,33 @@ curl -fsS http://127.0.0.1:8095/ga1a/v1/chat/completions/input_tokens \
 
 `remaining_tokens` is space after the input and `max_output_tokens` reservation, which includes thinking. If `fits` is false, `over_by_tokens` gives the minimum amount to remove before trying again. Keep the original goal, user decisions, current source and unresolved failures. Store a checkpoint separately if needed. The count describes this answer request only. Recount when a tool adds output or a clarification changes the prompt. It excludes any separate planner or review call. Use a fixed profile for counting. Dynamic design votes, calculator requests and pending decision transcripts are unsupported. The bridge returns an error for these instead of giving a misleading estimate.
 
+## See what stopped a request
+
+**In Cline**, open the private usage and review link printed by the launcher, editor bridge or gateway. **Latest request** shows the outcome and individual model calls, even with idle review off. If Cline has received a tool request, check the approval prompt in Cline. The bridge cannot see a local decision until Cline sends a follow-up.
+
+**In the API**, use the same bearer key. This read makes no model call or change to running work.
+
+```sh
+curl -fsS http://127.0.0.1:8095/ga1a/v1/usage \
+  -H "Authorization: Bearer $GA1A_KEY" | python3 -m json.tool
+```
+
+`requests` lists the latest 16 completion requests started within ten minutes, newest first, for the single-user bridge. Match `id` to the completion ID. A rejected request can have a record without a delivered completion. Each request reports its status and `steps`. The model alias distinguishes Short and Off when the task was accepted. The slot size alone cannot identify a particular runtime build.
+
+| Step fields | How to read them |
+| --- | --- |
+| `phase`, `status`, `elapsed_ms` | One generation or failed admission. Timing covers the model exchange after counting. Later background steps can appear under the original request. |
+| `context_window`, `input_tokens`, `max_output_tokens`, `thinking_tokens` | Active window, rendered input count, output reservation and thinking allowance. The output reservation already includes thinking. |
+| `remaining_tokens`, `over_by_tokens` | Spare capacity after reservation or minimum input reduction. Zero for both means an exact fit. |
+| `prompt_tokens`, `completion_tokens`, `cached_tokens`, `remaining_after_tokens` | Model-reported input including cache, actual generation, reused input and room after generation. Missing or null values mean unavailable. A planner and an answer are separate requests to the model. Never add their reservations to estimate fit. |
+
+`cutoff` means generation reached its output limit. Check for incomplete code or a partial tool request even if the window has room. `interrupted` means the stream or connection ended unexpectedly. Check the last completed action before retrying. `timeout` and `count_failed` signal an upstream problem. For `busy`, wait for the active request. For `pending`, resolve the original question. A `stale_decision` needs a matching live conversation or a fresh task after expiry. A normal `stop` describes delivery only. Confirm actual changes and run the relevant checks in your client.
+
+The [privacy rules](../PRIVACY.md) cover access to usage and review data. The usage history contains no prompts, source, answers or reasoning. Raw `/v1` traffic and manual input counts stay outside this list.
+
 ## Idle review
 
-**On by default** for both GA1A model IDs. Use the updated bridge or gateway with the same `/ga1a/v1` provider settings. Open the **private Cline review link** printed at startup and keep that tab handy. It works alongside the VS Code extension or isolated CLI. The link grants access to the latest warning, which might contain a filename or example value. Keep it private.
+**On by default** for both GA1A model IDs. Use the updated bridge or gateway with the same `/ga1a/v1` provider settings. Open the **private usage and review link** printed at startup and keep that tab handy. It works alongside the VS Code extension or isolated CLI. The link grants access to the latest warning, which might contain a filename or example value. Keep it private.
 
 1. Three seconds after delivering a complete XML `attempt_completion` result, the bridge asks Qwen to review the task, confirmed decisions, visible actions, supplied tool results and final answer. It skips drafts, partial replies and intermediate tool calls. Both model IDs use Short thinking for review.
 2. Qwen probes potential errors across languages and challenges its predictions. The private tab shows 💡 with the evidence and a suggested correction. The standalone bridge and gateway also print a short alert. **Copy question for Cline** prepares a follow-up for you to paste. Nothing is automatically inserted into chat, executed or applied.

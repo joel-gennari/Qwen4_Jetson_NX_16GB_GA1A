@@ -97,6 +97,8 @@ class Fixture(BaseHTTPRequestHandler):
             chunk = dict(id='chatcmpl-fixture', object='chat.completion.chunk',
                          created=1710000000, model='qwen4',
                          choices=[dict(index=0, delta=delta, finish_reason=end)])
+            if end:
+                chunk['timings'] = dict(prompt_n=1000,cache_n=10000,predicted_n=12)
             self.wfile.write(('data: ' + json.dumps(chunk) + '\n\n').encode())
         self.wfile.write(b'data: [DONE]\n\n')
 
@@ -168,6 +170,18 @@ def check(home, optimized=False, thinking=True, idle=True):
                     raise RuntimeError('Raw route reached Cline review.')
                 if optimized and model.budgets != [256]+[512 if thinking else 0]*2+([512]*3 if idle else []):
                     raise RuntimeError('Unexpected answer or idle review budgets.')
+                usage = urllib.request.Request(http.origin+'/ga1a/v1/usage',
+                                               headers={'Authorization':'Bearer '+key})
+                with urllib.request.urlopen(usage, context=ctx, timeout=2) as resp:
+                    requests = json.load(resp)['requests']
+                steps = [step for request in reversed(requests) for step in request['steps']]
+                expected = ['planner','answer','answer']+(['review']*3 if idle else [])
+                if (requests != row['usage'] or [s['phase'] for s in steps] != (expected if optimized else [])
+                        or (optimized and requests[-1]['status'] != 'tool_requested')
+                        or any(s['status']!='stop' or s['prompt_tokens']!=11000 or
+                               s['completion_tokens']!=12 or s['cached_tokens']!=10000 for s in steps)
+                        or MARKER in json.dumps(requests)):
+                    raise RuntimeError('Incomplete or unsafe Cline request accounting')
                 if optimized and thinking and idle:
                     before = model.budgets.copy()
                     output = cline('--act', '--timeout', '15', '--json', '/calculate Compute 17 times 6.')
@@ -177,7 +191,9 @@ def check(home, optimized=False, thinking=True, idle=True):
                             or results[0]['operation']!={'op':'calc','expr':'17*6'}):
                         raise RuntimeError('Missing isolated calculation or extra model request.')
                     with urllib.request.urlopen(status,context=ctx,timeout=2) as resp:
-                        if json.load(resp)['state']!='waiting':
+                        status_row = json.load(resp)
+                        if (status_row['state']!='waiting' or
+                            status_row['usage'][0]['steps'][0]['phase']!='calculator'):
                             raise RuntimeError('Unexpected review of a calculation.')
                     print('Cline /calculate passed one scripted Full request with a checked JSON result.')
         finally:

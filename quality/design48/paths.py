@@ -19,7 +19,7 @@ def jobs():
 
 def prepare(root):
     stage(root, jobs())
-    for name in FILES+['chat/editor.py','chat/cline_review.py']:
+    for name in FILES+['chat/editor.py','chat/request_usage.py','chat/cline_review.py']:
         if name.endswith('.py'):
             (root/name).parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(name,root/name)

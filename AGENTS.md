@@ -32,7 +32,7 @@ Run the [relevant local tests](#test-locally-first) and follow the [commit check
 
 ## Coding clients
 
-Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
+Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep [request accounting](chat/CLINE.md#see-what-stopped-a-request) content-free and check each rendered step against the active slot. Test [context renewal](LONG_TASKS.md#2-renew-context-before-it-fills) next on disposable projects. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
 
 ## Project direction
 

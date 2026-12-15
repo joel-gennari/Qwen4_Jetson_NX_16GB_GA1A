@@ -48,7 +48,7 @@ class Live:
         if path=='native-check':
             shutil.copyfile(REPO/'chat/claude_protocol.py',tmp/'claude_protocol.py')
         if path=='ga1a':
-            modules = ('editor cline_review idle_checks idle_review review_session review_transport '
+            modules = ('editor request_usage cline_review idle_checks idle_review review_session review_transport '
                        'model_review clarification shared_work early specialists design_route boost_request')
             for name in ['chat/'+m+'.py' for m in modules.split()] + [
                     'quality/calculation51/solve.py','quality/calculation51/calculator.py']:

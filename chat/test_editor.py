@@ -125,7 +125,10 @@ class Calls(unittest.TestCase):
 
     def test_http_cline_correction(self):
         from http.client import HTTPConnection
-        with editor.serve('fixture') as proxy:
+        from unittest.mock import patch
+        with editor.serve('fixture') as proxy, patch.object(editor.computation,'Request') as counter:
+            counter.return_value.request.side_effect = lambda path, *a: (
+                [dict(n_ctx=32768)] if path=='slots' else dict(input_tokens=30))
             proxy.engine.post = self.post
             def request(body, expected=200):
                 conn = HTTPConnection('127.0.0.1', proxy.server_port, timeout=3)
