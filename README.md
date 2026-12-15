@@ -19,7 +19,7 @@ The [original installation](results/2026-12-12/summary.tsv) recorded a median of
 
 [Three paired runs](jetson/stock73/README.md) each favoured GA1A. All six long answers differed between engines. They passed syntax checks and were timed without executing them. The three edits were byte-identical and matched the expected code structure. With Short thinking, both engines scored **3/6**. GA1A gained a loop trace and lost a scheduling question. Rates include thinking tokens when enabled and exclude model loading.
 
-**Where the speed comes from.** A [small draft model](BENCHMARKS.md#automatic-routing) proposes up to four tokens at once. Qwen4 checks them together. For edits it can also reuse stretches of the supplied code. [Custom CUDA kernels](dot-experiment/down72/README.md) share work across rows of the expert weights. In the [last kernel upgrade](jetson/speed71/README.md) alone, generation rose from 49.66 to **52.53 tokens/s**. All 32 replies matched the preceding tuned build byte for byte, including two short replies that hit their limits.
+**Where the speed comes from.** A [small draft model](BENCHMARKS.md#automatic-routing--2026-12-12) proposes up to four tokens at once. Qwen4 checks them together. For edits it can also reuse stretches of the supplied code. [Custom CUDA kernels](dot-experiment/down72/README.md) share work across rows of the expert weights. In the [last kernel upgrade](jetson/speed71/README.md) alone, generation rose from 49.66 to **52.53 tokens/s**. All 32 replies matched the preceding tuned build byte for byte, including two short replies that hit their limits.
 
 ## What changed with thinking enabled?
 
@@ -54,7 +54,7 @@ On [three synthetic lookups](quality/tool_reads/README.md), both workflows answe
 
 **Delegate exact calculations.** On [12 new problems](quality/loop51/README.md), direct answers solved **1/12**, specialist guidance **2/12** and [`/calculate`](chat/CLINE.md#standalone-calculations) **9/12**. Qwen4 selects an operation and supplies data. Local code validates and computes the result. Three invalid calls failed.
 
-The [DeepSeek comparison](quality/tool_reads/README.md#what-carries-over-to-a-16-gb-jetson) explains which delays grouped reads can remove and how loading tools on demand could preserve prompt cache reuse.
+**Under investigation.** The [tool study](quality/tool_reads/OPTIONS.md) prioritises finding a definition and its caller when you know the symbol but neither path. A [local Ruff trial](quality/tool_reads/LINT.md) caught eight name errors that compiled successfully. The [DeepSeek comparison](quality/tool_reads/README.md#what-carries-over-to-a-16-gb-jetson) covers grouped requests and loading tools on demand.
 
 ## Where do you want to start?
 
