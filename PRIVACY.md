@@ -6,7 +6,6 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 | --- | --- |
 | Project registration and optional SSH socket setting | Private files under ~/.config/qwen4, outside Git |
 | Search indexes, vocabulary and approved notes | `~/.local/share/qwen4` on the helper host (the Jetson or a separate workstation). Paths, word postings and notes can be sensitive. The application does not encrypt them. |
-| [Historical replay](HISTORICAL_REPLAY.md#privacy-and-removal) | Opt-in local Git hook. Encrypted user text and revision links live outside Git, with a separate owner-only key. Exclude both from releases, sync and project context. Use `[no-replay]` for sensitive tasks. No automatic model submission. |
 | Original diagnostic logs and software archives | Outside this repository. Do not publish these backups. |
 | Preview and workload benchmark | Read the checkout on the helper host. LAN Preview sends the question to that host and returns excerpts and notes to the browser. No model submission. Inspect source excerpts before sending. |
 | Send | Submits selected code, question, conversation and recalled notes to your Jetson over loopback or an SSH tunnel. Protect device logs and backups separately. |
@@ -25,17 +24,7 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 | [Context handoffs](chat/CLINE.md#prepare-a-fresh-context) | The optional command sends the supplied goal, rules, progress and excerpts to the local bridge and model server for counting. It prints the proposed task to standard output. Keep inputs, terminal output and clipboard private. No task file is created. Pasting into Cline places the handoff in its history. |
 | Benchmark answers | Synthetic programming problems and public inputs. Treat generated code as untrusted. Use the dedicated restricted grader only for reviewed test functions. |
 
-## Optional submission history
-
-[Request capture](HISTORICAL_REPLAY.md#optional-request-history) requires explicit project enablement. The user-level submission hook runs only after Codex trust. It filters by project before reading stdin. It can record questions even if no Git change occurs. Keep outcomes brief and separate from the prompt. Requests, summaries and optional revision references use the encrypted local store. The push guard checks retained text even after capture is disabled. Erasure requires deleting both any request entry and separate commit receipts. Use `[no-replay]` before submission for sensitive work.
-
-## Derived replay data
-
-Use the [private analysis workspace](HISTORICAL_REPLAY.md#private-analysis-workspace) for all reports and intermediate text, including summaries and model outputs. Do not save them under the checkout, in Git notes, fixtures or issue descriptions. Review even aggregates for rare categories and identifiable combinations. Release only explicitly approved totals. Use synthetic examples for public explanations.
-
 ## Before sharing
-
-On a protected checkout, verify `~/.local/bin/qwen-replay guard-status` first. Treat an absent or failing guard as a stop for publication involving private analysis. The hook applies an installed copy of the release scanner to outgoing Git objects. Put sensitive names, account labels and distinctive short phrases in the private exclusion file below. Check diffs for paraphrases and contextual clues even after a successful scan. A historical match on a new branch may need manual investigation.
 
 1. Inspect staged files, generated answers and diffs manually. Check future history for identifying author details and secrets. Exclude local checkout mappings, credentials, chat exports, raw logs, signed download links, proprietary source, model payloads and binaries.
 2. Optionally list private strings, one per line, in `~/.config/qwen4/exclude-terms`. Keep it outside Git. Run `python3 -B tools/audit.py --history` from the root. It reads staged objects, historical files and raw commit records reachable from HEAD, checks result hashes and flags common identifiers, credentials, paths, binaries and network addresses without printing matched text. The synthetic tests include dummy identifiers.

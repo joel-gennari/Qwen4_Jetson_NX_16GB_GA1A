@@ -4,7 +4,9 @@
 
 **Nearly 50 tokens per second on a Jetson Orin NX.** On six long coding prompts with thinking off, Qwen4-35B-A3B (IQ1_M) averaged [49.71 tokens/s](jetson/round16/README.md#final-matched-repeat) during generation and **46.91 tokens/s** including request overhead. The CPU and GPU shared just 16 GB of RAM.
 
-**Measured headless results.** A [live three-file job](quality/worker68live/README.md) completed in 13.03 seconds across a worker restart. All three edits and the unchanged caller passed independent file checks. Across six longer replacements, generation averaged **37.53 tokens/s**. Python reached 56–58, JSON 34–35 and Markdown 31–32 tokens/s. The [40-step test](results/2026-12-15/lab-68/scale.json) used a scripted provider to test progress and restart handling.
+**Measured headless results.** A [live three-file job](quality/worker68live/README.md) completed in 13.03 seconds across a worker restart. All three edits and the unchanged caller passed independent file checks. Across six longer replacements, generation averaged **37.53 tokens/s**. Python reached 56–58, JSON 34–35 and Markdown 31–32 tokens/s. All six replacements matched the expected files byte for byte. A [40-step test](results/2026-12-15/lab-68/scale.json) with a scripted provider completed 40 dependent edits in 40 calls across three worker processes.
+
+**Recovery and retry controls.** The worker [stopped a repeated edit](quality/stall66/README.md) after one write and [recovered interrupted file changes](quality/recovery67/README.md) without overwriting a concurrent edit. In the [process tests](quality/worker68live/README.md), cancelling a pending generation left the project unchanged.
 
 GA1A runs a private coding assistant on a headless Jetson. For an interactive session, keep your project on your workstation and use [Cline](chat/CLINE.md) to inspect files, approve actions and resume saved tasks. The [browser](chat/README.md) can search a project, ask about conflicting requirements and review answers. The [raw API](#connect-to-a-headless-jetson) gives you direct access to Qwen4.
 

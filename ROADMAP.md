@@ -22,7 +22,7 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 - [x] **4. [Switch conversations automatically](quality/switch55/README.md) · 15 December.** Tested and declined. Median detour 5.28 s with full history, 6.50 s with snapshots and 81.52 s with selected replay. All reached 17/18. The selector lost six earlier constraints in eight extra pairs. Preserve complete API and Cline requests.
 - [x] **5. [Refine tasks with the same Qwen4](quality/refine56/README.md) · 15 December.** Keep full history and the original request. A model selector scored 15/21 versus 21/21 with full history. Notes added one repair but reduced verified fixes per hour. Rewriting lost one.
 
-[Private historical replay](HISTORICAL_REPLAY.md) can continue in parallel. The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence.
+The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence.
 
 **Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
@@ -82,7 +82,7 @@ Use these checks in the remaining long-task milestones. Keep the [paused trials 
 2. **Identify the missing decision.** Compare a fixed request, the same request with a confirmed rule, and a clarification workflow. [Round 39](quality/projects39/README.md) improved from 15 to 18 of 20 with extra information. Include fully specified controls and charge for unnecessary questions. Keep the original request available across renewals.
 3. **Separate a retry from useful feedback.** Give identical failed first attempts one matched retry with or without a checked counterexample. Freeze public checks separately from hidden caller and regression tests. Include a formerly passing case that a proposed change can break. Count false passes, regressions, first fixes, recovered fixes and verified fixes per hour. Require reviewed, isolated synthetic grading. Never execute chat output on the host.
 4. **Exercise a full project.** Run a supervised, disposable multi-module edit through Cline and the headless API. Trace what the model actually receives after each restart, a denied read, an external edit and two renewals. Test both a clean exit and interruption between edit and verification. A correct choice or a scripted handoff alone cannot qualify independent operation. Measure idle review's incremental fixes, false alarms and interruption time.
-5. **Validate outside the development tasks.** Freeze the [private historical comparison](HISTORICAL_REPLAY.md#first-comparison-and-decision) with independently verifiable targets. Keep a project unseen and never submit private projects externally. Confirm the effect on fresh synthetic repositories before promoting a default.
+5. **Validate outside the development tasks.** Freeze independently verifiable checks before testing. Keep a project unseen and never submit private projects externally. Confirm the effect on fresh synthetic repositories before promoting a default.
 
 ### Separate the model from the harness
 
@@ -122,9 +122,6 @@ Steps 4 and 5 use the [history selection](#selective-conversation-history) and [
 
 These entries track earlier trials and open ideas. Use the [numbered priorities](#harness-priorities) to choose the next task.
 
-- [x] **14 December · [Private request capture](HISTORICAL_REPLAY.md#local-capture).** Local commit hooks and explicit prior-turn selection. Six [fixture tests](tools/replay/test_replay.py) cover grouping, privacy, hook failures and cross-project scope. No model comparison yet.
-- [ ] **[Curate historical tasks](HISTORICAL_REPLAY.md#build-the-private-task-bank).** Prove isolation on synthetic cases first. Review original, documented and reconstructed tasks separately. Validate checks against the base and accepted result, then freeze task families and holdouts.
-- [ ] **[Measure transfer](HISTORICAL_REPLAY.md#first-comparison-and-decision).** Aim for 40 reviewed tasks. Compare direct, current and candidate workflows on verified fixes per hour, regressions, first-pass solves and memory. Keep a project unseen where feasible. Publish only approved aggregates.
 - [x] **14 December · [Round 50 Full thinking replay](quality/replay50/README.md).** Both routes kept five known non-design prompts general. Neither first answers nor reviews improved on 0/5 exact. The optional route gave the right probability without reducing it. One review cut off. Keep design routing scoped to design tasks. Use fresh maths and string questions to test calculation support separately from unaided answers.
 - [x] **14 December · [Standard benchmark preparation](quality/STANDARD_BENCHMARKS.md).** Verified four downloads, staged all 541 IFEval requests in 34 batches and passed 541 placeholder rows through both official scoring modes. Keep prompts separate from grading metadata. No model score yet.
 - [ ] **Establish a standard baseline.** Freeze a matching GA1A workflow before inspecting grades. Compare direct Full with GA1A on IFEval, keeping first and review answers separate. Report strict prompt accuracy, instruction scores, cutoffs, wins and losses. Use HumanEval+ and MBPP+ for coding once an isolated grader is available. Identify the 12 HumanEval tasks used in Round 32.

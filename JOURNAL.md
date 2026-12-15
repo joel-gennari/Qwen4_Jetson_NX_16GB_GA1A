@@ -599,11 +599,6 @@ Measure warm follow-ups against full reprocessing of the same long source. The l
 
 - [Next experiment](ROADMAP.md#selective-conversation-history). Test one local decision before assembling browser requests. Begin with offline pairs that change the meaning of the same short follow-up. Include the return to a cached task in the comparison. No implementation or change to defaults.
 
-## 2026-12-14 · Private historical replay preparation
-
-- Added [local capture](HISTORICAL_REPLAY.md) and tested Git hooks with disposable checkouts. Six [synthetic tests](tools/replay/test_replay.py) passed. Explicit selections can omit intervening questions. The hook skips unsupported sessions and does not block commits. Cross-project links require separate enrollment and an explicit action.
-- No Jetson change, private model run or quality claim. Next verify that a synthetic failing base and passing reference can be graded without leaking the solution. Keep tuning and sealed cases separate.
-
 ## 2026-12-14 · One model for side questions and task refinement
 
 - Extended [selective history](ROADMAP.md#selective-conversation-history) with a side follow-up and a return to each task. Keep the transcript in the client and measure prefix reuse separately. The [22K comparison](quality/clarify31/README.md#what-did-caching-buy) measured a cached answer and a cold replay. Switching between tasks remains untested.
