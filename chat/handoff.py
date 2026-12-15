@@ -1,0 +1,59 @@
+"""Prepare a fresh GA1A task for review from approved JSON on standard input."""
+import argparse
+from http.client import HTTPException
+import json
+import os
+import sys
+
+from chat.renewal import Read, Task, bridge_counter, plan
+
+
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate JSON field or source.')
+        result[key] = value
+    return result
+
+
+def prepare(raw, measure, model='qwen4'):
+    record = json.loads(raw, object_pairs_hook=_unique)
+    fields = {'goal', 'rules', 'verified', 'blockers', 'next_step', 'current', 'pending'}
+    if (not isinstance(record, dict) or set(record) != fields or
+            not isinstance(record['rules'], list) or not isinstance(record['current'], dict)):
+        raise ValueError('Expected the task fields, rules array and current source map.')
+    current = record['current']
+    task = Task(record['goal'], tuple(record['rules']), record['verified'],
+                record['blockers'], record['next_step'])
+    reads = [Read(path, value) for path, value in current.items()]
+    result = plan(task, reads, reload=current.__getitem__, measure=measure,
+                  pending=record['pending'], model=model, fresh=True)
+    # This output may go to an interactive terminal. Reject escape sequences
+    # instead of silently modifying the goal, rules or excerpts.
+    if any(c not in '\n\t' and (ord(c) < 32 or 127 <= ord(c) <= 159) for c in result.handoff):
+        raise ValueError('Cannot display control characters. Review the source range.')
+    return result.handoff
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', type=int, default=8095, help='Loopback editor bridge port')
+    parser.add_argument('--model', choices=['qwen4', 'qwen4-off'], default='qwen4')
+    args = parser.parse_args()
+    try:
+        count = bridge_counter(os.environ.get('GA1A_KEY'), args.port)
+        raw = sys.stdin.buffer.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            parser.error('Narrow the source ranges to keep the input within 1 MiB.')
+        print(prepare(raw.decode('utf-8'), count, args.model))
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
+        parser.error('Expected valid UTF-8 JSON and a valid editor response.')
+    except (HTTPException, OSError):
+        parser.error('Could not reach the local editor bridge.')
+    except (ValueError, RuntimeError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == '__main__':
+    main()

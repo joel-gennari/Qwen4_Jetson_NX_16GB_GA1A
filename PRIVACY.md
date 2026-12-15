@@ -20,6 +20,7 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 | [Saved Cline tasks](chat/CLINE.md#save-and-resume-cline-tasks) | Opt-in, owner-only, unencrypted records under `~/.local/share/qwen4/cline` on the client computer. Includes project path, messages, commands, tool results and file excerpts. The launcher recreates settings and the bridge key on every launch. |
 | [Claude Code file sessions](chat/CLAUDE_CODE.md) | Temporary by default. Named sessions retain unencrypted client history including the selected file and questions under `~/.local/share/qwen4/claude-code`. Resume requires the same project, file and contents. Keep both kinds of session out of Git. |
 | Editor and API clients | Each client chooses what to transmit, store or run. Review permissions, telemetry and remote providers before using private code. |
+| [Context handoffs](chat/CLINE.md#prepare-a-fresh-context) | The optional command sends the supplied goal, rules, progress and excerpts to the local bridge and model server for counting. It prints the proposed task to standard output. Keep inputs, terminal output and clipboard private. No task file is created. Pasting into Cline places the handoff in its history. |
 | Benchmark answers | Synthetic programming problems and public inputs. Treat generated code as untrusted. Use the dedicated restricted grader only for reviewed test functions. |
 
 ## Optional submission history

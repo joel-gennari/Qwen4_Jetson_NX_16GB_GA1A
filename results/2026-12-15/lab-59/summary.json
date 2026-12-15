@@ -1,0 +1,22 @@
+{
+  "provider": "scripted loopback",
+  "metric": "answer request admission",
+  "steps": 25,
+  "actions": {
+    "continue": 16,
+    "compact": 5,
+    "prepare": 2,
+    "renew": 2
+  },
+  "renewals": [
+    10,
+    19
+  ],
+  "control_413_step": 10,
+  "control_input": 32041,
+  "final_input": 22537,
+  "current_label": true,
+  "verbatim_rules": true,
+  "context_window": 32768,
+  "output_reserved": 3072
+}

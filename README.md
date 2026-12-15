@@ -4,7 +4,9 @@
 
 GA1A runs a private coding assistant on a headless Jetson. Keep your project on your workstation and use [Cline](chat/CLINE.md) to inspect files, approve actions and resume saved tasks. The [browser](chat/README.md) can search a project, ask about conflicting requirements and review answers. The [raw API](#connect-to-a-headless-jetson) gives you direct access to Qwen4.
 
-**Working across sessions.** [Save a Cline task](chat/CLINE.md#save-and-resume-cline-tasks) and reopen it from the same project directory. Check files that may have changed and restate important decisions. Cline can show a previous answer locally while omitting it from the next request.
+**When a task outgrows the context window.** [Prepare a fresh context](chat/CLINE.md#prepare-a-fresh-context) with the original goal, confirmed rules, verified progress and current file excerpts. Review the handoff before starting a new Cline task. In a [scripted 25-step test](quality/renew59/README.md), full history filled the window at step 10. Two supervised handoffs let all 25 requests fit and kept a file change made at step 13.
+
+**Coming back tomorrow?** [Save a Cline task](chat/CLINE.md#save-and-resume-cline-tasks) and reopen it from the same project directory. Check files that may have changed and restate important decisions. Cline can show a previous answer locally while omitting it from the next request.
 
 **Read two files together.** In a fresh Cline task, try [`/read-pair`](chat/CLINE.md#read-two-files-together) with two known files. GA1A proposes both reads in one reply. You keep control of file access in Cline. The command skips Check task and goes straight to Qwen4 once Cline returns the results. On [three synthetic lookups](quality/tool_reads/README.md), it used one model call per task instead of three. Both workflows answered all three correctly.
 
@@ -27,7 +29,7 @@ GA1A runs a private coding assistant on a headless Jetson. Keep your project on 
 | Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
 | Run a private local assistant | [Setup](SETUP.md) · [Browser chat](chat/README.md) · [Direct API](#connect-to-a-headless-jetson) |
 | Connect VS Code or the terminal | [Cline setup](chat/CLINE.md) · [Read one file with Claude Code](chat/CLAUDE_CODE.md) |
-| Diagnose an interrupted task | [Check the context budget](chat/CLINE.md#check-context-before-a-long-request) · [Where work stops](LONG_TASKS.md#where-work-stops-today) |
+| Continue a long task | [Check the context budget](chat/CLINE.md#check-context-before-a-long-request) · [Prepare a handoff](chat/CLINE.md#prepare-a-fresh-context) · [Where work stops](LONG_TASKS.md#where-work-stops-today) |
 | Improve coding and reasoning | [Thinking budgets](chat/README.md#thinking) · [Harness experiments](#what-made-the-difference) · [Verified fixes per hour](quality/IMPROVING.md) |
 | Check the evidence | [Results](RESULTS.md) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Opus 5 comparison](#opus-5-comparison) |
 | Follow development | [Roadmap](ROADMAP.md#harness-priorities) · [Long-running tasks](LONG_TASKS.md) |
@@ -59,7 +61,27 @@ We first tuned how fast Qwen4 generates tokens, then measured how often it solve
 | **Planning** | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
 | **Formatting** | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
 
-The next [long-task milestone](LONG_TASKS.md#2-renew-context-before-it-fills) will test carrying the goal, confirmed rules and current files into a fresh context. Automatic renewal and recovery after an interrupted write are still planned.
+## Try a context handoff
+
+With the [local editor bridge](chat/CLINE.md#connect-from-vs-code) running and its temporary key in `GA1A_KEY`, run this synthetic example from the repository root.
+
+```sh
+python3 -B -m chat.handoff <<'JSON'
+{
+  "goal": "Compare parcel labels.",
+  "rules": ["Keep the prefix \"LOT-\"."],
+  "verified": "Checked the format.",
+  "blockers": "None",
+  "next_step": "Report the value.",
+  "current": {"label.txt": "LOT-omega"},
+  "pending": false
+}
+JSON
+```
+
+The command checks space for a text request and prints the proposed opening message. You supply the current excerpts and decide whether to paste it into a fresh task. Cline adds its own instructions, so the bridge checks the complete request again. [API clients](quality/renew59/README.md) can also refresh approved reads and prepare a handoff as the window fills.
+
+Ordinary conversations keep their history. The next [long-task milestone](LONG_TASKS.md#3-save-task-state-outside-the-conversation) covers saving progress privately and recovering after an interrupted write.
 
 ## Connect to a headless Jetson
 

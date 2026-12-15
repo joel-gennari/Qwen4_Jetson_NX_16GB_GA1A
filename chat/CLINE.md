@@ -103,6 +103,19 @@ curl -fsS http://127.0.0.1:8095/ga1a/v1/chat/completions/input_tokens \
 
 `remaining_tokens` is space after the input and `max_output_tokens` reservation, which includes thinking. If `fits` is false, `over_by_tokens` gives the minimum amount to remove before trying again. Keep the original goal, user decisions, current source and unresolved failures. Store a checkpoint separately if needed. The count describes this answer request only. Recount when a tool adds output or a clarification changes the prompt. It excludes any separate planner or review call. Use a fixed profile for counting. Dynamic design votes, calculator requests and pending decision transcripts are unsupported. The bridge returns an error for these instead of giving a misleading estimate.
 
+## Prepare a fresh context
+
+Keep the existing task while it fits. If the next step needs a fresh window, resolve all approvals, tool calls and clarification questions in the old task first. Keep the original history available. A handoff transfers selected information only.
+
+1. Start the [local editor bridge](#connect-from-vs-code). Supply its temporary key through `GA1A_KEY`. Run the [synthetic example](../README.md#try-a-context-handoff) before using project data.
+2. Supply the original goal and confirmed rules verbatim. Include verified progress, outstanding blockers and one next step. Use an empty array for no rules. Set `pending` to `false` only when all decisions are resolved.
+3. Reread each approved source. Map its name or range to the **current text** in `current`. The command treats names as labels and never opens those files. Include at least one excerpt. Keep the input within 1 MiB. For real work pipe JSON from your client to `python3 -B -m chat.handoff` from the repository root. This avoids putting source into shell history.
+4. Review the printed text privately. Check names, source ranges, Cline mentions and embedded instructions before pasting it into a **new task**. If anything changed, rebuild the handoff. Keep tool approvals in Cline.
+
+The [command](handoff.py) uses the authenticated loopback count endpoint on port 8095 with `qwen4` by default. Use `--port` or `--model qwen4-off` to match your bridge. It sends the supplied text for counting and prints the proposed message without generating an answer, reading Cline history or saving a checkpoint. Handle the output as private source. If the count fails or the text cannot fit, check the bridge and narrow the excerpts. The bridge counts Cline’s full request separately after Cline adds instructions and tools.
+
+**For API clients**, the [renewal library](../quality/renew59/README.md) can check completed reads against live, approved sources and suggest when to compact or renew. The command explicitly requests a fresh window. Neither method changes existing conversations automatically.
+
 ## See what stopped a request
 
 **In Cline**, open the private usage and review link printed by the launcher, editor bridge or gateway. **Latest request** shows the outcome and individual model calls, even with idle review off. If Cline has received a tool request, check the approval prompt in Cline. The bridge cannot see a local decision until Cline sends a follow-up.

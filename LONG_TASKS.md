@@ -4,7 +4,7 @@
 
 Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
 
-Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The proposed worker, automatic context renewal and recovery below are future work.
+Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The [supervised renewal client](quality/renew59/README.md) can prepare a new context from explicit records. The worker, automatic switching and recovery remain future work.
 
 ## Where work stops today
 
@@ -24,7 +24,7 @@ Use disposable synthetic projects and scripted tools first. Each milestone has a
 
 ### 1. Account for every request
 
-**Implemented · Round 57 · 15 December 2026.** [Measure a candidate answer](chat/CLINE.md#check-context-before-a-long-request) or [inspect a completed request](chat/CLINE.md#see-what-stopped-a-request). Before each generation the editor bridge checks the fully rendered prompt against the active slot and reserves output once, including thinking. A large tool result can stop a request before generation. The client keeps the task and can ask for a smaller file range. This is a supervised handoff. Automated renewal comes next.
+**Implemented · Round 57 · 15 December 2026.** [Measure a candidate answer](chat/CLINE.md#check-context-before-a-long-request) or [inspect a completed request](chat/CLINE.md#see-what-stopped-a-request). Before each generation the editor bridge checks the fully rendered prompt against the active slot and reserves output once, including thinking. A large tool result can stop a request before generation. The client keeps the task and can ask for a smaller file range. The next milestone covers supervised renewal.
 
 **Local acceptance test.** The [scripted provider](chat/test_request_usage.py) reported a 32,768-token window while both text and Cline envelopes claimed 128K. With 3,072 reserved, 29,695 and 29,696 input tokens fit. At 29,697 the bridge returned 413 without generating. The planner similarly accepted 32,000 and rejected 32,001 with 768 reserved. Checks covered cutoffs, busy and stale decisions, reuse of confirmed work, corrected inputs, missing usage and review overflow. An oversized correction kept the decision open.
 
@@ -32,18 +32,18 @@ The [installed Cline CLI fixture](chat/check_cline.py) exercised a disposable fi
 
 ### 2. Renew context before it fills
 
-Start by testing the following thresholds against the current behaviour. They are hypotheses. An exact fit check takes precedence even when one incoming result would skip several thresholds.
+**Implemented for supervised clients · Round 59 · 15 December 2026.** [Prepare a fresh context](chat/CLINE.md#prepare-a-fresh-context) or use the [Python client](quality/renew59/README.md#use-from-a-text-client) to compare these thresholds with the rendered input. The client keeps the original record. No history changes until a human accepts the proposal. An exact fit check including the reserved answer takes precedence even when one incoming result skips several thresholds.
 
 | Share of the window in use | Proposed action |
 | --- | --- |
 | Below 60% | Continue with focused retrieval. |
-| 60–75% | Remove duplicate output from the next request and replace stale excerpts with source references. |
+| 60–75% | Remove exact duplicate reads. Refresh stale excerpts at any pressure and keep path and digest references in the active window. |
 | 75–85% | Prepare a short handoff with the objective, constraints, verified progress, blockers and next step. |
-| At 85% or earlier if necessary | Save the handoff, start a fresh context and reload current evidence. |
+| At 85% or earlier if necessary | Prepare a fresh request with current evidence for review. Keep the handoff in client memory. |
 
 Keep the original request and confirmed rules available verbatim. Rebuild from authoritative records each time. A summary can omit a constraint or carry forward a wrong assumption. Preserve tool calls with their results and resolve pending human decisions before changing the history needed to confirm them.
 
-**Check** a task that spans several windows. Plant a requirement in the first turn, change a source file midway and verify both the original rule and the latest file on the final step.
+**Local acceptance test.** [Full replay](results/2026-12-15/lab-59/summary.json) stopped at step 10. The supervised client renewed at steps 10 and 19, admitted all 25 steps and retained the first-turn rule and current label after a change at step 13. [Cline CLI](quality/renew59/cli.py) accepted two scripted handoffs as distinct new tasks. The tests used scripted counts and answers. These thresholds remain opt-in. No claim about their effect on live quality or speed.
 
 ### 3. Save task state outside the conversation
 

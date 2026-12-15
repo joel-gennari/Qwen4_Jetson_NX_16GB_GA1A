@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 58 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 59 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -23,7 +23,7 @@ Updated 15 December 2026 · Orin NX 16 GB · single user · through round 58 · 
 **Then · Automate longer tasks.** Use the [long-task design and acceptance tests](LONG_TASKS.md) in order. Start with supervised, disposable projects. Record evidence here as each milestone passes.
 
 - [x] **[Account for context](LONG_TASKS.md#1-account-for-every-request) · Round 57 · 15 December.** The API and Cline now check every model phase and report [usage and stop reasons](chat/CLINE.md#see-what-stopped-a-request). Both [scripted clients](chat/test_request_usage.py) accepted an exact fit on 32K and stopped one token over despite a 128K client setting. Keep manual handoff. Next test renewal across windows with a changed file.
-- [ ] [Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) without losing the goal, confirmed rules or current source.
+- [x] **[Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) · Round 59 · 15 December.** [Supervised renewal](quality/renew59/README.md) admitted all 25 scripted steps, including two renewals and a file change. Full replay stopped at step 10. Two new Cline tasks kept the original goal, quoted rule and current label. Keep renewal opt-in with explicit records and human review. Next test private recovery after restart.
 - [ ] [Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) privately and resume after restart. Named Cline saves cover clean exits. Recovering an interrupted step and verifying the working tree are still open.
 - [ ] [Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) with dependencies and whole-project checks.
 - [ ] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision.
