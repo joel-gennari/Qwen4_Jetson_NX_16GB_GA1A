@@ -59,6 +59,80 @@ The output includes only the goal, rules, verified progress, blockers, next step
 
 Python clients can call `from chat.progress import progress` and use `progress(project, name, "save", record)`, `progress(project, name, "resume")` or `progress(project, name, "handoff", evidence)`. Supply `replace=1` for an update or deletion of generation 1. The function returns a dictionary and raises on failure. Never treat errors as permission to restart work.
 
+## Plan across modules
+
+Use a plan when several steps depend on one another. You supply the goal, confirmed rules, dependency map, workflow and required checks. GA1A shows which steps can start. You still approve reads, make edits, run tests and review every result. A passing record is your assessment. GA1A never runs check names as commands.
+
+### Start a plan
+
+This example assumes three existing, tracked Python files in `PROJECT`. For a complete disposable demonstration run `python3 -B -m quality.modules63.check` from the GA1A source root.
+
+```sh
+python3 -B -m chat.progress save parcels --project "$PROJECT" <<'JSON'
+{
+  "goal":"Migrate parcel booking to the new pricing helper.",
+  "rules":["Keep every leading zero in parcel labels."],
+  "pending":false,
+  "plan":{
+    "baseline":["legacy"],
+    "steps":[
+      {"id":"weight","work":"Extract units.","workflow":"Review rounding.",
+       "files":["weights.py"],"needs":[],"checks":["rounding"]},
+      {"id":"label","work":"Review labels.","workflow":"Check formatting.",
+       "files":["labels.py"],"needs":[],"checks":["format"]},
+      {"id":"booking","work":"Migrate the booking caller.","workflow":"Compare both interfaces.",
+       "files":["weights.py","booking.py"],"needs":["weight","label"],"checks":["caller"]}
+    ],
+    "integration":["legacy","empty order"],
+    "results":{}
+  }
+}
+JSON
+python3 -B -m chat.progress resume parcels --project "$PROJECT"
+```
+
+Start with empty results. Keep the plan fixed under its own task name. Use a new task if the goal, rules, checks or file map must change. List only regular tracked files, including relevant callers. A plan checks file metadata without reading their bodies. All stages depend on the baseline. Integration waits for all module steps. Missing or cyclic dependencies are refused.
+
+### Record what happened
+
+After checking the existing application, record the outcome against the latest generation. The sample assumes the legacy checks passed.
+
+```sh
+python3 -B -m chat.progress record parcels --project "$PROJECT" --replace 1 <<'JSON'
+{"pending":false,"step":"baseline","result":{"status":"passed","evidence":{"legacy":"All existing cases passed."}}}
+JSON
+```
+
+This returns generation 2 with `weight` and `label` ready. A failed or blocked step holds back only work that depends on it. For example, if the read was declined, record that outcome without including the file.
+
+```sh
+python3 -B -m chat.progress record parcels --project "$PROJECT" --replace 2 <<'JSON'
+{"pending":false,"step":"weight","result":{"status":"blocked","evidence":{"rounding":"Read declined."}}}
+JSON
+```
+
+- `ready` lists available stages in declaration order. `waiting` names missing prerequisites. `blocked` includes failed checks. Inspect the saved evidence with `resume`.
+- Use `passed` only after all named checks pass. Supply a reviewed observation for each. For `blocked` or `failed`, give at least one relevant check and reason. Recheck after resolving the issue, or record `"result":null` to reopen a stage and clear dependent results. Reopening grants no approval.
+- Record the final `integration` step the same way. Only a checked current record with every agreed application check passing returns `complete: true`. An unchecked `show` is for inspection only.
+
+### Prepare one step
+
+After approving the read, supply a current excerpt for each file in the selected ready step. This example assumes the exact line occurs in the file.
+
+```sh
+python3 -B -m chat.progress handoff parcels --project "$PROJECT" <<'JSON'
+{"pending":false,"step":"label","current":{"labels.py":"def name(code):"}}
+JSON
+```
+
+The command verifies the excerpts against the files. It includes the original goal and rules, passed and blocked stage IDs, selected work, workflow, checks and supplied excerpts. Other file contents and detailed check evidence stay private. Pipe the result to [chat.handoff](CLINE.md#prepare-a-fresh-context) for counting or use the [Cline CLI option](CLINE.md#preserve-multiline-handoffs) for multiline code.
+
+### Review changes before continuing
+
+After an edit, pause writes and inspect your changes. Run `python3 -B -m chat.progress review parcels --project "$PROJECT"`. The response lists changed plan files, affected recorded stages, whether a baseline reset is needed, a generation and a workspace digest. To accept the reviewed checkout, run `python3 -B -m chat.progress refresh parcels --project "$PROJECT" --replace GENERATION` with JSON on standard input of the form `{"pending":false,"reviewed":"DIGEST"}`. Substitute the exact generation and digest from that review. A concurrent edit or newer checkpoint invalidates the request.
+
+Changes to a listed file reopen recorded stages using that file, their dependants and integration. Changes to other tracked or nonignored files, a branch switch or a new commit reset the baseline and all recorded results. If a required file disappears or becomes unsafe, inspect the old checkpoint with `show` and reconcile the file map before continuing. Repeat the required checks before recording fresh results. Keep the original project and recovery history available. The helper never undoes an edit.
+
 ## Storage and cleanup
 
 Checkpoints are **unencrypted** in the owner-only directory `~/.local/share/qwen4/progress`, outside Git. Protect the directory, terminal output and backups. Each task keeps only its latest complete record, up to 64 KiB including metadata. At most 128 tasks share the directory across checkouts. Each command accepts at most 1 MiB of JSON. Writes use a directory lock, a private temporary file, flush and sync, atomic replacement and directory sync. After a process interruption the next access removes abandoned temporary files. The [recovery test](../quality/progress60/README.md) covers process termination. Hardware failure and power loss remain untested.

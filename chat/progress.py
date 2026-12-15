@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 
+from chat import module_plan
 from chat.handoff import _unique
 from memory import project_memory as storage
 from project_context.scope import safe_directory
@@ -43,6 +44,14 @@ def _text(value):
 def _validate(task):
     _require(isinstance(task, dict) and task.get('pending') is False,
              'Resolve pending decisions first and supply pending=false.')
+    if 'plan' in task:
+        _require(task.keys() == {'goal', 'rules', 'pending', 'plan'}
+                 and isinstance(task['rules'], list), 'Supply only the goal, rules, pending and plan.')
+        _text(task['goal'])
+        for rule in task['rules']:
+            _text(rule)
+        module_plan.validate(task['plan'], _text)
+        return
     _require(FIELDS | {'rules'} <= task.keys() <= FIELDS | LISTS | ROWS.keys() | {'pending'},
              'Expected only the documented progress fields.')
     for key in FIELDS:
@@ -131,14 +140,28 @@ def _snapshot(root, task, current=None):
     before = _inventory(root)
     revision, ref, index, others = before
     tree = hashlib.sha256(index + b'\0' + others)
+    planned = {path for step in task.get('plan', {}).get('steps', []) for path in step['files']}
+    outside = hashlib.sha256(others)
+    entries = {}
     names = set()
     for entry in index.split(b'\0')[:-1]:
         meta, name = entry.split(b'\t', 1)
         mode, _, stage = meta.split()
         _require(stage == b'0' and mode != b'160000',
                  'Resolve conflicts first. Submodules are unsupported.')
-        names.add(os.fsdecode(name))
+        path = os.fsdecode(name)
+        names.add(path)
+        if path in planned:
+            _require(mode in (b'100644', b'100755'), 'Expected a tracked regular file.')
+            entries[path] = meta
+        elif planned:
+            outside.update(entry + b'\0')
+    _require(planned <= names, 'Plan files must be tracked in this checkout.')
     approved = {row['path'] for row in task.get('sources', [])}
+    if planned:
+        # A plan lists metadata only. Content access requires an explicit step handoff.
+        approved = set(current or {})
+        _require(approved <= planned, 'Only select files from this plan.')
     _require(approved <= names, 'Expected approved sources tracked by Git.')
     if current is not None:
         _require(current.keys() <= approved, 'Only select sources from this checkpoint.')
@@ -158,7 +181,17 @@ def _snapshot(root, task, current=None):
         observed = _file(root, name, name in approved, None)
         _require(observed == (stamps[name], sources.get(name)),
                  'Workspace changed during inspection. Try again.')
-    return dict(revision=revision, ref=ref, tree=tree.hexdigest(), sources=sources)
+    snapshot = dict(revision=revision, ref=ref, tree=tree.hexdigest(), sources=sources)
+    if planned:
+        for name, stamp in stamps.items():
+            if name in planned:
+                _require(stamp and stat.S_ISREG(stamp[2]), 'Plan files must be regular files.')
+            else:
+                outside.update(str(stamp).encode())
+        snapshot.update(sources={}, outside=outside.hexdigest())
+        snapshot['files'] = {p: hashlib.sha256(entries[p] + _encoded(stamps[p])).hexdigest()
+                             for p in planned}
+    return snapshot
 
 
 def _encoded(data):
@@ -182,6 +215,42 @@ def _load(fd, filename, scope, name):
     return record
 
 
+def _review(plan, saved, current):
+    """Identify obsolete decisions without carrying an old completion across edits."""
+    changed = sorted(p for p in current['files'] if saved['files'][p] != current['files'][p])
+    reset = any(current[k] != saved[k] for k in ('revision', 'ref', 'outside'))
+    # Fall back to a clean baseline for any unclassified change.
+    if saved != current and not changed:
+        reset = True
+    affected = ['baseline'] if reset else [
+        step['id'] for step in plan['steps'] if set(changed).intersection(step['files'])]
+    updated = plan
+    for stage in affected:
+        if stage in updated['results']:
+            updated = module_plan.apply(updated, stage, None, _text)
+    invalidated = sorted(plan['results'].keys() - updated['results'].keys())
+    return updated, dict(changed=changed, reset=reset, invalidated=invalidated,
+                         reviewed=hashlib.sha256(_encoded(current)).hexdigest())
+
+
+def _plan_handoff(task, data):
+    plan = task['plan']
+    stage = data['step']
+    step = next((s for s in plan['steps'] if s['id'] == stage), None)
+    _require(step and stage in module_plan.describe(plan)['ready'],
+             'Select a ready module step. Record baseline and integration checks locally.')
+    _require(set(data['current']) == set(step['files']),
+             'Review and supply the exact file set for this step.')
+    results = plan['results']
+    verified = [name for name, r in results.items() if r['status'] == 'passed']
+    blocked = [name for name, r in results.items() if r['status'] != 'passed']
+    instruction = '\n'.join([stage, step['work'], 'Workflow', step['workflow'],
+                              'Required checks', *step['checks']])
+    return dict(goal=task['goal'], rules=task['rules'], pending=False, current=data['current'],
+                verified=', '.join(verified), blockers=', '.join(blocked) or 'None',
+                next_step=instruction)
+
+
 def progress(project, name, action, data=None, *, replace=None):
     """Return JSON-compatible results. No model calls, project writes or action replay."""
     _require(re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,63}', name), 'Use a short task name.')
@@ -202,14 +271,37 @@ def progress(project, name, action, data=None, *, replace=None):
                     os.unlink(item, dir_fd=fd)
         old = _load(fd, filename, scope, name)
         generation = old['generation'] if old else None
-        if action in ('save', 'forget'):
+        if action in ('save', 'forget', 'record', 'refresh'):
             _require((replace is None or type(replace) is int) and replace == generation,
                      'Review the current checkpoint and supply its generation with --replace.')
         else:
-            _require(replace is None, 'Only save and forget accept --replace.')
+            _require(replace is None, 'This action does not accept --replace.')
 
-        if action == 'save':
+        if action in ('record', 'refresh', 'review'):
+            _require(old and 'plan' in old['task'], 'Expected a saved plan.')
+            task = old['task']
+            snapshot = _snapshot(root, task)
+            if action == 'record':
+                _require(snapshot == old['workspace'], 'Checkout changed. Review and refresh first.')
+                _require(isinstance(data, dict) and data.get('pending') is False and
+                         data.keys() == {'pending', 'step', 'result'}, 'Supply a reviewed step result.')
+                plan = module_plan.apply(task['plan'], data['step'], data['result'], _text)
+            else:
+                plan, review = _review(task['plan'], old['workspace'], snapshot)
+                if action == 'review':
+                    return dict(review, generation=generation, matches=snapshot == old['workspace'])
+                _require(snapshot != old['workspace'] and isinstance(data, dict)
+                         and data.keys() == {'pending', 'reviewed'} and data['pending'] is False
+                         and data['reviewed'] == review['reviewed'], 'Review the current checkout first.')
+            data = dict(task, plan=plan)
+
+        if action in ('save', 'record', 'refresh'):
             _validate(data)
+            if action == 'save':
+                _require(not old or 'plan' not in old['task'], 'Use record or refresh for a plan.')
+                _require('plan' not in data or (not old and not data['plan']['results']),
+                         'Start a new plan with empty results.')
+                snapshot = _snapshot(root, data)
             if old:
                 prior = old['task']
                 _require(prior['goal'] == data['goal']
@@ -218,11 +310,14 @@ def progress(project, name, action, data=None, *, replace=None):
             else:
                 _require(len(os.listdir(fd)) < MAX_TASKS, 'Checkpoint limit reached. Forget old tasks.')
             new = dict(version=1, name=name, scope=scope, task=data, generation=(generation or 0)+1,
-                       workspace=_snapshot(root, data))
+                       workspace=snapshot)
             new['checksum'] = hashlib.sha256(_encoded(new)).hexdigest()
             _require(len(_encoded(new)) <= MAX_RECORD, 'Narrow the checkpoint to 64 KiB.')
             storage.write_private(fd, filename, new)
-            return dict(generation=new['generation'])
+            result = dict(generation=new['generation'])
+            if 'plan' in data:
+                result['state'] = module_plan.describe(data['plan'])
+            return result
 
         _require(old is not None, 'No checkpoint for this task in this checkout.')
         if action == 'forget':
@@ -236,13 +331,20 @@ def progress(project, name, action, data=None, *, replace=None):
         _require(action in ('resume', 'handoff'), 'Unknown progress action.')
         current = None
         if action == 'handoff':
-            _require(isinstance(data, dict) and data.keys() == {'pending', 'current'}
+            fields = {'pending', 'current', 'step'} if 'plan' in task else {'pending', 'current'}
+            _require(isinstance(data, dict) and data.keys() == fields
                      and data['pending'] is False and isinstance(data['current'], dict)
                      and data['current'], 'Resolve decisions and supply reviewed current excerpts.')
+            if 'plan' in task:
+                handoff = _plan_handoff(task, data)
             current = data['current']
             for value in current.values():
                 _text(value)
         _require(_snapshot(root, task, current) == saved, 'Checkout changed. Review with show.')
+        if 'plan' in task:
+            if current is not None:
+                return handoff
+            result['state'] = module_plan.describe(task['plan'])
         if current is not None:
             return dict({k: task[k] for k in FIELDS}, rules=task['rules'], current=current, pending=False)
         return result
@@ -250,14 +352,15 @@ def progress(project, name, action, data=None, *, replace=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('save', 'show', 'resume', 'handoff', 'forget'))
+    parser.add_argument('action', choices=('save', 'show', 'resume', 'handoff', 'forget',
+                                            'record', 'review', 'refresh'))
     parser.add_argument('name')
     parser.add_argument('--project', required=True, type=Path)
     parser.add_argument('--replace', type=int, help='Expected generation for an update or deletion')
     args = parser.parse_args()
     try:
         data = None
-        if args.action in ('save', 'handoff'):
+        if args.action in ('save', 'handoff', 'record', 'refresh'):
             raw = sys.stdin.buffer.read(MAX_INPUT + 1)
             _require(len(raw) <= MAX_INPUT, 'Input exceeds 1 MiB.')
             data = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)

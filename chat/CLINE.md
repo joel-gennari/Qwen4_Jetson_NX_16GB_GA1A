@@ -118,6 +118,12 @@ The [command](handoff.py) uses the authenticated loopback count endpoint on port
 
 **For API clients**, the [renewal library](../quality/renew59/README.md) can check completed reads against live, approved sources and suggest when to compact or renew. The command explicitly requests a fresh window. Neither method changes existing conversations automatically.
 
+### Preserve multiline handoffs
+
+Cline CLI 2.14.0 collapsed line breaks and indentation in a new task during the [module planning test](../quality/modules63/README.md). For multiline input, review the ordinary handoff first. Then pass the same reviewed JSON through `python3 -B -m chat.handoff --cline` and use its single line in a new Cline task with the matching GA1A bridge. The output contains private text. Avoid exposing it in shell history or process arguments.
+
+The bridge recognises the opening task only, verifies the text digest and restores the original whitespace before counting, planning and answering. The digest detects accidental changes. It does not authenticate or approve the content. The private line is reversible and may remain in Cline history. Use a text API client for literal Cline task delimiters. Older bridges and the raw endpoint cannot decode this format. Leave `--cline` off for ordinary text handoffs.
+
 ## See what stopped a request
 
 **In Cline**, open the private usage and review link printed by the launcher, editor bridge or gateway. **Latest request** shows the outcome and individual model calls, even with idle review off. If Cline has received a tool request, check the approval prompt in Cline. The bridge cannot see a local decision until Cline sends a follow-up.

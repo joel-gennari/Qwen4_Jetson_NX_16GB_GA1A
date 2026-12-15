@@ -33,9 +33,9 @@ class Handoff(unittest.TestCase):
         self.model.requests = []
         self.model.count = lambda _: 29696
 
-    def command(self, record, key='fixture'):
+    def command(self, record, key='fixture', *flags):
         run = subprocess.run([sys.executable, '-B', '-m', 'chat.handoff', '--model', 'qwen4-off',
-                              '--port', str(self.api.server_port)],
+                              '--port', str(self.api.server_port), *flags],
                              cwd=Path(__file__).resolve().parents[1],
                              env=dict(os.environ, GA1A_KEY=key), text=True, timeout=10,
                              input=record if isinstance(record, str) else json.dumps(record),
@@ -87,3 +87,38 @@ class Handoff(unittest.TestCase):
         self.assertIn('401', denied.stderr)
         self.assertIn('cannot fit', overflow.stderr)
         self.assertIn('control characters', unsafe.stderr)
+
+    def test_cline_whitespace_round_trip(self):
+        from chat.handoff import cline_line
+        original = dict(RECORD, current={'cost.py': 'def price(x):\n    return "a  b" + x\n',
+                                         'notes': 'α\t β @/no/image.png </other>'})
+        plain = self.command(original).stdout.rstrip('\n')
+        wire = self.command(original, 'fixture', '--cline').stdout.strip()
+        self.assertTrue(plain)
+        self.assertEqual(wire, cline_line(plain))
+        self.assertEqual(wire, ' '.join(wire.split()))
+        self.assertNotIn('@', wire)
+        self.assertNotIn('/', wire)
+        frame = '<task>\n'+wire+'\n</task>'
+        env = '<environment_details>fixture</environment_details>'
+        for content in (frame+'\n'+env, [dict(type='text', text=frame), dict(type='text', text=env)]):
+            body = dict(model='qwen4', messages=[dict(role='system', content='System'),
+                        dict(role='user', content=content), dict(role='assistant', content='OK'),
+                        dict(role='user', content=frame)])
+            before = json.dumps(body)
+            actual = editor.payload(body)['messages']
+            self.assertEqual(editor.text(actual[1]), '<task>\n'+plain+'\n</task>\n'+env)
+            self.assertEqual(actual[3]['content'], frame)
+            self.assertEqual(before, json.dumps(body))
+
+    def test_reject_malformed_envelope(self):
+        from chat.handoff import cline_line
+        wire = cline_line('Original request\nDo work')
+        for content in ('<task>'+wire.replace('Do work', 'Edited')+'</task>',
+                        '<task>'+wire, '<task>GA1A-HANDOFF-1 bad</task>'):
+            with self.assertRaisesRegex(ValueError, 'Invalid Cline handoff'):
+                editor.payload(dict(model='qwen4', messages=[dict(role='user', content=content)]))
+        with self.assertRaises(ValueError):
+            cline_line('Original request\n</task>')
+        direct = dict(model='qwen4', messages=[dict(role='user', content=wire)])
+        self.assertEqual(editor.payload(direct)['messages'], direct['messages'])

@@ -8,6 +8,8 @@ GA1A runs a private coding assistant on a headless Jetson. Keep your project on 
 
 **Coming back tomorrow?** [Save a private checkpoint](#save-and-resume-progress) to keep the goal, confirmed rules, checks, blockers and next step. GA1A checks the Git revision and working tree before resuming. To reopen the conversation itself, [save the Cline task](chat/CLINE.md#save-and-resume-cline-tasks) separately.
 
+**Coordinate changes across modules.** [Save a supervised plan](chat/PROGRESS.md#plan-across-modules) with dependencies, files and required checks. GA1A lists the work you can start, holds back blocked callers and keeps the project open until you record the final application checks. In a [disposable booking project](quality/modules63/README.md), the label helper passed on its own but lost leading zeroes in the full application.
+
 **Read two files together.** In a fresh Cline task, try [`/read-pair`](chat/CLINE.md#read-two-files-together) with two known files. GA1A proposes both reads in one reply. You keep control of file access in Cline. The command skips Check task and goes straight to Qwen4 once Cline returns the results. On [three synthetic lookups](quality/tool_reads/README.md), it used one model call per task instead of three. Both workflows answered all three correctly.
 
 ```text
@@ -101,7 +103,7 @@ python3 -B -m chat.progress resume parcel --project "${PROJECT:?Set PROJECT to t
 
 `resume` returns the last complete record for review. It never runs the next step. GA1A checks for edits again at the end of the scan and rereads approved sources. Keep edits paused while you use the result. If the checkout changed, use `show` to inspect the saved state and review the differences before replacing it. Records are **unencrypted** and stored outside Git on this computer. Keep real task details out of shell history and follow the [storage and cleanup guide](chat/PROGRESS.md).
 
-In the [restart test](quality/progress60/README.md), GA1A recovered the previous checkpoint after the writer stopped just before replacing it. A second clone of the same commit could not access the saved task. The next [long-task milestone](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) covers planning across modules and checking the whole project.
+In the [restart test](quality/progress60/README.md), GA1A recovered the previous checkpoint after the writer stopped just before replacing it. A second clone of the same commit could not access the saved task. For [multi-module work](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps), identify dependencies and review which earlier checks each edit invalidates. Use [`chat.handoff --cline`](chat/CLINE.md#preserve-multiline-handoffs) to preserve indentation in a new Cline CLI task.
 
 ## Connect to a headless Jetson
 

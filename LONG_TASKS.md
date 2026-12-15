@@ -62,6 +62,8 @@ Keep the original request and confirmed rules available verbatim. Rebuild from a
 
 ### 4. Break the goal into verifiable steps
 
+**Implemented for supervised tasks · Round 63 · 15 December 2026.** A [checkpoint plan](chat/PROGRESS.md#plan-across-modules) records workflows, file sets, prerequisites and check results. A reviewed refresh reopens affected stages. The helper never performs an edit or test. Check names and outcomes come from the operator.
+
 For a whole-application refactor, first map dependencies and establish baseline checks. Split work by behaviour and callers. Choose a workflow for each ready step, retrieve just its files and include a final integration check. A blocked step can wait while independent work proceeds.
 
 **Example handoff** for a synthetic refactor
@@ -73,7 +75,7 @@ For a whole-application refactor, first map dependencies and establish baseline 
 | Blocked | Moving session handling created a circular import. Investigate dependencies before retrying. |
 | Next | Inspect payment validation and its checkout caller. Compare both against existing contract tests. |
 
-**Check** that a blocked dependency prevents its downstream edits, independent checks can proceed and the job stays incomplete until the application passes its agreed checks.
+**Local acceptance test.** The [disposable refactor](quality/modules63/README.md) refused a booking handoff until its weight and label prerequisites passed. A label regression kept the job open after all module checks passed. Reviewing the correction reopened the affected checks and preserved the independent work. Only a complete integration pass finished the plan. Repeated API and Cline requests used the current source. Use the [single-line option](chat/CLINE.md#preserve-multiline-handoffs) with the tested CLI to avoid losing indentation.
 
 ### 5. Detect stalled work
 

@@ -1,0 +1,23 @@
+{
+  "provider": "scripted loopback",
+  "context": 32768,
+  "manual_handoff_admitted": true,
+  "baseline_required": true,
+  "denied_read_blocked": true,
+  "downstream_refused": true,
+  "independent_pass": true,
+  "refreshed_after_edit": true,
+  "stale_writer_refused": true,
+  "api_handoffs": 2,
+  "cline_handoffs": 2,
+  "scoped_evidence": true,
+  "checkpoint_restarts": 15,
+  "complete_after_module_checks": false,
+  "failed_integration_blocked": true,
+  "invalidated": [
+    "booking",
+    "integration",
+    "label"
+  ],
+  "complete_after_recheck": true
+}

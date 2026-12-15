@@ -47,6 +47,36 @@ def text(message):
     raise ValueError('Use text messages only.')
 
 
+def _restore_opening(messages):
+    """Decode only the first Cline task. Leave client history and later tool turns intact."""
+    for index, message in enumerate(messages):
+        if message['role'] in ('system', 'developer'):
+            continue
+        if message['role'] != 'user':
+            break
+        content = message['content']
+        first = content if isinstance(content, str) else content[0]['text']
+        header = re.match(r'\s*<task>\s*GA1A-HANDOFF-1 ', first)
+        if not header:
+            break
+        try:
+            payload, end, tail = first[header.end():].partition('</task>')
+            digest, encoded = payload.strip().split(' ', 1)
+            opening = json.loads(encoded)
+            if (not end or not isinstance(opening, str) or not opening.startswith('Original request\n')
+                    or re.search(r'</?task\s*>', opening, re.I)
+                    or any(c not in '\n\t' and (ord(c) < 32 or 127 <= ord(c) <= 159) for c in opening)
+                    or hashlib.sha256(opening.encode()).hexdigest() != digest):
+                raise ValueError
+        except (ValueError, RecursionError):
+            raise ValueError('Invalid Cline handoff. Prepare a fresh one.') from None
+        restored = '<task>\n' + opening + '\n</task>' + tail
+        if isinstance(content, list):
+            restored = [dict(content[0], text=restored), *content[1:]]
+        return [*messages[:index], dict(message, content=restored), *messages[index+1:]]
+    return messages
+
+
 def payload(body):
     if not isinstance(body, dict) or body.get('model') not in MODELS or body.get('n', 1) != 1:
         raise ValueError('Use qwen4 or qwen4-off and one completion.')
@@ -59,6 +89,7 @@ def payload(body):
         raise ValueError('Expected a text conversation.')
     if messages[-1]['role'] != 'user' or type(body.get('stream', False)) is not bool:
         raise ValueError('Expected a final user message.')
+    messages = _restore_opening(messages)
     limit = body.get('max_completion_tokens', body.get('max_tokens', 3072))
     if type(limit) != int or limit < 513:
         raise ValueError('Allow at least 513 tokens for Short thinking and output.')
