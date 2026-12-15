@@ -1,0 +1,15 @@
+{
+  "control": {
+    "attempts": 4,
+    "writes": 4
+  },
+  "before_evidence": {
+    "attempts": 2,
+    "writes": 1,
+    "stop": "repeated_change"
+  },
+  "independent_passed": true,
+  "correction_passed": true,
+  "remaining_step": 1,
+  "remaining_job": 1
+}

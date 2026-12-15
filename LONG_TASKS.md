@@ -79,6 +79,8 @@ For a whole-application refactor, first map dependencies and establish baseline 
 
 ### 5. Detect stalled work
 
+**Round 66 · 15 December 2026.** [Stall detection](quality/stall66/README.md) stopped a repeated proposal after two attempts and one write, versus four writes under a cap alone. Independent work and a later evidence-based correction passed. Reconcile pending attempts before resuming.
+
 Compare the failing check, attempted change and new evidence across attempts. On repeated identical failure, stop retrying that approach. Gather missing evidence, split the step or ask for a decision. Honour user limits and cancellation. Report what remains blocked if no productive work is available.
 
 **Check** a scripted loop that repeats the same failed change with different wording. It must stop or change strategy within the declared retry budget.
