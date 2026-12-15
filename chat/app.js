@@ -535,7 +535,7 @@ function specialistLabel(skill) {
   return skill ? skill.label+' · '+skill.source : '';
 }
 function offerCalculation(text){
-  const button=element('button','Calculate with Full thinking');
+  const button=element('button','Calculate');
   button.type='button';
   button.id='calculate';
   button.onclick=()=>{
@@ -786,7 +786,7 @@ async function run({draft,repair:repairing,...data},understanding) {
     if(Date.now()-lastTick>15000&&!document.hidden)controller.abort();
     lastTick=Date.now();
   },3000):null;
-  status(data.op==='calculate'?'Calculating with Full thinking…':data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
+  status(data.op==='calculate'?'Calculating…':data.op==='send'||data.op==='preview'?'Preparing context…':'Connecting…');
   try {
     if(readAttachments&&['preview','prepare','send'].includes(data.op)){
       const attachments=await readAttachments();

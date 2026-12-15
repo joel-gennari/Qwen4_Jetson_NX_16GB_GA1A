@@ -11,6 +11,8 @@ from quality.calculation51 import calculator
 
 
 def domain(question):
+    if len(question) <= 16384 and calculator.JOB_HEADER.search(question):
+        return 'optimization' if calculator.job_rows(question) else None
     profile = select(question, trial=True) or {}
     key = profile.get('variant', profile.get('key'))
     return key if key in ('math', 'optimization', 'exact-text') else None
@@ -22,8 +24,14 @@ def solve(question, generate, *, explicit=False):
         key = 'manual'
     if not key:
         raise ValueError('This request does not select a supported calculation domain.')
-    text = calculator.prompt(question)
-    reply = generate(text)
+    # Only one policy can match this complete grammar. The user has already
+    # supplied all inputs, including the tie rule. Never ask for a second decision.
+    if calculator.JOB_HEADER.search(question):
+        if 'J1' not in calculator.sources(question):
+            raise ValueError('Supply a complete supported schedule including the tie rule.')
+        reply = '{"op":"schedule","jobs":"J1","policy":"shortest","tie_break":"name"}'
+    else:
+        reply = generate(calculator.prompt(question))
     result = calculator.run(question, reply)
     if result is None:
         raise ValueError('No valid calculation was returned.')

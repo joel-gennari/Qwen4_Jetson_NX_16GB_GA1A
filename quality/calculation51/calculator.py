@@ -1,5 +1,6 @@
 """One bounded, data-only tool call for an opt-in headless trial. Standard library only."""
 from fractions import Fraction
+from heapq import heappop, heappush
 from itertools import combinations
 import json
 import re
@@ -30,10 +31,56 @@ NUMBER = r'-?[0-9]{1,8}'
 SEP = r'(?:[ \t]*,[ \t]*|[ \t]+)'
 ROW = re.compile(rf'(?:([A-Za-z])(?:[ \t]+|:[ \t]*))?({NUMBER}(?:{SEP}{NUMBER})+)')
 VECTOR = re.compile(rf'(?<![.\w+-]){NUMBER}(?:{SEP}{NUMBER}){{2,}}(?!\w|\.[0-9])')
+JOB_HEADER = re.compile(r'\bJobs\s+are\s+\(name,\s+arrival\s+minute,\s+duration\):')
+JOB = re.compile(r'\( *([A-Z]{1,8}) *, *([0-9]{1,8}) *, *([0-9]{1,8}) *\)')
+SCHEDULE = re.compile(
+    r'(?:/algorithm )?One machine runs one job at a time, without preemption\. '
+    r'When free, take the shortest available job, breaking ties by alphabetically earliest name\. '
+    + JOB_HEADER.pattern + r' *([^.]+)\. Give completion minutes in '
+    r'(alphabetical job|[A-Z, ]+) order\.'
+    r'(?: Return only a JSON array of integers\.| Return just a JSON array, no Markdown or explanation\.)?')
+
+
+def job_rows(question):
+    """Bind a single complete scheduling request. Never discard unparsed rules or rows."""
+    match = SCHEDULE.fullmatch(' '.join(question.split()))
+    if not match:
+        return []
+    rows = []
+    names = set()
+    for item in re.split(r'(?<=\)) *, *', match[1]):
+        row = JOB.fullmatch(item)
+        if not row or len(rows) == 64 or row[1] in names or not int(row[3]):
+            return []
+        names.add(row[1])
+        rows.append((row[1], int(row[2]), int(row[3])))
+    if match[2] != 'alphabetical job' and re.split(r' *, *', match[2]) != sorted(names):
+        return []
+    return rows
+
+
+def schedule(rows):
+    """Run each job to completion, admitting all arrivals before the next choice."""
+    pending = sorted(rows, key=lambda row: row[1], reverse=True)
+    ready, finished = [], {}
+    minute = 0
+    while pending or ready:
+        if not ready:
+            minute = max(minute, pending[-1][1])
+        while pending and pending[-1][1] <= minute:
+            name, _, duration = pending.pop()
+            heappush(ready, (duration, name))
+        duration, name = heappop(ready)
+        minute += duration
+        finished[name] = minute
+    return [finished[name] for name in sorted(finished)]
 
 
 def sources(question):
     require(type(question) is str and 0 < len(question) <= 16384)
+    if JOB_HEADER.search(question):
+        rows = job_rows(question)
+        return {'J1': rows} if rows else {}
     texts = []
     for match in re.finditer(r'[a-zA-Z0-9]{12,}|"([a-zA-Z0-9]{1,11})"', question):
         texts.append(match.group(1) or match.group())
@@ -67,6 +114,14 @@ def prompt(question):
     parts = [question, 'For the calculator step, defer the final answer. Select exactly one '
              'JSON call. Use the actual parameters from the request, never example numbers. '
              'The tool returns the exact answer. No code, Markdown or commentary.']
+    if JOB_HEADER.search(question):
+        if 'J1' in data:
+            parts.append(f'J1 = {len(data["J1"])} jobs in input order. '
+                         '{"op":"schedule","jobs":"J1","policy":"shortest","tie_break":"name"} '
+                         'returns completion minutes in alphabetical order for one non-preemptive '
+                         'machine choosing the shortest available job, then earliest name.')
+        parts.append('If no operation exactly fits use {"op":"skip"}. Return the JSON object only.')
+        return '\n'.join(parts)
     for key, value in data.items():
         if key.startswith('T'):
             preview = value if len(value) <= 20 else value[:10]+'...'+value[-8:]
@@ -251,7 +306,11 @@ def run(question, reply, *, accept_lists=True):
             require(type(ref) is str and ref.startswith(prefix))
             return data[ref]
 
-        if op == 'stride' and call.keys() == {'text', 'first', 'step'}:
+        if JOB_HEADER.search(question):
+            require(op == 'schedule' and call.keys() == {'jobs', 'policy', 'tie_break'})
+            require(call['policy'] == 'shortest' and call['tie_break'] == 'name')
+            answer = json.dumps(schedule(lookup('jobs', 'J')), separators=(',', ':'))
+        elif op == 'stride' and call.keys() == {'text', 'first', 'step'}:
             text = lookup('text', 'T')
             first = integer(call['first'], 1, len(text))
             step = integer(call['step'], 1, 16384)

@@ -616,6 +616,17 @@ let browser;
         'Calculation must preserve question and show result');
       await page.click('#inspect button');
     }
+    const schedule='/calculate One machine runs one job at a time, without preemption. '+
+      'When free, take the shortest available job, breaking ties by alphabetically earliest name. '+
+      'Jobs are (name, arrival minute, duration): (A,0,7), (B,2,3), (C,4,2). '+
+      'Give completion minutes in alphabetical job order.';
+    await page.fill('#ask',schedule);
+    await page.click('#send');
+    await page.locator('#inspect[open]').filter({hasText:'Tool-assisted result'}).waitFor();
+    const scheduleRecord=await page.textContent('#source');
+    check(scheduleRecord.startsWith('[7,12,9]')&&scheduleRecord.includes('J1')&&
+      await page.inputValue('#ask')===schedule,'Schedule must preserve the original task and rows');
+    await page.click('#inspect button');
     if(!plain)await page.selectOption('#mode',originalMode);
     await page.fill('#ask','Build a responsive dashboard');
     await page.click('#preview');

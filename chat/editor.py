@@ -164,8 +164,10 @@ def calculate(client, question, cline, turn=None):
         question, lambda prompt: computation.boost_full(client, prompt, turn=turn), explicit=True)
     refs = computation.calculator.sources(question)
     inputs = {k:v for k,v in refs.items() if k in operation.values()}
+    local = operation['op'] == 'schedule'
     data = json.dumps(dict(result=result, operation=operation, inputs=inputs,
-                           domain=domain, thinking='Full', context=32768))
+                           domain=domain, thinking='Off' if local else 'Full',
+                           context=0 if local else 32768))
     if cline:
         data = data.replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
         data = '<attempt_completion>\n<result>'+data+'</result>\n</attempt_completion>'

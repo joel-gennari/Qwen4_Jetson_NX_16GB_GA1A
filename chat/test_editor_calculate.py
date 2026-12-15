@@ -73,6 +73,20 @@ class Calculation(unittest.TestCase):
         self.assertEqual((sent['reasoning_budget_tokens'], sent['max_tokens']), (1536,3072))
         self.assertFalse(sent['cache_prompt'])
 
+    def test_schedule_cline_receives_bound_rows(self):
+        question = ('One machine runs one job at a time, without preemption. '
+                    'When free, take the shortest available job, breaking ties by alphabetically earliest name. '
+                    'Jobs are (name, arrival minute, duration): (X,4,6), (B,4,1), (C,5,2). '
+                    'Give completion minutes in alphabetical job order.')
+        self.reply = '{"op":"schedule","jobs":"J1","policy":"shortest","tie_break":"name"}'
+        (answer, _), (_, stop) = self.engine.handle(job('<task>/calculate '+question+'</task>'))
+        record = json.loads(ElementTree.fromstring(answer)[0].text)
+        self.assertEqual(record['inputs'], {'J1': [['X', 4, 6], ['B', 4, 1], ['C', 5, 2]]})
+        self.assertEqual(record['result'], '[5,7,13]')
+        self.assertEqual((record['thinking'], record['context']), ('Off', 0))
+        self.assertEqual(self.calls, [])
+        self.assertEqual(stop, 'stop')
+
     def test_cline_boundaries_and_no_review(self):
         body = job([block('<task>\n/calculate Compute 17 times 6.\n</task>'),
                     block('attached data'), block('<environment_details>/calculate 0</environment_details>')],

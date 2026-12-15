@@ -789,3 +789,7 @@ Rechecked [paired reads](quality/tool_reads/README.md) through the real Cline CL
 ## 16 December 2026 · Round 76 · JSON contracts for headless jobs
 
 Added a bounded JSON Schema subset for plan-owned contracts. Invalid keys and references fail at submission. Scope binds the registry and final checks reread the files. All 65 worker tests passed with Ruff enabled. In a development cross-check 189 synthetic decisions agreed with jsonschema 4.25.1. The [combined CLI fixture](quality/worker76/check.py) completed two edits in four scripted attempts with two explicit approvals. This does not establish live model correction quality. Keep contracts opt-in. Next test bounded scheduling.
+
+## 16 December 2026 · Round 77 · Local scheduling after a failed tool call trial
+
+The [Short comparison](results/2026-12-16/lab-77/scheduling.json) returned arrays instead of calls on all six attempts. Reject that route. The exact template binds all job rows, policy, tie rule and output order before calculation, so dispatch it locally. The [follow-up](quality/operations77/test_trial.py) passed 120 additional cases and refused 120 incomplete versions. Browser and editor checks passed. No server settings changed. Next measure the effect of selecting just one operation.

@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 77 · 16 December 2026.** [Single-machine scheduling](quality/operations77/README.md) scored 2/6 direct and 0/6 with model-selected tool calls. A complete schedule now runs locally with no model call. It passed all six replays and 120 additional checks against exhaustive scheduling.
+
 **Round 76 · 16 December 2026.** [Schema checks](quality/worker76/README.md) rejected a string in an integer field before approval and reported the failing field. Both corrected edits survived worker restarts in a scripted job. Keep independent value checks.
 
 **Round 75 · 16 December 2026.** [Optional Ruff diagnostics](ga1a_worker/README.md) caught a new undefined name before any write. A second candidate passed lint but failed the surcharge check and rolled back. The third passed. Keep independent checks and test real repair rates separately.

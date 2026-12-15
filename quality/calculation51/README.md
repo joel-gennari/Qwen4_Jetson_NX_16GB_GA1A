@@ -10,7 +10,7 @@ With the [SSH tunnel](../../SETUP.md#one-computer-over-ssh) connected to an idle
 printf '%s\n' 'What is the exact value of 15 times 3/4 plus 5/8? Give a reduced fraction.' | python3 -B -m quality.calculation51.solve
 ```
 
-The local selector accepts maths, combinatorial optimisation and exact text tasks. Choose explicitly with `/math`, `/algorithm` or `/exact-text` when needed. The CLI asks Qwen4 once with Full thinking. Inspect the chosen operation on stderr before relying on the result on stdout. A valid call may use the wrong values. Unsupported or incomplete operations stop without an answer.
+The local selector accepts maths, combinatorial optimisation and exact text tasks. Choose explicitly with `/math`, `/algorithm` or `/exact-text` when needed. A complete [single-machine schedule](#single-machine-scheduling) runs locally without inference. For other operations the CLI asks Qwen4 once with Full thinking. Inspect the chosen operation on stderr before relying on the result on stdout. A valid call may use the wrong values. Unsupported or incomplete operations stop without an answer.
 
 ## Call sequence
 
@@ -30,10 +30,26 @@ Only [calculator.py](calculator.py) is required on the inference client. [exampl
 | `tour` | Find the minimum total cost of a Hamiltonian cycle from a square, directed integer cost matrix of order 2 to 13. Row and column ordering must agree. |
 | `observe` | Given a uniform hidden subset and an independent uniform choice among up to eight scan orders, condition on the first visible labels. Return the reduced probability that a queried label was hidden. Up to 16 distinct, single-character labels. |
 | `calc` | Exact rational arithmetic with ordinary decimal or integer literals, parentheses and the four basic operations. Up to 96 tokens, 256 characters and 256-bit intermediate numerators and denominators. Optional decimal output requires an exact terminating representation within 24 places. |
+| `schedule` | [Single-machine scheduling](#single-machine-scheduling) from the original job list. Return a JSON array of completion minutes in alphabetical job order. |
 
 The parser exposes up to eight references per kind. T references identify unbroken ASCII letters and digits of length 12 or more, plus shorter double-quoted tokens. The longest comes first. V references identify integer lists. M references identify blocks of consecutive integer rows with optional single-letter row labels. Confirm that the selected reference actually corresponds to the requested data. Only the original question supplies T, V and M values. A copied integer vector is accepted only if it exactly matches one extracted from the question. A population may also be given as an array of single-character labels. Set accept_lists=False in run() to reproduce the original stricter parser. The model supplies arithmetic expressions, labels and constraints.
 
 Questions are limited to 16,384 characters and JSON replies and results to 2,048 characters. The parser rejects extra or duplicate keys, unsupported numeric syntax, invalid dimensions, zero divisors and impossible observations. No retries, file access, network operations or code execution occur inside the calculator.
+
+## Single-machine scheduling
+
+Use this wording with your own job rows. In the browser or editor, start the request with `/calculate`. For the CLI, supply the question alone.
+
+```text
+One machine runs one job at a time, without preemption.
+When free, take the shortest available job, breaking ties by alphabetically earliest name.
+Jobs are (name, arrival minute, duration): (A,0,7), (B,2,3), (C,4,2).
+Give completion minutes in alphabetical job order. Return only a JSON array of integers.
+```
+
+The solver constructs the call locally after validating the entire question. The single supported call is `{"op":"schedule","jobs":"J1","policy":"shortest","tie_break":"name"}`. The browser and editor show the original rows under `J1`. The machine finishes A at minute 7, C at 9 and B at 12. The result in A, B, C order is `[7,12,9]`. A job arriving at the previous job’s finish is immediately eligible. If the machine is idle, it waits for the next arrival.
+
+Supply 1–64 jobs. Each unique name has 1–8 uppercase ASCII letters. Arrival and duration each use up to eight decimal digits. Arrival may be zero and duration must be positive. An explicit alphabetical list such as `A,B,C` can replace `alphabetical job`. The final JSON sentence is optional. The parser checks the entire request and rejects extra rules, missing tie instructions, incomplete rows or job values copied into the call. Specify the tie rule before resubmitting.
 
 ## Verify offline
 
