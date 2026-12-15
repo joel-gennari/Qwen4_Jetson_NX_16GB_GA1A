@@ -1,0 +1,32 @@
+{
+  "first": {
+    "steps": 9,
+    "attempts": 9,
+    "generation_tokens": 5698,
+    "generation_seconds": 119.787,
+    "generation_rate": 47.57,
+    "worker_elapsed": 193.836,
+    "preview_calls": 8,
+    "preview_matches": 5,
+    "paired_cases": 4,
+    "paired_matches": 2,
+    "preview_request_seconds": 47.262,
+    "peak_C": 50.0,
+    "minimum_MiB": 2246
+  },
+  "fix": {
+    "steps": 5,
+    "attempts": 4,
+    "generation_tokens": 2823,
+    "generation_seconds": 58.846,
+    "generation_rate": 47.97,
+    "worker_elapsed": 72.624,
+    "preview_calls": 0,
+    "preview_matches": 0,
+    "paired_cases": 0,
+    "paired_matches": 0,
+    "preview_request_seconds": 0,
+    "peak_C": 50.25,
+    "minimum_MiB": 2205
+  }
+}

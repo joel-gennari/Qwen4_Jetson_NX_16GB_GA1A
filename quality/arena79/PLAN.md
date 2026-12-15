@@ -1,0 +1,7 @@
+# Headless arena trial
+
+Try one independent worker job with nine ordered file replacements on an isolated empty scaffold, with a new CLI process at each step. Test whether Qwen4 can choose the exact source files for each step before implementation. Compare its zero, one or two suggestions against the operator's fixed dependency lists. Use only step descriptions, a catalogue of names and stable IDs. Leave the worker's explicit file grants in force. Never trust a generated file path or let selection remove a required dependency. Require every set to match before considering automatic selection. A miss keeps the reviewed plan. Report calls, failed steps, new attempts and human integration separately.
+
+Use a private bundle and queue on idle boost72 under the [guard](../../AGENTS.md#run-jetson-experiments-safely). Preserve service state. Synthetic assets only. Cancel the guarded client if necessary. No generated code runs on the device. The worker edits data, rules, input and page structure. Separately review the modules, build the renderer by hand and test the integrated game offline. A passed string check alone cannot verify a game.
+
+Require a playable original solo arena, working controls, wall collision and blocking, moving enemies, scoring, damage, win, loss and restart. Test the reviewed integration in a network-isolated browser. Keep private state, raw outputs and logs outside Git. This is a project trial and cannot establish general accuracy or sustained throughput.

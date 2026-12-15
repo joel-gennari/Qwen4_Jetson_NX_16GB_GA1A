@@ -44,6 +44,10 @@ With identical information GA1A matched stock’s score in **48% less time**. [C
 
 ## Tool calling
 
+**Try [Arcfall](examples/arcfall/README.md), an offline browser arena.** The headless worker wrote nine files and fixed four after review. The [project report](quality/arena79/README.md) separates Qwen4's code from the renderer, game integration and browser tests written by the supervising assistant.
+
+**Group known dependencies automatically.** With [`"reads": "dependencies"`](ga1a_worker/README.md#group-dependency-reads), the worker includes the verified outputs named in a step’s `needs` together in one request. Qwen4 independently identified the expected pair in only 2/4 game steps. Review its suggestions when the relevant files are uncertain.
+
 **Ask for two independent files in one turn.** Start a fresh Cline task with two known paths. GA1A proposes both reads locally. Cline handles file access and approvals, then Qwen4 receives both results together.
 
 ```text

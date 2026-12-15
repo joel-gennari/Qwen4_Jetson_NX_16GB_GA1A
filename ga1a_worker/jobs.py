@@ -43,17 +43,23 @@ def validate(plan):
     names, files, targets = set(), set(), set()
     for step in plan["steps"]:
         fields = {"id", "target", "reads", "needs", "work", "checks"}
-        require(isinstance(step, dict) and fields <= step.keys() <= fields | {"ruff_names"})
+        require(isinstance(step, dict) and fields <= step.keys() <= fields | {"ruff_names", "source_only"})
         require(_ident(step["id"]) and step["id"] not in names and _text(step["work"]))
         require(_text(step["target"]) and step["target"] not in targets)
         if "ruff_names" in step:
             require(step["ruff_names"] is True and step["target"].endswith(".py"))
+        if "source_only" in step:
+            require(step["source_only"] is True)
         for key in ("needs", "reads"):
+            if key == "reads" and step[key] == "dependencies":
+                continue
             items = step[key]
             require(isinstance(items, list) and all(map(_text, items)) and len(items) == len(set(items)))
-        require(names.issuperset(step["needs"]) and step["target"] not in step["reads"])
+        require(names.issuperset(step["needs"]))
+        if step["reads"] != "dependencies":
+            require(step["target"] not in step["reads"])
+            files.update(step["reads"])
         names.add(step["id"])
-        files.update(step["reads"])
         targets.add(step["target"])
     paths = files | targets
     for step in plan["steps"]:

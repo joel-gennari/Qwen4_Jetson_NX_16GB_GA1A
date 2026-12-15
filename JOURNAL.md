@@ -797,3 +797,9 @@ The [Short comparison](results/2026-12-16/lab-77/scheduling.json) returned array
 ## 16 December 2026 · Round 78 · Select one calculator operation
 
 Compared the ordinary menu with a user-selected operation on 12 new cold pairs at 512 thinking tokens inside 3,072. [Counts and grades](results/2026-12-16/lab-78/selection.json) show 3,634 vs 2,264 input tokens and 10 vs seven correct answers. Three copied source strings matched original text exactly. Bind them only for an explicit text operation and keep ordinary calls strict. Regrading gave 10/12 in both arms with two gains and two losses. No change to the Jetson service, general Cline tool loading or read approvals. Keep automatic selection open for a separate fresh comparison.
+
+## 16 December 2026 · Round 79 · Arcfall headless project
+
+[Two guarded jobs](quality/arena79/README.md) on boost72 with 512 thinking tokens inside 3,072 generated nine files and four repairs. The first job passed weak text checks despite a filename header, fenced input module with stale state, negative ray distances and incorrect movement speed. After review, group direct verified outputs, allow a source delivery check before writing and retain independent tests. File selection agreed with the approved plan on 5/8 calls at a cost of 47.26 seconds. Keep it advisory. [Job counters](results/2026-12-16/lab-79/summary.json) separate generation from elapsed time. No server changes.
+
+The supervising assistant added rendering, routing, game integration and offline packaging. Browser tests caught an obstructed spawn, then passed on the reviewed multi-file and standalone builds. All 1,106 tests in 98 suites passed. The next question is whether different read selections actually change task outcomes.
