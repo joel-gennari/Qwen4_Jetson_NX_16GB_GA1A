@@ -97,6 +97,11 @@ def index_file(db, root, path, stamp):
         text = raw.decode('utf-8')
     except UnicodeDecodeError:
         return 0
+    return index_text(db, path, text)
+
+
+def index_text(db, path, text):
+    """Index already validated source, including an approved in-memory snapshot."""
     lines = text.split('\n')
     if lines[-1]=='':
         lines.pop()
@@ -205,11 +210,12 @@ def rank(db, keys):
     return scores, set(scores)-original
 
 
-def fragment(root, path, size, lo, hi, keys, budget, *, identifiers=()):
+def fragment(root, path, size, lo, hi, keys, budget, *, identifiers=(), lines=None):
     if size<=budget:
         return dict(path=path,whole=True,bytes=size)
-    with scope.read_source(root,Path(path)) as f:
-        lines = f.readlines()
+    if lines is None:
+        with scope.read_source(root,Path(path)) as f:
+            lines = f.readlines()
     if hi>len(lines):
         raise ValueError('Source changed during retrieval, retry')
     # The winning passage can contain an earlier mention far from the definition.

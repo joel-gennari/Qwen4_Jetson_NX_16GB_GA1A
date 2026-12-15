@@ -59,6 +59,14 @@ The context limit covers system instructions, tools, history, source and output 
 
 ## Read two files together
 
+**Know the symbol but only suspect which files matter?** Run the [Python caller preview](../index/usage.py) from the GA1A checkout. For example, give it a definition name, explicitly allowed tracked files in the target project and an independent comparison to make.
+
+```sh
+python3 -B index/usage.py "$PROJECT" net_fee --allow lib/fees.py lib/invoice.py lib/history.py --task "Check how the invoice uses net_fee."
+```
+
+A single unambiguous link can produce a `suggestion`. Inspect both paths and the scope before pasting it. The preview runs locally, keeps the requested files in memory and sends nothing to Cline. Run it again if files change. A lookup may name multiple callers or need more files. Mentions in a question alone never trigger the shortcut.
+
 When you already know which two files you need, start a **fresh Cline task** on `/ga1a/v1` with the command and two relative paths, followed by your question.
 
 ```text

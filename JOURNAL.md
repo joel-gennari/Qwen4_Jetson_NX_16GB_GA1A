@@ -777,3 +777,7 @@ Rechecked [paired reads](quality/tool_reads/README.md) through the real Cline CL
 ## 16 December 2026 · Additional tool research
 
 [Offline comparison](quality/tool_reads/LINT.md) of the worker’s Python syntax check with the same check followed by Ruff 0.14.10, F821 and F823. On the Mac all three passes detected eight additional name errors and preserved six controls. All four logical errors passed both checks. Median added time was 6.66–6.87 ms per call. No generated code, private files, device changes or worker integration. Next measure whether diagnostic feedback improves verified repairs.
+
+## 16 December 2026 · Round 74 · Find a Python definition and caller
+
+[Local trace](quality/usage74/README.md) on 36 synthetic projects improved paired-line coverage from 20 to 34 with no lost matches. Natural-language requests held at 10/12. [Live comparison](quality/tools74/README.md) on eight further aliases gave 0/8 vs 2/8 strict. Six traced answers contained only a correct fenced array. Repeating both arms with the same reminder gave 0/8 vs 8/8. Unchanged IQ1_M boost72, 32K, 512 thinking within 3,072, no cache reuse or cutoffs. Peak 47.281 °C and at least 2,170 MiB available. Verified the healthy service and loaded libraries after testing. Keep a local preview with a single-pair suggestion and preserve Cline permissions. A filename mention may be conditional or explicitly forbid access. Test broader module layouts next.

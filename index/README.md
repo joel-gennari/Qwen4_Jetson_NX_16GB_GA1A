@@ -2,6 +2,21 @@
 
 [Project Chat](../chat/README.md) can select relevant code from a question. Include a distinctive symbol or phrase, such as “Why does calculateFreight ignore delivery zones?” Check the preview before sending. Start with the smaller search budget to reduce prompt processing. Increase it when a dependency is missing. Use the [manual selector](../project_context/README.md) when the automatic choices miss the required lines.
 
+## Find a Python definition and caller
+
+If you know a function name and a set of likely files, [preview its uses](usage.py) locally. List the tracked Python files you approve for this lookup. Use paths relative to the checkout root. Qualify duplicate names with their module.
+
+```sh
+python3 -B index/usage.py "$PROJECT" lib.fees.net_fee --allow lib/fees.py lib/invoice.py lib/export.py
+python3 -B index/usage.py "$PROJECT" net_fee --allow lib/fees.py lib/invoice.py --task "Check whether the invoice applies the fee once."
+```
+
+The preview prints relative paths, excerpt ranges, reasons, SHA-256 digests, inferred links and warnings. It builds an in-memory index, reads only the approved source paths and checks the bytes again before returning. Keep the project still during lookup. Rerun after edits. No source is printed, executed, sent to a model or stored in the ordinary index. The optional task is echoed in a printable [`/read-pair` suggestion](../chat/CLINE.md#read-two-files-together) only for a single clear link. Keep sensitive text out of shell history. Review the paths and task before using the suggestion in a new Cline task. Cline requests **both complete files**, including text outside the preview ranges, under its own approvals.
+
+Use up to 128 eligible tracked UTF-8 Python files, 128 KiB each and 4 MiB combined. Symlinks and hard-linked files are rejected. The default preview selects up to four excerpts in 10,000 bytes. It recognises top-level functions, absolute imports rooted at the checkout, package-relative imports and aliases. It can miss dynamic dispatch, local imports, custom import roots and re-exports. It declines ambiguous definitions and conservatively treats a same-name binding in another scope as possible shadowing. Textual guesses carry a warning. A static link is a review candidate.
+
+On [36 synthetic projects](../quality/usage74/README.md), tracing covered both expected lines in 34 previews versus 20 with the same scoped index alone. Plain-language questions remained at 10/12. Ordinary project search below is unchanged.
+
 ## Local data and boundaries
 
 [retrieval.py](retrieval.py) runs on the helper host (Jetson, Linux workstation or Mac) with Python, Git and SQLite 3.43+ with FTS5. It makes no network requests. Each resolved project path gets a separate hash-named database under `~/.local/share/qwen4/index/`. Directory permissions are 0700 and database permissions are 0600. Stored data includes relative paths, file metadata, searchable word postings and symbol links. Even without full source text, these are sensitive. There is no encryption beyond what the host already provides. Keep this cache outside version control. To erase an index, close Project Chat and remove the corresponding local database. It rebuilds on the next lookup.

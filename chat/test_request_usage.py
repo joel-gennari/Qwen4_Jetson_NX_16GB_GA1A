@@ -157,6 +157,26 @@ class Accounting(unittest.TestCase):
         self.assertIn('ask_followup_question',answer)
         self.assertNotIn('read_file',answer)
 
+    def test_names_alone_do_not_request_reads(self):
+        for request in (
+            "Read routing.py. Read engine.py only if the import requires it.",
+            "Inspect routing.py and leave engine.py private.",
+            "Rename routing.py to engine.py in the following description.",
+            "I already pasted routing.py and engine.py. Use only that text.",
+        ):
+            with self.subTest(request=request):
+                self.assertIsNone(editor.paired_reads(task(True, request)['messages']))
+
+    def test_denied_pair_result_stays_with_client(self):
+        body = task(True, '/read-pair a.py b.py Compare their default values.')
+        proposal = self.http(body)['answer']
+        body['messages'] += [assistant(proposal),
+                             user('[read_file] Result: first-default\n[read_file] Result: Access denied')]
+        self.http(body)
+        self.assertEqual(len(self.model.requests), 1)
+        self.assertEqual(self.model.requests[0]['messages'], body['messages'])
+        self.assertNotIn('first-default', json.dumps(self.http()['requests']))
+
     def test_rendered_boundaries_and_mismatched_client_window(self):
         self.http(None,401,'wrong')
         for cline in (False,True):

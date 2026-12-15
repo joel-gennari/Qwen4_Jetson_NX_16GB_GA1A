@@ -1,0 +1,7 @@
+# Round 74 · Local Python caller discovery
+
+**16 December 2026.** We expect that promoting a call reached by an explicit import will recover the calling line even when the name is aliased or when comments mention the target first. Compare the existing lexical and one-hop ranking with the same ranking plus Python tracing. Both arms get the same approved input, original query, a four-file limit and a 10,000-byte source budget. Use a new in-memory index per arm. Disable optional semantic expansion. Alternate the first arm. Include scanning, parsing and revalidation in elapsed time and record peak traced Python allocation for each arm.
+
+Freeze [fixtures and scoring](cases.py) before collecting results. There are 12 named references, 12 aliases or competing declarations and 12 plain-language lookups. The fixtures assign the required declaration and call positions independently of either algorithm. Score a pair only if both lines are inside the selected ranges. Count any lost exact definition and any explicitly suggested link to another location. A lexical match alone does not assert a relationship. Include separate negative controls for denied paths, stale data and ambiguous references.
+
+Require higher paired-line coverage with zero lost exact hits, false asserted links or leaked files to qualify for a separate model comparison. Otherwise keep ordinary retrieval. In either case, the preview stays local, with no automatic model handoff or change to access approvals. Omit the optional preview to return to the existing workflow.

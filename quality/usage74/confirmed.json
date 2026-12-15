@@ -1,0 +1,36 @@
+{
+  "results": {
+    "named": {
+      "tasks": 12,
+      "control_pairs": 3,
+      "trace_pairs": 12,
+      "false_links": 0,
+      "lost_definitions": 0,
+      "lost_pairs": 0
+    },
+    "aliases": {
+      "tasks": 12,
+      "control_pairs": 7,
+      "trace_pairs": 12,
+      "false_links": 0,
+      "lost_definitions": 0,
+      "lost_pairs": 0
+    },
+    "prose": {
+      "tasks": 12,
+      "control_pairs": 10,
+      "trace_pairs": 10,
+      "false_links": 0,
+      "lost_definitions": 0,
+      "lost_pairs": 0
+    }
+  },
+  "median_ms": [
+    16.99,
+    18.08
+  ],
+  "max_python_bytes": [
+    227271,
+    237129
+  ]
+}
