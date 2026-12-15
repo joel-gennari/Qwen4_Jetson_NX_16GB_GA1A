@@ -1,0 +1,96 @@
+{
+  "draft": {
+    "architecture": "dflash",
+    "block_count": 5,
+    "expert_shapes": {},
+    "experts_used": null,
+    "metadata_sha256": "076bdd8c2e1be3ad84fb5215112081fa1327cc46983dc4f884cff150163f1b4b",
+    "parameters_sha256": "200103b2f510a8188ddeafe45e5c44f7f8a55658020c99ca04ca35119e74b185",
+    "split_count": null,
+    "split_index": null,
+    "templates_sha256": "08f8bbe23cca3a3c77b1e6890704666fb3a9c00438dba38ea7960969b4d59ae2",
+    "tensor_layout_sha256": "cf3555344828ef39fe9c80e43b9217d7350ec5df00613b98c3c73c5fed3be436",
+    "token_count": 248320,
+    "token_order_sha256": "b7f4906b5bf6a845baf3f41fdcdcd70f0f2f234eb702aabb830ce1536604e5d6",
+    "tokenizer_sha256": "5e7a4c56b96793b32735e3f6bc7e9623d58e49adf0630af354cab0ac4f59390c",
+    "trained_context": 1048576,
+    "types": {
+      "0": 32,
+      "Q8_0": 49
+    },
+    "weight_file_sha256": null
+  },
+  "format": "qwen4-preflight-1",
+  "llama_revision": "1f48d0c2dfbd2677bfd728649b71ef49e93afa80",
+  "ple": {
+    "architecture": null,
+    "block_count": null,
+    "expert_shapes": {},
+    "experts_used": null,
+    "metadata_sha256": "56e91a0a5b5e9036956162d945fb3f5a000657940b14540fca741027cc2d57b7",
+    "parameters_sha256": null,
+    "split_count": 2,
+    "split_index": 1,
+    "templates_sha256": null,
+    "tensor_layout_sha256": "e4e7d1d43c48eb828d29718fb34eddd3e760bec2243816d77359f8b010b11778",
+    "token_count": null,
+    "token_order_sha256": null,
+    "tokenizer_sha256": null,
+    "trained_context": null,
+    "types": {
+      "IQ4_NL": 1
+    },
+    "weight_file_sha256": null
+  },
+  "review": [
+    "target.expert_shapes changed.",
+    "target.metadata_sha256 changed.",
+    "target.tensor_layout_sha256 changed.",
+    "target.types changed."
+  ],
+  "status": "REQUALIFY",
+  "target": {
+    "architecture": "qwen4exp",
+    "block_count": 41,
+    "expert_shapes": {
+      "ffn_down_exps 12 512x2048x256": 1,
+      "ffn_down_exps 18 512x2048x256": 8,
+      "ffn_down_exps IQ2_S 512x2048x256": 8,
+      "ffn_down_exps IQ2_XS 512x2048x256": 24,
+      "ffn_gate_exps 12 2048x512x256": 1,
+      "ffn_gate_exps IQ2_S 2048x512x256": 8,
+      "ffn_gate_exps IQ2_XS 2048x512x256": 8,
+      "ffn_gate_exps IQ2_XXS 2048x512x256": 24,
+      "ffn_up_exps 12 2048x512x256": 1,
+      "ffn_up_exps IQ2_S 2048x512x256": 8,
+      "ffn_up_exps IQ2_XS 2048x512x256": 8,
+      "ffn_up_exps IQ2_XXS 2048x512x256": 24
+    },
+    "experts_used": 8,
+    "metadata_sha256": "1d0603b5db673140317566eedeecb6638f3f4298fb993677e8b3f96beb6742c7",
+    "parameters_sha256": "203a21bf1784640307b5487954b71b9c4d847aeeb8dd009caa066eab73358ddd",
+    "split_count": 2,
+    "split_index": 0,
+    "templates_sha256": "2891063ecdcc77da3d44eccae0f2e0ca91863877aaf682cfa1105d1332e0f415",
+    "tensor_layout_sha256": "95422ae9ff8043ff884e40d32265cc9745ffb245271f302f4ded4279576b67e5",
+    "token_count": 248320,
+    "token_order_sha256": "b7f4906b5bf6a845baf3f41fdcdcd70f0f2f234eb702aabb830ce1536604e5d6",
+    "tokenizer_sha256": "d0e0e96551d6eb5968e44170a51e4db79d338c9b319887e5e59f65c8f4cbc523",
+    "trained_context": 1048576,
+    "types": {
+      "0": 335,
+      "1": 1,
+      "12": 127,
+      "13": 1,
+      "14": 70,
+      "18": 8,
+      "30": 24,
+      "IQ2_S": 24,
+      "IQ2_XS": 40,
+      "IQ2_XXS": 48,
+      "IQ4_NL": 1,
+      "Q8_0": 232
+    },
+    "weight_file_sha256": null
+  }
+}

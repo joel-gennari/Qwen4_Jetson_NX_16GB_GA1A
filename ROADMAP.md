@@ -1,12 +1,16 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 60 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 61 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
 ## Harness priorities
 
 **Prioritise headless coding through the API and Cline.** Measure verified work across file reads, tool results, restarts and changes of task. Keep the browser available for interactive checks. Only include it in client trials when needed to check shared behaviour.
+
+**Ground each task in relevant files and verify the result.** Find the relevant definition and caller, preserve the original request, surface conflicting rules and show a concrete failing check. Confirm the fix on independent tests. Spend another model call only when it earns its cost on unseen work.
+
+The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder raised ready-to-use answers from 6 to 21 of 30 while both variants produced 21 working functions. On [16 fresh coding tasks](quality/adaptive47/README.md), direct reasoning solved 12 and a separate plan solved seven. [Test feedback and retries](quality/IMPROVING.md#two-file-repairs-on-boost) recovered 14 of 30 failed repairs but took almost three times as long overall. Nine final failures passed the visible checks. Report delivery, first-pass correctness, verified completion and cost separately. These results leave the model's coding ceiling open.
 
 **Completed · [Round 51](quality/loop51/README.md).** Six passes per suite. MBPP delivery improved while functional totals held. Supplied signatures, maths and strict constraints stay direct after reversals. Exact text and optimisation guidance each added one solve across six cases, provisionally enabled. Bounded tools solved 9/12 fresh and 4/5 on the [known challenges](results/2026-12-14/lab-51/calculations.json). Keep tools opt-in. Next validate on unseen operations and protect valid answers during self-correction. All device jobs finished with the original service healthy.
 
@@ -25,6 +29,8 @@ Updated 15 December 2026 · Orin NX 16 GB · single user · through round 60 · 
 - [x] **[Account for context](LONG_TASKS.md#1-account-for-every-request) · Round 57 · 15 December.** The API and Cline now check every model phase and report [usage and stop reasons](chat/CLINE.md#see-what-stopped-a-request). Both [scripted clients](chat/test_request_usage.py) accepted an exact fit on 32K and stopped one token over despite a 128K client setting. Keep manual handoff. Next test renewal across windows with a changed file.
 - [x] **[Renew context](LONG_TASKS.md#2-renew-context-before-it-fills) · Round 59 · 15 December.** [Supervised renewal](quality/renew59/README.md) admitted all 25 scripted steps, including two renewals and a file change. Full replay stopped at step 10. Two new Cline tasks kept the original goal, quoted rule and current label. Keep renewal opt-in with explicit records and human review. Next test private recovery after restart.
 - [x] **[Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) · Round 60 · 15 December.** [Private checkpoints](chat/PROGRESS.md) recovered the same record after a clean restart and an interrupted save. [Disposable tests](quality/progress60/README.md) rejected a different checkout, changed revision, edited file and stale writer. Keep resumption supervised. Next plan across modules and verify the whole project.
+- [x] **Close the checkpoint scan gap · 15 December.** An unstaged edit to an already-read source escaped the final Git inventory. [Regression tests](chat/test_progress.py) reproduced the stale handoff and a stale save. [Recheck](chat/PROGRESS.md) file metadata after the inventory and reread approved sources last. Keep edits paused through use. A scan cannot lock out later changes.
+- [x] **[Compare Qwen4 precisions](quality/variants61/README.md) · Round 61 · 15 December.** At 8K, IQ1_M → IQ2_XXS gave 2 → 3 strict direct solves and 4 → 6 with a checked caller example out of 12. [31 format failures in 48 replies](results/2026-12-15/lab-61/summary.json) limit interpretation. Keep IQ1_M at 32K. IQ2_XXS merits confirmation. IQ2_XS exceeds the estimated memory budget with these settings.
 - [ ] [Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) with dependencies and whole-project checks.
 - [ ] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision.
 - [ ] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits.
@@ -41,7 +47,7 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 | Original proposal | Where we are |
 | --- | --- |
 | 1. Establish IQ1_S on MAXN | Done for text at 4K. The [external 8K photo test](HARDWARE.md) used Super and vision. We have no comparable local photo result. |
-| 2. Compare IQ1_M and IQ2_XXS | Both fit. IQ1_M won the early balance of speed, RAM and short checks. A broader head-to-head coding quality trial remains open. |
+| 2. Compare IQ1_M and IQ2_XXS | Both ran [matched 8K patch choices](quality/variants61/README.md). Retain IQ1_M at 32K. Open-ended repairs, longer inputs and full qualification remain open. |
 | 3. Investigate Super | [Read-only checks](POWER.md) confirmed MAXN at 918 MHz. Super needs a different flash. No local Super speed measurement. |
 | 4. Add multi-token prediction and custom CUDA | Shipped. Native MTP was tested. [Boost](jetson/qwen4) uses a separate Q8 DFlash2 drafter, four proposals, a full target verifier and custom SM87 libraries. |
 | 5. Test the 5.3 GB split and predictive caching | Open. [Mapped IQ4_NL embeddings](jetson/serve) use NVMe on demand. Experts and active conversation cache stay in shared RAM. No expert streaming, predictive cache or SSD KV tier deployed. |
@@ -66,6 +72,24 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 ## Next tests
 
 Follow the [numbered priorities](#harness-priorities). Each step starts with local fixtures. Keep the working installation unchanged.
+
+### What counts as progress on coding
+
+Use these checks in the remaining long-task milestones. Keep the [paused trials and reserved cases](#experiment-backlog) separate.
+
+1. **Bring the right evidence into the plan.** Ordinary search found the nominated file in the first four results on [4/12 paraphrases](chat/UNSEEN.md). Expansion reached 3/12. On fresh requests score exact symbols, required lines and caller coverage within the same byte limit. Compare normal retrieval against providing the correct files up front. Track irrelevant material and stale excerpts.
+2. **Identify the missing decision.** Compare a fixed request, the same request with a confirmed rule, and a clarification workflow. [Round 39](quality/projects39/README.md) improved from 15 to 18 of 20 with extra information. Include fully specified controls and charge for unnecessary questions. Keep the original request available across renewals.
+3. **Separate a retry from useful feedback.** Give identical failed first attempts one matched retry with or without a checked counterexample. Freeze public checks separately from hidden caller and regression tests. Include a formerly passing case that a proposed change can break. Count false passes, regressions, first fixes, recovered fixes and verified fixes per hour. Require reviewed, isolated synthetic grading. Never execute chat output on the host.
+4. **Exercise a full project.** Run a supervised, disposable multi-module edit through Cline and the headless API. Trace what the model actually receives after each restart, a denied read, an external edit and two renewals. Test both a clean exit and interruption between edit and verification. A correct choice or a scripted handoff alone cannot qualify independent operation. Measure idle review's incremental fixes, false alarms and interruption time.
+5. **Validate outside the development tasks.** Freeze the [private historical comparison](HISTORICAL_REPLAY.md#first-comparison-and-decision) with independently verifiable targets. Keep a project unseen and never submit private projects externally. Confirm the effect on fresh synthetic repositories before promoting a default.
+
+### Separate the model from the harness
+
+[Published code-output prediction](QUALITY_AND_SSD.md#why-check-the-next-two-precisions) gives IQ2_XXS and IQ2_XS gains of 3.0 and 4.7 points over IQ1_M. A dozen patch choices cannot measure that difference. Before another comparison, check output delivery with disposable tasks. Record blank replies, extra prose, invalid patches and functional failures separately without saving reasoning. Do not relax the scoring rule after seeing answers.
+
+- Compare each feasible Qwen4 precision with its own direct control. Match the question, evidence, template, output allowance, cache and runtime. Test [higher-precision references](portability/README.md#requalification-checklist) on a suitable separate host if they exceed NX headroom. Include IQ2_XS, a three-bit candidate, Q4_K_M and FP8 or BF16 only after checking fit. Separate changes of hardware from changes of precision.
+- On previously unseen authored fixes, isolate the 512 versus 1,024 thinking cap before changing sampling. Compare our [greedy editor settings](chat/editor.py) against [Qwen's thinking preset](https://huggingface.co/Qwen/Qwen4-35B-A3B#best-practices) at fixed effort and repeated seeds. Measure cutoffs, valid code, functional behaviour and regressions. Retain smaller budgets where they win.
+- If verified examples accumulate, consider a separately approved adapter study. [Harness Hub](https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted) reports fewer output tokens per solve and uncertain accuracy differences on another setup. First test the unchanged model and the [same evaluation controls](portability/HARNESSES.md). No training on private sessions or deployment is authorised by this item.
 
 ### Jetson KV snapshot trial
 
@@ -385,7 +409,7 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 ## Larger engineering bets
 
-- [ ] **Recheck model quality.** Compare IQ1_M with IQ2_XXS on fresh reviewed coding tasks at equal settings that fit. Include load, swap, RAM, power, accepted drafts and correct completions per minute. Screen larger resident quants for memory first. Abliteration has no identified speed benefit.
+- [ ] **Recheck model quality.** Follow the [8K patch choices](quality/variants61/README.md) with fresh authored repairs at matched settings. Freeze hidden caller checks, control for context size and test with and without a reviewed failing example. Include load, swap, RAM, power, accepted drafts and correct completions per minute. Screen larger resident quants for memory first. Abliteration has no identified speed benefit.
 - [ ] **Test lower-precision KV only if capacity limits useful work.** Compare [Q8_0 with FP16](jetson/round7/CAPACITY.md) including index keys, retrieval, edit correctness and headroom before trying a window beyond 48K.
 - [ ] **Qualify upstream releases individually.** Check [migration requirements](portability/README.md), template, tokenizer, PLE, draft features, shortlist, cache and SM87 dispatch. Verify a clean second-board rebuild, rollback, redistribution rights and a license before distribution.
 - [ ] **Evaluate storage feasibility offline.** Estimate hot expert coverage, bytes missed per token and read latency from synthetic traces. At 50 tokens/s the entire token budget is 20 ms. Compare fixed residency, recency caching and predictive prefetch against that budget before building a streaming path.

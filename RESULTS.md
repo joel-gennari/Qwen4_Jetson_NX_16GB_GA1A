@@ -1,5 +1,9 @@
 # Results guide · 2026-12-15
 
+[Round 61 · Qwen4 precision and caller evidence](quality/variants61/README.md) · At matched 8K settings, IQ1_M and IQ2_XXS returned 2 and 3 correct single-letter repairs out of 12. With a checked example they returned 4 and 6. Of 48 replies, 31 missed the format, two chose a wrong letter and none hit the length limit. Both models merit fresh authored repairs. Keep IQ1_M boost at 32K. [Scores and memory](results/2026-12-15/lab-61/summary.json).
+
+[Checkpoint follow-up](chat/PROGRESS.md) · Rechecking file metadata and approved contents after the Git inventory now catches the tested in-place edits during a scan. Keep edits paused while using the result.
+
 [Round 60 · Private task recovery](quality/progress60/README.md) · Both a normal restart and a process killed immediately before replacement recovered the last complete checkpoint. A second clone of the same commit could not read it. The [handoff](chat/PROGRESS.md) used current approved evidence and kept the confirmed rule. No editor actions ran. Recovery from a partial project edit remains open.
 
 [Round 59 · Supervised context renewal](quality/renew59/README.md) · On a scripted 32K slot, [full read history](results/2026-12-15/lab-59/summary.json) stopped at step 10. Two renewals admitted all 25 steps and retained the original goal, confirmed rules and updated file. Cline CLI accepted two handoffs as new tasks. Keep ordinary sessions unchanged. These checks cover request contents and admission only. Next test private progress recovery.

@@ -122,6 +122,41 @@ class Progress(unittest.TestCase):
                 ValueError, 'during inspection'):
             self.call('resume')
 
+    def test_source_edited_after_read_while_scanning_another_file(self):
+        self.call('save', TASK)
+        original = store._file
+        source = self.root / 'label.txt'
+
+        def edit_later(root, name, approved, excerpt):
+            if name == 'notes.txt':
+                source.write_text('code=A-SUMMER\n')
+            return original(root, name, approved, excerpt)
+
+        evidence = dict(current={'label.txt': LABEL}, pending=False)
+        with patch.object(store, '_file', side_effect=edit_later), self.assertRaisesRegex(
+                ValueError, 'changed during inspection'):
+            self.call('handoff', evidence)
+        self.assertEqual(source.read_text(), 'code=A-SUMMER\n')
+        self.assertEqual(self.call('show')['generation'], 1)
+
+    def test_edit_during_final_git_check_cannot_publish_or_resume(self):
+        self.call('save', TASK)
+        original = store._inventory
+        for action in ('save', 'resume'):
+            calls = 0
+
+            def change_after_walk(root):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    (root / 'notes.txt').write_text(action)
+                return original(root)
+
+            with patch.object(store, '_inventory', side_effect=change_after_walk), self.assertRaisesRegex(
+                    ValueError, 'changed during inspection'):
+                self.call(action, TASK, replace=1 if action == 'save' else None)
+            self.assertEqual(self.call('show')['generation'], 1)
+
     def test_source_replaced_during_read(self):
         self.call('save', TASK)
         source = self.root / 'label.txt'

@@ -1,6 +1,6 @@
 # What changes with compression and SSD use?
 
-## Model quality · 2026-12-12
+## Model quality · 2026-12-15
 
 All three downloads come from the [same Qwen4-35B-A3B release](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad). The router still selects experts for each token. None of the three prunes experts. Quantization rounds weights to save memory and bandwidth. Different tensors get different precision, even within one file. For example, only 16 of the 120 main routed expert matrices in IQ1_M are stored as IQ1_M.
 
@@ -13,7 +13,13 @@ All three downloads come from the [same Qwen4-35B-A3B release](https://huggingfa
 
 Each compressed version also needs the same 11.52 GB n-gram table. These are disk sizes. Code, work buffers and conversation state also take RAM.
 
-Unsloth used 300 questions, four samples each, with thinking enabled across GSM8K, MATH500, CRUXEval-O and MMLU-Pro. Compare within each column. These scores cannot tell us the percentage of coding ability retained. IQ1_M gives up 1.9 and 3.9 percentage points versus BF16 in the two reports. IQ2_XXS gains 0.2 and 0.9 points over IQ1_M while using about 1.05 GB more. No full precision run was made on our Jetson. Our chat runs with thinking off, and nuanced coding tasks can be much harder than the examples here.
+Unsloth used 300 questions, four samples each, with thinking enabled across GSM8K, MATH500, CRUXEval-O and MMLU-Pro. Compare within each column. These scores cannot tell us the percentage of coding ability retained. IQ1_M gives up 1.9 and 3.9 percentage points versus BF16 in the two reports. IQ2_XXS gains 0.2 and 0.9 points over IQ1_M while using about 1.05 GB more. No full precision run was made on our Jetson. The raw runtime defaults to thinking off, and nuanced coding tasks can be much harder than the examples here.
+
+### Why check the next two precisions?
+
+[KarLexAI’s H100 measurements](https://huggingface.co/KarLexAI/Qwen4-35B-A3B-GGUF) for the Unsloth files give **88.0% for IQ1_M, 91.0% for IQ2_XXS and 92.7% for IQ2_XS** on CRUXEval-O alone. That is a gain of 3.0 or 4.7 percentage points over our reference. This measures prediction of code output on 75 questions with four samples each. It cannot establish a gain on repository repairs. The four-point gap in Unsloth’s mixed scores uses the smaller IQ1_S as its starting point.
+
+The [Orin NX trial](quality/variants61/README.md) compares the first two directly on patch selection. Use the main file size and measured runtime headroom for the next memory screen. The KarLexAI files with similar names use a different allocation between the main weights and the mapped table.
 
 The Q8_0 or Q4_K_M draft is a separate, small assistant to the main model. It proposes likely text in advance. The main model checks those proposals. Restricting the drafter's vocabulary leaves the main vocabulary available. When a draft misses, the system has spent time on a rejected proposal. Different verification batches can still change floating-point decisions and the subsequent answer. Measure output differences instead of assuming equality.
 

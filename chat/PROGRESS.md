@@ -43,6 +43,8 @@ python3 -B -m chat.progress show parcel --project "$PROJECT"
 
 The checkout identity uses its resolved location and the filesystem identities of the root and `.git` entry. A different clone, a move or replacement can make old checkpoints inaccessible. The check compares the commit, branch, index, and metadata including size, identity and timestamps for tracked and nonignored untracked entries. Touching a file or restoring identical bytes can invalidate the checkpoint. Ignored untracked files are outside coverage. Only explicitly listed tracked sources receive a content hash. Use ordinary nonempty UTF-8 files up to 1 MiB each. Symlink sources, unresolved conflicts and submodules are unsupported. The scan rechecks Git state and source metadata but does not lock the project. Review concurrent edits separately.
 
+After checking the Git inventory again, GA1A repeats the file metadata checks and rereads the approved sources last. An edit detected during this comparison cancels the save, resume or handoff. Keep edits paused until you have used the result. A filesystem scan cannot prevent writes after the final check.
+
 ## Build a handoff
 
 Supply fresh, approved excerpts from one or more saved source paths and resolve any outstanding decisions again. The helper checks that each excerpt occurs in the corresponding current file and that the checkout matches. The example emits JSON for [the handoff command](CLINE.md#prepare-a-fresh-context).

@@ -692,3 +692,17 @@ The [command](chat/handoff.py) checks an explicit snapshot of approved excerpts 
 The README sample passed with a temporary home. Two concurrent replacements of generation one admitted one writer. A separate capacity check accepted 128 tasks, rejected the 129th and accepted a new task after one deletion. Keep the store opt-in, owner-only and unencrypted. This checks process interruption during a save. Power loss and partial project edits remain untested. No Jetson changes. Next test dependency planning and whole-project checks.
 
 The full Python run covered 893 tests across 81 suites with three skips and no failures. The Round 59 scripted comparison reproduced its recorded results. Cline CLI 2.14.0 accepted both supervised handoffs again on the disposable fixture.
+
+## 15 December 2026 · Checkpoint revalidation
+
+An in-place edit after reading a file left the Git inventory unchanged. Two [regression tests](chat/test_progress.py) failed on the original scan. [Checkpoint inspection](chat/progress.py) now rechecks metadata after the final Git inventory, then rereads approved sources and compares hashes. Both tests passed. The last complete generation survived a rejected update, and stale evidence could no longer start the tested handoff. The [Round 60 fixture](quality/progress60/check.py) reproduced its saved summary. A scan cannot prevent edits after validation. Keep the checkout still until the reviewed evidence is used.
+
+The [roadmap](ROADMAP.md#what-counts-as-progress-on-coding) prioritises caller context, clarification and independent verification. Distinguish a formatting fix from a functional improvement. Compare a retry alone with a retry given a failing test. Measure regressions and time to verified completion before changing defaults.
+
+## 15 December 2026 · Round 61 · Qwen4 precision and caller evidence
+
+[Plan](quality/variants61/PLAN.md) and [device results](quality/variants61/README.md). On the 16 GB Orin NX, verified the pinned GGUF shards, mapped table, Q8 draft, boost libraries and [candidate metadata](results/2026-12-15/lab-61/metadata.json). Both stock targets passed a no-draft startup question. The matched trials used a single 8K slot, boost with DFlash2 depth four, physical batch 1,024, greedy coding route, seed 1, presence penalty 1.5, Short 512 in 3,072 and cold prompts.
+
+[Strict results](results/2026-12-15/lab-61/summary.json). IQ1_M solved 2/12 direct in 113.09 s and 4/12 with a checked example in 147.55 s. IQ2_XXS solved 3/12 in 173.31 s and 6/12 in 164.57 s respectively. Two wrong letters, 31 format failures, zero cutoffs. One block each. No speed conclusion. A [separate format replay](results/2026-12-15/lab-61/format.json) reproduced three decorated letters and one bare letter on IQ1_M with matching token counts. No rescoring. Seven visible examples admitted a wrong choice alongside the right one.
+
+Peak 49.375 °C. Minimum available RAM on boost was 2,792 MiB for IQ1_M and 1,849 MiB for IQ2_XXS. Do not load IQ2_XS under these settings. Its projected 821 MiB remaining falls below the guard. Both guarded sessions exited zero and restored the original 32K IQ1_M profile. Verified SSH, hashes, chat health, port release and lock release. Keep the default. Confirm IQ2_XXS on unseen authored repairs with independent caller tests after qualifying the response format. The full local run passed 905 tests across 82 suites with Jinja2 available. Next harness milestone is supervised planning across modules.

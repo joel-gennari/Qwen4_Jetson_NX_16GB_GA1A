@@ -143,12 +143,21 @@ def _snapshot(root, task, current=None):
     if current is not None:
         _require(current.keys() <= approved, 'Only select sources from this checkpoint.')
     sources = {}
+    stamps = {}
     for name in sorted(names | set(map(os.fsdecode, others.split(b'\0')[:-1]))):
         stamp, digest = _file(root, name, name in approved, (current or {}).get(name))
+        stamps[name] = stamp
         tree.update(str(stamp).encode())
         if digest:
             sources[name] = digest
     _require(before == _inventory(root), 'Git state changed during inspection. Try again.')
+    # Git's inventory does not change on an unstaged in-place edit. Recheck
+    # the walk after the Git calls, rereading approved sources last so that
+    # excerpts cannot rely on a digest from the start of a long scan.
+    for name in sorted(stamps, key=approved.__contains__):
+        observed = _file(root, name, name in approved, None)
+        _require(observed == (stamps[name], sources.get(name)),
+                 'Workspace changed during inspection. Try again.')
     return dict(revision=revision, ref=ref, tree=tree.hexdigest(), sources=sources)
 
 

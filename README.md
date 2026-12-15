@@ -99,7 +99,7 @@ JSON
 python3 -B -m chat.progress resume parcel --project "${PROJECT:?Set PROJECT to the project root}"
 ```
 
-`resume` returns the last complete record for review. It never runs the next step. If the checkout changed, use `show` to inspect the saved state and review the differences before replacing it. Records are **unencrypted** and stored outside Git on this computer. Keep real task details out of shell history and follow the [storage and cleanup guide](chat/PROGRESS.md).
+`resume` returns the last complete record for review. It never runs the next step. GA1A checks for edits again at the end of the scan and rereads approved sources. Keep edits paused while you use the result. If the checkout changed, use `show` to inspect the saved state and review the differences before replacing it. Records are **unencrypted** and stored outside Git on this computer. Keep real task details out of shell history and follow the [storage and cleanup guide](chat/PROGRESS.md).
 
 In the [restart test](quality/progress60/README.md), GA1A recovered the previous checkpoint after the writer stopped just before replacing it. A second clone of the same commit could not access the saved task. The next [long-task milestone](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) covers planning across modules and checking the whole project.
 
@@ -160,6 +160,17 @@ A task command overrides an [editor default](chat/CLINE.md#how-decisions-work) s
 To see both replies, turn on **Check answer** and **Think while checking**. The original stays available. Recognized exact HTML entity and CSS declaration requests automatically get a brief output reminder instead of full frontend guidance. On the [last six snippets](quality/verify49/README.md#html-and-css-controls), it took the score from 2/6 to 6/6 without another model call.
 
 ## Coding performance
+
+### Does higher precision help?
+
+We compared two precisions of **Qwen4-35B-A3B** on the same 16 GB Jetson. Each of 12 new Python tasks supplied the caller, a helper and four possible repairs. A second independent request added one checked example of what the caller should return.
+
+| [8K trial](quality/variants61/README.md) | Direct | With example | Minimum available RAM |
+| --- | ---: | ---: | ---: |
+| IQ1_M | 2/12 | 4/12 | 2,792 MiB |
+| IQ2_XXS | 3/12 | 6/12 | 1,849 MiB |
+
+**We kept IQ1_M at 32K.** IQ2_XXS merits another test, but 31 of 48 replies missed the required single-letter format. Only two returned a wrong letter. These results cannot settle how well either model writes code. The [roadmap](ROADMAP.md#what-counts-as-progress-on-coding) prioritises finding the right files, resolving unclear requirements and testing fixes against independent callers.
 
 ### Does planning help Qwen4 write correct code?
 

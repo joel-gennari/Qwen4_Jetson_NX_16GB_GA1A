@@ -1,0 +1,190 @@
+{
+  "prompts_sha256": "135c4be81239c12cba02e2c9737d54039328bf2692375023dd9b9c66511362a8",
+  "context": 8192,
+  "reasoning": 512,
+  "max_tokens": 3072,
+  "startup_passes": [
+    "IQ1_M-stock",
+    "IQ2_XXS-stock",
+    "IQ1_M-boost",
+    "IQ2_XXS-boost"
+  ],
+  "restored": true,
+  "peak_C": 49.375,
+  "min_MiB": 1849,
+  "telemetry": {
+    "IQ1_M-stock": {
+      "samples": 22,
+      "peak_C": 44.187,
+      "min_MiB": 4184
+    },
+    "IQ2_XXS-stock": {
+      "samples": 26,
+      "peak_C": 44.187,
+      "min_MiB": 3228
+    },
+    "IQ1_M": {
+      "samples": 285,
+      "peak_C": 48.687,
+      "min_MiB": 2792
+    },
+    "IQ2_XXS": {
+      "samples": 366,
+      "peak_C": 49.375,
+      "min_MiB": 1849
+    }
+  },
+  "scores": {
+    "IQ1_M": {
+      "direct": {
+        "grades": {
+          "caption": "format",
+          "ballot": "format",
+          "thermal": "format",
+          "ledger": "format",
+          "marquee": "format",
+          "occupancy": "format",
+          "paint": "format",
+          "duty": "format",
+          "relays": "format",
+          "arches": "pass",
+          "salinity": "format",
+          "manifest": "pass"
+        },
+        "seconds": 113.087,
+        "generated": 3801,
+        "generation_ms": 97276.208,
+        "draft_proposed": 4932,
+        "draft_accepted": 2556,
+        "thinking_signals": 12,
+        "totals": {
+          "format": 10,
+          "pass": 2
+        }
+      },
+      "example": {
+        "grades": {
+          "caption": "format",
+          "ballot": "format",
+          "thermal": "pass",
+          "ledger": "format",
+          "marquee": "format",
+          "occupancy": "format",
+          "paint": "pass",
+          "duty": "pass",
+          "relays": "format",
+          "arches": "wrong",
+          "salinity": "format",
+          "manifest": "pass"
+        },
+        "seconds": 147.551,
+        "generated": 5212,
+        "generation_ms": 130684.303,
+        "draft_proposed": 6608,
+        "draft_accepted": 3548,
+        "thinking_signals": 12,
+        "totals": {
+          "format": 7,
+          "pass": 4,
+          "wrong": 1
+        }
+      }
+    },
+    "IQ2_XXS": {
+      "direct": {
+        "grades": {
+          "caption": "format",
+          "ballot": "format",
+          "thermal": "format",
+          "ledger": "format",
+          "marquee": "pass",
+          "occupancy": "format",
+          "paint": "pass",
+          "duty": "format",
+          "relays": "format",
+          "arches": "wrong",
+          "salinity": "format",
+          "manifest": "pass"
+        },
+        "seconds": 173.312,
+        "generated": 5017,
+        "generation_ms": 158707.952,
+        "draft_proposed": 6724,
+        "draft_accepted": 3324,
+        "thinking_signals": 12,
+        "totals": {
+          "format": 8,
+          "pass": 3,
+          "wrong": 1
+        }
+      },
+      "example": {
+        "grades": {
+          "caption": "format",
+          "ballot": "format",
+          "thermal": "pass",
+          "ledger": "format",
+          "marquee": "format",
+          "occupancy": "pass",
+          "paint": "pass",
+          "duty": "pass",
+          "relays": "format",
+          "arches": "pass",
+          "salinity": "format",
+          "manifest": "pass"
+        },
+        "seconds": 164.565,
+        "generated": 4967,
+        "generation_ms": 149041.031,
+        "draft_proposed": 6296,
+        "draft_accepted": 3381,
+        "thinking_signals": 12,
+        "totals": {
+          "format": 6,
+          "pass": 6
+        }
+      }
+    }
+  },
+  "precision_changes": {
+    "direct": {
+      "gained": [
+        "marquee",
+        "paint"
+      ],
+      "lost": [
+        "arches"
+      ]
+    },
+    "example": {
+      "gained": [
+        "arches",
+        "occupancy"
+      ],
+      "lost": []
+    }
+  },
+  "example_changes": {
+    "IQ1_M": {
+      "gained": [
+        "duty",
+        "paint",
+        "thermal"
+      ],
+      "lost": [
+        "arches"
+      ]
+    },
+    "IQ2_XXS": {
+      "gained": [
+        "arches",
+        "duty",
+        "occupancy",
+        "thermal"
+      ],
+      "lost": [
+        "marquee"
+      ]
+    }
+  }
+}

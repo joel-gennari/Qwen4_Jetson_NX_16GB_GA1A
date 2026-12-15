@@ -1,0 +1,40 @@
+{
+  "restored": true,
+  "peak_C": 47.531,
+  "min_MiB": 2822,
+  "matched_counts_and_format": true,
+  "IQ1_M_direct": [
+    {
+      "id": "caption",
+      "shape": "decorated letter",
+      "generated": 444,
+      "finish": "stop",
+      "thought": true,
+      "input": 176
+    },
+    {
+      "id": "ledger",
+      "shape": "decorated letter",
+      "generated": 517,
+      "finish": "stop",
+      "thought": true,
+      "input": 192
+    },
+    {
+      "id": "paint",
+      "shape": "decorated letter",
+      "generated": 91,
+      "finish": "stop",
+      "thought": true,
+      "input": 182
+    },
+    {
+      "id": "manifest",
+      "shape": "letter",
+      "generated": 116,
+      "finish": "stop",
+      "thought": true,
+      "input": 183
+    }
+  ]
+}
