@@ -1,0 +1,17 @@
+# Round 56 · Frozen before inference · 15 December 2026
+
+**Hypothesis.** Asking the same Qwen4 to choose the necessary evidence on an uncertain turn or to clarify a repair description can prevent enough mistakes to increase verified answers per hour. Compare each independently. Keep the full transcript and original request if either screen fails for that change.
+
+## History only
+
+Use the isolated [Round 55 procedure](../../jetson/switch55/README.md) with one checkpoint and no snapshot operations. Start with a 1,024-token smoke then three new 25,000-token Python projects. Alternate the leading arm. Preserve the full client transcript. Use fresh initial prefill, normal prefix caching within a run, greedy seed 1, coding route and thinking off for every request. No specialist, Check task, tools, retry or execution. Include preparation of records and every model call, template count, cache miss and exact check in elapsed time. Exclude fitting synthetic padding and server startup.
+
+* Local uses the whole transcript on uncertainty. Model asks a separate question on the same server with just the user query and compact descriptions of the available evidence. A choice selects the paired project excerpt, side exchange, both (full transcript), neither or a clarification. Use an explicit clarification for unresolved references. Revert to full on invalid, missing or stale evidence. No generated answer is a source of confirmed rules.
+* Acknowledge the project, check a clear continuation, ask about two quantities in an 800-token message with a possibly shared unit, follow up directly, then retrieve the project constants and the two side quantities in turn. A final request explicitly needs *both* tasks. This measures the cost of any displaced prefix even if all intermediate selections were small. First four requests are single digits with a one-token grammar. Score each return and the combined request as exactly two JSON integers in 48 tokens. Score routing separately from retaining the required evidence and solving. Require correct smoke controls, including both returns, before full measurement.
+* Separately compare identical final requests with and without a preceding shared rule. Include clear independent, stale and ambiguous controls. Never trim an actual Cline request. The offline fixture uses known task and file boundaries.
+
+To qualify, beat full on all three detours and median total time, with no slower median direct follow-up, missed rules, lost answers, failed returns or fallback. Require better verified answers/hour. A shorter view or accurate routing alone cannot qualify.
+
+## Wording only
+
+Test fresh bounded configuration repairs with fixed caller logic, confirmed rules and output contract. Use three balanced orders for direct, rewritten issue alone, and original plus untrusted interpretation notes. Each two-stage arm obtains its own interpretation of the issue. Hold the fixed caller, inputs and confirmed rules verbatim across solver requests. Keep replacement in this offline comparison only. All calls cold, same decoding and zero thinking as above. Charge every call and check. Count only valid JSON integer data passing all hidden cases, separate protocol, cutoff and behaviour failures. Never execute generated text. No retries or feedback. Require more verified fixes and fixes per hour than direct without losing a previous solve or changing a confirmed rule. Additional fresh confirmation required before a default change.

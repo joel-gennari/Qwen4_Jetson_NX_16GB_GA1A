@@ -1,0 +1,277 @@
+{
+  "constraints": {
+    "local": {
+      "both_correct": 3,
+      "calls": 12,
+      "choices": {
+        "both": 12
+      },
+      "decisions": 12,
+      "elapsed_s": 11.55,
+      "fresh": 766,
+      "generated": 12,
+      "grades": {
+        "pass": 8,
+        "value": 4
+      },
+      "minimum_context": 0,
+      "missed_evidence": 0,
+      "reused": 0,
+      "tasks": 12,
+      "verified_per_hour": 2493.5,
+      "with_rule": 3,
+      "without_rule": 5
+    },
+    "model": {
+      "both_correct": 0,
+      "calls": 24,
+      "choices": {
+        "main": 1,
+        "none": 11
+      },
+      "decisions": 12,
+      "elapsed_s": 20.607,
+      "fresh": 1830,
+      "generated": 24,
+      "grades": {
+        "pass": 5,
+        "value": 7
+      },
+      "minimum_context": 7,
+      "missed_evidence": 5,
+      "reused": 0,
+      "tasks": 12,
+      "verified_per_hour": 873.5,
+      "with_rule": 0,
+      "without_rule": 5
+    }
+  },
+  "guard": {
+    "min_MiB": 2104,
+    "peak_C": 50.906,
+    "samples": 1167
+  },
+  "history": {
+    "local": {
+      "calls": 21,
+      "choices": {
+        "both": 9
+      },
+      "decisions": 9,
+      "elapsed_s": 244.235,
+      "fresh": 77778,
+      "generated": 93,
+      "grades": {
+        "pass": 21
+      },
+      "median_detour_s": 6.465,
+      "median_direct_s": 0.636,
+      "median_total_s": 81.471,
+      "minimum_context": 0,
+      "missed_evidence": 0,
+      "returns": {
+        "combined": {
+          "first_text_s": 6.271,
+          "passed": 3,
+          "through_s": 6.465
+        },
+        "main_return": {
+          "first_text_s": 4.48,
+          "passed": 3,
+          "through_s": 4.759
+        },
+        "side_return": {
+          "first_text_s": 5.421,
+          "passed": 3,
+          "through_s": 5.609
+        }
+      },
+      "reused": 460362,
+      "tasks": 21,
+      "verified_per_hour": 309.5
+    },
+    "model": {
+      "calls": 30,
+      "choices": {
+        "both": 2,
+        "fallback": 1,
+        "none": 5,
+        "side": 1
+      },
+      "decisions": 9,
+      "elapsed_s": 715.009,
+      "fresh": 234194,
+      "generated": 160,
+      "grades": {
+        "format": 2,
+        "pass": 15,
+        "value": 4
+      },
+      "median_detour_s": 163.619,
+      "median_direct_s": 0.64,
+      "median_total_s": 238.457,
+      "minimum_context": 1,
+      "missed_evidence": 5,
+      "returns": {
+        "combined": {
+          "first_text_s": 163.421,
+          "passed": 2,
+          "through_s": 163.619
+        },
+        "main_return": {
+          "first_text_s": 82.525,
+          "passed": 0,
+          "through_s": 82.783
+        },
+        "side_return": {
+          "first_text_s": 84.715,
+          "passed": 1,
+          "through_s": 85.687
+        }
+      },
+      "reused": 152439,
+      "tasks": 21,
+      "verified_per_hour": 75.5
+    }
+  },
+  "smoke": {
+    "local": {
+      "calls": 7,
+      "choices": {
+        "both": 3
+      },
+      "decisions": 3,
+      "elapsed_s": 8.699,
+      "fresh": 1950,
+      "generated": 31,
+      "grades": {
+        "pass": 7
+      },
+      "median_detour_s": 5.055,
+      "median_direct_s": 0.441,
+      "median_total_s": 8.699,
+      "minimum_context": 0,
+      "missed_evidence": 0,
+      "returns": {
+        "combined": {
+          "first_text_s": 4.872,
+          "passed": 1,
+          "through_s": 5.055
+        },
+        "main_return": {
+          "first_text_s": 3.446,
+          "passed": 1,
+          "through_s": 3.637
+        },
+        "side_return": {
+          "first_text_s": 4.164,
+          "passed": 1,
+          "through_s": 4.344
+        }
+      },
+      "reused": 9598,
+      "tasks": 7,
+      "verified_per_hour": 2896.8
+    },
+    "model": {
+      "calls": 10,
+      "choices": {
+        "both": 1,
+        "side": 2
+      },
+      "decisions": 3,
+      "elapsed_s": 24.555,
+      "fresh": 6160,
+      "generated": 28,
+      "grades": {
+        "pass": 5,
+        "value": 2
+      },
+      "median_detour_s": 20.388,
+      "median_direct_s": 0.477,
+      "median_total_s": 24.555,
+      "minimum_context": 1,
+      "missed_evidence": 1,
+      "returns": {
+        "combined": {
+          "first_text_s": 20.204,
+          "passed": 0,
+          "through_s": 20.388
+        },
+        "main_return": {
+          "first_text_s": 11.522,
+          "passed": 0,
+          "through_s": 11.716
+        },
+        "side_return": {
+          "first_text_s": 13.695,
+          "passed": 1,
+          "through_s": 13.871
+        }
+      },
+      "reused": 2861,
+      "tasks": 7,
+      "verified_per_hour": 733.1
+    }
+  },
+  "wording": {
+    "direct": {
+      "calls": 9,
+      "elapsed_s": 19.442,
+      "fresh": 1145,
+      "gained": [],
+      "generated": 346,
+      "grades": {
+        "cutoff": 5,
+        "format": 1,
+        "pass": 1,
+        "value": 2
+      },
+      "lost": [],
+      "preparation_cutoffs": 0,
+      "preparation_model_s": 0,
+      "reused": 0,
+      "tasks": 9,
+      "verified_per_hour": 185.2
+    },
+    "notes": {
+      "calls": 18,
+      "elapsed_s": 54.877,
+      "fresh": 3270,
+      "gained": [
+        "serial"
+      ],
+      "generated": 1205,
+      "grades": {
+        "cutoff": 6,
+        "pass": 2,
+        "value": 1
+      },
+      "lost": [],
+      "preparation_cutoffs": 0,
+      "preparation_model_s": 29.222,
+      "reused": 0,
+      "tasks": 9,
+      "verified_per_hour": 131.2
+    },
+    "rewrite": {
+      "calls": 18,
+      "elapsed_s": 49.122,
+      "fresh": 2804,
+      "gained": [],
+      "generated": 1133,
+      "grades": {
+        "cutoff": 6,
+        "value": 3
+      },
+      "lost": [
+        "credit"
+      ],
+      "preparation_cutoffs": 0,
+      "preparation_model_s": 25.834,
+      "reused": 0,
+      "tasks": 9,
+      "verified_per_hour": 0.0
+    }
+  }
+}
