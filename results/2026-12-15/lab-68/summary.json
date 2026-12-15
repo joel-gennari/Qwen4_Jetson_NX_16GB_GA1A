@@ -1,0 +1,26 @@
+{
+  "pairs": {
+    "256": {
+      "verified": 3,
+      "attempts": 3,
+      "timed_calls": 3,
+      "generated": 1091,
+      "generation_s": 29.49234,
+      "wall_s": 37.4599,
+      "generation_tps": 36.99,
+      "tokens_per_wall_s": 29.12
+    },
+    "0": {
+      "verified": 3,
+      "attempts": 3,
+      "timed_calls": 3,
+      "generated": 1045,
+      "generation_s": 27.41902,
+      "wall_s": 35.837,
+      "generation_tps": 38.11,
+      "tokens_per_wall_s": 29.16
+    }
+  },
+  "max_C": 46.218,
+  "min_MiB": 1876
+}

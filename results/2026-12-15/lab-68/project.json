@@ -1,0 +1,26 @@
+{
+  "guard": {
+    "samples": 16,
+    "max_C": 44.531,
+    "min_MiB": 1997
+  },
+  "measurements": [
+    {
+      "complete": true,
+      "after_first": 1,
+      "steps": 3,
+      "attempts": 3,
+      "verified": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "timed_calls": 3,
+      "tokens": 247,
+      "generation_ms": 8297.006,
+      "generation_tps": 29.77,
+      "wall_s": 13.025
+    }
+  ]
+}

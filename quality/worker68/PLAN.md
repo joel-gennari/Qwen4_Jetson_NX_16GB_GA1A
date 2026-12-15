@@ -1,0 +1,3 @@
+# Round 68 · Process boundaries
+
+A detached consumer should finish an approved plan after the client exits, without inheriting editor permissions. Use an isolated temporary queue and project, a loopback scripted provider and a separate CLI invocation for every action. Compare a running job with a restarted job, exercising busy foreground service, two edit approvals, paused generation and cancellation. Require no duplicate calls on approval, no dispatch into an occupied slot, durable inspection after a hard stop, no unauthorised edits, exact caller evidence after restart and no leaked answer keys. Test failed verification and interruption during apply separately. Discard fixture directories to roll back. No persistent service or live invocation.

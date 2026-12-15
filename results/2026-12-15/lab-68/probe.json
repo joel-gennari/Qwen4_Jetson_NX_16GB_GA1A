@@ -1,0 +1,19 @@
+{
+  "guard": {
+    "samples": 4,
+    "max_C": 44.125,
+    "min_MiB": 1876
+  },
+  "measurements": [
+    {
+      "qualified": true,
+      "usage": {
+        "input_tokens": 54,
+        "context": 32768,
+        "wall_s": 0.91784,
+        "tokens": 4,
+        "generation_ms": 180.524
+      }
+    }
+  ]
+}

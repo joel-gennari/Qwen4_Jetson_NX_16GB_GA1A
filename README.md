@@ -1,8 +1,12 @@
-# GA1A · High-speed Qwen4 on a 16 GB memory budget
+# GA1A · Headless Qwen4 on a 16 GB memory budget
+
+**Run a multi-step coding job entirely from the terminal.** The [headless worker](ga1a_worker/README.md) runs independently of the editor and browser. Give it an isolated workspace, the goal and rules, a dependency plan, and checks for each change. Disconnect and return later to inspect progress, review a diff, pause or cancel. Each step gets a fresh context with its approved files. The worker records progress outside the project and checks earlier work again before reporting completion.
 
 **Nearly 50 tokens per second on a Jetson Orin NX.** On six long coding prompts with thinking off, Qwen4-35B-A3B (IQ1_M) averaged [49.71 tokens/s](jetson/round16/README.md#final-matched-repeat) during generation and **46.91 tokens/s** including request overhead. The CPU and GPU shared just 16 GB of RAM.
 
-GA1A runs a private coding assistant on a headless Jetson. Keep your project on your workstation and use [Cline](chat/CLINE.md) to inspect files, approve actions and resume saved tasks. The [browser](chat/README.md) can search a project, ask about conflicting requirements and review answers. The [raw API](#connect-to-a-headless-jetson) gives you direct access to Qwen4.
+**Measured headless results.** A [live three-file job](quality/worker68live/README.md) completed in 13.03 seconds across a worker restart. All three edits and the unchanged caller passed independent file checks. Across six longer replacements, generation averaged **37.53 tokens/s**. Python reached 56–58, JSON 34–35 and Markdown 31–32 tokens/s. The [40-step test](results/2026-12-15/lab-68/scale.json) used a scripted provider to test progress and restart handling.
+
+GA1A runs a private coding assistant on a headless Jetson. For an interactive session, keep your project on your workstation and use [Cline](chat/CLINE.md) to inspect files, approve actions and resume saved tasks. The [browser](chat/README.md) can search a project, ask about conflicting requirements and review answers. The [raw API](#connect-to-a-headless-jetson) gives you direct access to Qwen4.
 
 **When a task outgrows the context window.** [Prepare a fresh context](chat/CLINE.md#prepare-a-fresh-context) with the original goal, confirmed rules, verified progress and current file excerpts. Review the handoff before starting a new Cline task. In a [scripted 25-step test](quality/renew59/README.md), full history filled the window at step 10. Two supervised handoffs let all 25 requests fit and kept a file change made at step 13.
 
@@ -26,6 +30,7 @@ GA1A runs a private coding assistant on a headless Jetson. Keep your project on 
 
 | I want to… | Start here |
 | --- | --- |
+| Run a job without an editor | [Worker quick start](#run-a-headless-job) · [Plan format and approvals](ga1a_worker/README.md) · [Evidence](quality/worker68live/README.md) |
 | Optimise Qwen4 for 16 GB | [Desktop GPU](#using-a-16-gb-desktop-gpu) · [Jetson Orin NX](SETUP.md#rebuilding-on-another-jetson) |
 | Find the ≈50 tokens/s build | [Boost profile](jetson/profile.boost) · [Boost build steps](CODING_RUNBOOK.md#boost-with-four-draft-proposals) · [Benchmark](jetson/round16/README.md#final-matched-repeat) |
 | Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
@@ -35,6 +40,28 @@ GA1A runs a private coding assistant on a headless Jetson. Keep your project on 
 | Improve coding and reasoning | [Thinking budgets](chat/README.md#thinking) · [Harness experiments](#what-made-the-difference) · [Verified fixes per hour](quality/IMPROVING.md) |
 | Check the evidence | [Results](RESULTS.md) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Opus 5 comparison](#opus-5-comparison) |
 | Follow development | [Roadmap](ROADMAP.md#harness-priorities) · [Long-running tasks](LONG_TASKS.md) |
+
+## Run a headless job
+
+Use Python 3.10 or later from the repository root on the host with the project. Run Qwen4 locally or use the [SSH tunnel](SETUP.md#one-computer-over-ssh) to the Jetson. The worker uses the raw model server on loopback port 8094. Leave the worker process and tunnel running while disconnected. No system service is installed.
+
+The [worker guide](ga1a_worker/README.md) shows how to prepare a plan. Choose a dedicated working copy and a private state directory outside Git on the same filesystem. In a persistent terminal on that host, start the queue processor.
+
+```sh
+python3 -B -m ga1a_worker --state "$HOME/.local/share/qwen4/worker" serve --port 8094
+```
+
+From a second terminal on the same host, submit a reviewed plan and use the returned job ID to inspect it.
+
+```sh
+python3 -B -m ga1a_worker --state "$HOME/.local/share/qwen4/worker" submit --workspace "$WORKSPACE" --allow-read < "$PLAN"
+python3 -B -m ga1a_worker --state "$HOME/.local/share/qwen4/worker" status "$JOB"
+python3 -B -m ga1a_worker --state "$HOME/.local/share/qwen4/worker" diff "$JOB"
+```
+
+By default each write waits for approval. Inspect the proposed diff and use `approve "$JOB" "$DIGEST"` with the same command prefix. Approval includes rollback on a failed check. Add `--allow-edits` at submission only when you authorise edits and rollback for that plan. [Bounded retries](quality/stall66/README.md) stop repeated failures. [Recovery](quality/recovery67/README.md) checks the actual files before resuming an interrupted edit. A conflict requires inspection.
+
+Use one existing text file per step. Keep each request small enough for the active slot and the whole selected working set within 16 MiB. Larger repositories can stay on disk. Checks cover expected text, hashes, JSON, substrings and Python syntax. The worker cannot execute model-generated commands. Run the project's own tests and review the diff before accepting the result. [Protect private job records](PRIVACY.md).
 
 ## Using a 16 GB desktop GPU
 

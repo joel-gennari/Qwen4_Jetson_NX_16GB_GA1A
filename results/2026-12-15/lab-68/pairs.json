@@ -1,0 +1,69 @@
+{
+  "guard": {
+    "samples": 76,
+    "max_C": 46.218,
+    "min_MiB": 1952
+  },
+  "measurements": [
+    {
+      "kind": "py",
+      "thinking": 256,
+      "complete": true,
+      "attempts": 1,
+      "wall_s": 7.865,
+      "tokens": 298,
+      "generation_ms": 5315.567,
+      "input_tokens": 533
+    },
+    {
+      "kind": "py",
+      "thinking": 0,
+      "complete": true,
+      "attempts": 1,
+      "wall_s": 7.8992,
+      "tokens": 284,
+      "generation_ms": 4913.367,
+      "input_tokens": 534
+    },
+    {
+      "kind": "json",
+      "thinking": 0,
+      "complete": true,
+      "attempts": 1,
+      "wall_s": 16.2759,
+      "tokens": 475,
+      "generation_ms": 13475.22,
+      "input_tokens": 653
+    },
+    {
+      "kind": "json",
+      "thinking": 256,
+      "complete": true,
+      "attempts": 1,
+      "wall_s": 17.8464,
+      "tokens": 494,
+      "generation_ms": 14610.065,
+      "input_tokens": 652
+    },
+    {
+      "kind": "md",
+      "thinking": 256,
+      "complete": true,
+      "attempts": 1,
+      "wall_s": 11.7485,
+      "tokens": 299,
+      "generation_ms": 9566.706,
+      "input_tokens": 441
+    },
+    {
+      "kind": "md",
+      "thinking": 0,
+      "complete": true,
+      "attempts": 1,
+      "wall_s": 11.6619,
+      "tokens": 286,
+      "generation_ms": 9030.433,
+      "input_tokens": 442
+    }
+  ]
+}

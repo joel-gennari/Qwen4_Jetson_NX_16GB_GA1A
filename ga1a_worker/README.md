@@ -1,0 +1,109 @@
+# Independent headless worker
+
+Use this opt-in worker for a reviewed sequence of bounded edits. The client submits a job to an owner-only queue and can disconnect. A separate process reads the approved files, requests one replacement per step from Qwen4 and checks the results. CLI commands can reconnect from another terminal or over SSH. The browser, editor and Cline can all be closed.
+
+**Use an isolated working copy.** Keep your original project and a recoverable copy of your work. Use existing UTF-8 text files that you own. Stop other writers and turn off file watchers, automatic builds and deployment hooks in that copy. Treat generated text as untrusted even if the specified checks pass. The worker has no shell or project execution tool. Each step can replace one named file. Each journal supports a separate local filesystem directory on the same volume as the files.
+
+## Run a job
+
+Use Python 3.10 or later on macOS or Linux with [atomic file exchange support](../quality/recovery67/README.md). Run the commands at the GA1A source root. Start the raw Qwen4 server separately or provide a loopback SSH forward to it. The worker uses 127.0.0.1 port 8094 by default. Choose a dedicated trusted local queue directory outside any checkout. The default is `~/.local/share/qwen4/worker`. Use the same account and state directory on every invocation.
+
+The following example creates a disposable project and queue beside one another. The project files are data only. Save the temporary directory name so you can reconnect.
+
+```sh
+demo=$(mktemp -d)
+printf '%s\n' "$demo"
+mkdir "$demo/project"
+printf 'parked\n' > "$demo/project/state.txt"
+printf '{"ready":false}\n' > "$demo/project/report.json"
+cat > "$demo/plan.json" <<'JSON'
+{
+  "goal": "Mark the pickup ready and update the public report.",
+  "rules": ["Preserve the JSON key and use a boolean for its value."],
+  "baseline": [{"id":"initial", "path":"state.txt", "exact":"parked\n"}],
+  "steps": [
+    {
+      "id": "state",
+      "target": "state.txt",
+      "reads": [],
+      "needs": [],
+      "work": "Set the state to the single lowercase word ready.",
+      "checks": [{"id":"state_ready", "path":"state.txt", "exact":"ready\n"}]
+    },
+    {
+      "id": "report",
+      "target": "report.json",
+      "reads": ["state.txt"],
+      "needs": ["state"],
+      "work": "Set ready to true if state.txt says ready.",
+      "checks": [{"id":"report_ready", "path":"report.json", "json":{"ready":true}}]
+    }
+  ],
+  "integration": [
+    {"id":"final_state", "path":"state.txt", "exact":"ready\n"},
+    {"id":"final_report", "path":"report.json", "json":{"ready":true}}
+  ]
+}
+JSON
+python3 -B -m ga1a_worker --state "$demo/queue" submit --workspace "$demo/project" --allow-read < "$demo/plan.json"
+```
+
+Copy the returned `id` into `job` and start the consumer independently. On a permanently running host it can continue after the CLI disconnects. No system service is installed. Protect any redirected diagnostics outside the project.
+
+```sh
+job=REPLACE_WITH_RETURNED_ID
+nohup python3 -B -m ga1a_worker --state "$demo/queue" serve --port 8094 >"$demo/worker.log" 2>&1 </dev/null &
+worker_pid=$!
+python3 -B -m ga1a_worker --state "$demo/queue" status "$job"
+```
+
+By default every proposal waits for review. When the status reaches `waiting_approval`, inspect the diff, file contents and original check list. The diff command prints JSON so terminal control characters in an untrusted change remain escaped. Use the complete digest shown with that exact proposal. Repeat for the next step. Approval covers applying this edit and restoring the previous file if its checks fail. A request to resume cannot grant approval.
+
+```sh
+python3 -B -m ga1a_worker --state "$demo/queue" diff "$job"
+python3 -B -m ga1a_worker --state "$demo/queue" approve "$job" REPLACE_WITH_REVIEWED_DIGEST
+python3 -B -m ga1a_worker --state "$demo/queue" status "$job"
+```
+
+For unattended work, **add `--allow-edits` at submission** only after reviewing the entire plan and isolating its files. This authorizes replacement of every listed target and rollback on failed checks for that job. The permission remains in the private queue across restarts. There is no switch to upgrade an existing submitted job. `--allow-read` always authorizes local access to all listed targets and reads, and transmission of task information and selected files to the trusted local model. Neither flag grants permission to execute model replies.
+
+## Controls and recovery
+
+Commands below use the same `python3 -B -m ga1a_worker --state DIR` prefix.
+
+| Command | Behaviour |
+| --- | --- |
+| `serve` | Single consumer for this queue. Revisit jobs in rounds. Default one-second idle poll, configurable with `--poll` between 0.05 and 60 seconds. |
+| `serve --once` | Perform at most one dispatch, including any pending recovery or approval application. |
+| `serve --drain` | Stop when a complete sweep makes no progress. Waiting for approval, service unavailability or a busy slot may leave jobs incomplete. Inspect status independently. |
+| `status ID` | Return JSON including `status`, completed step IDs in `done`, pre-satisfied step IDs in `satisfied`, reserved `attempts`, returned `usage`, `failed` check IDs, `stops`, delivery `reason` and the pending `digest`. |
+| `pause ID` | Suspend a queued or running job. A generation underway is interrupted and its reply discarded. A file transaction already holding the metadata lock finishes first. |
+| `resume ID` | Requeue a paused job, preserving the original attempt budgets and pending approvals. |
+| `cancel ID` | Stop further work. Discard an unapproved proposal or restore an interrupted approved change that has yet to pass checks, provided the journal and live files agree. Already verified edits remain. |
+| `diff ID` | Inspect the latest recorded edit. The digest applies to the active proposal only. |
+| `approve ID DIGEST` | Authorize the matching current proposal for the worker to apply. Stale approvals and changed files fail closed. |
+
+A healthy idle model slot is required for generation. The worker defers to an occupied slot and rechecks capacity before generating. A raw foreground request arriving during an active generation may wait. Pause the job before taking over the slot for interactive work. Multiple queues sharing a server are not scheduled together. Use one queue per model and one job per isolated workspace. The lease is local to that queue.
+
+To stop the example consumer after confirming its PID, run `kill "$worker_pid"` in the original shell. Restart `serve` with the same queue after a reboot or interruption. A reserved call whose result was lost still costs an attempt. The next dispatch uses the durable workspace journal to identify edits already made. An outstanding approval still requires the original digest. A pending unverified action can require manual investigation if the workspace has changed. Keep the private job folder intact until all recovery questions are settled.
+
+A `blocked` result means there is no safe next step under the current plan. Review stop reasons, failed checks and incomplete steps. For new evidence or changed scope use a newly reviewed plan on an isolated copy. For `cancel_conflict`, inspect both file versions and the [journal](../quality/recovery67/README.md) before doing anything further. A conflicting cancellation retains the job's claim to the workspace. A previously `complete` job that detects later edits during status inspection becomes blocked. Retire completed projects before reusing their working copies.
+
+## Plan boundaries
+
+- Required fields are `goal`, `rules`, `steps` and `integration`. The optional `baseline` runs once at submission. All check lists supplied must be nonempty. Each check has a unique ID within its list, a path from the approved set and one of `exact`, `contains`, `json`, `sha256` or `python_syntax: true`. See [checks and limitations](../quality/recovery67/README.md). Use independent expectations. JSON comparison rejects duplicate object keys. Syntax only checks parseability. The checks cannot establish runtime correctness or replace separately approved project tests.
+- Each step has a unique short `id`, a `target` unused as a target in any other step, `work`, `needs`, `reads` and `checks`. Dependencies must refer to earlier steps. Include at least one check for the target. A strong whole-file target check (`exact`, `json` or `sha256`) with all checks already passing lets a step complete without a model request. Checks for substrings and syntax alone do not skip generation.
+- Use `reads` for each additional file needed in that request, including any previous step's output. The next input contains the original goal and rules, verified dependency IDs, selected current files, step instructions and recent failed check IDs. Keep expected results out of those IDs. The worker sends no transcript, hidden reasoning or grading key. All step and integration checks must pass on the final approved file set.
+- Organise a large project as small steps with narrow inputs. A job has at most 1,024 distinct approved files, 1 MiB per file and 16 MiB of selected content in total. Avoid hidden paths, symlinks, hard links, binaries, special permissions and writable-by-others targets. The complete file replacement must fit the output budget. The original terminal newline convention is preserved. Prefixes, prose and Markdown produced by the model count as file contents. Check the actual result.
+- Optional top-level `max_tokens` defaults to 3,072 including `thinking` (default 512, zero disables it). The provider measures the rendered request against the live slot. Excessive inputs block the job before a reservation. Narrow the selected files or split the work.
+- Optional `max_retries` defaults to two after the first attempt per step. `max_attempts` defaults to 64 per job. Choose a ceiling that can cover the intended work. [Stall detection](../quality/stall66/README.md) suppresses a repeated failed candidate and recognises repeated failed checks. A blocked step allows other dependency-ready work to proceed. `usage` includes available timing and token counters for successfully returned provider replies. Failed, cancelled or interrupted calls can consume reservations without contributing timing data.
+- The trusted state directory must be owner-only (0700), outside every checkout and on the workspace volume. Each job stores its private plan, scoped evidence and possibly source text and proposed edits unencrypted. Protect the parent, queue, model host and backups. Keep the queue off network filesystems and never copy it into Git. There is no remote control listener. Anyone with the account's filesystem access can control jobs. The worker assumes a trusted user and a dedicated working copy, without competing writers.
+
+## Reproduce the local checks
+
+The [process fixture](../quality/worker68/check.py) uses a temporary queue, a loopback provider and separate client processes. It checks restart with pending approval, a second worker refusal, foreground availability, pause during generation, resume and cancellation. No generated code runs. See [saved counts](../results/2026-12-15/lab-68/scripted.json).
+
+```sh
+python3 -B -m unittest discover -s ga1a_worker
+python3 -B -m quality.worker68.check | diff - results/2026-12-15/lab-68/scripted.json
+```

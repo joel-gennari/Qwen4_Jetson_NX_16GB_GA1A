@@ -4,7 +4,7 @@
 
 Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
 
-Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The [supervised renewal client](quality/renew59/README.md) can prepare a new context from explicit records. The [progress command](chat/PROGRESS.md) saves reviewed steps between sessions. Automatic switching, recovery from interrupted project edits and the independent worker remain future work.
+Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The [supervised renewal client](quality/renew59/README.md) can prepare a new context from explicit records. The [progress command](chat/PROGRESS.md) saves reviewed steps between sessions. The [independent worker](ga1a_worker/README.md) uses a separate approved plan and an isolated working copy. It can reconcile interrupted changes and continue across process restarts. Automatic conversation switching remains experimental.
 
 ## Where work stops today
 
@@ -95,7 +95,9 @@ Record intended actions before execution and reconcile them with actual files an
 
 ### 7. Run independently of the editor
 
-Only after supervised recovery works, prototype an opt-in worker on an always-on host with its own approved workspace and isolated tools. The Jetson is a candidate if the combined workload fits. Let clients submit jobs and reconnect to inspect progress. Yield the single model slot to foreground work. Preserve approvals across disconnects by pausing for any outstanding decision.
+**Round 68 · 15 December 2026.** [Independent worker](ga1a_worker/README.md) retained approvals across restarts. The [40-step scripted chain and live checks](quality/worker68live/README.md) passed. A live three-file plan finished after restart in 13.03 s. Six longer edits averaged 37.53 generation tokens/s. Keep explicit scopes and review by default. Next test larger held-out projects with independent behavioural checks.
+
+Run the [opt-in worker](ga1a_worker/README.md) on the host with the isolated working copy. Each new request uses the original goal, applicable constraints and current approved files. The private queue persists independently of the terminal that submitted the plan. An unapproved proposal stays pending across disconnects. Foreground use has priority when the slot is already occupied.
 
 **Check independence** by disconnecting the client mid-task, restarting the worker and reconnecting to inspect progress. Test pause and cancellation separately. Confirm progress survives, no approval is bypassed and foreground chat remains available. Review [service changes](ROADMAP.md#discussion-required) before any deployment.
 

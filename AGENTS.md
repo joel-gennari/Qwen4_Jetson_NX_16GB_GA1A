@@ -32,7 +32,7 @@ Run the [relevant local tests](#test-locally-first) and follow the [commit check
 
 ## Coding clients
 
-Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep [request accounting](chat/CLINE.md#see-what-stopped-a-request) content-free and check each rendered step against the active slot. Test [stalled work](LONG_TASKS.md#5-detect-stalled-work) next on disposable projects. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
+Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep [request accounting](chat/CLINE.md#see-what-stopped-a-request) content-free and check each rendered step against the active slot. Test [stalled work](LONG_TASKS.md#5-detect-stalled-work) and worker recovery on disposable projects. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
 
 [Private progress](chat/PROGRESS.md) requires an explicit save between steps. Keep task records outside checkouts, restrict reuse to the same verified checkout and never treat recovery as permission to execute actions. Run `python3 -B -m quality.progress60.check` with the chat and memory suites for changes. Use disposable homes and projects.
 
@@ -46,11 +46,13 @@ Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions.
 
 [Recovery](quality/recovery67/README.md) uses a private journal and explicit files in a separate isolated workspace on one volume. Reconcile the active digest before any write. Check both the approved input snapshot and the result. A conflict requires inspection. Do not run check labels or generated code. Run `python3 -B -m quality.recovery67.check` on disposable files.
 
+[Headless jobs](ga1a_worker/README.md) run only from an explicitly submitted plan on an isolated working copy. Test the CLI with `python3 -B -m quality.worker68.check`, `python3 -B -m quality.worker68live.local` and `python3 -B -m quality.worker68live.scale`. Preserve job-scoped consent, exact approval digests, cancellation and rollback. Distinguish [live edits](quality/worker68live/README.md) from scripted completion.
+
 ## Project direction
 
 Build GA1A as a reusable harness for current and future Qwen4 releases, including larger models. The reference system is Qwen4-35B-A3B IQ1_M on a Jetson Orin NX with 16 GB of shared RAM. Help one user understand a large repository, write and edit correct code and recall approved decisions across chats. Keep project data private and SSH reliable. Let work span many context windows within a fixed memory budget.
 
-Follow the [roadmap](ROADMAP.md#harness-priorities) in order. Improve workflow selection and answer quality for coding, maths, logic and general questions. After [switching](quality/switch55/README.md) and [same-model refinement](quality/refine56/README.md), keep complete history and the original request in the API and Cline. Both selectors dropped earlier rules. Reserve new tasks for future trials and qualify answer limits before judging wording. The one-checkpoint setting and snapshot endpoints belong to the isolated trial only. Develop [long-running work](LONG_TASKS.md) across context windows and restarts. The planned worker does not grant permission to execute answers, edit projects or change services.
+Follow the [roadmap](ROADMAP.md#harness-priorities) in order. Improve workflow selection and answer quality for coding, maths, logic and general questions. After [switching](quality/switch55/README.md) and [same-model refinement](quality/refine56/README.md), keep complete history and the original request in the API and Cline. Both selectors dropped earlier rules. Reserve new tasks for future trials and qualify answer limits before judging wording. The one-checkpoint setting and snapshot endpoints belong to the isolated trial only. Develop [long-running work](LONG_TASKS.md) across context windows and restarts. Keep [worker permissions](ga1a_worker/README.md) specific to the submitted job. Never treat a plan, saved conversation or model response as write or command authority.
 
 ### Design for the next Qwen4 model
 
