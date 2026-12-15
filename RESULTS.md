@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+Round 67 · Recover interrupted edits · [Recovery checks](quality/recovery67/README.md) reconciled a process exit after an edit and another during rollback without duplicate writes. A failed regression blocked verification and a manual edit caused a conflict. Keep approved actions separate from recovery.
+
 Round 66 · Bounded retries · [Stall detection](quality/stall66/README.md) stopped a repeated proposal after two attempts and one write, versus four writes under a cap alone. Independent work and a later evidence-based correction passed. Reconcile pending attempts before resuming.
 
 [Round 65 · Long requests and two evaluators](quality/long65/README.md) · All three approaches passed the four long tasks, including two repeated with 390 archive entries. Guided direct scored 33/36 on fresh conversations. Distilled and both three-pass variants scored 32/36 each. Standard review gained one code answer but lost one extraction to clarification. Keep full requests and verify behaviour independently.

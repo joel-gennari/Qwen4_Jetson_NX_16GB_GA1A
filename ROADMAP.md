@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 66 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 67 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -34,7 +34,7 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 - [x] **[Test authored repairs and CUDA on IQ2_XXS](quality/repair62/README.md) · Round 62 · 15 December.** The existing tuned CUDA library improved IQ2_XXS from 25.99 to 33.79 tokens/s against stock CUDA on identical prefixes. Depth three lost 5.53% and changed two hashes. Keep depth four. Of 12 fresh authored repairs the original grader accepted 8 on IQ1_M and 10 on IQ2_XXS. [Allowing one standard string method](results/2026-12-15/lab-62/diagnostic.json) gave 10 each. Keep IQ1_M at 32K. One ambiguous reply was rejected. Preserve [separate scores for wrapped choices](results/2026-12-15/lab-62/format.json).
 - [x] **[Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) · Round 63 · 15 December.** [A supervised plan](chat/PROGRESS.md#plan-across-modules) held back a blocked caller while independent work proceeded. [The booking test](quality/modules63/README.md) caught a lost leading zero after local checks passed. The job completed only after affected steps and both application checks passed. Two API and two Cline handoffs preserved current evidence after fixing CLI whitespace loss. Keep checks human-reviewed. Next detect repeated failures and enforce a retry budget.
 - [x] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision. **Round 66 · 15 December.** [Stall detection](quality/stall66/README.md) stopped a repeated proposal after two attempts and one write, versus four writes under a cap alone. Independent work and a later evidence-based correction passed. Reconcile pending attempts before resuming.
-- [ ] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits.
+- [x] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits. **Round 67 · 15 December.** [Recovery checks](quality/recovery67/README.md) reconciled a process exit after an edit and another during rollback without duplicate writes. A failed regression blocked verification and a manual edit caused a conflict. Keep approved actions separate from recovery.
 - [ ] [Run headless](LONG_TASKS.md#7-run-independently-of-the-editor) with an approved workspace, reconnect, pause and cancel controls.
 
 Keep the current engine as the baseline. Revisit speed tuning when a measured bottleneck limits verified work. Track memory headroom and foreground access throughout.

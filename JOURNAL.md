@@ -748,3 +748,7 @@ On 36 fresh tasks, guided direct solved 33 and the other workflows 32 each. Stan
 ## 15 December 2026 · Round 66 · Bounded retries
 
 [Scripted comparison](quality/stall66/README.md) and [measurements](results/2026-12-15/lab-66/summary.json). Reserved each attempt before dispatch and compared changes and failing checks under a fixed evidence digest across restarts. A reworded duplicate never reached a second write. A new trusted caller example allowed a correction within the original limits. Cancellation, malformed state, interrupted work and alternating failures have independent tests. Defaults allow two retries per step and 64 total attempts. Keep the supervised path unchanged. Next reconcile interrupted edits.
+
+## 15 December 2026 · Round 67 · Recover interrupted edits
+
+[Disposable trial](quality/recovery67/README.md) and [outcomes](results/2026-12-15/lab-67/summary.json). A journal outside the checkout tracked the intended file, proposed text and independent checks. An interrupted exchange resumed without repeating an edit. An interrupted rollback restored the verified inode. The concurrent edit remained intact. Only explicit file checks and isolated compile-only Python syntax checks are supported. No project commands ran. Tested on macOS before integrating into the independent worker.

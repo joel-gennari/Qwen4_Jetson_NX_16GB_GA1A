@@ -87,6 +87,8 @@ Compare the failing check, attempted change and new evidence across attempts. On
 
 ### 6. Verify changes and recover safely
 
+**Round 67 · 15 December 2026.** [Recovery checks](quality/recovery67/README.md) reconciled a process exit after an edit and another during rollback without duplicate writes. A failed regression blocked verification and a manual edit caused a conflict. Keep approved actions separate from recovery.
+
 Record intended actions before execution and reconcile them with actual files and test results after an interruption. Distinguish proposed, applied and verified changes. In an approved isolated workspace, preserve a last verified revision and inspect differences before recovery. Never overwrite unrelated edits or blindly repeat a side effect. Keep normal chat read-only and retain explicit permissions for writes and commands.
 
 **Check** an interruption after an edit but before its result is saved, a failing regression and a concurrent user edit. Resume without duplicate actions, false completion or lost user changes.

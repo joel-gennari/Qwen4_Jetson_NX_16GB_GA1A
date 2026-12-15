@@ -44,6 +44,8 @@ Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions.
 
 [Bounded retries](quality/stall66/README.md) require durable reservation before dispatch. Compare stable evidence, check IDs and change digests. A new explanation must never reset the budget. Run `python3 -B -m unittest discover -s ga1a_worker` and `python3 -B -m quality.stall66.check` for changes.
 
+[Recovery](quality/recovery67/README.md) uses a private journal and explicit files in a separate isolated workspace on one volume. Reconcile the active digest before any write. Check both the approved input snapshot and the result. A conflict requires inspection. Do not run check labels or generated code. Run `python3 -B -m quality.recovery67.check` on disposable files.
+
 ## Project direction
 
 Build GA1A as a reusable harness for current and future Qwen4 releases, including larger models. The reference system is Qwen4-35B-A3B IQ1_M on a Jetson Orin NX with 16 GB of shared RAM. Help one user understand a large repository, write and edit correct code and recall approved decisions across chats. Keep project data private and SSH reliable. Let work span many context windows within a fixed memory budget.

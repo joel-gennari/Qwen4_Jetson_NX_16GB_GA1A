@@ -1,0 +1,19 @@
+{
+  "normal": {
+    "verified": true,
+    "duplicate_edits": 0
+  },
+  "interrupted": {
+    "verified": true,
+    "duplicate_edits": 0
+  },
+  "regression": {
+    "local_passed": true,
+    "regression_failed": true,
+    "restored": true
+  },
+  "concurrent": {
+    "conflict": true,
+    "user_edit_preserved": true
+  }
+}
