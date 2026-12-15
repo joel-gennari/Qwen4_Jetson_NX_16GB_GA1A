@@ -1,4 +1,6 @@
-# Results guide · 2026-12-15
+# Results guide · 2026-12-16
+
+**Round 73 · 16 December 2026.** [Stock Qwen4 vs GA1A 1.4](jetson/stock73/README.md) on the same 16 GB Orin NX at 32K. Across six long coding tasks generation rose from **15.72 to 52.57 tokens/s (3.34×)** and request time fell from 359.04 to 114.59 seconds. All long replies parsed and each pair differed. Three edits matched byte for byte at 15.99 vs 58.80 tokens/s. Short thinking on six trace and data questions reached 15.77 vs 49.90 tokens/s with 3/6 correct on each engine. See the [separate project test](quality/projects39/README.md) for the effect of clarification.
 
 **Rounds 71 and 72 · 16 December 2026.** [Boost72](jetson/speed71/README.md) raised the six-task average from 49.66 to 52.53 generation tokens/s and the three new functions from 49.66 to 52.57. All 32 output hashes matched, including the earlier short cutoffs. The [reference device](SETUP.md#inference-profiles) now uses boost72 and retains boost for rollback.
 

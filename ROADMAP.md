@@ -40,6 +40,8 @@ The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence
 
 Keep the current engine as the baseline. Revisit speed tuning when a measured bottleneck limits verified work. Track memory headroom and foreground access throughout.
 
+**Round 73 · 16 December.** [Original stock vs GA1A 1.4](jetson/stock73/README.md) on the same six long coding tasks and 32K slot gave **15.72 → 52.57 generation tokens/s** (3.34×). Three edits matched. Six Short checks gave 3/6 each with different misses. Retain boost72 and measure larger verified projects separately.
+
 **Round 72 · 16 December.** [Boost72](jetson/speed71/README.md) reached 52.53 generation tokens/s across the six coding tasks and 52.57 across three fresh prompts. Including request time the rates were 49.40 and 47.46. All 32 pairs matched. Use boost72 on the qualified reference machine. Retain boost as the control for older experiments. Next check long edits and verified completion rates across larger projects.
 
 **Earlier target · 50 sustained coding tokens/s on fresh work.** [32K boost](jetson/profile.boost) now uses Q8 DFlash2 depth four and expert reuse at the same MAXN setting. In [matched testing](results/2026-12-12/lab-16/confirmation/compare/summary.json), it delivered **51.37 tokens/s** on the original trio and **47.83** on the newer trio. The six tasks combined reached **49.71**, or **46.91** with overhead. Both trios are development workloads. [Live checks](results/2026-12-12/lab-16/live/live.jsonl) verified the promoted path. [T7](jetson/profile.t7) remains available for rollback and [wide](jetson/profile.wide) stays on T7.

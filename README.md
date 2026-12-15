@@ -1,34 +1,60 @@
-# GA1A · Headless Qwen4 on a 16 GB memory budget
+# GA1A 1.4 · Qwen4 on a 16 GB Jetson
 
-**Run a multi-step coding job entirely from the terminal.** The [headless worker](ga1a_worker/README.md) runs independently of the editor and browser. Give it an isolated workspace, the goal and rules, a dependency plan, and checks for each change. Disconnect and return later to inspect progress, review a diff, pause or cancel. Each step gets a fresh context with its approved files. The worker records progress outside the project and checks earlier work again before reporting completion.
+**GA1A 1.4 generated code at 3.34× the speed of stock Qwen4** on the same 16 GB Jetson. Across [six long Python requests](jetson/stock73/README.md) with thinking off, generation rose from **15.72 to 52.57 tokens/s**. Total wait fell from **359 to 115 seconds**.
 
-**52.53 tokens per second on a 16 GB Jetson Orin NX.** The [boost72 comparison](jetson/speed71/README.md) ran Qwen4-35B-A3B IQ1_M with thinking off and a 32K context. On six long coding tasks generation rose from 49.66 to **52.53 tokens/s** (+5.77%). Including request time, throughput rose from 46.84 to **49.40 tokens/s**. The faster build produced identical answers on all 32 paired tasks. The [original boost profile](jetson/profile.boost) remains available for rollback.
+GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a Jetson Orin NX with 16 GB of shared memory. Use it through a [headless worker](#run-a-headless-job), [Cline](chat/CLINE.md), the [API](#connect-to-a-headless-jetson) or a [browser](chat/README.md). The model weights stayed the same. We changed how the Jetson generates code, how the assistant handles unclear requirements and how it verifies work across restarts.
 
-**12 live edits, 20 independent checks.** The [ferry pricing and audio routing jobs](quality/projects69/README.md) each resumed after a worker restart. On [boost72](results/2026-12-16/lab-72/worker/rows.jsonl), Qwen4 updated all 12 JSON files on the first attempt in 52.41 seconds total. All 20 application checks passed. Both plans specified the steps and dependencies.
+[Get started](SETUP.md) · [Run a job](#run-a-headless-job) · [Tool calling](#tool-calling) · [Benchmarks](RESULTS.md) · [Roadmap](ROADMAP.md#harness-priorities)
 
-**Measured headless results.** A [live three-file job](quality/worker68live/README.md) completed in 13.03 seconds across a worker restart. All three edits and the unchanged caller passed independent file checks. Across six longer replacements, generation averaged **37.53 tokens/s**. Python reached 56–58, JSON 34–35 and Markdown 31–32 tokens/s. All six replacements matched the expected files byte for byte. A [40-step test](results/2026-12-15/lab-68/scale.json) with a scripted provider completed 40 dependent edits in 40 calls across three worker processes.
+## From stock Qwen4 to GA1A 1.4
 
-**Recovery and retry controls.** The worker [stopped a repeated edit](quality/stall66/README.md) after one write and [recovered interrupted file changes](quality/recovery67/README.md) without overwriting a concurrent edit. In the [process tests](quality/worker68live/README.md), cancelling a pending generation left the project unchanged.
+The [original installation](results/2026-12-12/summary.tsv) recorded a median of **15.85 tokens/s** on a short mix of prose and code with a 4K window. For a fair comparison we reran the [original llama.cpp build](results/2026-12-13/lab-35/stock.sha256) and GA1A’s [boost72 profile](jetson/profile.boost72) with the same prompts, 32K window and sampling settings.
 
-GA1A runs a private coding assistant on a headless Jetson. For an interactive session, keep your project on your workstation and use [Cline](chat/CLINE.md) to inspect files, approve actions and resume saved tasks. The [browser](chat/README.md) can search a project, ask about conflicting requirements and review answers. The [raw API](#connect-to-a-headless-jetson) gives you direct access to Qwen4.
+| Same requests on both engines | Stock Qwen4 | GA1A 1.4 | Speedup |
+| --- | ---: | ---: | ---: |
+| Six long Python requests, thinking off | 15.72 tokens/s | **52.57 tokens/s** | **3.34×** |
+| Same six, including prompt and request time | 15.42 tokens/s | 49.28 tokens/s | 3.19× |
+| Three edits, thinking off | 15.99 tokens/s | 58.80 tokens/s | 3.68× |
+| Six tracing and logic questions, Short thinking | 15.77 tokens/s | 49.90 tokens/s | 3.16× |
 
-**When a task outgrows the context window.** [Prepare a fresh context](chat/CLINE.md#prepare-a-fresh-context) with the original goal, confirmed rules, verified progress and current file excerpts. Review the handoff before starting a new Cline task. In a [scripted 25-step test](quality/renew59/README.md), full history filled the window at step 10. Two supervised handoffs let all 25 requests fit and kept a file change made at step 13.
+[Three paired runs](jetson/stock73/README.md) each favoured GA1A. All six long answers differed between engines. They passed syntax checks and were timed without executing them. The three edits were byte-identical and matched the expected code structure. With Short thinking, both engines scored **3/6**. GA1A gained a loop trace and lost a scheduling question. Rates include thinking tokens when enabled and exclude model loading.
 
-**Coming back tomorrow?** [Save a private checkpoint](#save-and-resume-progress) to keep the goal, confirmed rules, checks, blockers and next step. GA1A checks the Git revision and working tree before resuming. To reopen the conversation itself, [save the Cline task](chat/CLINE.md#save-and-resume-cline-tasks) separately.
+**Where the speed comes from.** A [small draft model](BENCHMARKS.md#automatic-routing) proposes up to four tokens at once. Qwen4 checks them together. For edits it can also reuse stretches of the supplied code. [Custom CUDA kernels](dot-experiment/down72/README.md) share work across rows of the expert weights. In the [last kernel upgrade](jetson/speed71/README.md) alone, generation rose from 49.66 to **52.53 tokens/s**. All 32 replies matched the preceding tuned build byte for byte, including two short replies that hit their limits.
 
-**Coordinate changes across modules.** [Save a supervised plan](chat/PROGRESS.md#plan-across-modules) with dependencies, files and required checks. GA1A lists the work you can start, holds back blocked callers and keeps the project open until you record the final application checks. In a [disposable booking project](quality/modules63/README.md), the label helper passed on its own but lost leading zeroes in the full application.
+## What changed with thinking enabled?
 
-**Read two files together.** In a fresh Cline task, try [`/read-pair`](chat/CLINE.md#read-two-files-together) with two known files. GA1A proposes both reads in one reply. You keep control of file access in Cline. The command skips Check task and goes straight to Qwen4 once Cline returns the results. On [three synthetic lookups](quality/tool_reads/README.md), it used one model call per task instead of three. Both workflows answered all three correctly.
+On [20 synthetic Python projects](quality/projects39/README.md), Qwen4 had to trace imports through 16 files and return two correct edits. Stock and GA1A both had up to 512 thinking tokens per answer. This test used the earlier GA1A boost build.
+
+| Workflow | Clear requirements | Conflicting requirements | Complete patches | Total time |
+| --- | ---: | ---: | ---: | ---: |
+| Stock Qwen4 + Short thinking | 10/10 | 5/10 | 15/20 | 555 s |
+| GA1A + Short thinking | 10/10 | 5/10 | 15/20 | **289 s** |
+| GA1A + Short thinking + Check task | 10/10 | **8/10** | **18/20** | 513 s |
+
+With identical information GA1A matched stock’s score in **48% less time**. [Check task](chat/CHECK_TASK.md) raised completion from **75% to 90%** by asking about conflicting rules. Only that workflow received scripted user decisions. It recovered four projects and lost one. On [12 mixed tasks with all decisions supplied](quality/stock35/README.md), both engines solved 7/12 and GA1A generated **2.63×** as fast, cutting total time from 400 to 160 seconds.
+
+**Thinking itself helped on difficult code.** In a [three-function test](quality/README.md#results-on-32k-t7), turning thinking on took Qwen4 from zero complete solutions to all three. For example, it checked that an entire order could be filled before deducting any stock. Mean wait rose from 16 to 57 seconds. On [12 patch choices](quality/repairs/README.md), Off solved 0, Short solved 3 and Full solved 6. Ten Off replies missed the required format.
+
+## Coding and long-running jobs
+
+- **Fixing bugs.** On [52 two-file repairs](quality/IMPROVING.md#two-file-repairs-on-boost), failing examples and 28 targeted retries raised verified fixes from **22 to 36**. Both functions and their caller had to pass. Model and grading time roughly tripled.
+- **Delivering usable code.** A short [format reminder](quality/loop51/README.md) raised ready-to-use Python answers from **6 to 21 out of 30** on a sample of MBPP+. Both workflows produced 21 working functions once extra formatting was removed.
+- **Working through a restart.** The [independent worker](ga1a_worker/README.md) completed two six-step jobs for [ferry fares and audio routing](quality/projects69/README.md). On [boost72](results/2026-12-16/lab-72/worker/rows.jsonl), all **12 JSON edits** passed first try and all **20 independent application checks** passed. Both jobs used explicit plans and resumed after a restart. With thinking enabled, generation averaged **37.40 tokens/s** and the jobs took 52.41 seconds in total.
+- **Working beyond one context window.** In a [scripted context test](quality/renew59/README.md), replaying everything filled the window at step 10. Two reviewed handoffs carried all **25 steps** through. A separate [scripted worker test](results/2026-12-15/lab-68/scale.json) completed 40 dependent edits across three worker processes.
+
+## Tool calling
+
+**Ask for two independent files in one turn.** Start a fresh Cline task with two known paths. GA1A proposes both reads locally. Cline handles file access and approvals, then Qwen4 receives both results together.
 
 ```text
 /read-pair src/config.py tests/test_config.py Does the default match the test?
 ```
 
-**See why a request stopped.** Open the private usage and review link printed by the launcher or call [`GET /ga1a/v1/usage`](chat/CLINE.md#see-what-stopped-a-request). GA1A checks the space needed before each model call. You can see which step ran out of context, hit its answer limit or is waiting for a decision. The [raw endpoint](#connect-to-a-headless-jetson) stays separate.
+On [three synthetic lookups](quality/tool_reads/README.md), both workflows answered **3/3**. [`/read-pair`](chat/CLINE.md#read-two-files-together) cut model calls from **3 to 1 per task** and median time from **12.92 to 2.88 seconds**. Ordinary Qwen4 also grouped the reads. The shortcut saved two generations by skipping the task check and tool proposal. The timing used fixed file results and excluded human approval and file access. [A separate Cline CLI test](quality/tool_reads/README.md#scripted-cline-comparison) confirmed both results arrived together. Use sequential requests when the second path depends on the first result.
 
-**Returning to a coding task.** On [three 25,000-token projects](quality/refine56/README.md), keeping the full conversation in cache answered **21/21** questions correctly. Asking Qwen4 to select the relevant history answered **15/21** and displaced the cached prompt. The median time for the side exchange and returns rose from **6.465 to 163.619 seconds**. GA1A keeps the history the client supplies.
+**Delegate exact calculations.** On [12 new problems](quality/loop51/README.md), direct answers solved **1/12**, specialist guidance **2/12** and [`/calculate`](chat/CLINE.md#standalone-calculations) **9/12**. Qwen4 selects an operation and supplies data. Local code validates and computes the result. Three invalid calls failed.
 
-**Reasoning tools.** On 12 fresh calculation problems GA1A solved **9 with a bounded tool**, **2 with specialist prompts** and **1 directly**. [Use the calculator from Cline or the API](chat/CLINE.md#standalone-calculations) · [See the tool-selection plan](ROADMAP.md#priority--choosing-and-checking-computational-tools)
+The [DeepSeek comparison](quality/tool_reads/README.md#what-carries-over-to-a-16-gb-jetson) explains which delays grouped reads can remove and how loading tools on demand could preserve prompt cache reuse.
 
 ## Where do you want to start?
 
@@ -36,7 +62,7 @@ GA1A runs a private coding assistant on a headless Jetson. For an interactive se
 | --- | --- |
 | Run a job without an editor | [Worker quick start](#run-a-headless-job) · [Plan format and approvals](ga1a_worker/README.md) · [Evidence](quality/worker68live/README.md) |
 | Optimise Qwen4 for 16 GB | [Desktop GPU](#using-a-16-gb-desktop-gpu) · [Jetson Orin NX](SETUP.md#rebuilding-on-another-jetson) |
-| Select the 52.53 tokens/s build | [Boost72](jetson/speed71/README.md) · [Profile selection](SETUP.md#inference-profiles) |
+| Select the measured GA1A 1.4 build | [Boost72](jetson/speed71/README.md) · [Profile selection](SETUP.md#inference-profiles) |
 | Reproduce the earlier 49.71 tokens/s build | [Boost profile](jetson/profile.boost) · [Boost build steps](CODING_RUNBOOK.md#boost-with-four-draft-proposals) · [Benchmark](jetson/round16/README.md#final-matched-repeat) |
 | Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
 | Run a private local assistant | [Setup](SETUP.md) · [Browser chat](chat/README.md) · [Direct API](#connect-to-a-headless-jetson) |
@@ -68,6 +94,8 @@ By default each write waits for approval. Inspect the proposed diff and use `app
 
 Use one existing text file per step. Keep each request small enough for the active slot and the whole selected working set within 16 MiB. Larger repositories can stay on disk. Checks cover expected text, hashes, JSON, substrings and Python syntax. The worker cannot execute model-generated commands. Run the project's own tests and review the diff before accepting the result. [Protect private job records](PRIVACY.md).
 
+[Save a multi-module plan](chat/PROGRESS.md#plan-across-modules) to track dependencies and final application checks. In a [booking project](quality/modules63/README.md), the label helper passed alone but lost leading zeroes in the application. The [worker recovery tests](quality/worker68live/README.md) also covered cancelling a pending generation, resuming a live three-file job and checking the unchanged caller.
+
 ## Using a 16 GB desktop GPU
 
 With 16 GB of dedicated VRAM, you can use the host’s separate RAM for parts of the model. We’ve benchmarked GA1A on the Jetson only. On a desktop, measure how much fits on the GPU and how fast it runs with your chosen context length.
@@ -86,16 +114,19 @@ We first tuned how fast Qwen4 generates tokens, then measured how often it solve
 
 | Milestone | What we measured on the Orin NX |
 | --- | --- |
-| **Generation speed** `a651f40` | The [boost build](jetson/round16/README.md#final-matched-repeat) raised generation from **43.38 to 49.71 tokens/s** compared with T7. The two groups of three prompts reached 51.37 and 47.83. Sustained 50 on fresh work remains a target. Two separate short prompts hit their output caps on both builds. |
+| **Generation speed** `a651f40` | The [boost build](jetson/round16/README.md#final-matched-repeat) raised generation from **43.38 to 49.71 tokens/s** compared with T7. The two groups of three prompts reached 51.37 and 47.83. The [boost72 build](jetson/speed71/README.md) later reached 52.57 on three new timing functions. Two separate short prompts hit their output caps on both builds. |
 | **Thinking** `169efbc` | On [12 patch-selection tasks](quality/repairs/README.md), Off solved **0/12**, Short **3/12** and Full **6/12**. Ten Off replies failed the required format. |
 | **Clarification** `2b0ebfb` | On [20 project edits](#stock-qwen4-vs-ga1a), GA1A solved **15/20** directly and **18/20** with Check task and scripted user decisions. Four projects improved and one regressed, all with conflicting requirements. |
 | **Test feedback** | On [52 two-file repairs](quality/IMPROVING.md#two-file-repairs-on-boost), examples of failures and 28 targeted retries raised complete fixes from **22 to 36**. Model and grading time rose from 268 to 801 seconds. |
 | **Switching conversations** | When a side task displaced the original cache, [restoring a snapshot](quality/snapshot52/README.md) cut the median interruption from **72.62 to 5.44 seconds** compared with reading 25,000 tokens again. In the [follow-up](quality/switch55/README.md), both tasks fit together and preserving the cached transcript beat taking snapshots. The trial used one checkpoint per slot after the first run hit the memory guard. Normal server settings are unchanged. |
+| **Interpreting requests** | On [20 short conversations](quality/distill64/README.md), adding exact output guidance took direct answers from 10/20 to 20/20. On [36 new conversations](quality/long65/README.md), guided direct scored 33/36 versus 32/36 for distillation and each of two evaluator workflows. |
 | **Task wording** | On [nine configuration repairs](quality/refine56/README.md), the original solved one, a rewrite solved none and the original plus notes solved two. Notes cost more time per verified repair. Raising the solver limit from 64 to 384 tokens reduced cutoffs without adding a solve. GA1A keeps the original request. |
 | **Planning** | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
 | **Formatting** | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
 
 ## Try a context handoff
+
+**Keep a warm conversation when it fits.** On [three 25,000-token projects](quality/refine56/README.md), preserving the cached conversation answered 21/21 questions. Asking Qwen4 to select history answered 15/21 and pushed median time for a detour and return from 6.47 to 163.62 seconds. For longer tasks, [prepare a fresh context](chat/CLINE.md#prepare-a-fresh-context) with the original goal, confirmed rules, verified progress and current excerpts. [Request usage](chat/CLINE.md#see-what-stopped-a-request) distinguishes context exhaustion from a reply limit or a pending decision.
 
 With the [local editor bridge](chat/CLINE.md#connect-from-vs-code) running and its temporary key in `GA1A_KEY`, run this synthetic example from the repository root.
 
@@ -117,7 +148,7 @@ The command checks space for a text request and prints the proposed opening mess
 
 ## Save and resume progress
 
-Use a [private task checkpoint](chat/PROGRESS.md) between steps on a Git project. From the GA1A repository root, set `PROJECT` to the project’s root directory. This synthetic example saves one reviewed step. It works offline.
+To reopen the conversation itself, [save the Cline task](chat/CLINE.md#save-and-resume-cline-tasks) separately. Use a [private task checkpoint](chat/PROGRESS.md) between steps on a Git project. From the GA1A repository root, set `PROJECT` to the project’s root directory. This synthetic example saves one reviewed step. It works offline.
 
 ```sh
 python3 -B -m chat.progress save parcel --project "${PROJECT:?Set PROJECT to the project root}" <<'JSON'
@@ -235,19 +266,7 @@ These experiments are opt-in. In ordinary browser chat, **Check task** asks for 
 
 ### Stock Qwen4 vs GA1A
 
-Each [synthetic Python project](quality/projects39/README.md) contained 16 files. Qwen had to follow imports from one entry point, locate two constants and return both correct file paths and values. Half the projects contained conflicting requirements.
-
-| Same 20 projects | Clear rules | Conflicting rules | Solved | Total time |
-| --- | ---: | ---: | ---: | ---: |
-| Stock Qwen4 + Short thinking | 10/10 | 5/10 | 15/20 (75%) | 555.26 s |
-| GA1A + Short thinking | 10/10 | 5/10 | 15/20 (75%) | **288.79 s** |
-| **GA1A + Short thinking + Check task** | **10/10** | **8/10** | **18/20 (90%)** | **512.68 s** |
-
-**Speed with identical inputs.** GA1A matched stock’s solve count in **48% less time**. Generation rose from 15.67 to 32.44 tokens/s. Both used the same IQ1_M weights, 32K context and 512-token thinking budget. Stock ran unmodified llama.cpp. In a [second comparison with all decisions supplied](quality/stock35/README.md), both engines solved 7/12 and GA1A cut the wait from 400 to 160 seconds.
-
-**Accuracy with clarification.** Check task caught eight of ten conflicts. Compared with stock, GA1A gained four solves and lost one. That’s **15 percentage points higher accuracy** and **7.7% less total time**. An optional second review added 235 seconds without solving another project.
-
-The timer included three seconds per simulated user decision. Only Check task received the scripted decisions. That workflow used an earlier planner. All projects shared one layout. We scored the returned patches without running an editor or applying changes. [Test plan](quality/projects39/PLAN.md) · [Measurements](results/2026-12-13/lab-39/summary.json)
+The [20-project comparison](#what-changed-with-thinking-enabled) used the original GA1A boost engine. Stock generated 15.67 tokens/s and GA1A generated 32.44 with identical inputs and Short thinking, a **2.07×** gain. Both got all ten clear requests right. The additional clarification step used an earlier planner and caught eight of ten conflicts. Its total time included three seconds per simulated decision. All projects shared one layout. We scored the returned patches without applying changes. An optional second review added 235 seconds without solving another project. [Test plan](quality/projects39/PLAN.md) · [Measurements](results/2026-12-13/lab-39/summary.json)
 
 ### Why the gains vary
 
