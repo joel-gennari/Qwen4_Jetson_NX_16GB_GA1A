@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+[Round 60 · Private task recovery](quality/progress60/README.md) · Both a normal restart and a process killed immediately before replacement recovered the last complete checkpoint. A second clone of the same commit could not read it. The [handoff](chat/PROGRESS.md) used current approved evidence and kept the confirmed rule. No editor actions ran. Recovery from a partial project edit remains open.
+
 [Round 59 · Supervised context renewal](quality/renew59/README.md) · On a scripted 32K slot, [full read history](results/2026-12-15/lab-59/summary.json) stopped at step 10. Two renewals admitted all 25 steps and retained the original goal, confirmed rules and updated file. Cline CLI accepted two handoffs as new tasks. Keep ordinary sessions unchanged. These checks cover request contents and admission only. Next test private progress recovery.
 
 [Round 58 · Grouped file reads](quality/tool_reads/README.md) · Cline CLI returned both requested files in one follow-up. In a separate [Jetson test](results/2026-12-15/lab-58/final.json) on three new synthetic lookups, both paths grouped the reads and answered 3/3. The explicit command took three model calls versus nine and a median 2.884 versus 12.918 seconds. It skips Check task and read proposal generation. This excludes human approvals and real file access.

@@ -4,7 +4,7 @@
 
 Give GA1A one goal and let it work across as many context windows and restarts as the job needs. A larger project should require more steps and disk space while the active work still fits the Jetson's 16 GB of shared CPU and GPU memory. The user should be able to inspect, pause, resume or cancel the job without reconstructing it from chat.
 
-Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The [supervised renewal client](quality/renew59/README.md) can prepare a new context from explicit records. The worker, automatic switching and recovery remain future work.
+Build and measure the [headless API and Cline](chat/CLINE.md) first. Keep the browser as an optional interface. Keep the full client request after the [history trials](quality/refine56/README.md). The [supervised renewal client](quality/renew59/README.md) can prepare a new context from explicit records. The [progress command](chat/PROGRESS.md) saves reviewed steps between sessions. Automatic switching, recovery from interrupted project edits and the independent worker remain future work.
 
 ## Where work stops today
 
@@ -47,7 +47,7 @@ Keep the original request and confirmed rules available verbatim. Rebuild from a
 
 ### 3. Save task state outside the conversation
 
-Separate the information by purpose. Keep the job private to its checkout and outside Git under the [privacy rules](PRIVACY.md). Load only the records needed for the next action.
+**Implemented for supervised tasks · Round 60 · 15 December 2026.** [Save a private checkpoint](chat/PROGRESS.md) from explicit records between steps. On restart, verify the checkout and inspect the next action. A changed workspace requires a new review. Keep the record outside Git under the [privacy rules](PRIVACY.md). The handoff includes only the goal, rules, verified progress, blockers, next step and selected current excerpts.
 
 | Information | How to use it |
 | --- | --- |
@@ -58,7 +58,7 @@ Separate the information by purpose. Keep the job private to its checkout and ou
 | Failed attempts | Record the approach, observed failure and what new evidence would justify a retry. |
 | Execution history | Keep action status, workspace revision, check results and recovery points. Exclude credentials, hidden reasoning and rejected drafts. |
 
-**Check recovery** by restarting once after saving and once during a write. Recover the last complete record, detect a changed checkout and prevent cross-project recall. Bound disk use with explicit retention and cleanup controls.
+**Local acceptance test.** The [recovery fixture](quality/progress60/README.md) recovered the last complete save across two process restarts, including one interrupted replacement. A separate clone, a new revision, an edited file and a stale update failed their checks. Each task retains its latest complete record only. Remove obsolete checkpoints with `forget`. Recovery of an interrupted action belongs to [milestone 6](#6-verify-changes-and-recover-safely).
 
 ### 4. Break the goal into verifiable steps
 

@@ -34,6 +34,8 @@ If the save contains multiple tasks, add `--task-id 123` using an ID printed by 
 
 ## Returning to a task
 
+For progress you can review independently of Cline history, [save a task checkpoint](PROGRESS.md) between steps. Supply the confirmed goal, rules and current status explicitly. `resume` checks the checkout before returning them. To [prepare a fresh context](#prepare-a-fresh-context), supply current approved source excerpts and review the handoff. Opening a saved Cline conversation remains a separate action.
+
 Keep unrelated questions in a separate task. For example, exit a named session cleanly, use a temporary session for the other question, then resume the named one from the original directory. Restate any decision you depend on and check files that may have changed.
 
 In the [two-file restart test](../quality/cline55/README.md), Cline CLI 2.14.0 displayed the earlier completions locally but omitted their answer markers from resumed API calls. Those calls still contained old file excerpts. Asking “explain that again” may therefore leave the model without the answer you mean. The bridge keeps the request intact.

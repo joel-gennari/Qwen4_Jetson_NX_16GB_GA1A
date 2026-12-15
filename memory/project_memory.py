@@ -128,7 +128,7 @@ def suggest(question: str, existing=()) -> list:
 
 @contextmanager
 def private_directory(create, folder):
-    if folder not in ('memory', 'reviews'):
+    if folder not in ('memory', 'reviews', 'progress'):
         raise ValueError('Unknown private store')
     # Do not follow links below the home directory. A read with no notes is inert.
     fd = os.open(Path.home().resolve(strict=True), DIRECTORY)

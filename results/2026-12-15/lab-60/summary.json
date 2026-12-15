@@ -1,0 +1,15 @@
+{
+  "clean_restart": true,
+  "interrupted_restart": true,
+  "handoff": true,
+  "rejected": [
+    "other checkout",
+    "pending approval",
+    "stale excerpt",
+    "revision only",
+    "stale writer",
+    "working tree edit"
+  ],
+  "private_storage": true,
+  "cleanup": true
+}

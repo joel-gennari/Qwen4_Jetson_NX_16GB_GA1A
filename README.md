@@ -6,7 +6,7 @@ GA1A runs a private coding assistant on a headless Jetson. Keep your project on 
 
 **When a task outgrows the context window.** [Prepare a fresh context](chat/CLINE.md#prepare-a-fresh-context) with the original goal, confirmed rules, verified progress and current file excerpts. Review the handoff before starting a new Cline task. In a [scripted 25-step test](quality/renew59/README.md), full history filled the window at step 10. Two supervised handoffs let all 25 requests fit and kept a file change made at step 13.
 
-**Coming back tomorrow?** [Save a Cline task](chat/CLINE.md#save-and-resume-cline-tasks) and reopen it from the same project directory. Check files that may have changed and restate important decisions. Cline can show a previous answer locally while omitting it from the next request.
+**Coming back tomorrow?** [Save a private checkpoint](#save-and-resume-progress) to keep the goal, confirmed rules, checks, blockers and next step. GA1A checks the Git revision and working tree before resuming. To reopen the conversation itself, [save the Cline task](chat/CLINE.md#save-and-resume-cline-tasks) separately.
 
 **Read two files together.** In a fresh Cline task, try [`/read-pair`](chat/CLINE.md#read-two-files-together) with two known files. GA1A proposes both reads in one reply. You keep control of file access in Cline. The command skips Check task and goes straight to Qwen4 once Cline returns the results. On [three synthetic lookups](quality/tool_reads/README.md), it used one model call per task instead of three. Both workflows answered all three correctly.
 
@@ -29,7 +29,7 @@ GA1A runs a private coding assistant on a headless Jetson. Keep your project on 
 | Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
 | Run a private local assistant | [Setup](SETUP.md) · [Browser chat](chat/README.md) · [Direct API](#connect-to-a-headless-jetson) |
 | Connect VS Code or the terminal | [Cline setup](chat/CLINE.md) · [Read one file with Claude Code](chat/CLAUDE_CODE.md) |
-| Continue a long task | [Check the context budget](chat/CLINE.md#check-context-before-a-long-request) · [Prepare a handoff](chat/CLINE.md#prepare-a-fresh-context) · [Where work stops](LONG_TASKS.md#where-work-stops-today) |
+| Continue a long task | [Save progress](#save-and-resume-progress) · [Check the context budget](chat/CLINE.md#check-context-before-a-long-request) · [Prepare a handoff](chat/CLINE.md#prepare-a-fresh-context) |
 | Improve coding and reasoning | [Thinking budgets](chat/README.md#thinking) · [Harness experiments](#what-made-the-difference) · [Verified fixes per hour](quality/IMPROVING.md) |
 | Check the evidence | [Results](RESULTS.md) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Opus 5 comparison](#opus-5-comparison) |
 | Follow development | [Roadmap](ROADMAP.md#harness-priorities) · [Long-running tasks](LONG_TASKS.md) |
@@ -81,7 +81,27 @@ JSON
 
 The command checks space for a text request and prints the proposed opening message. You supply the current excerpts and decide whether to paste it into a fresh task. Cline adds its own instructions, so the bridge checks the complete request again. [API clients](quality/renew59/README.md) can also refresh approved reads and prepare a handoff as the window fills.
 
-Ordinary conversations keep their history. The next [long-task milestone](LONG_TASKS.md#3-save-task-state-outside-the-conversation) covers saving progress privately and recovering after an interrupted write.
+## Save and resume progress
+
+Use a [private task checkpoint](chat/PROGRESS.md) between steps on a Git project. From the GA1A repository root, set `PROJECT` to the project’s root directory. This synthetic example saves one reviewed step. It works offline.
+
+```sh
+python3 -B -m chat.progress save parcel --project "${PROJECT:?Set PROJECT to the project root}" <<'JSON'
+{
+  "goal": "Check the parcel format.",
+  "rules": ["Keep the LOT- prefix."],
+  "verified": "Checked the parser.",
+  "blockers": "Missing integration test.",
+  "next_step": "Check the caller.",
+  "pending": false
+}
+JSON
+python3 -B -m chat.progress resume parcel --project "${PROJECT:?Set PROJECT to the project root}"
+```
+
+`resume` returns the last complete record for review. It never runs the next step. If the checkout changed, use `show` to inspect the saved state and review the differences before replacing it. Records are **unencrypted** and stored outside Git on this computer. Keep real task details out of shell history and follow the [storage and cleanup guide](chat/PROGRESS.md).
+
+In the [restart test](quality/progress60/README.md), GA1A recovered the previous checkpoint after the writer stopped just before replacing it. A second clone of the same commit could not access the saved task. The next [long-task milestone](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) covers planning across modules and checking the whole project.
 
 ## Connect to a headless Jetson
 

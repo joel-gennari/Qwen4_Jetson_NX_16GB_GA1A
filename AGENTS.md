@@ -32,7 +32,9 @@ Run the [relevant local tests](#test-locally-first) and follow the [commit check
 
 ## Coding clients
 
-Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep [request accounting](chat/CLINE.md#see-what-stopped-a-request) content-free and check each rendered step against the active slot. Test [private progress and recovery](LONG_TASKS.md#3-save-task-state-outside-the-conversation) next on disposable projects. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
+Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep [request accounting](chat/CLINE.md#see-what-stopped-a-request) content-free and check each rendered step against the active slot. Test [dependency planning](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) next on disposable projects. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
+
+[Private progress](chat/PROGRESS.md) requires an explicit save between steps. Keep task records outside checkouts, restrict reuse to the same verified checkout and never treat recovery as permission to execute actions. Run `python3 -B -m quality.progress60.check` with the chat and memory suites for changes. Use disposable homes and projects.
 
 [Supervised renewal](quality/renew59/README.md) uses explicit client records only. Never infer confirmed rules from transcripts or renew with a pending decision. Keep ordinary client history intact. For changes run `python3 -B -m quality.renew59.check` and `python3 -B -m quality.renew59.cli` with local scripted providers.
 
