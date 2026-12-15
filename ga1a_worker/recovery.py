@@ -18,6 +18,8 @@ import subprocess
 import sys
 import tempfile
 
+from . import contracts
+
 MAX_FILE = 1024 * 1024
 MAX_TOTAL = 16 * MAX_FILE
 _DIRECTORY = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
@@ -135,7 +137,7 @@ def _syntax(text):
     return result.returncode == 0
 
 
-def _validate(checks, paths):
+def _validate(checks, paths, schemas=None):
     _require(isinstance(checks, list) and 0 < len(checks) <= 256)
     seen = set()
     for rule in checks:
@@ -148,6 +150,8 @@ def _validate(checks, paths):
         value = rule[kind]
         if kind == "python_syntax":
             _require(value is True)
+        elif kind == "schema_id":
+            _require(isinstance(value, str) and schemas and value in schemas, "Unknown JSON schema")
         elif kind == "json":
             _require(json.loads(_json(value)) == value)
         else:
@@ -178,7 +182,7 @@ def _snapshot(marks):
 class Workspace:
     """Bind one serialized journal to an isolated root and explicit file set."""
 
-    def __init__(self, root, state_dir, paths):
+    def __init__(self, root, state_dir, paths, *, schemas=None):
         self.root, self.state = _absolute(root), _absolute(state_dir)
         _require(self.root != self.state and self.root not in self.state.parents
                  and self.state not in self.root.parents, "State must be outside the workspace")
@@ -209,7 +213,12 @@ class Workspace:
         _require(self.state_id[0] == self.root_id[0] and self.state_id != self.root_id,
                  "A separate same-volume journal is required")
         _require(not any(d.samefile(self.state) for d in self.root.parents))
-        self.scope = _hash(_json([str(self.root), self.root_id, self.state_id, self.paths]))
+        # Pin the submitted contracts to every approval without changing legacy scopes.
+        scope = [str(self.root), self.root_id, self.state_id, self.paths]
+        self._schemas = json.loads(_json(schemas or {}))
+        if self._schemas:
+            scope.append(self._schemas)
+        self.scope = _hash(_json(scope))
         with self._locked() as (fd, record):
             if record is None:
                 _, marks = self._scan()
@@ -261,16 +270,25 @@ class Workspace:
     def snapshot(self):
         return self.capture()[1]
 
+    def failures(self, texts, checks):
+        def passes(rule):
+            text = texts[rule["path"]]
+            if "schema_id" in rule:
+                return not contracts.review(text, rule, self._schemas, _unique)
+            return _passes(text, rule)
+
+        return [c["id"] for c in checks if not passes(c)]
+
     def check(self, checks):
-        _validate(checks, self.paths)
+        _validate(checks, self.paths, self._schemas)
         texts, before = self._scan()
-        failed = [c["id"] for c in checks if not _passes(texts[c["path"]], c)]
+        failed = self.failures(texts, checks)
         _require(self._scan()[1] == before, "File changed during verification")
         return failed
 
     def propose(self, path, text, *, expected, checks):
         """Save the entire approved input identity and candidate before any edit."""
-        _validate(checks, self.paths)
+        _validate(checks, self.paths, self._schemas)
         _require(any(c["path"] == path for c in checks), "Missing target check")
         _require(isinstance(text, str) and "\0" not in text and len(text.encode()) <= MAX_FILE)
         with self._locked() as (fd, record):

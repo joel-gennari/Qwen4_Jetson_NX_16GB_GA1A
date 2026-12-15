@@ -91,13 +91,46 @@ A `blocked` result means there is no safe next step under the current plan. Revi
 
 ## Plan boundaries
 
-- Required fields are `goal`, `rules`, `steps` and `integration`. The optional `baseline` runs once at submission. All check lists supplied must be nonempty. Each check has a unique ID within its list, a path from the approved set and one of `exact`, `contains`, `json`, `sha256` or `python_syntax: true`. See [checks and limitations](../quality/recovery67/README.md). Use independent expectations. JSON comparison rejects duplicate object keys. Syntax only checks parseability. The checks cannot establish runtime correctness or replace separately approved project tests.
-- Each step has a unique short `id`, a `target` unused as a target in any other step, `work`, `needs`, `reads` and `checks`. Dependencies must refer to earlier steps. Include at least one check for the target. A strong whole-file target check (`exact`, `json` or `sha256`) with all checks already passing lets a step complete without a model request. Checks for substrings and syntax alone do not skip generation.
+- Required fields are `goal`, `rules`, `steps` and `integration`. The optional `baseline` runs once at submission. All check lists supplied must be nonempty. Each check has a unique ID within its list, a path from the approved set and one of `exact`, `contains`, `json`, `schema_id`, `sha256` or `python_syntax: true`. See [checks and limitations](../quality/recovery67/README.md). Use independent expectations. JSON comparison rejects duplicate object keys. Syntax only checks parseability. The checks cannot establish runtime correctness or replace separately approved project tests.
+- Each step has a unique short `id`, a `target` unused as a target in any other step, `work`, `needs`, `reads` and `checks`. Dependencies must refer to earlier steps. Include at least one check for the target. A strong whole-file target check (`exact`, `json` or `sha256`) with all checks already passing lets a step complete without a model request. Checks for substrings, syntax and schemas alone do not skip generation.
 - Use `reads` for each additional file needed in that request, including any previous step's output. The next input contains the original goal and rules, verified dependency IDs, selected current files, step instructions and recent failed check IDs. Keep expected results out of those IDs. The worker sends no transcript, hidden reasoning or grading key. All step and integration checks must pass on the final approved file set.
 - Organise a large project as small steps with narrow inputs. A job has at most 1,024 distinct approved files, 1 MiB per file and 16 MiB of selected content in total. Avoid hidden paths, symlinks, hard links, binaries, special permissions and writable-by-others targets. The complete file replacement must fit the output budget. The original terminal newline convention is preserved. Prefixes, prose and Markdown produced by the model count as file contents. Check the actual result.
 - Optional top-level `max_tokens` defaults to 3,072 including `thinking` (default 512, zero disables it). The provider measures the rendered request against the live slot. Excessive inputs block the job before a reservation. Narrow the selected files or split the work.
 - Optional `max_retries` defaults to two after the first attempt per step. `max_attempts` defaults to 64 per job. Choose a ceiling that can cover the intended work. [Stall detection](../quality/stall66/README.md) suppresses a repeated failed candidate and recognises repeated failed checks. A blocked step allows other dependency-ready work to proceed. `usage` includes available timing and token counters for successfully returned provider replies. Failed, cancelled or interrupted calls can consume reservations without contributing timing data.
 - The trusted state directory must be owner-only (0700), outside every checkout and on the workspace volume. Each job stores its private plan, scoped evidence and possibly source text and proposed edits unencrypted. Protect the parent, queue, model host and backups. Keep the queue off network filesystems and never copy it into Git. There is no remote control listener. Anyone with the account's filesystem access can control jobs. The worker assumes a trusted user and a dedicated working copy, without competing writers.
+
+## Optional JSON contracts
+
+Use a plan-owned schema when several outputs could be valid. For example, add this top-level field to a plan that edits `fare.json`.
+
+```json
+{
+  "schemas": {
+    "fare": {
+      "type": "object",
+      "properties": {"cents": {"type": "integer", "minimum": 0}},
+      "required": ["cents"],
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+Use `{"id":"price_contract","path":"fare.json","schema_id":"fare"}` in the step checks, baseline or integration list. State the requirements in the step instructions too. The model receives no registry or expected values. A structurally valid price can still be wrong. Keep a separate `json` check whenever the exact value is known.
+
+The worker validates the registry on submission and binds it to the job's approval digests. A failing target contract stops the candidate before approval or writing. Private status and the next attempt receive up to three diagnostics such as `{"rule":"price_contract","path":"/cents","keyword":"minimum"}`. The path is a JSON Pointer. Unknown keys report the containing object. Invalid or excessive JSON reports `json` at the root. Retry limits, verification after writing, rollback and final checks still apply.
+
+The built-in subset requires one explicit `type` at every node. Unsupported keywords and all references are rejected. There are no network lookups or extra dependencies.
+
+| Type | Optional keywords |
+| --- | --- |
+| `object` | `properties`, `required` drawn from those properties, boolean `additionalProperties` (defaults to true) |
+| `array` | One `items` schema, `minItems`, `maxItems` |
+| `integer`, `number` | `minimum`, `maximum`, `enum` |
+| `string` | `minLength`, `maxLength`, `enum` |
+| `boolean`, `null` | `enum` |
+
+Allow up to 32 schemas totalling 64 KiB in compact JSON, 12 schema levels, 64 properties per object with printable names up to 64 characters, and 64 distinct values of the declared type per enum. Files allow 32 JSON levels including the root. Duplicate keys, invalid Unicode and nonfinite numbers fail. Numbers allow up to 128 characters and adjusted decimal exponents from −308 to 308. Plans with schemas require decimal literals that round-trip through the queue's JSON float storage. File comparisons use decimal values. Integral values such as `1.0` satisfy `integer` and booleans never do.
 
 ## Optional Python name checks
 

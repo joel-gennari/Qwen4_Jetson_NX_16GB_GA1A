@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 76 · 16 December 2026.** [Schema checks](quality/worker76/README.md) rejected a string in an integer field before approval and reported the failing field. Both corrected edits survived worker restarts in a scripted job. Keep independent value checks.
+
 **Round 75 · 16 December 2026.** [Optional Ruff diagnostics](ga1a_worker/README.md) caught a new undefined name before any write. A second candidate passed lint but failed the surcharge check and rolled back. The third passed. Keep independent checks and test real repair rates separately.
 
 **Round 74 · 16 December 2026.** [Python import tracing](quality/usage74/README.md) improved coverage from 20/36 to 34/36 on synthetic projects. [Eight alias lookups](quality/tools74/README.md) gave 0/8 → 2/8 strict JSON and 0/8 → 8/8 in a same-task replay with identical formatting guidance.

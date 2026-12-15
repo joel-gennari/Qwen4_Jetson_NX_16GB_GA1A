@@ -2,7 +2,7 @@
 import json
 import time
 
-from . import lint, provider, recovery, retry
+from . import contracts, lint, provider, recovery, retry
 from .jobs import require, summary
 
 RUNNABLE = {"queued", "running"}
@@ -74,7 +74,7 @@ def _final(job, ws):
     failed = {}
     for key, checks in [(s["id"], s["checks"]) for s in job["plan"]["steps"]] + [
             ("@integration", job["plan"]["integration"])]:
-        ids = [c["id"] for c in checks if not recovery._passes(files[c["path"]], c)]
+        ids = ws.failures(files, checks)
         if ids:
             failed[key] = ids
     require(ws.reconcile()["phase"] in SETTLED, "Workspace changed during final checks")
@@ -289,6 +289,13 @@ def _dispatch(queue, key, model, ruff):
                 diagnostics = lint.review(reference, candidate)
             except (lint.Unavailable, OSError):
                 diagnostics = None
+        if diagnostics == [] and candidate != original and candidate.strip():
+            for rule in step["checks"]:
+                if "schema_id" in rule and rule["path"] == step["target"]:
+                    diagnostics.extend(contracts.review(candidate, rule, plan["schemas"], recovery._unique))
+                    if len(diagnostics) >= 3:
+                        diagnostics = diagnostics[:3]
+                        break
     with queue.locked() as fd:
         j = queue.load(fd, key)
         if j["epoch"] != epoch:

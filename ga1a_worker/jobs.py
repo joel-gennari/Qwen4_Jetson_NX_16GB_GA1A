@@ -8,7 +8,7 @@ import re
 import secrets
 import stat
 
-from . import recovery, retry
+from . import contracts, recovery, retry
 
 
 def require(ok, message="Invalid job specification"):
@@ -27,11 +27,17 @@ def _text(value):
 def validate(plan):
     """Only explicit inputs, existing targets, declarative checks and earlier dependencies."""
     fields = {"goal", "rules", "steps", "integration"}
-    optional = {"baseline", "max_tokens", "thinking", "max_retries", "max_attempts"}
+    optional = {"schemas", "baseline", "max_tokens", "thinking", "max_retries", "max_attempts"}
     require(isinstance(plan, dict) and fields <= plan.keys() <= fields | optional)
     require(_text(plan["goal"]) and isinstance(plan["rules"], list) and all(map(_text, plan["rules"])))
     require(isinstance(plan["steps"], list) and 1 <= len(plan["steps"]) <= 1024)
     require(len(recovery._json(plan).encode()) <= 2 * recovery.MAX_FILE)
+    schemas = plan.get("schemas", {})
+    require(isinstance(schemas, dict) and len(schemas) <= 32
+            and len(recovery._json(schemas).encode()) <= 65536, "Invalid schema registry")
+    for key, spec in schemas.items():
+        require(_ident(key))
+        contracts.validate(spec)
     tokens, thinking = plan.get("max_tokens", 3072), plan.get("thinking", 512)
     require(type(tokens) is int and type(thinking) is int and 0 <= thinking < tokens <= 16384)
     names, files, targets = set(), set(), set()
@@ -51,17 +57,22 @@ def validate(plan):
         targets.add(step["target"])
     paths = files | targets
     for step in plan["steps"]:
-        recovery._validate(step["checks"], paths)
+        recovery._validate(step["checks"], paths, schemas)
         require(any(c["path"] == step["target"] for c in step["checks"]), "Missing target check")
     for section in ("baseline", "integration"):
         if section in plan:
-            recovery._validate(plan[section], paths)
+            recovery._validate(plan[section], paths, schemas)
     return sorted(paths)
 
 
 def parse(raw):
     require(len(raw) <= 2 * recovery.MAX_FILE, "Oversized plan")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=recovery._unique)
+    text = raw.decode("utf-8")
+    plan = json.loads(text, object_pairs_hook=recovery._unique)
+    if isinstance(plan, dict) and "schemas" in plan:
+        # Compare against the original decimal spelling before storing a float.
+        plan = json.loads(text, object_pairs_hook=recovery._unique, parse_float=contracts.plan_float)
+    return plan
 
 
 class Queue:
@@ -137,7 +148,7 @@ class Queue:
     def workspace(self, j):
         journal = self.root / j["id"]
         require(os.path.lexists(journal / "recovery.json"), "Missing workspace journal")
-        ws = recovery.Workspace(j["workspace"], journal, j["paths"])
+        ws = recovery.Workspace(j["workspace"], journal, j["paths"], schemas=j["plan"].get("schemas"))
         require(ws.scope == j["scope"], "Changed checkout or journal")
         return ws
 
@@ -157,7 +168,7 @@ class Queue:
                             and parent not in root.parents, "A job already owns this workspace")
             key = secrets.token_hex(16)
             os.mkdir(key, 0o700, dir_fd=fd)
-            ws = recovery.Workspace(root, self.root / key, paths)
+            ws = recovery.Workspace(root, self.root / key, paths, schemas=plan.get("schemas"))
             require(ws.root_id == root_id)
             if "baseline" in plan:
                 require(not ws.check(plan["baseline"]), "Baseline checks failed")

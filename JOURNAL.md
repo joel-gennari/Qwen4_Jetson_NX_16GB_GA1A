@@ -785,3 +785,7 @@ Rechecked [paired reads](quality/tool_reads/README.md) through the real Cline CL
 ## 16 December 2026 · Round 75 · Check new Python diagnostics before approval
 
 [Worker fixtures](ga1a_worker/test_lint.py) used hand-written Python, scripted replies, Ruff 0.14.10 on the workstation and optional F821/F823 checking. The first proposal failed before approval, a logic error rolled back, and a corrected candidate passed. Repeated name failures stopped after two attempts. Original warnings survived line shifts. The separate process fixture reproduced the restart and cancellation results. No model inference or project code execution. Retain opt-in use. Measure the effect of diagnostic feedback on fresh multi-file fixes before considering a default.
+
+## 16 December 2026 · Round 76 · JSON contracts for headless jobs
+
+Added a bounded JSON Schema subset for plan-owned contracts. Invalid keys and references fail at submission. Scope binds the registry and final checks reread the files. All 65 worker tests passed with Ruff enabled. In a development cross-check 189 synthetic decisions agreed with jsonschema 4.25.1. The [combined CLI fixture](quality/worker76/check.py) completed two edits in four scripted attempts with two explicit approvals. This does not establish live model correction quality. Keep contracts opt-in. Next test bounded scheduling.
