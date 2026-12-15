@@ -55,6 +55,20 @@ Use a private provider profile. If Plan and Act have separate model settings, co
 
 The context limit covers system instructions, tools, history, source and output together. The CLI in our test assumed 128K. Set the actual window wherever the client allows it, or keep sessions short and check usage. Only use 49,152 if the board is running **wide**. The one slot serves one generation at a time.
 
+## Read two files together
+
+When you already know which two files you need, start a **fresh Cline task** on `/ga1a/v1` with the command and two relative paths, followed by your question.
+
+```text
+/read-pair src/config.py tests/test_config.py Which default does the test expect, and does the code agree?
+```
+
+GA1A proposes two XML reads in one reply. Review the paths in Cline before approving. Cline controls permissions, resolves the paths and supplies the results. Check that both files were available before relying on the answer. The bridge does no file I/O and grants no approvals. Use ordinary requests when the second file depends on the first or you want **Check task** to clarify the goal first.
+
+- This shortcut skips Check task and drafting for the opening command. The opening [usage record](#see-what-stopped-a-request) shows `tool_requested` with no generated tokens. Qwen4 sees the original task and the results on the next request. The bridge rechecks the combined context first. Use smaller excerpts in an ordinary request if the files together exceed the limit.
+- Use two distinct, space-free paths up to 160 characters each. Each slash-separated component must start with an ASCII letter, digit or underscore. Subsequent characters may also include a dot or hyphen. Absolute paths, hidden files and parent traversal are excluded. The command must reach the bridge literally in the opening Cline task. It is not a bare text API command.
+- The [Cline CLI check](../quality/tool_reads/README.md) used a scripted local provider. A separate Jetson trial used simulated tool results. Both result sets are needed to assess this shortcut. Neither measures interactive VS Code approval time.
+
 ## Standalone calculations
 
 With an idle **32K** server and model **`qwen4`**, start a fresh Cline task with `/calculate Compute 17 times 6.` The command must reach the bridge as literal text. For a text API client, send the following body to `POST /ga1a/v1/chat/completions` with the usual bearer key. Both streaming and ordinary replies are supported.

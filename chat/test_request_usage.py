@@ -110,6 +110,53 @@ class Accounting(unittest.TestCase):
             self.assertNotIn(word,json.dumps(rows))
         return rows[0]
 
+    def test_pair_proposal_and_both_results(self):
+        for stream in (True, False):
+            self.model.requests.clear()
+            body = task(True,'/read-pair src/one.py tests/two.py Compare the default settings.')
+            body['stream'] = stream
+            first = body['messages'][0]
+            first['content'] = [dict(type='text',text=first['content']),
+                                dict(type='text',text='<environment_details>other.py</environment_details>')]
+            proposal = self.http(body)['answer']
+            self.assertFalse(self.model.requests)
+            self.assertEqual(proposal, '<read_file><path>src/one.py</path></read_file>\n'
+                                       '<read_file><path>tests/two.py</path></read_file>')
+            self.assertEqual(self.recent()['status'],'tool_requested')
+            self.assertFalse(self.recent()['steps'])
+            body['messages'] += [assistant(proposal),user('[read_file] Result: saffron\n'
+                                                          '[read_file] Result: second')]
+            self.model.count = lambda _: 29697
+            self.http(body, 413)
+            self.assertFalse(self.model.requests)
+            self.model.count = lambda _: 29696
+            self.assertEqual(self.http(body)['answer'], 'untold')
+            self.assertEqual(len(self.model.requests),1)
+            self.assertEqual(self.model.requests[-1]['messages'],body['messages'])
+            self.assertEqual(self.recent()['status'],'stop')
+
+    def test_pair_only_on_fresh_explicit_input(self):
+        text = '/read-pair a.py b.py Compare both.'
+        for item in ('', 'a.py', 'a.py b.py', 'a.py A.py Compare.', '../a b Compare.',
+                     'dir/../a b Compare.', '/abs b Compare.', 'a .env Compare.',
+                     'a b</path> Compare.', 'a b&x Compare.', 'a '+('b'*161)+' Compare.'):
+            self.http(task(True, '/read-pair '+item), 400)
+        self.assertFalse(self.model.requests)
+        for messages in ([user(text)], [user('Normal task. '+text)],
+                         [user('<task>Inspect.</task>'+text)],
+                         [user('prior'),assistant('done'),user('<task>'+text+'</task>')],
+                         [user([dict(type='text',text='Info'),dict(type='text',text='<task>'+text+'</task>')])]):
+            self.assertIsNone(editor.paired_reads(messages))
+        self.model.count = lambda _: 29697
+        self.http(task(True, text),413)
+        self.assertFalse(self.model.requests)
+        self.model.count = lambda _: 1000
+        self.model.replies[768] = 'Task: Compare\nPlan: Check\nAsk: Which setting?'
+        answer = self.http(task(True, 'Which setting?'))['answer']
+        self.http(task(True, text),409)
+        self.assertIn('ask_followup_question',answer)
+        self.assertNotIn('read_file',answer)
+
     def test_rendered_boundaries_and_mismatched_client_window(self):
         self.http(None,401,'wrong')
         for cline in (False,True):

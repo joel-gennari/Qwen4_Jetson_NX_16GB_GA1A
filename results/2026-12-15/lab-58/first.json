@@ -1,0 +1,177 @@
+{
+  "guard": {
+    "samples": 89,
+    "peak_C": 48.031,
+    "min_MiB": 1958
+  },
+  "calls": 12,
+  "dispatches": 12,
+  "runs": [
+    {
+      "paired": false,
+      "grade": "clarification",
+      "batches": [],
+      "seconds": 15.317,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 236,
+          "prompt_tokens": 236,
+          "completion_tokens": 351,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "draft",
+          "status": "stop",
+          "input_tokens": 146,
+          "prompt_tokens": 146,
+          "completion_tokens": 56,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 0
+    },
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 9.67,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 243,
+          "prompt_tokens": 243,
+          "completion_tokens": 201,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 199,
+          "prompt_tokens": 199,
+          "completion_tokens": 48,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 0
+    },
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 13.871,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 243,
+          "prompt_tokens": 243,
+          "completion_tokens": 280,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 199,
+          "prompt_tokens": 199,
+          "completion_tokens": 68,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 1
+    },
+    {
+      "paired": false,
+      "grade": "clarification",
+      "batches": [],
+      "seconds": 15.173,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 236,
+          "prompt_tokens": 236,
+          "completion_tokens": 337,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "draft",
+          "status": "stop",
+          "input_tokens": 141,
+          "prompt_tokens": 141,
+          "completion_tokens": 51,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 1
+    },
+    {
+      "paired": false,
+      "grade": "clarification",
+      "batches": [],
+      "seconds": 15.202,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 236,
+          "prompt_tokens": 236,
+          "completion_tokens": 343,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "draft",
+          "status": "stop",
+          "input_tokens": 139,
+          "prompt_tokens": 139,
+          "completion_tokens": 54,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 2
+    },
+    {
+      "paired": true,
+      "grade": "clarification",
+      "batches": [],
+      "seconds": 15.617,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 243,
+          "prompt_tokens": 243,
+          "completion_tokens": 345,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "draft",
+          "status": "stop",
+          "input_tokens": 147,
+          "prompt_tokens": 147,
+          "completion_tokens": 81,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 2
+    }
+  ]
+}

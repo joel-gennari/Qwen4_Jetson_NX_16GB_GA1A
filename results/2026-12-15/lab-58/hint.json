@@ -1,0 +1,297 @@
+{
+  "guard": {
+    "samples": 109,
+    "peak_C": 48.281,
+    "min_MiB": 1807
+  },
+  "calls": 21,
+  "dispatches": 21,
+  "runs": [
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 8.752,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 273,
+          "prompt_tokens": 273,
+          "completion_tokens": 184,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 199,
+          "prompt_tokens": 199,
+          "completion_tokens": 48,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 0
+    },
+    {
+      "paired": true,
+      "grade": "clarification",
+      "batches": [],
+      "seconds": 15.634,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 273,
+          "prompt_tokens": 273,
+          "completion_tokens": 368,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "draft",
+          "status": "stop",
+          "input_tokens": 155,
+          "prompt_tokens": 155,
+          "completion_tokens": 52,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 1
+    },
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 10.025,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 273,
+          "prompt_tokens": 273,
+          "completion_tokens": 168,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 199,
+          "prompt_tokens": 199,
+          "completion_tokens": 47,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 2
+    },
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 7.114,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 308,
+          "prompt_tokens": 308,
+          "completion_tokens": 93,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 238,
+          "prompt_tokens": 238,
+          "completion_tokens": 64,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 3
+    },
+    {
+      "paired": false,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 15.989,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 269,
+          "prompt_tokens": 269,
+          "completion_tokens": 322,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 154,
+          "prompt_tokens": 154,
+          "completion_tokens": 49,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 229,
+          "prompt_tokens": 229,
+          "completion_tokens": 57,
+          "cached_tokens": 150,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 3
+    },
+    {
+      "paired": false,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 14.348,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 267,
+          "prompt_tokens": 267,
+          "completion_tokens": 157,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 152,
+          "prompt_tokens": 152,
+          "completion_tokens": 194,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 224,
+          "prompt_tokens": 224,
+          "completion_tokens": 70,
+          "cached_tokens": 148,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 4
+    },
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 7.69,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 304,
+          "prompt_tokens": 304,
+          "completion_tokens": 104,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 231,
+          "prompt_tokens": 231,
+          "completion_tokens": 67,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 4
+    },
+    {
+      "paired": true,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 9.053,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 304,
+          "prompt_tokens": 304,
+          "completion_tokens": 162,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 229,
+          "prompt_tokens": 229,
+          "completion_tokens": 48,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 5
+    },
+    {
+      "paired": false,
+      "grade": "pass",
+      "batches": [
+        2
+      ],
+      "seconds": 15.535,
+      "steps": [
+        {
+          "phase": "planner",
+          "status": "stop",
+          "input_tokens": 267,
+          "prompt_tokens": 267,
+          "completion_tokens": 320,
+          "cached_tokens": 13,
+          "thinking_tokens": 256
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 152,
+          "prompt_tokens": 152,
+          "completion_tokens": 51,
+          "cached_tokens": 13,
+          "thinking_tokens": 512
+        },
+        {
+          "phase": "answer",
+          "status": "stop",
+          "input_tokens": 222,
+          "prompt_tokens": 222,
+          "completion_tokens": 76,
+          "cached_tokens": 148,
+          "thinking_tokens": 512
+        }
+      ],
+      "case": 5
+    }
+  ]
+}

@@ -34,6 +34,8 @@ Run the [relevant local tests](#test-locally-first) and follow the [commit check
 
 Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions. Check context use, explicit approvals, persistence after restarting the client and recovery from incomplete work. Preserve raw endpoints. Keep [request accounting](chat/CLINE.md#see-what-stopped-a-request) content-free and check each rendered step against the active slot. Test [context renewal](LONG_TASKS.md#2-renew-context-before-it-fills) next on disposable projects. Keep saved client history opt-in and outside checkouts. Use [Claude Code](chat/CLAUDE_CODE.md) for restricted one-file reads only. Test client changes on disposable fixtures with local-only providers before any live comparison.
 
+[Paired reads](quality/tool_reads/README.md) require an explicit `/read-pair` on a new Cline task. Keep both paths user-supplied, approvals in Cline and the combined follow-up intact. Run `python3 -B -m quality.tool_reads.bridge` on the disposable CLI fixture for changes. Keep all nine lookups out of fresh comparisons.
+
 ## Project direction
 
 Build GA1A as a reusable harness for current and future Qwen4 releases, including larger models. The reference system is Qwen4-35B-A3B IQ1_M on a Jetson Orin NX with 16 GB of shared RAM. Help one user understand a large repository, write and edit correct code and recall approved decisions across chats. Keep project data private and SSH reliable. Let work span many context windows within a fixed memory budget.

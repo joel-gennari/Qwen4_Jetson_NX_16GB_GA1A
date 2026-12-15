@@ -1,0 +1,19 @@
+# Paired reads on boost · 15 December 2026
+
+When the user already knows two independent paths, an explicit read pair could skip the model turn that requests the files. Keep Check task and all later client decisions. Retain the ordinary workflow for requests without the command, dependent reads and cases requiring clarification.
+
+Use the three synthetic lookups in [trial.py](trial.py). Alternate ordinary and command first. Send both through the GA1A bridge on the same idle 32K boost process, greedy seed 1, Short, standard caching, 3,072 answer limit, Check task on, Idle review off. Use a compact Cline envelope with a fixed XML contract. Compare normal model-chosen reads, including any spontaneous grouping, against the same task prefixed by the command and two paths. Supply only predetermined data for exact approved reads, never execute any generated action. Reject additional tools, duplicates, cutoffs, malformed replies, unknown paths and early or incorrect answers. Limit to three client requests per arm. No retries.
+
+Require both results in one follow-up, exact answers on all three command runs and fewer total model calls without losing an existing solve. Otherwise keep the command out of release. Count every model call and report elapsed time through verification. This small compatibility screen excludes human approval time, network and actual Cline overhead. Make no general speed claim. Test the installed CLI separately with scripted replies. Use the existing live guard and verify profile, libraries, process, slot, health and lock after the trial.
+
+The first control returned before its background inference completed. A per-request dispatch check stopped the first run. A diagnostic run reported a planner step and the slot was still busy. Both attempts stopped on the opening control and are excluded from the paired comparison. Wait for any pending draft to finish before reading usage or checking the slot. Include this time and all calls. A clarification scores as unsolved. Keep all tasks, answer contracts and settings fixed.
+
+## Follow-up after the first completed comparison
+
+The planner requested clarification for all three controls and one command, preventing a reliable call comparison. The first version failed. Change one thing for the command, telling the planner how Cline supplies file data after approval. Keep Check task and its authority to ask about missing requirements. Recheck the three used command cases separately. For three fresh pairs explicitly specify the file format, tool availability and exact output in both arms. Keep the same grading rules, payload settings, call limits, background wait and acceptance thresholds on those pairs. Require no regression on the two original successes. Count a clarification as a failure. Do not change ordinary prompts.
+
+## Test an explicit read operation
+
+The extra hint caused a clarification on a previously correct request. Keep that regression. For the command only, make the opening pair a deterministic operation like the standalone calculator. The user has already specified exactly which files to request. Check capacity first. Propose only those two reads, without Check task, drafting or generation. Cline retains its normal approvals. Give the solver the original task and complete tool results through the usual continuation path. Keep all ordinary behaviour unchanged. Compare this explicit workflow as a whole. A timing difference cannot isolate the effect of grouping from omitting the planner.
+
+Recheck the six used commands. Freeze three new pairs with the same clear contract and new names and values. Apply the original thresholds to the fresh pairs. Require all six previous commands to pass as well. Reject if any command emits an unrequested read or uses more than one answer call. The final run starts with those six regression checks, then alternates the order on the three fresh pairs.

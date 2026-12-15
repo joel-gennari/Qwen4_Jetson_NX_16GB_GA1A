@@ -78,6 +78,27 @@ def fingerprint(request):
     return hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).digest()
 
 
+def paired_reads(messages):
+    """Only an explicit pair in a fresh Cline task can produce read proposals."""
+    if (any(m['role'] not in ('system', 'developer') for m in messages[:-1])
+            or any(m.get('tool_call_id') or m.get('function_call') for m in messages)):
+        return
+    content = messages[-1]['content']
+    first = content if isinstance(content, str) else content[0]['text']
+    command = re.match(r'\s*<task>\s*/read-pair(?=\s|$|</task>)', first)
+    if not command:
+        return
+    task, end, _ = first[command.end():].partition('</task>')
+    parts = task.split(maxsplit=2)
+    # Never construct XML from model output, inventory, tool data or a later turn.
+    # Cline owns filesystem access and its normal approval checks.
+    if (not end or len(parts) != 3 or parts[0].casefold() == parts[1].casefold()
+            or any(len(path) > 160 or not all(re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_.-]*', part)
+                       for part in path.split('/')) for path in parts[:2])):
+        raise ValueError('Specify two distinct relative paths and a task after /read-pair.')
+    return '\n'.join(f'<read_file><path>{path}</path></read_file>' for path in parts[:2])
+
+
 def calculation_task(messages):
     """Only a leading command in the latest user's first text block can opt in."""
     content = messages[-1]['content']
@@ -545,6 +566,14 @@ class Editor:
                 return reuse
             return self.generate(answer, turn=turn, checked=checked)
 
+        reads = paired_reads(messages)
+        if reads:
+            # The user selected both reads. Leave execution to Cline and count
+            # the complete request again when Cline sends the tool results.
+            if turn:
+                turn.check('answer', request)
+            self.plan = self.design_choice = None
+            return [(reads, None), ('', 'stop')]
         calculation = calculation_task(messages)
         if calculation:
             if (body['model'] != 'qwen4' or not self.gate or body.get('stop') or

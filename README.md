@@ -2,11 +2,19 @@
 
 **Nearly 50 tokens per second on a Jetson Orin NX.** On six long coding prompts with thinking off, Qwen4-35B-A3B (IQ1_M) averaged [49.71 tokens/s](jetson/round16/README.md#final-matched-repeat) during generation and **46.91 tokens/s** including request overhead. The CPU and GPU shared just 16 GB of RAM.
 
-GA1A pairs a tuned inference engine with a private coding assistant. Its harness selects relevant code, asks about conflicting requirements and reviews answers. You can use the engine on its own or explore how those workflows change the answers from the same weights.
+GA1A runs a private coding assistant on a headless Jetson. Keep your project on your workstation and use [Cline](chat/CLINE.md) to inspect files, approve actions and resume saved tasks. The [browser](chat/README.md) can search a project, ask about conflicting requirements and review answers. The [raw API](#connect-to-a-headless-jetson) gives you direct access to Qwen4.
 
-**Coding across sessions.** [Start Cline from your project](chat/CLINE.md#save-and-resume-cline-tasks) and resume the same task after closing the terminal. The [headless API](chat/CLINE.md#check-context-before-a-long-request) can measure a request against the running model’s context window before you send it for generation. The browser is optional.
+**Working across sessions.** [Save a Cline task](chat/CLINE.md#save-and-resume-cline-tasks) and reopen it from the same project directory. Check files that may have changed and restate important decisions. Cline can show a previous answer locally while omitting it from the next request.
 
-**Latest result · switching conversations.** When a 25,000-token coding task and a side conversation fit together, keeping the chat in cache was fastest. Across [three Jetson trials](quality/switch55/README.md), the median time for the side exchange and both returns was **5.28 seconds** with full history, **6.50 seconds** with saved model state and **81.52 seconds** with selected history replayed from scratch. All three methods answered **17/18** questions correctly. On a separate test, automatic selection dropped six of eight earlier constraints. GA1A keeps the full request.
+**Read two files together.** In a fresh Cline task, try [`/read-pair`](chat/CLINE.md#read-two-files-together) with two known files. GA1A proposes both reads in one reply. You keep control of file access in Cline. The command skips Check task and goes straight to Qwen4 once Cline returns the results. On [three synthetic lookups](quality/tool_reads/README.md), it used one model call per task instead of three. Both workflows answered all three correctly.
+
+```text
+/read-pair src/config.py tests/test_config.py Does the default match the test?
+```
+
+**See why a request stopped.** Open the private usage and review link printed by the launcher or call [`GET /ga1a/v1/usage`](chat/CLINE.md#see-what-stopped-a-request). GA1A checks the space needed before each model call. You can see which step ran out of context, hit its answer limit or is waiting for a decision. The [raw endpoint](#connect-to-a-headless-jetson) stays separate.
+
+**Returning to a coding task.** On [three 25,000-token projects](quality/refine56/README.md), keeping the full conversation in cache answered **21/21** questions correctly. Asking Qwen4 to select the relevant history answered **15/21** and displaced the cached prompt. The median time for the side exchange and returns rose from **6.465 to 163.619 seconds**. GA1A keeps the history the client supplies.
 
 **Reasoning tools.** On 12 fresh calculation problems GA1A solved **9 with a bounded tool**, **2 with specialist prompts** and **1 directly**. [Use the calculator from Cline or the API](chat/CLINE.md#standalone-calculations) · [See the tool-selection plan](ROADMAP.md#priority--choosing-and-checking-computational-tools)
 
@@ -19,6 +27,7 @@ GA1A pairs a tuned inference engine with a private coding assistant. Its harness
 | Understand the CUDA optimisations | [Verifying four draft tokens](jetson/five12/README.md) · [Reusing expert weights](dot-experiment/group15/README.md) |
 | Run a private local assistant | [Setup](SETUP.md) · [Browser chat](chat/README.md) · [Direct API](#connect-to-a-headless-jetson) |
 | Connect VS Code or the terminal | [Cline setup](chat/CLINE.md) · [Read one file with Claude Code](chat/CLAUDE_CODE.md) |
+| Diagnose an interrupted task | [Check the context budget](chat/CLINE.md#check-context-before-a-long-request) · [Where work stops](LONG_TASKS.md#where-work-stops-today) |
 | Improve coding and reasoning | [Thinking budgets](chat/README.md#thinking) · [Harness experiments](#what-made-the-difference) · [Verified fixes per hour](quality/IMPROVING.md) |
 | Check the evidence | [Results](RESULTS.md) · [Standard benchmarks](quality/STANDARD_BENCHMARKS.md) · [Opus 5 comparison](#opus-5-comparison) |
 | Follow development | [Roadmap](ROADMAP.md#harness-priorities) · [Long-running tasks](LONG_TASKS.md) |
@@ -46,10 +55,11 @@ We first tuned how fast Qwen4 generates tokens, then measured how often it solve
 | **Clarification** `2b0ebfb` | On [20 project edits](#stock-qwen4-vs-ga1a), GA1A solved **15/20** directly and **18/20** with Check task and scripted user decisions. Four projects improved and one regressed, all with conflicting requirements. |
 | **Test feedback** | On [52 two-file repairs](quality/IMPROVING.md#two-file-repairs-on-boost), examples of failures and 28 targeted retries raised complete fixes from **22 to 36**. Model and grading time rose from 268 to 801 seconds. |
 | **Switching conversations** | When a side task displaced the original cache, [restoring a snapshot](quality/snapshot52/README.md) cut the median interruption from **72.62 to 5.44 seconds** compared with reading 25,000 tokens again. In the [follow-up](quality/switch55/README.md), both tasks fit together and preserving the cached transcript beat taking snapshots. The trial used one checkpoint per slot after the first run hit the memory guard. Normal server settings are unchanged. |
+| **Task wording** | On [nine configuration repairs](quality/refine56/README.md), the original solved one, a rewrite solved none and the original plus notes solved two. Notes cost more time per verified repair. Raising the solver limit from 64 to 384 tokens reduced cutoffs without adding a solve. GA1A keeps the original request. |
 | **Planning** | On [32 functions](#does-planning-help-qwen4-write-correct-code), a separate plan solved **20** versus **14** with Short or **18** with longer thinking. On [16 new functions](quality/adaptive47/README.md), planning solved **7** and the longer direct answer solved **12**. Planning remains optional. |
 | **Formatting** | For [14 exact HTML and CSS snippets](#design-specialists), a short formatting reminder improved **6/14 to 13/14**. All four gains on the final six came from removing unwanted formatting. Visual quality remains untested. |
 
-Next we’ll test whether [a short interpretation pass by Qwen4](ROADMAP.md#same-model-task-refinement) can prevent misunderstandings without changing the original request. [Automatic recovery across context windows](LONG_TASKS.md) is still planned.
+The next [long-task milestone](LONG_TASKS.md#2-renew-context-before-it-fills) will test carrying the goal, confirmed rules and current files into a fresh context. Automatic renewal and recovery after an interrupted write are still planned.
 
 ## Connect to a headless Jetson
 
@@ -57,7 +67,7 @@ Next we’ll test whether [a short interpretation pass by Qwen4](ROADMAP.md#same
 
 | With a working Jetson | How to start |
 | --- | --- |
-| VS Code or terminal | Connect [Cline](chat/CLINE.md) to `/ga1a/v1` with model `qwen4`. The editor uses Check task, Short and a 3,072-token answer limit. `qwen4-off` turns off answer thinking. A live Cline CLI read passed. Full VS Code testing is pending. |
+| VS Code or terminal | Connect [Cline](chat/CLINE.md) to `/ga1a/v1` with model `qwen4`. Ordinary editor tasks use Check task, Short and a 3,072-token answer limit. `qwen4-off` turns off answer thinking. A live Cline CLI read passed. Full VS Code testing is pending. |
 | Direct model access | Open the [SSH tunnel](SETUP.md#one-computer-over-ssh) and use `/v1` with model `qwen4`. This bypasses the GA1A workflows. Raw thinking defaults off. |
 | GA1A API | [Start the editor bridge](chat/CLINE.md#connect-from-vs-code) and send text requests to `/ga1a/v1/chat/completions`. Use `/calculate` at the beginning of a standalone calculation. Check the returned inputs and operation. |
 | Read-only second client | [Claude Code with local Qwen4](chat/CLAUDE_CODE.md) supports a single approved file and follow-ups. It uses native Messages without the GA1A editor harness. |

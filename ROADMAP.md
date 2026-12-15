@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 57 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 58 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -292,6 +292,14 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Keep Low opt-in and penalty 1.5.** [Native Low](quality/effort/README.md) cut three line edits 16.34 → 6.63 s but lost one patch format and slowed patch choices. Zero penalty helped patches and slowed edits. Immediate grammar gave Full no final text. [Longer edits](quality/edits_more/README.md) saved about 27% total with Low, higher median and only 5/6 reviewed matches each.
 
 ## Further experiments
+
+### Lessons from DeepSeek V4.1 Flash
+
+[DeepSeek’s 14 December update](https://api-docs.deepseek.com/news/news261214/) credits fewer waits between tool calls for faster tasks at similar output length. A [comparison of the two releases](quality/tool_reads/README.md#what-changed-in-deepseek) found matching model configuration and inference code, plus a change to prompt encoding. These are separate leads for GA1A. Keep the existing Jetson engine and one inference slot.
+
+- [x] **15 December · [Round 58 · Paired Cline reads](quality/tool_reads/README.md).** The installed CLI returned both file markers together. A planner hint lost an earlier solve. Ship [`/read-pair`](chat/CLINE.md#read-two-files-together) for two explicitly named files. On [three fresh lookups](results/2026-12-15/lab-58/final.json) both workflows grouped both reads and passed. Skipping planning and tool proposal generation cut model calls from nine to three. Keep Cline approvals and ordinary request handling.
+- [ ] **Measure interactive reads.** Compare explicit pairs with ordinary Cline on unseen two-file projects, including denied reads, oversized results, a stale file and one path dependent on a first lookup. Count human wait, model calls and verified answers separately. Require no extra access or approval loss. Keep dependencies sequential.
+- [ ] **Check literal control text in source.** Use synthetic files and tool results containing exact examples of Qwen4 template markers. Compare the rendered token IDs and role boundaries against the intended template. Check preflight counts against generation, including a follow-up with cached history. Preserve source bytes, tool ownership and confirmed rules. Qualify any encoding change in a separate adapter, with ordinary text controls and a rollback to the current template.
 
 ### Selective conversation history
 
