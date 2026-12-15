@@ -1,0 +1,3 @@
+# Does the combined request still help once delivery is controlled?
+
+The combined solver led on exact answers in both primary splits. Most of the apparent gains involved presentation. After starting the development reminder run, add the same reminder to the combined solver as a separate paired diagnostic on all 20 used conversations. Hold the interpretation and original messages fixed. Compare with the reminded direct and distilled requests. The original still has priority. This is a preloaded reference, with no extra lookup or fallback call. Charge for the interpretation plus the new solver request. Keep every original score. No promotion on reused cases.

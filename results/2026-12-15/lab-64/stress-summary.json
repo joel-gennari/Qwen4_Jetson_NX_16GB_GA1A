@@ -1,0 +1,76 @@
+{
+  "tasks": 6,
+  "guard": {
+    "samples": 397,
+    "max_C": 48.5,
+    "min_MiB": 1766
+  },
+  "calls": 30,
+  "routes": {
+    "coding": 27,
+    "edits": 3
+  },
+  "interpretation": {
+    "blocked": 0,
+    "cutoffs": 0,
+    "median_words": 103.0,
+    "median_s": 15.603,
+    "anchors_found": 26,
+    "anchors": 26
+  },
+  "direct": {
+    "solved": 5,
+    "counts": {
+      "pass": 5,
+      "wrong": 1
+    },
+    "gained": [],
+    "lost": [],
+    "solver_tokens": 2359,
+    "all_input_tokens": 2359,
+    "output_tokens": 2640,
+    "request_s": 84.396,
+    "verified_per_hour": 213.3
+  },
+  "distilled": {
+    "solved": 6,
+    "counts": {
+      "pass": 6
+    },
+    "gained": [
+      "packets"
+    ],
+    "lost": [],
+    "solver_tokens": 1348,
+    "all_input_tokens": 4439,
+    "output_tokens": 4193,
+    "request_s": 140.098,
+    "verified_per_hour": 154.2
+  },
+  "compact": {
+    "solved": 5,
+    "counts": {
+      "wrong": 1,
+      "pass": 5
+    },
+    "gained": [
+      "packets"
+    ],
+    "lost": [
+      "compass"
+    ],
+    "solver_tokens": 923,
+    "all_input_tokens": 3846,
+    "output_tokens": 6215,
+    "request_s": 171.614,
+    "verified_per_hour": 104.9
+  },
+  "compact_interpretation": {
+    "blocked": 0,
+    "cutoffs": 0,
+    "median_words": 46.5,
+    "median_s": 22.477,
+    "anchors_found": 25,
+    "anchors": 26
+  }
+}

@@ -1,0 +1,5 @@
+# Longer conversations and a shorter instruction
+
+The first development handoffs sometimes repeated discarded options or fixed input. Test a tighter interpreter prompt on six fresh, longer conversations. Hypothesis: asking for the final instruction in one to three sentences without recounting changes will shorten the handoff while keeping the constraints. This is a separate exploratory test. Keep the primary decision unchanged.
+
+Compare direct, the original interpreter and the tighter interpreter. Apply the same format reminder to every solver. Use the original thinking budgets and retain fixed input, message order, scoring, cold settings and monitoring. Change only the interpreter wording between the two chains. Rotate the three workflows equally. Judge strict final answers first. Report lost solves, missing or invented requirements, copied data, surviving distractions, word counts, solver input and total cost separately. Require shorter median instructions and fewer solver input tokens without losing a correct answer or introducing a material error to prefer the new wording for further testing. No automatic changes from six cases.

@@ -1,0 +1,25 @@
+{
+  "scope": "Manual review of primary synthetic instructions and visible first answers after exact grading. Diagnostic only. A delivery miss shows the correct answer with unwanted formatting or extra explanation. Scores remain unchanged.",
+  "handoff": {
+    "boundary_at_risk": ["mural"],
+    "changed_rule": ["seabirds"],
+    "copied_fixed_material": ["caption", "seabirds"],
+    "retold_previous_choice_or_distraction": ["recital", "posters", "tents", "choir", "lockers", "supper", "bakeoff", "build", "slice"]
+  },
+  "direct": {
+    "delivery": ["ferry", "loom", "recital", "posters", "choir", "mural", "lockers", "supper", "bakeoff"],
+    "content": ["kiln"]
+  },
+  "distilled": {
+    "delivery": ["loom", "posters", "choir", "lockers", "supper"],
+    "content": ["mural", "byline", "seabirds"]
+  },
+  "both": {
+    "delivery": ["posters", "choir", "lockers"],
+    "content": ["byline"]
+  },
+  "ideal": {
+    "delivery": ["kiln", "ferry", "loom", "recital", "soil", "posters", "fallback", "choir", "mural", "lockers", "seabirds", "supper", "bakeoff", "build"],
+    "content": []
+  }
+}

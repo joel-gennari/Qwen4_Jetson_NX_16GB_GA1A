@@ -1,0 +1,361 @@
+{
+  "smoke": {
+    "tasks": 1,
+    "guard": {
+      "samples": 21,
+      "max_C": 44.937,
+      "min_MiB": 2128
+    },
+    "calls": 5,
+    "routes": {
+      "coding": 5
+    },
+    "interpretation": {
+      "blocked": 0,
+      "cutoffs": 0,
+      "median_words": 25,
+      "median_s": 7.08,
+      "anchors_found": 1,
+      "anchors": 1
+    },
+    "direct": {
+      "solved": 1,
+      "counts": {
+        "pass": 1
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 118,
+      "all_input_tokens": 118,
+      "output_tokens": 131,
+      "request_s": 5.073,
+      "verified_per_hour": 709.7
+    },
+    "distilled": {
+      "solved": 1,
+      "counts": {
+        "pass": 1
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 71,
+      "all_input_tokens": 344,
+      "output_tokens": 229,
+      "request_s": 9.607,
+      "verified_per_hour": 374.7
+    },
+    "both": {
+      "solved": 1,
+      "counts": {
+        "pass": 1
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 161,
+      "all_input_tokens": 434,
+      "output_tokens": 187,
+      "request_s": 9.182,
+      "verified_per_hour": 392.1
+    },
+    "ideal": {
+      "solved": 1,
+      "counts": {
+        "pass": 1
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 52,
+      "all_input_tokens": 52,
+      "output_tokens": 64,
+      "request_s": 2.043,
+      "verified_per_hour": 1761.9
+    }
+  },
+  "dev": {
+    "tasks": 10,
+    "guard": {
+      "samples": 310,
+      "max_C": 47.718,
+      "min_MiB": 1818
+    },
+    "calls": 50,
+    "routes": {
+      "coding": 43,
+      "edits": 7
+    },
+    "interpretation": {
+      "blocked": 0,
+      "cutoffs": 0,
+      "median_words": 57.5,
+      "median_s": 10.967,
+      "anchors_found": 31,
+      "anchors": 31
+    },
+    "direct": {
+      "solved": 5,
+      "counts": {
+        "wrong": 3,
+        "pass": 5,
+        "format": 2
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 1920,
+      "all_input_tokens": 1920,
+      "output_tokens": 2024,
+      "request_s": 69.391,
+      "verified_per_hour": 259.4
+    },
+    "distilled": {
+      "solved": 8,
+      "counts": {
+        "pass": 8,
+        "wrong": 1,
+        "format": 1
+      },
+      "gained": [
+        "ferry",
+        "kiln",
+        "recital"
+      ],
+      "lost": [],
+      "solver_tokens": 1263,
+      "all_input_tokens": 4733,
+      "output_tokens": 3805,
+      "request_s": 139.346,
+      "verified_per_hour": 206.7
+    },
+    "both": {
+      "solved": 9,
+      "counts": {
+        "pass": 9,
+        "format": 1
+      },
+      "gained": [
+        "ferry",
+        "kiln",
+        "loom",
+        "recital"
+      ],
+      "lost": [],
+      "solver_tokens": 2824,
+      "all_input_tokens": 6294,
+      "output_tokens": 4325,
+      "request_s": 167.243,
+      "verified_per_hour": 193.7
+    },
+    "ideal": {
+      "solved": 3,
+      "counts": {
+        "format": 4,
+        "wrong": 3,
+        "pass": 3
+      },
+      "gained": [],
+      "lost": [
+        "fallback",
+        "soil"
+      ],
+      "solver_tokens": 795,
+      "all_input_tokens": 795,
+      "output_tokens": 1441,
+      "request_s": 39.634,
+      "verified_per_hour": 272.5
+    }
+  },
+  "confirm": {
+    "tasks": 10,
+    "guard": {
+      "samples": 303,
+      "max_C": 48.187,
+      "min_MiB": 1828
+    },
+    "calls": 50,
+    "routes": {
+      "coding": 47,
+      "edits": 3
+    },
+    "interpretation": {
+      "blocked": 0,
+      "cutoffs": 0,
+      "median_words": 60.0,
+      "median_s": 10.068,
+      "anchors_found": 32,
+      "anchors": 33
+    },
+    "direct": {
+      "solved": 5,
+      "counts": {
+        "pass": 5,
+        "format": 4,
+        "wrong": 1
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 1867,
+      "all_input_tokens": 1867,
+      "output_tokens": 2170,
+      "request_s": 69.304,
+      "verified_per_hour": 259.7
+    },
+    "distilled": {
+      "solved": 4,
+      "counts": {
+        "pass": 4,
+        "format": 3,
+        "wrong": 3
+      },
+      "gained": [
+        "bakeoff"
+      ],
+      "lost": [
+        "byline",
+        "seabirds"
+      ],
+      "solver_tokens": 1288,
+      "all_input_tokens": 4705,
+      "output_tokens": 4232,
+      "request_s": 141.472,
+      "verified_per_hour": 101.8
+    },
+    "both": {
+      "solved": 7,
+      "counts": {
+        "pass": 7,
+        "format": 2,
+        "wrong": 1
+      },
+      "gained": [
+        "bakeoff",
+        "mural",
+        "supper"
+      ],
+      "lost": [
+        "byline"
+      ],
+      "solver_tokens": 2760,
+      "all_input_tokens": 6177,
+      "output_tokens": 4230,
+      "request_s": 151.71,
+      "verified_per_hour": 166.1
+    },
+    "ideal": {
+      "solved": 3,
+      "counts": {
+        "pass": 3,
+        "format": 2,
+        "wrong": 5
+      },
+      "gained": [],
+      "lost": [
+        "build",
+        "seabirds"
+      ],
+      "solver_tokens": 825,
+      "all_input_tokens": 825,
+      "output_tokens": 1652,
+      "request_s": 43.697,
+      "verified_per_hour": 247.2
+    }
+  },
+  "dev-reminder": {
+    "tasks": 10,
+    "guard": {
+      "samples": 100,
+      "max_C": 48.156,
+      "min_MiB": 1823
+    },
+    "calls": 20,
+    "routes": {
+      "coding": 18,
+      "edits": 2
+    },
+    "interpretation": {
+      "blocked": 0,
+      "cutoffs": 0,
+      "median_words": 57.5,
+      "median_s": 10.967,
+      "anchors_found": 31,
+      "anchors": 31
+    },
+    "direct": {
+      "solved": 10,
+      "counts": {
+        "pass": 10
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 2250,
+      "all_input_tokens": 2250,
+      "output_tokens": 1800,
+      "request_s": 64.017,
+      "verified_per_hour": 562.3
+    },
+    "distilled": {
+      "solved": 10,
+      "counts": {
+        "pass": 10
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 1593,
+      "all_input_tokens": 5063,
+      "output_tokens": 3770,
+      "request_s": 140.74,
+      "verified_per_hour": 255.8
+    },
+    "reused_interpretations": 10
+  },
+  "confirm-reminder": {
+    "tasks": 10,
+    "guard": {
+      "samples": 93,
+      "max_C": 48.218,
+      "min_MiB": 1819
+    },
+    "calls": 20,
+    "routes": {
+      "coding": 19,
+      "edits": 1
+    },
+    "interpretation": {
+      "blocked": 0,
+      "cutoffs": 0,
+      "median_words": 60.0,
+      "median_s": 10.068,
+      "anchors_found": 32,
+      "anchors": 33
+    },
+    "direct": {
+      "solved": 10,
+      "counts": {
+        "pass": 10
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 2197,
+      "all_input_tokens": 2197,
+      "output_tokens": 1584,
+      "request_s": 53.33,
+      "verified_per_hour": 675.0
+    },
+    "distilled": {
+      "solved": 8,
+      "counts": {
+        "pass": 8,
+        "wrong": 2
+      },
+      "gained": [],
+      "lost": [
+        "byline",
+        "seabirds"
+      ],
+      "solver_tokens": 1618,
+      "all_input_tokens": 5035,
+      "output_tokens": 4144,
+      "request_s": 142.964,
+      "verified_per_hour": 201.4
+    },
+    "reused_interpretations": 10
+  }
+}

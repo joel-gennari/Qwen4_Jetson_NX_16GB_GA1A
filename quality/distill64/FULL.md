@@ -1,0 +1,5 @@
+# Quality at a full solver budget
+
+The owner prioritised correct answers within the memory budget over time during the reminder tests. Keep the initial results and original throughput threshold on record. Judge the new comparison by exact first answers, retained requirements and paired losses. Timing is descriptive. No settings change.
+
+Replay the same interpretation plus solver requests with the reminder. Raise just the solver thinking ceiling from 512 to 1,536 and retain the original extra 512 output tokens. Keep primary interpreter text and cost. Compare each of the two fresh solver inputs (distilled only and both) at the two ceilings, alternating order across cases. The direct reminder control already has 1,536 tokens. The two-pass workflow now has 1,024 extra thinking tokens available overall. Check whether the higher cap changed actual text, especially if generation already ended below 512. No post hoc answer selection. This is a sensitivity test on used tasks. Count a quality improvement only for additional exact answers without losing earlier correct answers, and require independent confirmation to change defaults.

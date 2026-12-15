@@ -1,0 +1,5 @@
+# Delivery control
+
+Planned after seeing extra prose on early development answers, before any confirmation requests or reminder trials. Run both splits again on the same inputs with exactly one solver change. Add the existing [format reminder](../../chat/specialists.py) as a system message to direct and distilled. Keep the original thinking budgets. Alternate which solver goes first. Reuse the identical private handoff without modification, counting the interpreter cost each time. Keep any blocked handoff blocked.
+
+Hypothesis: the instruction alone can close the gap if the apparent gains are mostly from avoiding formatting errors. Compare each solver with and without the reminder, then compare the two reminded workflows head to head. Use the same strict scoring and decision thresholds. Do not extract answers from explanations. Review whether mismatches are visibly correct values with unwanted commentary as a separate qualitative diagnostic. Preserve all primary results. This is a paired diagnostic on used questions. No deployment.

@@ -1,0 +1,77 @@
+{
+  "dev": {
+    "guard": {
+      "samples": 77,
+      "max_C": 48.125,
+      "min_MiB": 1740
+    },
+    "changed": [],
+    "distilled": {
+      "solved": 10,
+      "counts": {
+        "pass": 10
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 1593,
+      "all_input_tokens": 5063,
+      "output_tokens": 3770,
+      "request_s": 140.926,
+      "verified_per_hour": 255.5
+    },
+    "both": {
+      "solved": 10,
+      "counts": {
+        "pass": 10
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 3154,
+      "all_input_tokens": 6624,
+      "output_tokens": 3663,
+      "request_s": 148.614,
+      "verified_per_hour": 242.2
+    }
+  },
+  "confirm": {
+    "guard": {
+      "samples": 82,
+      "max_C": 48.312,
+      "min_MiB": 1755
+    },
+    "changed": [],
+    "distilled": {
+      "solved": 8,
+      "counts": {
+        "pass": 8,
+        "wrong": 2
+      },
+      "gained": [],
+      "lost": [
+        "byline",
+        "seabirds"
+      ],
+      "solver_tokens": 1618,
+      "all_input_tokens": 5035,
+      "output_tokens": 4144,
+      "request_s": 143.278,
+      "verified_per_hour": 201.0
+    },
+    "both": {
+      "solved": 9,
+      "counts": {
+        "pass": 9,
+        "wrong": 1
+      },
+      "gained": [],
+      "lost": [
+        "byline"
+      ],
+      "solver_tokens": 3090,
+      "all_input_tokens": 6507,
+      "output_tokens": 3921,
+      "request_s": 147.238,
+      "verified_per_hour": 220.1
+    }
+  }
+}

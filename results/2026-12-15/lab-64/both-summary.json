@@ -1,0 +1,45 @@
+{
+  "dev": {
+    "guard": {
+      "samples": 44,
+      "max_C": 47.968,
+      "min_MiB": 1880
+    },
+    "both": {
+      "solved": 10,
+      "counts": {
+        "pass": 10
+      },
+      "gained": [],
+      "lost": [],
+      "solver_tokens": 3154,
+      "all_input_tokens": 6624,
+      "output_tokens": 3663,
+      "request_s": 148.832,
+      "verified_per_hour": 241.9
+    }
+  },
+  "confirm": {
+    "guard": {
+      "samples": 45,
+      "max_C": 47.687,
+      "min_MiB": 1861
+    },
+    "both": {
+      "solved": 9,
+      "counts": {
+        "pass": 9,
+        "wrong": 1
+      },
+      "gained": [],
+      "lost": [
+        "byline"
+      ],
+      "solver_tokens": 3090,
+      "all_input_tokens": 6507,
+      "output_tokens": 3921,
+      "request_s": 147.396,
+      "verified_per_hour": 219.8
+    }
+  }
+}
