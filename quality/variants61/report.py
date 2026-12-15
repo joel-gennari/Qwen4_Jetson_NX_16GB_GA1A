@@ -78,6 +78,13 @@ def summary(root):
     require([r['input'] for r in records[0]] == [r['input'] for r in records[1]],
             'Rendered token counts differ')
     arms = {q: score(rows) for q, rows in zip(QUANTS, records)}
+    normalized = {}
+    if any('normalized' in r for rows in records for r in rows):
+        for q, rows in zip(QUANTS, records):
+            require(all('normalized' in r and (r['choice'] is None or r['choice'] == r['normalized'])
+                        for r in rows), 'Inconsistent normalized choices')
+            groups = score([dict(r, choice=r['normalized']) for r in rows])
+            normalized[q] = {k: dict(Counter(v['grades'].values())) for k, v in groups.items()}
     for q in QUANTS:
         for arm in arms[q].values():
             arm['totals'] = dict(Counter(arm['grades'].values()))
@@ -87,7 +94,8 @@ def summary(root):
     return dict(prompts_sha256=hashlib.sha256(expected).hexdigest(), context=8192, reasoning=512,
                 max_tokens=3072, startup_passes=phases, restored=True, peak_C=peak, min_MiB=low,
                 telemetry=stats, scores=arms,
-                precision_changes=delta, example_changes=examples)
+                precision_changes=delta, example_changes=examples,
+                **({'normalized_totals': normalized} if normalized else {}))
 
 
 if __name__ == '__main__':

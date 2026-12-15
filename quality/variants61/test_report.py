@@ -72,6 +72,21 @@ print(json.dumps([shape(x) for x in ['', 'A', '**B**', 'C. More', 'Pick D', 'Non
                          'letter with additional text', 'other text containing a letter choice',
                          'other text'])
 
+    def test_wrapper_totals_stay_separate(self):
+        rows = [dict(r, normalized=r['choice']) for r in completions()]
+        rows[0]['choice'] = None
+        for q in QUANTS:
+            self.save(q, rows)
+        data = summary(self.root)
+        for q in QUANTS:
+            strict = data['scores'][q]['direct']['totals']
+            self.assertEqual(strict, {'pass': 11, 'format': 1})
+            self.assertEqual(data['normalized_totals'][q]['direct'], {'pass': 12})
+        rows[1]['normalized'] = None
+        self.save(QUANTS[0], rows)
+        with self.assertRaisesRegex(ValueError, 'Inconsistent'):
+            summary(self.root)
+
     def test_paired_outcomes(self):
         rows = completions()
         rows[0]['choice'] = None

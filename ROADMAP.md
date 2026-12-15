@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 61 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 62 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -31,6 +31,7 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 - [x] **[Persist task progress](LONG_TASKS.md#3-save-task-state-outside-the-conversation) · Round 60 · 15 December.** [Private checkpoints](chat/PROGRESS.md) recovered the same record after a clean restart and an interrupted save. [Disposable tests](quality/progress60/README.md) rejected a different checkout, changed revision, edited file and stale writer. Keep resumption supervised. Next plan across modules and verify the whole project.
 - [x] **Close the checkpoint scan gap · 15 December.** An unstaged edit to an already-read source escaped the final Git inventory. [Regression tests](chat/test_progress.py) reproduced the stale handoff and a stale save. [Recheck](chat/PROGRESS.md) file metadata after the inventory and reread approved sources last. Keep edits paused through use. A scan cannot lock out later changes.
 - [x] **[Compare Qwen4 precisions](quality/variants61/README.md) · Round 61 · 15 December.** At 8K, IQ1_M → IQ2_XXS gave 2 → 3 strict direct solves and 4 → 6 with a checked caller example out of 12. [31 format failures in 48 replies](results/2026-12-15/lab-61/summary.json) limit interpretation. Keep IQ1_M at 32K. IQ2_XXS merits confirmation. IQ2_XS exceeds the estimated memory budget with these settings.
+- [x] **[Test authored repairs and CUDA on IQ2_XXS](quality/repair62/README.md) · Round 62 · 15 December.** The existing tuned CUDA library improved IQ2_XXS from 25.99 to 33.79 tokens/s against stock CUDA on identical prefixes. Depth three lost 5.53% and changed two hashes. Keep depth four. Of 12 fresh authored repairs the original grader accepted 8 on IQ1_M and 10 on IQ2_XXS. [Allowing one standard string method](results/2026-12-15/lab-62/diagnostic.json) gave 10 each. Keep IQ1_M at 32K. One ambiguous reply was rejected. Preserve [separate scores for wrapped choices](results/2026-12-15/lab-62/format.json).
 - [ ] [Plan across modules](LONG_TASKS.md#4-break-the-goal-into-verifiable-steps) with dependencies and whole-project checks.
 - [ ] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision.
 - [ ] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits.
@@ -85,7 +86,7 @@ Use these checks in the remaining long-task milestones. Keep the [paused trials 
 
 ### Separate the model from the harness
 
-[Published code-output prediction](QUALITY_AND_SSD.md#why-check-the-next-two-precisions) gives IQ2_XXS and IQ2_XS gains of 3.0 and 4.7 points over IQ1_M. A dozen patch choices cannot measure that difference. Before another comparison, check output delivery with disposable tasks. Record blank replies, extra prose, invalid patches and functional failures separately without saving reasoning. Do not relax the scoring rule after seeing answers.
+[Published code-output prediction](QUALITY_AND_SSD.md#why-check-the-next-two-precisions) gives IQ2_XXS and IQ2_XS gains of 3.0 and 4.7 points over IQ1_M. A dozen patch choices cannot measure that difference. The [authored comparison](quality/repair62/README.md) also leaves that small difference unresolved. Before another comparison, qualify the allowed Python operations and output format with disposable solutions. Freeze support for ordinary string predicates such as `islower()` up front. Record blank replies, extra prose, invalid patches and functional failures separately without saving reasoning. Do not relax the scoring rule after seeing answers.
 
 - Compare each feasible Qwen4 precision with its own direct control. Match the question, evidence, template, output allowance, cache and runtime. Test [higher-precision references](portability/README.md#requalification-checklist) on a suitable separate host if they exceed NX headroom. Include IQ2_XS, a three-bit candidate, Q4_K_M and FP8 or BF16 only after checking fit. Separate changes of hardware from changes of precision.
 - On previously unseen authored fixes, isolate the 512 versus 1,024 thinking cap before changing sampling. Compare our [greedy editor settings](chat/editor.py) against [Qwen's thinking preset](https://huggingface.co/Qwen/Qwen4-35B-A3B#best-practices) at fixed effort and repeated seeds. Measure cutoffs, valid code, functional behaviour and regressions. Retain smaller budgets where they win.
@@ -395,6 +396,9 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 ### Reversible profiling and implementation
 
+- [x] **[IQ2_XXS CUDA backend and drafting](results/2026-12-15/lab-62/speed.json) · Round 62.** Tuned CUDA won three matched pairs and preserved output hashes, stop reasons and draft counts. Retain group15/full, 512-node graphs and four proposals. These were already the active boost settings.
+- [ ] **Profile IQ2_XXS before another kernel.** Its [inventory](results/2026-12-15/lab-61/metadata.json) shows 24 eligible IQ2_XXS gate and up pairs versus 32 on IQ1_M. Measure time in the eight IQ2_XS and eight IQ2_S pairs. Only prototype a specialised path for a measured bottleneck. Require numerical parity on device, identical request results and better end-to-end throughput before enabling it.
+
 - [ ] **Measure draft acceptance by position.** Split new code, low-overlap edits, prose and multilingual cases. Measure verified tokens per step and draft cost. Compare full projection with shortlist, then native MTP one on prose. Only revisit depth or confidence with a new hypothesis and separate quality checks.
 - [ ] **Reduce GPU verification time.** Profile remaining generic paths by tensor type before writing another specialization. Check repeated and skipped routes, padded strides and bitwise parity. Measure register pressure and each shape before a full model test. Separately check for repeated activation conversions.
 - [ ] **Time host preparation.** Instrument draft assembly, selector readback and target setup around the [two 32 KiB uploads](jetson/round11/README.md) on coding and thinking. Gaps totaled 3.12% in one trace. Only change transfers or synchronization if they cause measurable stalls.
@@ -409,7 +413,7 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 ## Larger engineering bets
 
-- [ ] **Recheck model quality.** Follow the [8K patch choices](quality/variants61/README.md) with fresh authored repairs at matched settings. Freeze hidden caller checks, control for context size and test with and without a reviewed failing example. Include load, swap, RAM, power, accepted drafts and correct completions per minute. Screen larger resident quants for memory first. Abliteration has no identified speed benefit.
+- [ ] **Recheck model quality.** After [12 authored repairs at 8K](quality/repair62/README.md), use a larger unseen sample with harder dependencies. Both models missed different tasks. All three observed behavioural errors also failed a public example. Compare one retry with and without that verified failure under matched budgets. Keep independent caller checks. Budget a larger shared window before testing it. Include load, swap, RAM, power, accepted drafts and correct completions per minute. Screen larger resident quants for memory first. Abliteration has no identified speed benefit.
 - [ ] **Test lower-precision KV only if capacity limits useful work.** Compare [Q8_0 with FP16](jetson/round7/CAPACITY.md) including index keys, retrieval, edit correctness and headroom before trying a window beyond 48K.
 - [ ] **Qualify upstream releases individually.** Check [migration requirements](portability/README.md), template, tokenizer, PLE, draft features, shortlist, cache and SM87 dispatch. Verify a clean second-board rebuild, rollback, redistribution rights and a license before distribution.
 - [ ] **Evaluate storage feasibility offline.** Estimate hot expert coverage, bytes missed per token and read latency from synthetic traces. At 50 tokens/s the entire token budget is 20 ms. Compare fixed residency, recency caching and predictive prefetch against that budget before building a streaming path.

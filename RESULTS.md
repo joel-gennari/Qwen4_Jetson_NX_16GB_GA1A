@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+[Round 62 · Authored Python and IQ2_XXS CUDA](quality/repair62/README.md) · The [original grader](results/2026-12-15/lab-62/primary.json) counted 8/12 on IQ1_M and 10/12 on IQ2_XXS. A [separate diagnostic](results/2026-12-15/lab-62/diagnostic.json) accepting `str.islower()` recovered both blocked functions, giving 10/12 each. IQ1_M used 216 seconds versus 229 and left 1,036 MiB more RAM available at minimum. Keep the 32K reference. On [IQ2_XXS timing prompts](results/2026-12-15/lab-62/speed.json), GA1A CUDA gained 30.01% over stock CUDA and preserved all three hashes. Depth three slowed generation and changed two hashes.
+
 [Round 61 · Qwen4 precision and caller evidence](quality/variants61/README.md) · At matched 8K settings, IQ1_M and IQ2_XXS returned 2 and 3 correct single-letter repairs out of 12. With a checked example they returned 4 and 6. Of 48 replies, 31 missed the format, two chose a wrong letter and none hit the length limit. Both models merit fresh authored repairs. Keep IQ1_M boost at 32K. [Scores and memory](results/2026-12-15/lab-61/summary.json).
 
 [Checkpoint follow-up](chat/PROGRESS.md) · Rechecking file metadata and approved contents after the Git inventory now catches the tested in-place edits during a scan. Keep edits paused while using the result.

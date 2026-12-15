@@ -15,13 +15,13 @@ POLICY=f'''(version 1)
     (literal "/dev/urandom") (literal "/dev/random") (literal "/"))
 (allow sysctl-read)'''
 
-def grade(name,text,cases,*,collections_check=False):
+def grade(name,text,cases,*,collections_check=False,islower_check=False):
     block=re.fullmatch(r'\s*```(?:python|py)?\s*\n(.*?)```\s*',text,re.S)
     src=(block.group(1) if block else text).strip()
     try:
         p=subprocess.run(['/usr/bin/sandbox-exec','-p',POLICY,str(PYTHON),'-ISB','-c',
                           Path(__file__).with_name('worker.py').read_text()],
-                         input=json.dumps([name,src,cases,collections_check]),text=True,capture_output=True,
+                         input=json.dumps([name,src,cases,collections_check,islower_check]),text=True,capture_output=True,
                          env={'PATH':'/usr/bin:/bin','HOME':'/nonexistent','LANG':'en_US.UTF-8'},
                          close_fds=True,cwd='/',timeout=4)
     except subprocess.TimeoutExpired:

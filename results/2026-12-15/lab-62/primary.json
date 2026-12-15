@@ -1,0 +1,368 @@
+{
+  "schedule_sha256": "414569a9e2bafbb52337a4685352e71eb33c0ec663424fcfaf3254a304c346fb",
+  "telemetry": {
+    "0-IQ1_M-B": {
+      "samples": 238,
+      "peak_C": 48.468,
+      "min_MiB": 2890
+    },
+    "1-IQ2_XXS-B": {
+      "samples": 256,
+      "peak_C": 49.156,
+      "min_MiB": 1854
+    }
+  },
+  "peak_C": 49.156,
+  "min_MiB": 1854,
+  "restored": true,
+  "result": {
+    "islower_check": false,
+    "models": {
+      "IQ1_M": {
+        "solves": 8,
+        "delivery": {
+          "fenced": 11,
+          "format": 1
+        },
+        "example_only_passes": [],
+        "timing": {
+          "tokens": 7672,
+          "generation_ms": 199075.515,
+          "seconds": 216.0341,
+          "tokens_s": 38.538,
+          "wall_tokens_s": 35.513,
+          "accepted": 5136,
+          "proposed": 10096
+        },
+        "verified_per_hour": 132.94,
+        "cases": {
+          "badges": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 24
+            },
+            "caller": {
+              "pass": 8
+            },
+            "solved": true,
+            "grading_seconds": 0.0569
+          },
+          "notes": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 48
+            },
+            "caller": {
+              "pass": 16
+            },
+            "solved": true,
+            "grading_seconds": 0.0542
+          },
+          "edits": {
+            "delivery": "fenced",
+            "example": false,
+            "unit": {
+              "unsupported": 255
+            },
+            "caller": {
+              "unsupported": 86
+            },
+            "solved": false,
+            "grading_seconds": 0.054
+          },
+          "mosaic": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 27
+            },
+            "caller": {
+              "pass": 9
+            },
+            "solved": true,
+            "grading_seconds": 0.0552
+          },
+          "gears": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 126
+            },
+            "caller": {
+              "pass": 42
+            },
+            "solved": true,
+            "grading_seconds": 0.0538
+          },
+          "syllables": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 283
+            },
+            "caller": {
+              "pass": 95
+            },
+            "solved": true,
+            "grading_seconds": 0.0553
+          },
+          "seats": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 60
+            },
+            "caller": {
+              "pass": 19
+            },
+            "solved": true,
+            "grading_seconds": 0.0543
+          },
+          "lanterns": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 273
+            },
+            "caller": {
+              "pass": 91
+            },
+            "solved": true,
+            "grading_seconds": 0.0556
+          },
+          "ferry": {
+            "delivery": "fenced",
+            "example": false,
+            "unit": {
+              "pass": 97,
+              "wrong": 83
+            },
+            "caller": {
+              "pass": 35,
+              "wrong": 25
+            },
+            "solved": false,
+            "grading_seconds": 0.0552
+          },
+          "history": {
+            "delivery": "fenced",
+            "example": false,
+            "unit": {
+              "unsupported": 1023
+            },
+            "caller": {
+              "unsupported": 342
+            },
+            "solved": false,
+            "grading_seconds": 0.0549
+          },
+          "tiles": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 273
+            },
+            "caller": {
+              "pass": 91
+            },
+            "solved": true,
+            "grading_seconds": 0.0557
+          },
+          "relay": {
+            "delivery": "format",
+            "solved": false
+          }
+        }
+      },
+      "IQ2_XXS": {
+        "solves": 10,
+        "delivery": {
+          "fenced": 12
+        },
+        "example_only_passes": [],
+        "timing": {
+          "tokens": 7106,
+          "generation_ms": 212920.456,
+          "seconds": 228.589,
+          "tokens_s": 33.374,
+          "wall_tokens_s": 31.086,
+          "accepted": 4849,
+          "proposed": 8980
+        },
+        "verified_per_hour": 157.03,
+        "cases": {
+          "badges": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 24
+            },
+            "caller": {
+              "pass": 8
+            },
+            "solved": true,
+            "grading_seconds": 0.0532
+          },
+          "notes": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 48
+            },
+            "caller": {
+              "pass": 16
+            },
+            "solved": true,
+            "grading_seconds": 0.0539
+          },
+          "edits": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 255
+            },
+            "caller": {
+              "pass": 86
+            },
+            "solved": true,
+            "grading_seconds": 0.0552
+          },
+          "mosaic": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 27
+            },
+            "caller": {
+              "pass": 9
+            },
+            "solved": true,
+            "grading_seconds": 0.0542
+          },
+          "gears": {
+            "delivery": "fenced",
+            "example": false,
+            "unit": {
+              "pass": 109,
+              "wrong": 17
+            },
+            "caller": {
+              "wrong": 7,
+              "pass": 35
+            },
+            "solved": false,
+            "grading_seconds": 0.0544
+          },
+          "syllables": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 283
+            },
+            "caller": {
+              "pass": 95
+            },
+            "solved": true,
+            "grading_seconds": 0.0564
+          },
+          "seats": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 60
+            },
+            "caller": {
+              "pass": 19
+            },
+            "solved": true,
+            "grading_seconds": 0.0544
+          },
+          "lanterns": {
+            "delivery": "fenced",
+            "example": false,
+            "unit": {
+              "wrong": 189,
+              "pass": 84
+            },
+            "caller": {
+              "wrong": 63,
+              "pass": 28
+            },
+            "solved": false,
+            "grading_seconds": 0.0556
+          },
+          "ferry": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 180
+            },
+            "caller": {
+              "pass": 60
+            },
+            "solved": true,
+            "grading_seconds": 0.0551
+          },
+          "history": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 1023
+            },
+            "caller": {
+              "pass": 342
+            },
+            "solved": true,
+            "grading_seconds": 0.0593
+          },
+          "tiles": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 273
+            },
+            "caller": {
+              "pass": 91
+            },
+            "solved": true,
+            "grading_seconds": 0.0558
+          },
+          "relay": {
+            "delivery": "fenced",
+            "example": true,
+            "unit": {
+              "pass": 349
+            },
+            "caller": {
+              "pass": 117
+            },
+            "solved": true,
+            "grading_seconds": 0.0572
+          }
+        }
+      }
+    },
+    "gained": [
+      "edits",
+      "ferry",
+      "history",
+      "relay"
+    ],
+    "lost": [
+      "gears",
+      "lanterns"
+    ],
+    "shared": [
+      "badges",
+      "mosaic",
+      "notes",
+      "seats",
+      "syllables",
+      "tiles"
+    ],
+    "unit_checks": 2921,
+    "caller_checks": 976
+  }
+}

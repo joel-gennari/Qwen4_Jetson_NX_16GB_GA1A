@@ -161,16 +161,21 @@ To see both replies, turn on **Check answer** and **Think while checking**. The 
 
 ## Coding performance
 
-### Does higher precision help?
+### Does higher precision help Qwen4 write code?
 
-We compared two precisions of **Qwen4-35B-A3B** on the same 16 GB Jetson. Each of 12 new Python tasks supplied the caller, a helper and four possible repairs. A second independent request added one checked example of what the caller should return.
+We asked each model to **write a complete Python function** for the same 12 new two-file projects. It saw the caller, requirements and one worked example. We checked the answers in a restricted sandbox against 2,921 hidden helper cases and 976 hidden caller cases. No retries. Both ran on the 16 GB Jetson at 8K with the same 512-token thinking allowance.
 
-| [8K trial](quality/variants61/README.md) | Direct | With example | Minimum available RAM |
-| --- | ---: | ---: | ---: |
-| IQ1_M | 2/12 | 4/12 | 2,792 MiB |
-| IQ2_XXS | 3/12 | 6/12 | 1,849 MiB |
+| [First attempts](quality/repair62/README.md) | IQ1_M | IQ2_XXS |
+| --- | ---: | ---: |
+| Original grader | 8/12 | 10/12 |
+| Same answers with `str.islower()` allowed | **10/12** | **10/12** |
+| Generation tokens/s | 38.54 | 33.37 |
+| Total request time | 216 s | 229 s |
+| Minimum available RAM | 2,890 MiB | 1,854 MiB |
 
-**We kept IQ1_M at 32K.** IQ2_XXS merits another test, but 31 of 48 replies missed the required single-letter format. Only two returned a wrong letter. These results cannot settle how well either model writes code. The [roadmap](ROADMAP.md#what-counts-as-progress-on-coding) prioritises finding the right files, resolving unclear requirements and testing fixes against independent callers.
+**IQ1_M remains the 32K default.** Two of its functions used a standard string method that the original grader blocked. In a separate check allowing that method, both passed unmodified. The models solved eight projects in common and two different ones each. Twelve projects cannot settle a small accuracy difference. The [earlier choice test](quality/variants61/README.md) measured a different skill. Its [formatting follow-up](quality/repair62/README.md#did-the-earlier-choice-test-reject-good-answers) now distinguishes wrapped answers from ambiguous replies.
+
+**The existing CUDA work carries over.** On [three matched IQ2_XXS timing prompts](quality/repair62/README.md#how-much-does-the-tuned-cuda-library-help-iq2_xxs), swapping only the stock CUDA library for GA1A’s tuned one raised generation from **25.99 to 33.79 tokens/s** with identical output hashes. This 30% gain was already present in the earlier boost configuration. Dropping from four draft proposals to three slowed generation and changed two answers.
 
 ### Does planning help Qwen4 write correct code?
 

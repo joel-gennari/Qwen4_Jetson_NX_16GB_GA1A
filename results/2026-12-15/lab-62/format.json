@@ -1,0 +1,31 @@
+{
+  "schedule_sha256": "16b2185772eb58ab35d596f18b2b2b9502d6cdeba9054271b98ebf08bfb32d72",
+  "telemetry": {
+    "0-IQ1_M-B": {
+      "samples": 60,
+      "peak_C": 46.593,
+      "min_MiB": 2892
+    }
+  },
+  "peak_C": 46.593,
+  "min_MiB": 2892,
+  "restored": true,
+  "result": {
+    "caption": {
+      "choice": "format",
+      "normalized": "pass"
+    },
+    "ledger": {
+      "choice": "format",
+      "normalized": "wrong"
+    },
+    "paint": {
+      "choice": "format",
+      "normalized": "pass"
+    },
+    "manifest": {
+      "choice": "pass",
+      "normalized": "pass"
+    }
+  }
+}

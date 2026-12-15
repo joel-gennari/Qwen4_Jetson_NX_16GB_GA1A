@@ -12,6 +12,7 @@ import client
 import manager
 from manager import BUNDLE, require
 import worker52
+import response_format
 
 WINDOW = 8192
 QUANTS = ('IQ1_M', 'IQ2_XXS')
@@ -38,13 +39,14 @@ def shape(text):
     return 'other text'
 
 
-def call(job, log, boost, diagnostic=False):
+def generate(job, log, boost, *, thinking=True, limit=3072):
     idle()
     offset = log.stat().st_size
     body = dict(model='qwen4', messages=[client.turn('user', job['prompt'])],
                 seed=1, temperature=0, presence_penalty=1.5, stream=True, cache_prompt=False,
-                max_tokens=3072, reasoning_budget_tokens=512,
-                chat_template_kwargs={'enable_thinking': True})
+                max_tokens=limit, chat_template_kwargs={'enable_thinking': thinking})
+    if thinking:
+        body['reasoning_budget_tokens'] = 512
     if boost:
         body['qwen4_mode'] = 'coding'
     path = 'v1/chat/completions'
@@ -71,30 +73,36 @@ def call(job, log, boost, diagnostic=False):
                 answer += delta.get('content') or ''
                 stop = choice.get('finish_reason') or stop
     elapsed = time.monotonic()-start
-    require(ended and stop and timings, 'Incomplete Short completion')
+    require(ended and stop and timings, 'Incomplete completion')
     require(timings['prompt_n'] == total and timings['cache_n'] == 0, 'Unexpected reuse or count')
     if boost:
         routes = re.findall(rb'qwen4_route=(\w+)', client.changes(log, offset))
         require(routes == [b'coding'], 'Routing mismatch')
-    verdict = answer.strip()
-    if job == SMOKE:
-        require(verdict == '7' and stop == 'stop', 'Failed startup answer')
-    if diagnostic:
-        return dict(id=job['id'], shape=shape(verdict), generated=timings['predicted_n'],
-                    finish=stop, thought=thought, input=total)
-    return dict(id=job['id'], example=job['example'], finish=stop, thought=thought, input=total,
+    return dict(id=job['id'], finish=stop, thought=thought, input=total,
                 seconds=round(elapsed, 4), generated=timings['predicted_n'],
                 generation_ms=timings['predicted_ms'], proposed=timings.get('draft_n', 0),
-                accepted=timings.get('draft_n_accepted', 0),
+                accepted=timings.get('draft_n_accepted', 0)), answer
+
+
+def call(job, log, boost, diagnostic=False):
+    row, answer = generate(job, log, boost)
+    verdict = answer.strip()
+    if job == SMOKE:
+        require(verdict == '7' and row['finish'] == 'stop', 'Failed startup answer')
+    if diagnostic:
+        return dict({k: row[k] for k in ('id', 'generated', 'finish', 'thought', 'input')},
+                    shape=shape(verdict))
+    return dict(row, example=job['example'], normalized=response_format.choice(verdict),
                 choice=verdict if verdict in ('A', 'B', 'C', 'D') else None)
 
 
-def run(quant, boost, jobs, diagnostic=False):
-    tag = quant + ('-boost' if boost else '-stock')
+def run(quant, boost, jobs, diagnostic=False, *, tag=None, measure=call, launch=worker52.launch,
+        check_loaded=manager.loaded):
+    tag = tag or quant + ('-boost' if boost else '-stock')
     require(not manager.processes() and not manager.cancelled, 'Server active or trial cancelled')
     manager.quiet()
     begin = client.telemetry(BUNDLE)['samples']
-    args, env = worker52.launch() if boost else (
+    args, env = launch() if boost else (
         ['./serve', quant, '0', str(WINDOW), '18094', '--temp', '0'], dict(os.environ))
     args[1], args[3] = quant, str(WINDOW)
     log = BUNDLE/(tag+'.log')
@@ -120,7 +128,7 @@ def run(quant, boost, jobs, diagnostic=False):
                 'loading model' in line and f'UD-{quant}-00001' in line
                 for line in log.read_text(errors='replace').splitlines()), 'Wrong target')
             if boost:
-                manager.loaded(proc.pid)
+                check_loaded(proc.pid)
             else:
                 require('libggml-cuda.so' in maps and 'dot-experiment' not in maps and
                         '/router/' not in maps and '/coding-build/' not in maps, 'Stock mappings')
@@ -129,11 +137,11 @@ def run(quant, boost, jobs, diagnostic=False):
             with (BUNDLE/(tag+'.jsonl')).open('x') as report:
                 for job in jobs:
                     require(not manager.cancelled and proc.poll() is None, 'Stopped')
-                    row = call(job, log, boost, diagnostic)
+                    row = measure(job, log, boost, diagnostic)
                     print(json.dumps(row), file=report, flush=True)
             idle()
             if boost:
-                manager.loaded(proc.pid)
+                check_loaded(proc.pid)
             time.sleep(1)
             stats = client.telemetry(BUNDLE, begin)
             print('Complete', tag, stats, flush=True)
@@ -142,12 +150,16 @@ def run(quant, boost, jobs, diagnostic=False):
     return stats
 
 
-def main():
+def guard():
     parent = Path(f'/proc/{os.getppid()}/cmdline').read_bytes().split(b'\0')
     require(parent[1:4] == [b'-B', b'tune/monitor.py', os.fsencode(BUNDLE/'guard.csv')],
             'Requires the one-second guard')
     signal.signal(signal.SIGTERM, manager.cancel)
     signal.signal(signal.SIGINT, manager.cancel)
+
+
+def main():
+    guard()
     if (BUNDLE/'format.json').is_file():
         sample = json.loads((BUNDLE/'format.json').read_text())
         require(len(sample) == 4 and not (BUNDLE/'jobs.json').exists(), 'Expected separate replay')

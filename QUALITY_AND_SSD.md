@@ -19,7 +19,7 @@ Unsloth used 300 questions, four samples each, with thinking enabled across GSM8
 
 [KarLexAI’s H100 measurements](https://huggingface.co/KarLexAI/Qwen4-35B-A3B-GGUF) for the Unsloth files give **88.0% for IQ1_M, 91.0% for IQ2_XXS and 92.7% for IQ2_XS** on CRUXEval-O alone. That is a gain of 3.0 or 4.7 percentage points over our reference. This measures prediction of code output on 75 questions with four samples each. It cannot establish a gain on repository repairs. The four-point gap in Unsloth’s mixed scores uses the smaller IQ1_S as its starting point.
 
-The [Orin NX trial](quality/variants61/README.md) compares the first two directly on patch selection. Use the main file size and measured runtime headroom for the next memory screen. The KarLexAI files with similar names use a different allocation between the main weights and the mapped table.
+The [Orin NX trial](quality/variants61/README.md) compared the first two directly on patch selection. The [follow-up](quality/repair62/README.md) isolated the CUDA library on IQ2_XXS and tested complete functions on both precisions. Use the main file size and measured runtime headroom for the next memory screen. The KarLexAI files with similar names use a different allocation between the main weights and the mapped table.
 
 The Q8_0 or Q4_K_M draft is a separate, small assistant to the main model. It proposes likely text in advance. The main model checks those proposals. Restricting the drafter's vocabulary leaves the main vocabulary available. When a draft misses, the system has spent time on a rejected proposal. Different verification batches can still change floating-point decisions and the subsequent answer. Measure output differences instead of assuming equality.
 

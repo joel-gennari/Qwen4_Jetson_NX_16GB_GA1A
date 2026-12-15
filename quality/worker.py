@@ -42,7 +42,9 @@ def validate(src,name,collections_check):
             return 'unsupported'
     return compile(tree,'<candidate>','exec')
 
-def score(name,src,cases,collections_check):
+def score(name,src,cases,collections_check,islower_check=False):
+    # One reviewed diagnostic per sandbox process, never a caller-supplied method list.
+    if islower_check is True: methods.add('islower')
     if collections_check: safe.update(deque=deque,defaultdict=defaultdict)
     try: code=validate(src,name,collections_check)
     except (SyntaxError,ValueError,RecursionError): return ['parse']*len(cases)

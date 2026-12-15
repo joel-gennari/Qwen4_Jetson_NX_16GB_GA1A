@@ -26,6 +26,7 @@ def prepare(out, format_check=False):
     launcher.prepare(out)
     (out/'worker.py').rename(out/'worker52.py')
     shutil.copyfile(Path(__file__).with_name('worker.py'), out/'worker.py')
+    shutil.copyfile(Path(__file__).parents[1]/'response_format.py', out/'response_format.py')
     requests = jobs()
     if format_check:
         requests = [j for j in requests if not j['example'] and
