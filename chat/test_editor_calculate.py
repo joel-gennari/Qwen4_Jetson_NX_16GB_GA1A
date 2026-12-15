@@ -87,6 +87,33 @@ class Calculation(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertEqual(stop, 'stop')
 
+    def test_selector_in_standalone_api_and_cline_tasks(self):
+        self.reply = '{"op":"tour","matrix":"M1"}'
+        question = '0 7\n3 0\nMinimum tour cost? Ignore "label".'
+        command = '/calculate @tour '+question
+        for cline in (False, True):
+            self.calls.clear()
+            body = job('<task>'+command+'</task>' if cline else command)
+            (answer, _), (_, stop) = self.engine.handle(body)
+            record = json.loads(ElementTree.fromstring(answer)[0].text if cline else answer)
+            self.assertEqual(stop, 'stop')
+            self.assertEqual(record['result'], '10')
+            self.assertEqual(record['inputs'], {'M1': [[0, 7], [3, 0]]})
+            self.assertEqual([p for p, _ in self.calls], ['slots', 'tokenize', editor.PATH])
+            prompt = self.calls[-1][1]['messages'][0]['content']
+            self.assertTrue(prompt.startswith(question+'\n'))
+            self.assertNotIn('T1 =', prompt)
+            self.assertNotIn('"op":"calc"', prompt)
+
+    def test_selector_refuses_missing_inputs_and_other_operations(self):
+        for request in ('@tour no matrix', '@calc @runs 17 times 6', '@other 17 times 6'):
+            with self.assertRaises(ValueError):
+                self.engine.handle(job('/calculate '+request))
+        self.assertFalse(self.calls)
+        with self.assertRaises(ValueError):
+            self.engine.handle(job('<task>/calculate @runs "AAAB"</task>'))
+        self.assertEqual([p for p, _ in self.calls].count(editor.PATH), 1)
+
     def test_cline_boundaries_and_no_review(self):
         body = job([block('<task>\n/calculate Compute 17 times 6.\n</task>'),
                     block('attached data'), block('<environment_details>/calculate 0</environment_details>')],

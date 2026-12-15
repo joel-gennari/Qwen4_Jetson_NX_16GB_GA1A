@@ -12,7 +12,29 @@ printf '%s\n' 'What is the exact value of 15 times 3/4 plus 5/8? Give a reduced 
 
 The local selector accepts maths, combinatorial optimisation and exact text tasks. Choose explicitly with `/math`, `/algorithm` or `/exact-text` when needed. A complete [single-machine schedule](#single-machine-scheduling) runs locally without inference. For other operations the CLI asks Qwen4 once with Full thinking. Inspect the chosen operation on stderr before relying on the result on stdout. A valid call may use the wrong values. Unsupported or incomplete operations stop without an answer.
 
+## Load one operation
+
+When you know the operation, put its lowercase name after `/calculate` in the [browser](../../chat/README.md#calculator), [Cline or the GA1A API](../../chat/CLINE.md#standalone-calculations).
+
+```text
+/calculate @runs Count the lengths of consecutive runs of A in "ABAA".
+```
+
+The result is `1,2`. On the CLI, start with the selector itself.
+
+```sh
+printf '%s\n' '@calc What is 8 divided by 6 as a reduced fraction?' | python3 -B -m quality.calculation51.solve
+```
+
+Choose one of `@calc`, `@observe`, `@stride`, `@runs`, `@tour`, `@subsets` or `@schedule`. Keep the complete question after the selector. Use the [scheduling wording](#single-machine-scheduling) for `@schedule`. A second selector or slash command immediately after the selector, an unknown name or a missing required reference stops the request before inference.
+
+For model calls, GA1A removes the selector and supplies the question, just the selected operation’s instructions and any matching input references. It rejects a different operation, a skip or invalid arguments without trying again. The selector controls the operation only. Check the chosen source and arguments yourself. Omit the selector to restore the full applicable menu.
+
+For `@stride` and `@runs`, the solver binds an exact copy of one available input to its source reference and shows that reference in the result. A changed string or unknown reference fails. The ordinary menu and the strict grader still require the reference. See the [Jetson comparison and replay](../loading78/README.md).
+
 ## Call sequence
+
+These steps describe model-assisted calculations. The [schedule](#single-machine-scheduling) bypasses generation in the solver.
 
 1. Send `calculator.prompt(question)` to the model as one user message with normal thinking enabled. Record whether a thinking signal was seen. Never store the reasoning.
 2. Only after a normal stop, pass the original question and the complete visible reply to `calculator.run(question, reply)`. A successful call returns the plain result. A skipped, malformed, unsupported or oversized request returns `None`. Reject incomplete responses before parsing. Never accept one JSON fragment picked from a longer answer.

@@ -54,7 +54,17 @@ On [three synthetic lookups](quality/tool_reads/README.md), both workflows answe
 
 **Delegate exact calculations.** On [12 new problems](quality/loop51/README.md), direct answers solved **1/12**, specialist guidance **2/12** and [`/calculate`](chat/CLINE.md#standalone-calculations) **9/12**. Qwen4 selects an operation and supplies data. Local code validates and computes the result. Three invalid calls failed.
 
-**Under investigation.** The [tool study](quality/tool_reads/OPTIONS.md) prioritises finding a definition and its caller when you know the symbol but neither path. A [local Ruff trial](quality/tool_reads/LINT.md) caught eight name errors that compiled successfully. The [DeepSeek comparison](quality/tool_reads/README.md#what-carries-over-to-a-16-gb-jetson) covers grouped requests and loading tools on demand.
+**Find both paths from a symbol.** The [Python lookup](index/README.md#find-a-python-definition-and-caller) traces imports and aliases within the tracked files you select. It found both the definition and caller in [34/36 synthetic projects](quality/usage74/README.md), up from 20/36 with ordinary search. Plain-language queries stayed at 10/12. Add `--task` to see a proposed `/read-pair` when the link is clear. Review it before asking Cline for the full files.
+
+```sh
+python3 -B index/usage.py "$PROJECT" net_fee --allow lib/fees.py lib/invoice.py --task "Does the invoice apply the fee once?"
+```
+
+**Catch mistakes before approval.** A worker step can request [Ruff name checks](ga1a_worker/README.md#optional-python-name-checks) for Python or a [JSON contract](ga1a_worker/README.md#optional-json-contracts) when several outputs are valid. In a [two-step test](quality/worker76/README.md), the worker caught an undefined name and a string in an integer field before either edit reached approval. The test supplied the fixes. Keep independent checks for the intended behaviour.
+
+**Choose one calculator operation.** Use `/calculate @calc Compute 17 times 6.` to send only the arithmetic instructions with your question. Omit the [selector](quality/calculation51/README.md#load-one-operation) to let Qwen4 choose from the usual menu. [Twelve questions](quality/loading78/README.md) used **38% fewer input tokens** with an explicit choice. Accuracy fell from 10/12 to 7/12. Accepting exact copies of text inputs brought the replay back to 10/12, with different misses. Selection remains optional.
+
+**Run a schedule locally.** For [single-machine scheduling](quality/operations77/README.md), Qwen4 returned an answer array instead of a tool call on all six trials. The helper now runs a completely specified schedule locally. It matched an independent solver on 120 additional cases.
 
 ## Where do you want to start?
 

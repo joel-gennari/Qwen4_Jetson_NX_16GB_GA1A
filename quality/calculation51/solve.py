@@ -11,6 +11,11 @@ from quality.calculation51 import calculator
 
 
 def domain(question):
+    if question.lstrip().startswith('@'):
+        try:
+            return calculator.selected_domain(question)
+        except ValueError:
+            return None
     if len(question) <= 16384 and calculator.JOB_HEADER.search(question):
         return 'optimization' if calculator.job_rows(question) else None
     profile = select(question, trial=True) or {}
@@ -20,7 +25,7 @@ def domain(question):
 
 def solve(question, generate, *, explicit=False):
     key = domain(question)
-    if not key and explicit and not question.lstrip().startswith('/'):
+    if not key and explicit and not question.lstrip().startswith(('/', '@')):
         key = 'manual'
     if not key:
         raise ValueError('This request does not select a supported calculation domain.')
@@ -32,10 +37,10 @@ def solve(question, generate, *, explicit=False):
         reply = '{"op":"schedule","jobs":"J1","policy":"shortest","tie_break":"name"}'
     else:
         reply = generate(calculator.prompt(question))
-    result = calculator.run(question, reply)
+    result = calculator.resolve(question, reply)
     if result is None:
         raise ValueError('No valid calculation was returned.')
-    return key, json.loads(reply), result
+    return key, result[0], result[1]
 
 
 def main():

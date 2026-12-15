@@ -1,5 +1,7 @@
 # Which tools would help GA1A 1.4 next?
 
+**Implementation update.** See [definition and caller discovery](../../index/README.md#find-a-python-definition-and-caller), [Ruff](../../ga1a_worker/README.md#optional-python-name-checks), [schema checks](../../ga1a_worker/README.md#optional-json-contracts), [local scheduling](../operations77/README.md) and [loading a selected calculator operation](../loading78/README.md). These tools are optional. The study below records the original proposals.
+
 **Research · 16 December 2026.** Start with finding the right definition and caller together. A developer who knows the relevant symbol often has to find both paths before using [`/read-pair`](README.md). Those searches can take several model turns. The following proposals would run on the computer holding the project, leaving the Jetson’s single 32K slot for Qwen4. None is enabled by this review.
 
 ## Ranked options

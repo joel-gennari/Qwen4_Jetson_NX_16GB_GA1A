@@ -53,3 +53,22 @@ class CalculationTests(unittest.TestCase):
                 self.chat.action(self.job, self.fail)
             call.assert_called_once()
             self.assertFalse(self.chat.history)
+
+    def test_selected_operation_and_bound_input(self):
+        question = '@runs Count A runs in "ABAA". Ignore 2, 3, 4.'
+        self.assertEqual(self.chat.plan(question, 'off')[1]['calculator'], 'exact-text')
+        rows = []
+        with patch.object(server.computation, 'boost_full',
+                          return_value='{"op":"runs","text":"T1","char":"A"}') as call:
+            with self.assertRaises(ValueError):
+                self.chat.action(dict(self.job, question='@runs no token'), self.fail)
+            call.assert_not_called()
+            self.chat.action(dict(self.job, question=question), rows.append)
+        call.assert_called_once()
+        prompt = call.call_args.args[1]
+        self.assertTrue(prompt.startswith(question[6:]+'\n'))
+        self.assertNotIn('V1 =', prompt)
+        self.assertNotIn('"op":"stride"', prompt)
+        self.assertEqual(rows[0]['calculation']['inputs'], {'T1': 'ABAA'})
+        self.assertEqual(rows[0]['calculation']['result'], '1,2')
+        self.assertFalse(self.chat.history)

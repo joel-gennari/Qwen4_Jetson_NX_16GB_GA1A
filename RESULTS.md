@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 78 · 16 December 2026.** [On-demand calculator descriptions](quality/loading78/README.md) reduced input by 37.7% on 12 problems. Correct first attempts fell from 10 to seven. Exact source binding restored 10 on a local replay but two earlier solves were lost. Keep selection explicit. Next test automatic tool choice on fresh requests.
+
 **Round 77 · 16 December 2026.** [Single-machine scheduling](quality/operations77/README.md) scored 2/6 direct and 0/6 with model-selected tool calls. A complete schedule now runs locally with no model call. It passed all six replays and 120 additional checks against exhaustive scheduling.
 
 **Round 76 · 16 December 2026.** [Schema checks](quality/worker76/README.md) rejected a string in an integer field before approval and reported the failing field. Both corrected edits survived worker restarts in a scripted job. Keep independent value checks.

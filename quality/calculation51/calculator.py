@@ -76,15 +76,62 @@ def schedule(rows):
     return [finished[name] for name in sorted(finished)]
 
 
-def sources(question):
+# Operation -> (specialist domain, required source kind). The default still
+# offers every applicable operation. A selector narrows both prompt and reply.
+OPERATIONS = {
+    'stride': ('exact-text', 'T'),
+    'runs': ('exact-text', 'T'),
+    'subsets': ('optimization', 'V'),
+    'tour': ('optimization', 'M'),
+    'observe': ('math', None),
+    'calc': ('math', None),
+    'schedule': ('optimization', 'J'),
+}
+
+
+def _request(question):
     require(type(question) is str and 0 < len(question) <= 16384)
+    selected = kind = None
+    if question.lstrip().startswith('@'):
+        fields = question.split(maxsplit=1)
+        require(len(fields) == 2 and not fields[1].startswith(('@', '/')))
+        selected, question = fields[0][1:], fields[1]
+        require(selected in OPERATIONS)
+        kind = OPERATIONS[selected][1]
+        require(bool(JOB_HEADER.search(question)) == (kind == 'J'))
+    data = _references(question, kind) if not selected or kind else {}
+    if kind:
+        require(kind+'1' in data)
+    return question, selected, data
+
+
+def selected_domain(question):
+    """Return the explicitly selected domain only for an available operation."""
+    _, selected, _ = _request(question)
+    return OPERATIONS[selected][0] if selected else None
+
+
+def sources(question):
+    return _request(question)[2]
+
+
+def _references(question, kind):
     if JOB_HEADER.search(question):
         rows = job_rows(question)
         return {'J1': rows} if rows else {}
     texts = []
-    for match in re.finditer(r'[a-zA-Z0-9]{12,}|"([a-zA-Z0-9]{1,11})"', question):
-        texts.append(match.group(1) or match.group())
-    texts = sorted(dict.fromkeys(texts), key=len, reverse=True)
+    if kind in (None, 'T'):
+        for match in re.finditer(r'[a-zA-Z0-9]{12,}|"([a-zA-Z0-9]{1,11})"', question):
+            texts.append(match.group(1) or match.group())
+        texts = sorted(dict.fromkeys(texts), key=len, reverse=True)
+    vectors, matrices = _numeric_sources(question) if kind != 'T' else ([], [])
+    return {prefix+str(i): value
+            for prefix, entries in [('T', texts), ('V', vectors), ('M', matrices)]
+            if kind is None or prefix == kind
+            for i, value in enumerate(entries[:8], 1)}
+
+
+def _numeric_sources(question):
     vectors, matrices, block = [], [], []
     for line in question.splitlines() + ['']:
         row = ROW.fullmatch(line.strip())
@@ -103,14 +150,12 @@ def sources(question):
         for match in VECTOR.finditer(line):
             vectors.append([int(s) for s in re.findall(NUMBER, match.group())])
     vectors = [v for v in vectors if 2 <= len(v) <= 24 and sum(map(abs, v)) <= 4096]
-    return {prefix+str(i): value
-            for prefix, entries in [('T', texts), ('V', vectors), ('M', matrices)]
-            for i, value in enumerate(entries[:8], 1)}
+    return vectors, matrices
 
 
 def prompt(question):
     """Keep the request intact. Generate the list of available input references."""
-    data = sources(question)
+    question, selected, data = _request(question)
     parts = [question, 'For the calculator step, defer the final answer. Select exactly one '
              'JSON call. Use the actual parameters from the request, never example numbers. '
              'The tool returns the exact answer. No code, Markdown or commentary.']
@@ -130,13 +175,12 @@ def prompt(question):
             parts.append(f'{key} = integer list {value}')
         else:
             parts.append(f'{key} = {len(value)} by {len(value)} matrix, rows in input order')
-    if 'T1' in data:
-        parts.extend([
-            '{"op":"stride","text":"T1","first":2,"step":3} read every third character '
-            'starting at position 2 (one-based), concatenate until end.',
-            '{"op":"runs","text":"T1","char":"x"} comma-separated lengths of each '
-            'maximal run of the target character in order.',
-        ])
+    if 'T1' in data and selected in (None, 'stride'):
+        parts.append('{"op":"stride","text":"T1","first":2,"step":3} read every third character '
+                     'starting at position 2 (one-based), concatenate until end.')
+    if 'T1' in data and selected in (None, 'runs'):
+        parts.append('{"op":"runs","text":"T1","char":"x"} comma-separated lengths of each '
+                     'maximal run of the target character in order.')
     if 'V1' in data:
         parts.append('{"op":"subsets","values":"V1","size":3,"sum":12,"spacing":"cycle"} '
                      'count unordered sets of distinct indices with exact size and sum. '
@@ -145,17 +189,17 @@ def prompt(question):
     if 'M1' in data:
         parts.append('{"op":"tour","matrix":"M1"} minimum round-trip cost visiting every '
                      'vertex once and returning to the start. Directed costs, row to column.')
-    parts.extend([
-        '{"op":"observe","items":"WXYZ","hidden":1,"orders":["WXY","YXW"],'
-        '"seen":"WX","query":"Z"} conditional probability that query belongs to a '
-        'uniform hidden subset. Specify the FULL population, number hidden, all equally '
-        'likely independent scan orders and the observed sequence. Each scan skips hidden '
-        'items, displaying the first nonhidden items in order. Output reduced fraction.',
-        '{"op":"calc","expr":"(12+6)/4"} exact arithmetic using digits, decimals, '
-        'parentheses and + - * /. Reduced fraction or integer. Add "decimal":true '
-        'for exact terminating decimals.',
-        'If no operation exactly fits use {"op":"skip"}. Return the JSON object only.',
-    ])
+    if selected in (None, 'observe'):
+        parts.append('{"op":"observe","items":"WXYZ","hidden":1,"orders":["WXY","YXW"],'
+                     '"seen":"WX","query":"Z"} conditional probability that query belongs to a '
+                     'uniform hidden subset. Specify the FULL population, number hidden, all equally '
+                     'likely independent scan orders and the observed sequence. Each scan skips hidden '
+                     'items, displaying the first nonhidden items in order. Output reduced fraction.')
+    if selected in (None, 'calc'):
+        parts.append('{"op":"calc","expr":"(12+6)/4"} exact arithmetic using digits, decimals, '
+                     'parentheses and + - * /. Reduced fraction or integer. Add "decimal":true '
+                     'for exact terminating decimals.')
+    parts.append('If no operation exactly fits use {"op":"skip"}. Return the JSON object only.')
     return '\n'.join(parts)
 
 
@@ -287,13 +331,31 @@ def arithmetic(expr, decimal=False):
 
 
 def run(question, reply, *, accept_lists=True):
-    """Render one validated request, or return None if skipped, invalid or unsupported."""
+    """Original strict grading path, including reference-only text arguments."""
+    result = resolve(question, reply, accept_lists=accept_lists, bind_text=False)
+    return result[1] if result else None
+
+
+def resolve(question, reply, *, accept_lists=True, bind_text=True):
+    """Validate once and expose the operation actually used by the solver."""
     try:
         require(type(reply) is str and len(reply) <= 2048)
         call = json.loads(reply, object_pairs_hook=unique, parse_constant=reject, parse_float=reject)
         require(type(call) is dict)
         op = call.pop('op')
-        data = sources(question)
+        question, selected, data = _request(question)
+        require(selected is None or selected == op)
+
+        # An explicit text operation may copy a source verbatim. Bind only a
+        # complete, unique match. Never reinterpret an ID as literal data.
+        if bind_text and selected in ('stride', 'runs'):
+            ref = call['text']
+            require(type(ref) is str)
+            if not re.fullmatch(r'[A-Za-z][0-9]+', ref):
+                matches = [key for key, text in data.items() if text == ref]
+                require(len(matches) == 1)
+                call['text'] = matches[0]
+        operation = {'op': op, **call}
 
         def lookup(key, prefix):
             ref = call[key]
@@ -332,6 +394,6 @@ def run(question, reply, *, accept_lists=True):
             answer = arithmetic(**call)
         else:
             return None
-        return answer if 0 < len(answer) <= 2048 else None
+        return (operation, answer) if 0 < len(answer) <= 2048 else None
     except (ValueError, KeyError, RecursionError, ZeroDivisionError):
         return None

@@ -91,10 +91,12 @@ With an idle **32K** server and model **`qwen4`**, start a fresh Cline task with
 }
 ```
 
-The assistant content is JSON. Cline receives the same record inside a single XML completion. For example, check that `operation` contains `{"op":"calc","expr":"17*6"}` and `result` is `"102"`. The record includes the domain, resolved input references, thinking level and context size. **Check the operation and arguments.** A correct calculation can still use the wrong inputs. See the [six supported operations](../quality/calculation51/README.md#supported-operations).
+The assistant content is JSON. Cline receives the same record inside a single XML completion. For example, check that `operation` contains `{"op":"calc","expr":"17*6"}` and `result` is `"102"`. The record includes the domain, resolved input references, thinking level and context size. **Check the operation and arguments.** A correct calculation can still use the wrong inputs. See the [seven supported operations](../quality/calculation51/README.md#supported-operations).
+
+Use `/calculate @calc Compute 17 times 6.` to load the arithmetic operation alone. The selector goes first and applies to one request. Omit it to let the model pick from the ordinary menu. For a [single-machine schedule](../quality/calculation51/README.md#single-machine-scheduling), include the job rows, scheduling policy, tie rule and output order. Check the original rows under `inputs.J1` against the completion minutes in alphabetical order.
 
 - Give the full question in the current message, up to 16 KiB. Ordinary text chat can keep earlier turns. Only the latest question goes to the calculator. Cline uses the opening task block only. System defaults, conversation history, attached context, environment details and tool results cannot trigger a calculation or provide its inputs. Finish any pending decision first.
-- The command requests one **Full** generation with up to 1,536 thinking tokens inside 3,072 total. Fixed local functions validate and compute the answer. The bridge skips planning, drafting and Idle review for this request. It never executes generated code. The raw `/v1` route stays unchanged.
+- A complete schedule runs locally with `thinking` set to `Off` and `context` set to zero. For other calculations the command requests one **Full** generation with up to 1,536 thinking tokens inside 3,072 total. Fixed local functions validate and compute the answer. The bridge skips planning, drafting and Idle review for this request. It never executes generated code. The raw `/v1` route stays unchanged.
 - Use a single plain text block without XML in the question. Omit custom stop sequences and allow at least 3,072 output tokens. `qwen4-off`, non-32K slots, tool conversations, invalid operations and oversized records fail without a second attempt. Send a separate ordinary question to return to normal chat.
 
 ## Check context before a long request

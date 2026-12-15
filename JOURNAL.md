@@ -793,3 +793,7 @@ Added a bounded JSON Schema subset for plan-owned contracts. Invalid keys and re
 ## 16 December 2026 · Round 77 · Local scheduling after a failed tool call trial
 
 The [Short comparison](results/2026-12-16/lab-77/scheduling.json) returned arrays instead of calls on all six attempts. Reject that route. The exact template binds all job rows, policy, tie rule and output order before calculation, so dispatch it locally. The [follow-up](quality/operations77/test_trial.py) passed 120 additional cases and refused 120 incomplete versions. Browser and editor checks passed. No server settings changed. Next measure the effect of selecting just one operation.
+
+## 16 December 2026 · Round 78 · Select one calculator operation
+
+Compared the ordinary menu with a user-selected operation on 12 new cold pairs at 512 thinking tokens inside 3,072. [Counts and grades](results/2026-12-16/lab-78/selection.json) show 3,634 vs 2,264 input tokens and 10 vs seven correct answers. Three copied source strings matched original text exactly. Bind them only for an explicit text operation and keep ordinary calls strict. Regrading gave 10/12 in both arms with two gains and two losses. No change to the Jetson service, general Cline tool loading or read approvals. Keep automatic selection open for a separate fresh comparison.

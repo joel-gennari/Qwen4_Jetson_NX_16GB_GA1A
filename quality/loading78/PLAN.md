@@ -1,0 +1,5 @@
+# Loading one operation on demand
+
+Freeze [12 problems](questions.py), two per original calculator operation. The newer scheduler already shows just one operation. Compare the ordinary source-aware menu with one operation explicitly selected by the user. Keep each question intact and use the same prompt wrapper. An explicit choice supplies information and may itself improve answers. This test cannot measure automatic tool discovery.
+
+Use [the guarded live procedure](../tools74/PLAN.md) with 512 thinking tokens within 3,072, on an idle boost72 server. Alternate which comes first. Require a complete validated call for the intended operation and the exact output on the first attempt. Count skipping, wrong operations, invalid calls, incorrect values and cutoffs separately. Compare input tokens and elapsed time. Recommend the selector when the operator knows the operation if it reduces input tokens without losing any solved task or adding calls. Keep unqualified requests unchanged and omit the selector to return to the original menu. These cold requests cannot measure cache reuse. Keep labels off the device and responses outside Git.
