@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 68 · round 47 paused
+Updated 15 December 2026 · Orin NX 16 GB · single user · through round 69 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -36,6 +36,7 @@ The [backlog](#experiment-backlog) and paused Round 47 are outside this sequence
 - [x] [Detect stalled work](LONG_TASKS.md#5-detect-stalled-work) and change approach or pause for a decision. **Round 66 · 15 December.** [Stall detection](quality/stall66/README.md) stopped a repeated proposal after two attempts and one write, versus four writes under a cap alone. Independent work and a later evidence-based correction passed. Reconcile pending attempts before resuming.
 - [x] [Verify and recover](LONG_TASKS.md#6-verify-changes-and-recover-safely) without repeating actions or overwriting user edits. **Round 67 · 15 December.** [Recovery checks](quality/recovery67/README.md) reconciled a process exit after an edit and another during rollback without duplicate writes. A failed regression blocked verification and a manual edit caused a conflict. Keep approved actions separate from recovery.
 - [x] [Run headless](LONG_TASKS.md#7-run-independently-of-the-editor) with an approved workspace, reconnect, pause and cancel controls. **Round 68 · 15 December.** [Independent worker](ga1a_worker/README.md) retained approvals across restarts. The [40-step scripted chain and live checks](quality/worker68live/README.md) passed. A live three-file plan finished after restart in 13.03 s. Six longer edits averaged 37.53 generation tokens/s. Keep explicit scopes and review by default. Next test larger held-out projects with independent behavioural checks.
+- [x] **Round 69 · 15 December · Verify longer projects.** [Two live six-step jobs](quality/projects69/README.md) passed 20/20 independent application checks across worker restarts. All 12 JSON edits passed on the first attempt. The scripted controls caught a deliberately incorrect completion in each job. Keep independent checks and test more substantial source changes next.
 
 Keep the current engine as the baseline. Revisit speed tuning when a measured bottleneck limits verified work. Track memory headroom and foreground access throughout.
 

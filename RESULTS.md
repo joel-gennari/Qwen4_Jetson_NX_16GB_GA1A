@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+**Round 69 · 15 December 2026.** [Two live six-step jobs](quality/projects69/README.md) passed 20/20 independent application checks across worker restarts. All 12 JSON edits passed on the first attempt. The scripted controls caught a deliberately incorrect completion in each job. Keep independent checks and test more substantial source changes next.
+
 Round 68 · Independent headless worker · [Independent worker](ga1a_worker/README.md) retained approvals across restarts. The [40-step scripted chain and live checks](quality/worker68live/README.md) passed. A live three-file plan finished after restart in 13.03 s. Six longer edits averaged 37.53 generation tokens/s. Keep explicit scopes and review by default. Next test larger held-out projects with independent behavioural checks.
 
 Round 67 · Recover interrupted edits · [Recovery checks](quality/recovery67/README.md) reconciled a process exit after an edit and another during rollback without duplicate writes. A failed regression blocked verification and a manual edit caused a conflict. Keep approved actions separate from recovery.

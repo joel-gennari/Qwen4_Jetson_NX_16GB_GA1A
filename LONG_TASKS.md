@@ -95,6 +95,8 @@ Record intended actions before execution and reconcile them with actual files an
 
 ### 7. Run independently of the editor
 
+**Round 69 · 15 December 2026.** [Two live six-step jobs](quality/projects69/README.md) passed 20/20 independent application checks across worker restarts. All 12 JSON edits passed on the first attempt. The scripted controls caught a deliberately incorrect completion in each job. Keep independent checks and test more substantial source changes next.
+
 **Round 68 · 15 December 2026.** [Independent worker](ga1a_worker/README.md) retained approvals across restarts. The [40-step scripted chain and live checks](quality/worker68live/README.md) passed. A live three-file plan finished after restart in 13.03 s. Six longer edits averaged 37.53 generation tokens/s. Keep explicit scopes and review by default. Next test larger held-out projects with independent behavioural checks.
 
 Run the [opt-in worker](ga1a_worker/README.md) on the host with the isolated working copy. Each new request uses the original goal, applicable constraints and current approved files. The private queue persists independently of the terminal that submitted the plan. An unapproved proposal stays pending across disconnects. Foreground use has priority when the slot is already occupied.
