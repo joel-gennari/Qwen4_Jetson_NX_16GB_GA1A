@@ -1,5 +1,7 @@
 # Results guide · 2026-12-15
 
+**Round 70 · 16 December 2026.** [Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time.
+
 **Round 69 · 15 December 2026.** [Two live six-step jobs](quality/projects69/README.md) passed 20/20 independent application checks across worker restarts. All 12 JSON edits passed on the first attempt. The scripted controls caught a deliberately incorrect completion in each job. Keep independent checks and test more substantial source changes next.
 
 Round 68 · Independent headless worker · [Independent worker](ga1a_worker/README.md) retained approvals across restarts. The [40-step scripted chain and live checks](quality/worker68live/README.md) passed. A live three-file plan finished after restart in 13.03 s. Six longer edits averaged 37.53 generation tokens/s. Keep explicit scopes and review by default. Next test larger held-out projects with independent behavioural checks.

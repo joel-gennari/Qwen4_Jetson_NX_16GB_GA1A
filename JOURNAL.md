@@ -755,3 +755,7 @@ On 36 fresh tasks, guided direct solved 33 and the other workflows 32 each. Stan
 ## 15 December 2026 · Round 69 · Independent application checks
 
 [Two live six-step jobs](quality/projects69/README.md) passed 20/20 independent application checks across worker restarts. All 12 JSON edits passed on the first attempt. The scripted controls caught a deliberately incorrect completion in each job. Keep independent checks and test more substantial source changes next. Unchanged IQ1_M 32K boost, 1,024 total tokens with up to 256 thinking per request. [All 12 calls](results/2026-12-15/lab-69/rows.jsonl) together averaged 35.45 generation tokens/s. The guard reached 45.75 °C with at least 2,082 MiB available. No service changes.
+
+## 16 December 2026 · Round 70 · Recheck coding speed and Q8 projections
+
+[Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time. The 15 December measurement used the unchanged resident 32K IQ1_M depth-four profile. A CUDA test macro shadowed a cleanup variable in the first build. After fixing the name, the [two-seed probe](results/2026-12-16/lab-70/hc/probe.txt) passed 898,560 bitwise checks. Both isolation runs restored the server. No new library was installed.

@@ -1,0 +1,26 @@
+{
+  "original": {
+    "tokens": 3102,
+    "generation_s": 60.5352,
+    "wall_s": 63.4682,
+    "generation_tps": 51.2429,
+    "wall_tps": 48.8749
+  },
+  "newer": {
+    "tokens": 2545,
+    "generation_s": 53.30983,
+    "wall_s": 56.4418,
+    "generation_tps": 47.7398,
+    "wall_tps": 45.0907
+  },
+  "combined": {
+    "tokens": 5647,
+    "generation_s": 113.84503,
+    "wall_s": 119.91,
+    "generation_tps": 49.6025,
+    "wall_tps": 47.0937
+  },
+  "differences": {},
+  "max_C": 47.031,
+  "min_MiB": 2077
+}

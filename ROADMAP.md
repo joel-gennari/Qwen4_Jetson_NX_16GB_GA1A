@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 15 December 2026 · Orin NX 16 GB · single user · through round 69 · round 47 paused
+Updated 16 December 2026 · Orin NX 16 GB · single user · through round 70 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -397,6 +397,8 @@ Compare direct, general review and the requested skill on each task. Preserve th
 3. Score first attempts before any review or repair. Report each group separately, including unnecessary questions, unsupported guesses, missed constraints, format failures and cutoffs. Count checking, user replies and grading in verified fixes per hour. Keep the current workflow unless the revision improves that rate, preserves clear-task solves and avoids guessing user decisions.
 
 ### Reversible profiling and implementation
+
+- [x] **Round 70 · 16 December.** [Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time.
 
 - [x] **[IQ2_XXS CUDA backend and drafting](results/2026-12-15/lab-62/speed.json) · Round 62.** Tuned CUDA won three matched pairs and preserved output hashes, stop reasons and draft counts. Retain group15/full, 512-node graphs and four proposals. These were already the active boost settings.
 - [ ] **Profile IQ2_XXS before another kernel.** Its [inventory](results/2026-12-15/lab-61/metadata.json) shows 24 eligible IQ2_XXS gate and up pairs versus 32 on IQ1_M. Measure time in the eight IQ2_XS and eight IQ2_S pairs. Only prototype a specialised path for a measured bottleneck. Require numerical parity on device, identical request results and better end-to-end throughput before enabling it.
