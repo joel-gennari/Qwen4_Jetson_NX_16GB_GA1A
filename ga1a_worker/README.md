@@ -99,11 +99,28 @@ A `blocked` result means there is no safe next step under the current plan. Revi
 - Optional `max_retries` defaults to two after the first attempt per step. `max_attempts` defaults to 64 per job. Choose a ceiling that can cover the intended work. [Stall detection](../quality/stall66/README.md) suppresses a repeated failed candidate and recognises repeated failed checks. A blocked step allows other dependency-ready work to proceed. `usage` includes available timing and token counters for successfully returned provider replies. Failed, cancelled or interrupted calls can consume reservations without contributing timing data.
 - The trusted state directory must be owner-only (0700), outside every checkout and on the workspace volume. Each job stores its private plan, scoped evidence and possibly source text and proposed edits unencrypted. Protect the parent, queue, model host and backups. Keep the queue off network filesystems and never copy it into Git. There is no remote control listener. Anyone with the account's filesystem access can control jobs. The worker assumes a trusted user and a dedicated working copy, without competing writers.
 
+## Optional Python name checks
+
+For a `.py` target, add `"ruff_names": true` to that step and start the consumer with a trusted, operator-installed Ruff 0.14.10 binary. Omit the field to keep ordinary jobs dependency-free. The plan and model cannot select a program or its arguments.
+
+```sh
+python3 -B -m ga1a_worker --state "$demo/queue" serve --ruff /absolute/path/to/ruff
+```
+
+Keep the executable outside the workspace and queue, owned by you or root, with no hard links or write access for others. Ruff receives only the original target and proposed replacement in separate stdin calls. Each runs in an empty temporary directory with isolated settings, Python 3.10 as the target, no cache, fixes or inline suppressions, and a five-second timeout.
+
+Before requesting approval or writing, the worker rejects invalid Python and new undefined names (F821) or unbound locals (F823). It counts existing occurrences by rule, symbol and stripped source line. Moving a line preserves its allowance. Changing that line or adding another occurrence can trigger a finding. If the original fails compilation, the replacement must pass with no findings. A step already satisfying a strong whole-file check has no candidate and skips Ruff.
+
+The private `status` result and the next attempt receive up to three findings with rule, symbol and candidate line and column, or `python_syntax` for a parse failure. The normal retry limits apply. Success clears the diagnostics. Existing approval digests and independent checks still apply. A missing, mismatched or failed tool pauses the job with `ruff_unavailable`. Restore the trusted tool, restart the consumer if needed and use `resume ID`. Calls already dispatched count against the budget.
+
+Ruff can flag valid dynamically created names and miss wrong calculations. Leave it off for dynamic code and retain independent checks for behaviour. The [original probe](../quality/tool_reads/LINT.md) and [worker tests](test_lint.py) use hand-written examples. They do not measure live repair quality.
+
 ## Reproduce the local checks
 
 The [process fixture](../quality/worker68/check.py) uses a temporary queue, a loopback provider and separate client processes. It checks restart with pending approval, a second worker refusal, foreground availability, pause during generation, resume and cancellation. No generated code runs. See [saved counts](../results/2026-12-15/lab-68/scripted.json).
 
 ```sh
 python3 -B -m unittest discover -s ga1a_worker
+GA1A_TEST_RUFF=/absolute/path/to/ruff python3 -B -m unittest ga1a_worker.test_lint
 python3 -B -m quality.worker68.check | diff - results/2026-12-15/lab-68/scripted.json
 ```

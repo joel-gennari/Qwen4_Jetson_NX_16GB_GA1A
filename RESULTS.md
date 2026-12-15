@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 75 · 16 December 2026.** [Optional Ruff diagnostics](ga1a_worker/README.md) caught a new undefined name before any write. A second candidate passed lint but failed the surcharge check and rolled back. The third passed. Keep independent checks and test real repair rates separately.
+
 **Round 74 · 16 December 2026.** [Python import tracing](quality/usage74/README.md) improved coverage from 20/36 to 34/36 on synthetic projects. [Eight alias lookups](quality/tools74/README.md) gave 0/8 → 2/8 strict JSON and 0/8 → 8/8 in a same-task replay with identical formatting guidance.
 
 **Round 73 · 16 December 2026.** [Stock Qwen4 vs GA1A 1.4](jetson/stock73/README.md) on the same 16 GB Orin NX at 32K. Across six long coding tasks generation rose from **15.72 to 52.57 tokens/s (3.34×)** and request time fell from 359.04 to 114.59 seconds. All long replies parsed and each pair differed. Three edits matched byte for byte at 15.99 vs 58.80 tokens/s. Short thinking on six trace and data questions reached 15.77 vs 49.90 tokens/s with 3/6 correct on each engine. See the [separate project test](quality/projects39/README.md) for the effect of clarification.

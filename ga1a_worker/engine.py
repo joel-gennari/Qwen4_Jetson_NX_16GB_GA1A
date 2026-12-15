@@ -2,7 +2,7 @@
 import json
 import time
 
-from . import provider, recovery, retry
+from . import lint, provider, recovery, retry
 from .jobs import require, summary
 
 RUNNABLE = {"queued", "running"}
@@ -19,6 +19,8 @@ def _messages(job, step, texts):
                 verified_dependencies=step["needs"], target=step["target"],
                 files={path: texts[path] for path in (step["target"], *step["reads"])})
     if step["id"] in job["failed"]:
+        if step["id"] in job.get("diagnostics", {}):
+            task["previous_candidate_diagnostics"] = job["diagnostics"][step["id"]]
         task["last_failed_checks"] = job["failed"][step["id"]]
         task["retry"] = "Reconsider the failure, using a different correction."
     system = ("Edit the target file to carry out the requested step. Respect the goal and all rules. "
@@ -28,12 +30,16 @@ def _messages(job, step, texts):
             dict(role="user", content=json.dumps(task, ensure_ascii=False))]
 
 
-def _settle(job, outcome, failures=()):
+def _settle(job, outcome, failures=(), diagnostics=()):
     p = job["pending"]
     step = p["step"]
     retry.finish(job["ledger"], p["attempt"], outcome=outcome,
                  change=p["change"] if outcome != "interrupted" else "",
                  check=",".join(sorted(failures)))
+    if diagnostics:
+        job.setdefault("diagnostics", {})[step] = diagnostics
+    elif outcome != "interrupted":
+        job.get("diagnostics", {}).pop(step, None)
     if outcome == "passed":
         job["done"].append(step)
         job["failed"].pop(step, None)
@@ -190,14 +196,16 @@ def control(queue, key, command, digest=None):
 
 def _model_reply(model, prepared, cancelled):
     try:
-        return model.complete(prepared, cancelled=cancelled)
-    except provider.InvalidReply:
+        text, stats = model.complete(prepared, cancelled=cancelled)
+        text.encode("utf-8")
+        return text, stats
+    except (provider.InvalidReply, UnicodeEncodeError):
         return None, "invalid_reply"
     except provider.Unavailable:
         return None, "interrupted"
 
 
-def _dispatch(queue, key, model):
+def _dispatch(queue, key, model, ruff):
     with queue.locked() as fd:
         j = queue.load(fd, key)
         if j["status"] not in RUNNABLE:
@@ -229,6 +237,19 @@ def _dispatch(queue, key, model):
             return True
         plan, epoch = j["plan"], j["epoch"]
 
+    original = texts[step["target"]]
+    reference = None
+    if step.get("ruff_names"):
+        try:
+            reference = lint.baseline(ruff, ws.root, queue.root, original)
+        except lint.Unavailable:
+            with queue.locked() as fd:
+                j = queue.load(fd, key)
+                if j["epoch"] == epoch:
+                    _status(j, "paused", "ruff_unavailable")
+                    queue.save(fd, j)
+            return False
+
     # Preflight outside the queue lock. Busy time never consumes a reservation.
     try:
         prepared = model.prepare(_messages(j, step, texts), max_tokens=plan.get("max_tokens", 3072),
@@ -258,6 +279,16 @@ def _dispatch(queue, key, model):
             return queue.load(lock, key)["epoch"] != epoch
 
     text, stats = _model_reply(model, prepared, cancelled)
+    diagnostics = []
+    if text is not None:
+        candidate = text.rstrip("\r\n")
+        if original.endswith("\n"):
+            candidate += "\r\n" if original.endswith("\r\n") else "\n"
+        if reference and candidate != original and candidate.strip():
+            try:
+                diagnostics = lint.review(reference, candidate)
+            except (lint.Unavailable, OSError):
+                diagnostics = None
     with queue.locked() as fd:
         j = queue.load(fd, key)
         if j["epoch"] != epoch:
@@ -273,10 +304,11 @@ def _dispatch(queue, key, model):
                 _settle(j, "interrupted")
         else:
             j["usage"].append(dict(step=step["id"], attempt=attempt, **stats))
-            original = texts[step["target"]]
-            candidate = text.rstrip("\r\n")
-            if original.endswith("\n"):
-                candidate += "\r\n" if original.endswith("\r\n") else "\n"
+            if diagnostics is None:
+                _settle(j, "interrupted")
+                _status(j, "paused", "ruff_unavailable")
+                queue.save(fd, j)
+                return True
             change = recovery._hash(candidate)
             j["pending"]["change"] = change
             gate = retry.preflight(j["ledger"], attempt, change=change)
@@ -284,6 +316,9 @@ def _dispatch(queue, key, model):
                 _settle(j, "failed", ["duplicate"])
             elif candidate == original or not candidate.strip():
                 _settle(j, "failed", ["no_change"])
+            elif diagnostics:
+                rules = sorted({item["rule"] for item in diagnostics})
+                _settle(j, "failed", rules, diagnostics)
             else:
                 queue.save(fd, j)
                 ws.propose(step["target"], candidate, expected=snapshot, checks=step["checks"])
@@ -292,9 +327,9 @@ def _dispatch(queue, key, model):
         return True
 
 
-def dispatch(queue, key, model):
+def dispatch(queue, key, model, *, ruff=None):
     try:
-        return _dispatch(queue, key, model)
+        return _dispatch(queue, key, model, ruff)
     except (ValueError, OSError, KeyError, RecursionError):
         with queue.locked() as fd:
             j = queue.load(fd, key)
@@ -304,7 +339,7 @@ def dispatch(queue, key, model):
         return False
 
 
-def serve(queue, model, *, once=False, drain=False, poll=1.0):
+def serve(queue, model, *, once=False, drain=False, poll=1.0, ruff=None):
     """A single consumer per queue. Clients only hold the metadata lock."""
     require(0.05 <= poll <= 60, "Invalid polling interval")
     with queue.lease():
@@ -313,7 +348,7 @@ def serve(queue, model, *, once=False, drain=False, poll=1.0):
                 keys = queue.ids(fd)
             progress = False
             for key in keys:
-                if dispatch(queue, key, model):
+                if dispatch(queue, key, model, ruff=ruff):
                     progress = True
                     if once:
                         return

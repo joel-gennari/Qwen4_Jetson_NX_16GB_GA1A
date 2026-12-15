@@ -36,9 +36,12 @@ def validate(plan):
     require(type(tokens) is int and type(thinking) is int and 0 <= thinking < tokens <= 16384)
     names, files, targets = set(), set(), set()
     for step in plan["steps"]:
-        require(isinstance(step, dict) and step.keys() == {"id", "target", "reads", "needs", "work", "checks"})
+        fields = {"id", "target", "reads", "needs", "work", "checks"}
+        require(isinstance(step, dict) and fields <= step.keys() <= fields | {"ruff_names"})
         require(_ident(step["id"]) and step["id"] not in names and _text(step["work"]))
         require(_text(step["target"]) and step["target"] not in targets)
+        if "ruff_names" in step:
+            require(step["ruff_names"] is True and step["target"].endswith(".py"))
         for key in ("needs", "reads"):
             items = step[key]
             require(isinstance(items, list) and all(map(_text, items)) and len(items) == len(set(items)))
@@ -168,5 +171,6 @@ class Queue:
 
 def summary(job):
     return {**{k: job[k] for k in ("id", "status", "done", "reason", "usage", "failed", "stops", "satisfied")},
+            **({"diagnostics": job["diagnostics"]} if job.get("diagnostics") else {}),
             "attempts": len(job["ledger"]["attempts"]),
             "digest": (job["pending"] or {}).get("digest")}

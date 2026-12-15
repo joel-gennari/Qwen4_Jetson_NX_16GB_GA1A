@@ -20,6 +20,7 @@ def main():
                         help="Approve scoped edits and rollback of failed changes for this job")
     run = subs.add_parser("serve", allow_abbrev=False, help="Run an independent consumer")
     run.add_argument("--port", type=int, default=8094)
+    run.add_argument("--ruff", type=Path, help="Absolute path to trusted Ruff 0.14.10 for ruff_names steps")
     run.add_argument("--poll", type=float, default=1.0)
     mode = run.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true")
@@ -35,7 +36,7 @@ def main():
         queue = jobs.Queue(args.state)
         if args.command == "serve":
             engine.serve(queue, provider.LocalModel(args.port), once=args.once, drain=args.drain,
-                         poll=args.poll)
+                         poll=args.poll, ruff=args.ruff)
             return
         if args.command == "submit":
             plan = jobs.parse(sys.stdin.buffer.read(2 * 1024 * 1024 + 1))
