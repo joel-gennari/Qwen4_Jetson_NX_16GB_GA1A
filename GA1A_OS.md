@@ -9,7 +9,7 @@
 
 The intended first run is power on, connect to a trusted LAN, pair the owner and open a private browser link or connect an editor. Keep inference on loopback and use the [authenticated gateway](chat/LAN.md) for optional LAN access. No Mac dependency. Aim for one download with a clear preview of additional model downloads, storage needs and permissions.
 
-**What exists today** · A [working headless pilot](ga1a_os/PILOT.md) on the existing Jetson, [private owner installer](ga1a_os/PACKAGE.md), [loopback gateway](ga1a_os/HEADLESS.md), [headless worker](ga1a_worker/README.md), [one approved file operation](ga1a_os/MODULES.md) and [live performance measurements](ga1a_os/PROFILE.md). The [minimal Linux overlay](ga1a_os/IMAGE.md) still requires a separately provisioned NVIDIA system. Boot and recovery remain unqualified. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
+**What exists today** · A [working headless pilot](ga1a_os/PILOT.md) on the existing Jetson, [private owner installer](ga1a_os/PACKAGE.md), [loopback gateway](ga1a_os/HEADLESS.md), [headless worker](ga1a_worker/README.md), [one approved file operation](ga1a_os/MODULES.md) and [live performance measurements](ga1a_os/PROFILE.md). The [minimal Linux overlay](ga1a_os/IMAGE.md) still requires a separately provisioned NVIDIA system. A supervised reboot passed on the existing JetPack installation. Separate image boot and recovery remain unqualified. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
 
 ## Five components
 
@@ -84,7 +84,7 @@ The [module manager](ga1a_os/MODULES.md) implements a single versioned gzip adap
 
 ## 5. Qualify the image
 
-[Reference startup](ga1a_os/AUTOSTART.md) is configured. Confirm USB access and unattended startup separately before qualifying a new image.
+[Reference startup](ga1a_os/AUTOSTART.md) passed a supervised restart on the existing installation. The owner signed in via USB serial. Wired SSH returned and the authenticated gateway was ready 67 seconds after Linux started.
 
 **Resume here.** Follow the [image assembly and recovery prerequisites](ga1a_os/IMAGE.md). Use the same package on a clean compatible JetPack installation and on a separate minimal Linux test image. Provide a provisioned owner login and independently tested serial access. Verify boot without a monitor, authenticated access after a restart, the sample module, safe handling of resource pressure, upgrade, uninstall and rollback. Compare cold boot to ready, loaded RAM, sustained generation, first text and verified work. Preserve user-installed software across GA1A updates.
 

@@ -40,12 +40,12 @@ def check_board():
         raise ValueError('Requalify this board, Jetson Linux or CUDA version first')
 
 
-def get(port, path):
-    with LOCAL.open(f'http://127.0.0.1:{port}/{path}', timeout=3) as response:
+def get(port, path, *, timeout=3):
+    with LOCAL.open(f'http://127.0.0.1:{port}/{path}', timeout=timeout) as response:
         return json.load(response)
 
 
-def model_status(root, pid, port):
+def model_status(root, pid, port, *, timeout=3):
     proc = Path('/proc')/str(pid)
     if pid <= 0 or (proc/'exe').resolve(strict=True) != root/engine.BIN/'llama-server':
         raise ValueError('Unexpected model process')
@@ -59,9 +59,9 @@ def model_status(root, pid, port):
                         ('--chat-template-file',str(root/'contracts16/contract.jinja'))]:
         if args.count(name.encode()) != 1 or args[args.index(name.encode())+1] != value.encode():
             raise ValueError('Unexpected serving configuration')
-    if get(port,'health').get('status') != 'ok':
+    if get(port,'health',timeout=timeout).get('status') != 'ok':
         raise ValueError('Inference unavailable')
-    props = get(port,'props')
+    props = get(port,'props',timeout=timeout)
     if props.get('total_slots') != 1 or props.get('default_generation_settings',{}).get('n_ctx') != 32768:
         raise ValueError('Expected one 32K slot')
     return dict(profile='boost72', context=32768, sleeping=props.get('is_sleeping'))
@@ -175,7 +175,9 @@ def serve(root, state, own, port):
             while (state/'access.json').exists():
                 time.sleep(1)
                 if time.monotonic() >= next_check:
-                    model_status(root, pid, port)
+                    # Waking a sleeping model can block both endpoints during
+                    # the first request. Keep the gateway and its session alive.
+                    model_status(root, pid, port, timeout=60)
                     next_check = time.monotonic() + 15
 
 

@@ -1,0 +1,147 @@
+#!/usr/bin/python3 -IB
+"""Optional Jetson console. Use the installed gateway only after OS login."""
+from contextlib import closing
+from http.client import HTTPConnection, HTTPException
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import unicodedata
+
+
+MARK = (
+    ' ▄████▄   ▄████▄   ▄██   ▄████▄      ▄████▄   ▄█████',
+    ' ██       ██  ██    ██   ██  ██      ██  ██   ██    ',
+    ' ██ ▄██   ██████    ██   ██████      ██  ██   ▀████▄',
+    ' ██  ██   ██  ██    ██   ██  ██      ██  ██       ██',
+    ' ▀████▀   ██  ██   ████  ██  ██      ▀████▀   █████▀',
+)
+HELP = '/status   Check the model     /new   Clear this chat     /exit   Quit'
+BASE = '/ga1a/v1'
+
+
+def blue(text, shade=75):
+    if not sys.stdout.isatty() or 'NO_COLOR' in os.environ or os.getenv('TERM') == 'dumb':
+        return text
+    return f'\033[38;5;{shade}m{text}\033[0m'
+
+
+def welcome():
+    print()
+    if shutil.get_terminal_size().columns >= 58 and sys.stdout.encoding.lower() == 'utf-8':
+        for row, shade in zip(MARK, (117, 81, 75, 69, 63)):
+            print('  ' + blue(row, shade))
+        print()
+    print(blue('  GA1A OS') + '   /   Jetson Orin NX   /   Qwen4')
+
+
+def visible(part):
+    # Do not let model output change terminal state, title or clipboard.
+    return ''.join(c for c in part if c in '\n\t' or unicodedata.category(c) not in ('Cc', 'Cf', 'Cs'))
+
+
+class Unavailable(Exception):
+    pass
+
+
+def request(info, path, body=None):
+    if info['model_port'] != 8094:
+        raise Unavailable('The reference model is offline.')
+    with closing(HTTPConnection('127.0.0.1', info['editor_port'],
+                                timeout=480 if body else 4)) as client:
+        headers = {'Authorization': 'Bearer ' + info['api_key'], 'Content-Type': 'application/json'}
+        client.request('POST' if body else 'GET', BASE + path,
+                       json.dumps(body) if body else None, headers)
+        with client.getresponse() as response:
+            if response.status == 413:
+                raise Unavailable('Context full. Use /new to start another chat.')
+            if response.status == 409:
+                raise Unavailable('Model busy. Try again when it is idle.')
+            if response.status != 200:
+                raise Unavailable('Gateway unavailable. Check /status.')
+            yield from response
+
+
+def status(runtime):
+    info = runtime.session(runtime.STATE)
+    models = json.loads(b''.join(request(info, '/models')))
+    if not any(m['id'] == 'qwen4-off' for m in models['data']):
+        raise Unavailable('Qwen4 is unavailable.')
+    props = runtime.get(info['model_port'], 'props')
+    size = int(props['default_generation_settings']['n_ctx'])
+    state = 'Sleeping (wakes on Send)' if props.get('is_sleeping') else 'Ready'
+    print(blue('  ' + state, 81) + f'   /   {size:,} context   /   Thinking off')
+
+
+def answer(info, history, prompt):
+    turn = {'role': 'user', 'content': prompt}
+    body = dict(model='qwen4-off', stream=True, messages=[*history, turn])
+    parts, reason = [], None
+    print(blue('  GA1A  '), end='', flush=True)
+    for line in request(info, '/chat/completions', body):
+        if not line.startswith(b'data:'):
+            continue
+        data = line[5:].strip()
+        if data == b'[DONE]':
+            if reason == 'stop' and ''.join(parts).strip():
+                history.extend([turn, dict(role='assistant', content=''.join(parts))])
+                print()
+                return
+            break
+        event = json.loads(data)
+        if 'error' in event:
+            break
+        choice, = event['choices']
+        chunk = visible(choice['delta'].get('content') or '')
+        if chunk:
+            parts.append(chunk)
+            print(chunk, end='', flush=True)
+        reason = choice.get('finish_reason') or reason
+    raise Unavailable('Incomplete reply. This turn was left out of the conversation.')
+
+
+def main(runtime):
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        raise SystemExit('Open GA1A in an interactive terminal.')
+    try:
+        import readline
+        readline.set_auto_history(False)
+    except ImportError:
+        pass
+    welcome()
+    history = []
+    command = '/status'
+    while True:
+        try:
+            if command == '/status':
+                status(runtime)
+            elif command == '/new':
+                history.clear()
+                print('  Started a new conversation.')
+            elif command == '/exit':
+                return
+            elif command.startswith('/'):
+                print('  ' + HELP)
+            elif command:
+                answer(runtime.session(runtime.STATE), history, command)
+        except Unavailable as exc:
+            print('\n  ' + str(exc))
+        except KeyboardInterrupt:
+            print('\n  Interrupted. No automatic retry.')
+        except (OSError, HTTPException, ValueError, KeyError, TypeError):
+            print('\n  Cannot reach GA1A. Check the service and try /status.')
+        if command == '/status':
+            print('\n  ' + HELP)
+        try:
+            print('\n' + blue('  You', 117), end='', flush=True)
+            command = input(' > ').strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path.home()/'.local/share/ga1a-os/current'))
+    from ga1a_os import headless
+    main(headless)

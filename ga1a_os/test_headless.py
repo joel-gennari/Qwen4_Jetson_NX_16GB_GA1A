@@ -1,5 +1,5 @@
 """Disposable engine fixtures and real loopback handlers. Never contact inference."""
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 from hashlib import sha256
 from io import StringIO
 from pathlib import Path
@@ -102,6 +102,31 @@ class HeadlessTests(unittest.TestCase):
                     self.fail('must not enter')
             child.terminate.assert_called_once()
             child.wait.assert_called_once()
+
+    def test_watchdog_waits_for_wake_but_rejects_invalid_model(self):
+        access = self.state/'access.json'
+        access.touch()
+        def ready(*args):
+            access.touch()
+            return nullcontext()
+        with patch.object(headless, 'model', return_value=nullcontext(123)), \
+                patch.object(headless, 'gateway', side_effect=ready), \
+                patch.object(headless.time, 'sleep'), \
+                patch.object(headless.time, 'monotonic', side_effect=[0, 15, 40, 55]), \
+                patch.object(headless, 'model_status', side_effect=[{}, ValueError('mismatch')]) as check:
+            with self.assertRaisesRegex(ValueError, 'mismatch'):
+                headless.serve(self.base, self.state, False, 8094)
+            self.assertEqual(check.call_count, 2)
+            check.assert_called_with(self.base, 123, 8094, timeout=60)
+
+    def test_probe_timeout_is_local_to_caller(self):
+        with patch.object(headless.LOCAL, 'open') as request:
+            request.return_value.__enter__.side_effect = lambda: StringIO('{}')
+            for path in ('health', 'props'):
+                headless.get(8094, path, timeout=60)
+                self.assertEqual(request.call_args.kwargs['timeout'], 60)
+                headless.get(8094, path)
+                self.assertEqual(request.call_args.kwargs['timeout'], 3)
 
     def test_gateway_loopback_and_rotation(self):
         # Run the same standalone process boundary as the packaged CLI.

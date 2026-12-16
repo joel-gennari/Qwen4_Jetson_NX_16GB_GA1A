@@ -196,6 +196,7 @@ In the [restart test](quality/progress60/README.md), GA1A recovered the previous
 
 | With a working Jetson | How to start |
 | --- | --- |
+| GA1A terminal | On the reference Mac or Jetson, run `ga1a`. [GA1A.command](GA1A.command) opens the same [terminal chat](ga1a_os/AUTOSTART.md#terminal-chat) over SSH. |
 | VS Code or terminal | Connect [Cline](chat/CLINE.md) to `/ga1a/v1` with model `qwen4`. Ordinary editor tasks use Check task, Short and a 3,072-token answer limit. `qwen4-off` turns off answer thinking. A live Cline CLI read passed. Full VS Code testing is pending. |
 | Direct model access | Open the [SSH tunnel](SETUP.md#one-computer-over-ssh) and use `/v1` with model `qwen4`. This bypasses the GA1A workflows. Raw thinking defaults off. |
 | GA1A API | [Start the editor bridge](chat/CLINE.md#connect-from-vs-code) and send text requests to `/ga1a/v1/chat/completions`. Use `/calculate` at the beginning of a standalone calculation. Check the returned inputs and operation. |
