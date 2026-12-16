@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 16 December 2026 · Orin NX 16 GB · single user · through round 82 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 93 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -35,8 +35,11 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 - [x] **Release checks and local upgrades · 16 December.** [Offline tests](ga1a_os/test_updates.py) cover opt-in notices, numeric version ordering, offline failure, gateway locks, unchanged engine files, trusted archive checks and rollback. Both terminals keep commands out of model requests. The live public query found no stable release. No publication or device upgrade.
 - [x] **[Round 92 · Long headless revisions](quality/stream92/README.md).** Keep validated section reuse opt-in. On late changes, the Python and JavaScript clients kept 200 lines and took 4.64 and 5.51 s instead of 37.54 and 44.63 s. CSS finished within the token cap only with reuse. A middle edit kept 100 lines. Both 1.10.1 and a temporary 1.11.0 passed the real Cline completion check. Next test unseen irregular modules and changes to earlier dependencies before considering automatic reuse.
 - [x] **Signed updater · 16 December.** [GA1A 1.11.0 tests](ga1a_os/test_release.py) install signed packages in disposable Jetson and local chat directories. Reject a changed signature, mismatched tag, missing asset, unexpected redirect or damaged cache. An interrupted selection recovered on retry. A separate 1.10.1 → 1.11.0 → 1.10.1 archive rehearsal passed. The [audit](PRIVACY.md#before-sharing) recognises the unchanged public About attribution.
+- [x] **[Round 93 · Native chat and headless work](chat/CLINE.md#how-much-client-do-you-need).** GA1A 1.12.1 verified on the reference board. One-shot questions avoid the editor context. Two dependent Python edits passed an exact diff review and separate worker restarts. Keep Cline optional.
 - [ ] **Next · publish and verify the first stable GA1A OS release.** Follow the [release checklist](ga1a_os/UPDATES.md#prepare-a-stable-release). Review the exact finished commit, package, public key, migration notes and history. After approval, publish that tag and both signed download assets. Check the notice on an older client, subscriber delivery, the real download through GitHub storage, source ZIP setup and a supervised owner upgrade and rollback. Preserve the service state and engine. Keep device qualification separate.
 - [ ] **5. Qualify the image.** [Prepare a separate target](ga1a_os/IMAGE.md). Only the overlay and current-device pilot have passed. Confirm the clean JetPack and minimal Linux systems separately with owner access, serial console, verified off-device backups, USB recovery and a tested restore. Verify cold boot without a display, authenticated access after restart, resource pressure, module use, sustained speed, verified work, upgrade, uninstall and rollback. [Explicit approval](#discussion-required) precedes live system changes. Leave the current working board on boost72.
+
+**Proposed next coding milestone · project mode in GA1A.** Connect chat to the existing worker. Start with one explicitly selected working copy and a user request. Preview file scope, proposed steps and checks before submission. Keep per-diff approval, restart, cancellation and final verification together. Test against the existing hand-authored plan on fresh multi-file tasks. Measure missed dependencies, unauthorized changes, verified outcomes, time and total input tokens. Keep plans advisory and preserve the existing API and Cline.
 
 ### Completed harness priorities
 

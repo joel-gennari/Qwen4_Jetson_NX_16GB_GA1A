@@ -2,9 +2,30 @@
 
 Use the [OpenAI Compatible provider](https://github.com/cline/cline/blob/main/docs/provider-config/openai-compatible.mdx) in Cline. The Jetson does inference. Cline runs on the computer with your editor, reads files and proposes changes there. You can leave the repository on that computer. You do not need a copy on the Jetson or the gateway’s `--project` option.
 
+## How much client do you need?
+
+| Goal | Starting point | What gets sent |
+| --- | --- | --- |
+| Ask once | `printf '%s\n' 'What is a mutex?' \| ga1a ask` | One submitted question plus model instructions. No planner, chat history or tools. |
+| Talk through a design | [`ga1a`](../ga1a_os/LIVE.md) | Conversation and, when live mode is enabled, unsent drafts. |
+| Make a series of known edits | [GA1A worker](../ga1a_worker/README.md) | Goal, rules, current step and selected files. A reviewed plan and isolated copy are required. |
+| Explore files with a coding agent | Cline | Agent instructions, tools and client-selected history and context. Check file access and approvals. |
+
+On the [same connectivity request](../quality/stream92/cline_check.py), `ga1a ask` used **58 input tokens** and returned the exact marker. [Cline CLI 2.14.0](../results/2026-12-16/lab-92/cline.json) used **11,106** in its answer step plus 244 for the planner on 1.10.1. Cline returned a tool completion and the one-shot command returned plain text. These were separate runs with different capabilities and package versions. The comparison measures prompt size on a tiny task. It cannot predict the cost of a large edit. Follow-ups can reuse cached tokens.
+
+**Other options to test.** Cline documents a [compact prompt for local models](https://github.com/cline/cline/blob/main/docs/running-models-locally/overview.mdx) where available. [Continue Chat](https://docs.continue.dev/ide-extensions/agent/quick-start) omits tools and lets you [choose context](https://docs.continue.dev/ide-extensions/chat/context-selection). [Aider Ask](https://aider.chat/docs/usage/modes.html) can run with [`--map-tokens 0`](https://aider.chat/docs/config/options.html) to disable the repository map. These configurations have no GA1A performance or compatibility results yet. Disable automatic context only when you know which files matter.
+
 ## Isolated Cline CLI
 
-From your project in a VS Code terminal, open the [SSH tunnel](../SETUP.md#one-computer-over-ssh) separately. With Cline CLI 2.14.0 installed, run the [session launcher](cline_session.py) from this checkout by absolute path.
+Use a trusted workstation with Cline CLI **2.14.0** on PATH. Check `cline --version` first. The [launcher](cline_session.py) refuses other versions. Open Terminal in a trusted project folder, initially an empty test directory. With SSH alias `jetson` configured and the model running, use the absolute path to this checkout.
+
+```sh
+python3 -EsB /path/to/Qwen4/chat/cline_session.py --jetson --no-thinking
+```
+
+The launcher opens a temporary SSH tunnel to the raw Jetson model and closes it on exit. Other local programs can access the raw server through this loopback port while open. The editor bridge, key and review panel are local to the workstation. This is a separate CLI session. Existing Cline, VS Code and Kanban provider settings stay unchanged. Avoid overlapping model jobs on the single slot. Expect `qwen4-off` in Plan mode and automatic approvals disabled.
+
+With an [existing SSH tunnel](../SETUP.md#one-computer-over-ssh) on port 8094, omit `--jetson`. For example, to keep Short thinking enabled, run the following.
 
 ```sh
 python3 -B /path/to/Qwen4/chat/cline_session.py

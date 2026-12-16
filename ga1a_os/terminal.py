@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import textwrap
 import unicodedata
 
 
@@ -17,7 +18,7 @@ MARK = (
     ' ██  ██   ██  ██    ██   ██  ██      ██  ██       ██',
     ' ▀████▀   ██  ██   ████  ██  ██      ▀████▀   █████▀',
 )
-HELP = '/status    /new    /live fast|checked|off    /think off|short|full    /exit'
+HELP = '/help   Controls    /about   Capabilities    /status    /new    /exit'
 THINKING = ('off', 'short', 'full')
 BASE = '/ga1a/v1'
 
@@ -35,6 +36,56 @@ def welcome(subtitle='Jetson Orin NX   /   Qwen4'):
             print('  ' + blue(row, shade))
         print()
     print(blue('  GA1A OS') + '   /   ' + subtitle)
+
+
+def guide(command, *, local=False):
+    """Offline help. Never turn a navigation command into a model request."""
+    from ga1a_os import updates
+    width = max(22, min(shutil.get_terminal_size().columns - 4, 74))
+
+    def section(title, *lines):
+        print(blue('\n  ' + title, 81))
+        for line in lines:
+            print(textwrap.fill(line, width=width, initial_indent='  ', subsequent_indent='    ',
+                                replace_whitespace=False, break_on_hyphens=False))
+
+    if command == '/about':
+        try:
+            version = ' ' + updates.current()
+        except updates.ERRORS:
+            version = ''
+        if local:
+            section('GA1A' + version + '  /  Local chat',
+                    'Chat with the model running on this computer. Only submitted turns go to the provider.',
+                    'The Jetson terminal adds live previews and an API for headless clients.')
+        else:
+            section('GA1A OS' + version + '  /  Headless Jetson',
+                    'Your Jetson runs Qwen4. Chat over SSH or connect an editor to the headless API.')
+            section('Try a live edit',
+                    'Use /live fast. Type “Draw a boy holding a light” and pause. Add “ blue balloon”.',
+                    'GA1A clears the old reply and can reuse the unchanged prompt. Enter continues a matching draft.')
+            section('Reusing code  /  Optional API client',
+                    'A client with its own checks can keep verified sections of an interrupted file.',
+                    'In one JavaScript test, keeping 200 of 220 lines cut revision time from 44.63 s to 5.51 s.',
+                    'Chat and Cline do not splice old code automatically. See chat/STREAM_SECTIONS.md in the repo.')
+        section('Explore', '/help for commands and shortcuts')
+        return
+    section('Chat', '/new   Clear this chat     /status   Check model     /exit   Quit',
+            '/about   What GA1A can do')
+    if not local:
+        section('Live replies',
+                '/live fast      Start answering during pauses',
+                '/live checked   Check the task first',
+                '/live off       Send only on Enter',
+                'Live modes send unsent drafts to the Jetson. Use a UTF-8 terminal.',
+                'Ctrl-G   Try an idea in an empty fast chat. Press again for another.',
+                'Ctrl-T   Cycle thinking for one draft     Esc   Cancel preview',
+                'PgUp/PgDn   Scroll reply     Ctrl-U   Clear before cursor')
+        section('Thinking', '/think off   Fast     /think short   512 tokens     /think full   1,536',
+                'These settings last for the session. Thinking can delay the first word.')
+        section('One question from the shell', "printf '%s\\n' 'What is a mutex?' | ga1a ask")
+    section('Updates', '/update   Check GitHub     /update on|off   Daily checks',
+            '/changelog   Find release notes on GitHub')
 
 
 def visible(part):
@@ -86,14 +137,15 @@ def request_body(history, prompt, direct, thinking):
     return body
 
 
-def answer(info, history, prompt, *, transport=None, ticket=None, direct=False, thinking='off'):
+def answer(info, history, prompt, *, transport=None, ticket=None, direct=False, thinking='off', plain=False):
     body = request_body(history, prompt, direct, thinking)
     turn = body['messages'][-1]
     if ticket:
         body['ga1a_preview'] = ticket
     parts, reason = [], None
     label = '  GA1A  ' if thinking == 'off' else f'  GA1A · {thinking.title()}  '
-    print(blue(label), end='', flush=True)
+    if not plain:
+        print(blue(label), end='', flush=True)
     for line in (transport or request)(info, '/chat/completions', body):
         if not line.startswith(b'data:'):
             continue
@@ -101,7 +153,11 @@ def answer(info, history, prompt, *, transport=None, ticket=None, direct=False, 
         if data == b'[DONE]':
             if reason == 'stop' and ''.join(parts).strip():
                 history.extend([turn, dict(role='assistant', content=''.join(parts))])
-                print()
+                if plain:
+                    reply = ''.join(parts)
+                    print(reply, end='' if reply.endswith('\n') else '\n')
+                else:
+                    print()
                 return
             break
         event = json.loads(data)
@@ -116,9 +172,30 @@ def answer(info, history, prompt, *, transport=None, ticket=None, direct=False, 
         chunk = visible(fragment or '')
         if chunk:
             parts.append(chunk)
-            print(chunk, end='', flush=True)
+            if not plain:
+                print(chunk, end='', flush=True)
         reason = choice.get('finish_reason') or reason
     raise Unavailable('Incomplete reply. This turn was left out of the conversation.')
+
+
+def ask(runtime):
+    """One submitted question. No draft, history, update check or client tools."""
+    if sys.stdin.isatty():
+        raise SystemExit('Pipe one question into ga1a ask.')
+    try:
+        data = sys.stdin.buffer.read(65537)
+        if len(data) > 65536:
+            raise SystemExit('Input exceeds 64 KiB.')
+        prompt = data.decode('utf-8').strip()
+        if not prompt or prompt.startswith(('/', '<task>')) or '\x00' in prompt:
+            raise SystemExit('Expected a plain text question.')
+        answer(runtime.session(runtime.STATE), [], prompt, direct=True, plain=True)
+    except UnicodeDecodeError:
+        raise SystemExit('Expected UTF-8 text.') from None
+    except Unavailable as exc:
+        raise SystemExit(str(exc)) from None
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        raise SystemExit('GA1A request failed. Check the headless service.') from None
 
 
 def main(runtime):
@@ -150,6 +227,8 @@ def main(runtime):
                 print('  Started a new conversation.')
             elif command == '/exit':
                 return
+            elif command in ('/help', '/about'):
+                guide(command)
             elif command in ('/live on', '/live fast', '/live checked', '/live off'):
                 live = capable and command != '/live off'
                 direct = live and command != '/live checked'
@@ -196,10 +275,13 @@ def main(runtime):
                 preview = None
         notices.show()
         if command == '/status':
-            print('\n  ' + HELP)
+            print(blue('\n  ' + HELP, 117))
+            if not live and capable:
+                print('  Try /live fast to preview replies as you type.')
         if live and command in ('/status', '/live on', '/live fast', '/live checked'):
             mode = 'Fast · Direct replies' if direct else 'Checked · Task check first'
             print(blue('  ' + mode + ' · Drafts on this Jetson · /live off to disable'))
+            print('  Pause to preview. Edit to revise. Enter continues a matching reply.')
         try:
             if live:
                 preview = typing_preview.Preview(runtime, history, direct=direct,
@@ -217,8 +299,14 @@ def main(runtime):
 
 if __name__ == '__main__':
     sys.path.insert(0, str(Path.home()/'.local/share/ga1a-os/current'))
-    if len(sys.argv) > 1:
+    if sys.argv[1:] in (['--help'], ['help'], ['about']):
+        guide('/about' if sys.argv[1] == 'about' else '/help')
+    elif sys.argv[1:] == ['ask']:
+        from ga1a_os import headless
+        ask(headless)
+    elif len(sys.argv) > 1:
         from ga1a_os import updates
         raise SystemExit(updates.command_line(sys.argv[1:], installed=True))
-    from ga1a_os import headless
-    main(headless)
+    else:
+        from ga1a_os import headless
+        main(headless)

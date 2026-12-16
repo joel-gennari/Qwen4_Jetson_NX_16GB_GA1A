@@ -161,3 +161,31 @@ class SavedTasks(unittest.TestCase):
             configure.side_effect = prepare
             self.assertEqual(cli.main(),0)
             run.assert_called_once_with(['cline','--tui','--plan','--taskId','456'],env={})
+
+
+class Tunnel(unittest.TestCase):
+    def test_manual_tunnel_unchanged(self):
+        with patch.object(cli.subprocess, 'Popen') as launch, cli.model_tunnel(False) as port:
+            self.assertEqual(port, 8094)
+            launch.assert_not_called()
+
+    def test_private_tunnel_closes_on_error(self):
+        with patch.object(cli.subprocess, 'Popen') as launch, patch.object(cli.select, 'select', return_value=([1], [], [])):
+            ssh = launch.return_value.__enter__.return_value
+            ssh.stdout.readline.return_value = b'ready\n'
+            ssh.poll.return_value = None
+            with self.assertRaises(KeyboardInterrupt), cli.model_tunnel(True) as port:
+                cmd = launch.call_args.args[0]
+                for option in ['ExitOnForwardFailure=yes', 'StrictHostKeyChecking=yes',
+                               'ControlPath=none', f'127.0.0.1:{port}:127.0.0.1:8094']:
+                    self.assertIn(option, cmd)
+                raise KeyboardInterrupt
+            ssh.terminate.assert_called_once()
+
+    def test_failed_tunnel_never_opens_cline(self):
+        with patch.object(cli.subprocess, 'Popen') as launch, patch.object(cli.select, 'select', return_value=([], [], [])):
+            ssh = launch.return_value.__enter__.return_value
+            ssh.poll.return_value = None
+            with self.assertRaises(RuntimeError), cli.model_tunnel(True):
+                self.fail('Unexpected tunnel')
+            ssh.terminate.assert_called_once()

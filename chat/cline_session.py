@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import re
 import secrets
+import select
+import socket
 import subprocess
 import sys
 import tempfile
@@ -145,8 +147,38 @@ def task_history(home, project, name, *, resume=False, selected=None):
         print('Saved Cline task IDs',', '.join(ids))
 
 
+@contextmanager
+def model_tunnel(enabled):
+    """Own the loopback forward for this CLI session only."""
+    if not enabled:
+        yield 8094
+        return
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+    # Wait for our own SSH process to confirm a successful bind and healthy model.
+    # Do not accept a listener left behind by another application.
+    cmd = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+           '-o', 'ControlPath=none', '-o', 'ExitOnForwardFailure=yes',
+           '-o', 'ConnectTimeout=7', '-o', 'ServerAliveInterval=10',
+           '-L', f'127.0.0.1:{port}:127.0.0.1:8094', 'jetson',
+           'curl --noproxy "*" -fsS --max-time 4 http://127.0.0.1:8094/health >/dev/null '
+           '&& echo ready && exec cat >/dev/null']
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            if (not select.select([proc.stdout], [], [], 15)[0]
+                    or proc.stdout.readline() != b'ready\n' or proc.poll() is not None):
+                raise RuntimeError('Check ssh jetson and the running model. Cline did not start.')
+            yield port
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--jetson', action='store_true',
+                        help='Open a temporary SSH forward to the running Jetson model.')
     parser.add_argument('--no-thinking',action='store_true',help='Disable answer thinking only.')
     parser.add_argument('--no-idle-review',action='store_true',help='Disable local idle checks')
     mode = parser.add_mutually_exclusive_group()
@@ -158,7 +190,10 @@ def main():
         parser.error('--task-id requires --resume')
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         sys.exit('Open a terminal in your project for interactive approvals.')
-    with tempfile.TemporaryDirectory() as folder, editor.serve(secrets.token_urlsafe(32),idle=not args.no_idle_review) as api:
+    if args.jetson and Path.cwd() in (Path.home().resolve(), Path('/')):
+        sys.exit('Change into a trusted project folder before starting Cline.')
+    with model_tunnel(args.jetson) as port, tempfile.TemporaryDirectory() as folder, \
+            editor.serve(secrets.token_urlsafe(32),model_port=port,idle=not args.no_idle_review) as api:
         base = f'http://127.0.0.1:{api.server_port}{editor.BASE}'
         home = Path(folder).resolve()
         cmd, env = configure(home,base,api.key,not args.no_thinking,interactive=True)

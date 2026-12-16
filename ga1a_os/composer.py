@@ -188,6 +188,7 @@ class Editor:
         self.panel = Panel()
         self.goal = None
         self.layout_cache = None
+        self.example = False
 
     @property
     def text(self):
@@ -229,6 +230,16 @@ class Editor:
             raise KeyboardInterrupt
         if key == '\x04':
             raise EOFError
+        if key == '\x07':  # Ctrl-G never replaces a user edit.
+            if not self.parts or self.example:
+                idea = preview.next_idea()
+                if idea:
+                    self.parts = clusters(idea)
+                    self.cursor = len(self.parts)
+                    self.example = True
+                    self.panel.start = self.goal = None
+                    preview.update(self.text)
+            return
         if key == '\x14':  # Ctrl-T, this prompt only
             preview.cycle_thinking()
             self.panel.start = None
@@ -289,6 +300,7 @@ class Editor:
             self.cursor = start + len(added)
         else:
             return
+        self.example = False
         self.panel.start = None
         preview.update(self.text)
 

@@ -10,7 +10,7 @@ from ga1a_os import terminal, updates
 
 BASE = '/inference/v1'
 LIMIT = 1024 * 1024
-HELP = '/status   Check model listing     /new   Clear chat     /exit   Quit'
+HELP = terminal.HELP
 ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError, RecursionError)
 
 
@@ -121,6 +121,8 @@ def main(argv=None):
                 print('  Started a new conversation.')
             elif command == '/status':
                 print('  Model listed.' if info.model in models(info) else '  Model unavailable.')
+            elif command in ('/help', '/about'):
+                terminal.guide(command, local=True)
             elif command.startswith('/'):
                 if not notices.handle(command):
                     print('  ' + HELP)

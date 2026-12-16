@@ -26,6 +26,17 @@ class Editing(unittest.TestCase):
         for key in keys:
             self.editor.key(key, self.preview, 24)
 
+    def test_examples_never_replace_edits_or_run_from_paste(self):
+        self.preview.next_idea.side_effect = ['one', 'two', 'three']
+        self.type('\x07', '\x07')
+        self.assertEqual(self.editor.text, 'two')
+        self.type('!', '\x07', c.PASTE+'\x07')
+        self.assertEqual(self.editor.text, 'two!')
+        self.assertEqual(self.preview.next_idea.call_count, 2)
+        self.type('\x15', '\x07')
+        self.assertEqual(self.editor.text, 'three')
+        self.preview.update.assert_called_with('three')
+
     def test_thinking_shortcut_preserves_cursor_and_draft(self):
         self.type('light blue balloon', c.CSI+'D')
         before = (self.editor.cursor, self.editor.text)

@@ -10,6 +10,16 @@ from ga1a_os.running_sum import RunningSum
 from ga1a_os.terminal import THINKING, request_body
 
 
+IDEAS = (
+    'Write a six-word mystery set on Mars.',
+    'Make a tiny HTML sunset with a boat. Use one file.',
+    'Give me a riddle about an everyday object. Let me guess.',
+    'Show me a three-line Python trick and explain it in one sentence.',
+    'Invent a weekend project for a Jetson and a camera.',
+    'You run a moon café. Give me three specials and their prices.',
+)
+
+
 def hint(text):
     words = text.split()
     if not words:
@@ -44,13 +54,29 @@ class Preview:
         self.text = ''
         self.editing = False
         self.status = 'Live on Jetson'
-        self.lines = ['Start typing to see a reply. Ctrl-T cycles Off → Short → Full.' if direct else hint('')]
+        self.idea = len(history) // 2 % len(IDEAS)
+        self.pending = bool(history and history[-1]['content'].startswith('GA1A decision '))
+        self.lines = self.idle_lines()
         self.revision = 0
         self.due = self.peer = self.ticket = None
         self.closed = self.running = False
         self.worker = threading.Thread(target=self.run, daemon=True)
         self.started = time.monotonic()
         self.worker.start()
+
+    def idle_lines(self):
+        if self.pending:
+            return ['Review the proposed rule before sending.']
+        if not self.direct:
+            return [hint('')]
+        return ['Try   ' + IDEAS[self.idea], 'Ctrl-G   Load an idea or cycle to the next one']
+
+    def next_idea(self):
+        if self.pending or not self.direct:
+            return None
+        text = IDEAS[self.idea]
+        self.idea = (self.idea + 1) % len(IDEAS)
+        return text
 
     def snapshot(self):
         with self.lock:
@@ -84,7 +110,7 @@ class Preview:
 
     def cycle_thinking(self):
         with self.lock:
-            if self.closed or (self.history and self.history[-1]['content'].startswith('GA1A decision ')):
+            if self.closed or self.pending:
                 return
             self.thinking = THINKING[(THINKING.index(self.thinking)+1) % len(THINKING)]
             # Force a new revision even when the text hasn't changed.
@@ -107,13 +133,12 @@ class Preview:
             self.editing = len(self.text) >= 16 and self.text[:16] == text[:16]
             self.text = text
             self.status = 'Live on Jetson'
-            self.lines = [hint(text)] if not self.direct else [
-                'Type to preview a reply. Enter sends it.' if not text else '']
+            self.lines = self.idle_lines() if not text else [hint(text) if not self.direct else '']
             if not text or text.startswith('/') or len(text) > 4096:
                 self.addition.clear()
             if text.startswith('/'):
                 self.status, self.lines = 'Command', ['Press Enter to apply.']
-            elif self.history and self.history[-1]['content'].startswith('GA1A decision '):
+            elif self.pending:
                 self.status, self.lines = 'Decision pending', ['Review the proposed rule before sending.']
             elif len(text) > 4096:
                 self.status, self.lines = 'Long message', ['The full request will be checked on Enter.']

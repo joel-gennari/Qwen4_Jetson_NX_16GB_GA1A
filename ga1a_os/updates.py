@@ -168,7 +168,6 @@ class Notices:
     def __init__(self):
         self.message = ''
         self.dismissed = False
-        print('  ' + HELP)
         try:
             path = preference()
             if not path.is_file():

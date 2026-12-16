@@ -95,6 +95,14 @@ class LocalChat(unittest.TestCase):
             dict(role='user', content='repeat')]))
         self.assertEqual(self.calls[4][2]['messages'], [dict(role='user', content='fresh')])
 
+    def test_local_guide_excludes_jetson_controls(self):
+        out = self.chat(['/help', '/about'], '--model', 'other')
+        self.assertIn('/about',out)
+        self.assertIn('/changelog',out)
+        self.assertNotIn('/live fast',out)
+        self.assertNotIn('ga1a ask',out)
+        self.assertEqual(self.calls,[])
+
     def test_explicit_model_without_discovery_or_key_and_no_partial_turn(self):
         self.replies = [stream('cut', 'length'), stream('answer')]
         self.chat(['first', 'second'], '--base', '/v1', '--model', 'other')

@@ -120,6 +120,20 @@ class LiveTests(unittest.TestCase):
         self.send(ticket)
         self.assertEqual(self.model.calls[-2:], ['plan','answer'])
 
+    def test_ideas_are_local_until_loaded_and_disabled_during_decisions(self):
+        self.assertIsNone(self.preview.next_idea())
+        for history in ([], [dict(role='assistant',content='GA1A decision fixture')]):
+            preview = Preview(None, history, direct=True)
+            self.addCleanup(preview.close)
+            idea = preview.next_idea()
+            if history:
+                self.assertIsNone(idea)
+            else:
+                self.assertIn(idea,preview.snapshot()[1][0])
+                self.assertNotEqual(idea,preview.next_idea())
+            self.assertIsNone(preview.due)
+        self.assertEqual(self.model.calls, [])
+
     def test_changed_history_discards(self):
         ticket = self.ready()
         self.send(ticket,history=[dict(role='user',content='Use red'),dict(role='assistant',content='Ok')])

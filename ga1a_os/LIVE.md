@@ -1,6 +1,10 @@
 # A reply before Return
 
-GA1A 1.10.1 · 16 December 2026 · Jetson owner terminal
+GA1A 1.12.1 · 17 December 2026 · Jetson owner terminal
+
+**Find your way around.** Type `/help` for controls or `/about` for capabilities and limits. In an empty fast prompt, Ctrl-G loads a starter such as a six-word mystery on Mars. Press it again to cycle suggestions. The preview can start on the Jetson, but only Return submits a turn. Once you edit, Ctrl-G leaves your words alone. It is inactive during clarification.
+
+**Ask once.** From the shell use `ga1a help`, `ga1a about` or `printf '%s\n' 'What is a mutex?' | ga1a ask`. On a Mac use the latest [SSH launcher](../GA1A.command). Ask accepts up to 64 KiB of UTF-8 plain text on stdin and prints a complete visible answer. It skips the planner and sends no conversation history, tools or project files. Use the [worker](../ga1a_worker/README.md) for a reviewed edit plan. Never pipe generated answers into a shell.
 
 Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
 
@@ -103,3 +107,5 @@ To reproduce the historical 1.10.1 artifacts use commit `a5f2916`, the [package 
 | --- | --- |
 | ga1a-1.10.1.pyz | `6f6a4c4087d0e92ae2917e84bbf57cc09f0023bbdca2bf0af739e043e8110b92` |
 | ga1a-1.10.1-overlay.tar | `f64397d6954609bff4486b5d49857d7316983cf475c9f20ddb3e07d36ec0af76` |
+| ga1a-1.12.1.pyz | `06710a39f559cae84a850df4c5503836f4911eb96cb5523381cedef1d67ec3f2` |
+| ga1a-1.12.1-overlay.tar | `e2e3ac19d4cec98157f5afcb5658c9a7692afb133eb29cd04d5e4b112dc3145c` |

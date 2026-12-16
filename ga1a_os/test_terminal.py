@@ -1,6 +1,6 @@
 """Exercise the terminal with synthetic responses only."""
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 from unittest.mock import patch, Mock
 import os
@@ -16,6 +16,46 @@ def event(content='', stop=None):
 
 
 class TerminalTests(unittest.TestCase):
+    def test_help_and_about_are_local(self):
+        runtime = Mock()
+        output = StringIO()
+        output.isatty = lambda: True
+        with patch.dict(os.environ, TERM='dumb'), patch.object(terminal.sys.stdin,'isatty',return_value=True), \
+                patch.object(terminal,'status'), patch.object(terminal,'welcome'), patch('ga1a_os.updates.Notices'), \
+                patch('builtins.input',side_effect=['/help','/about','/exit']), redirect_stdout(output):
+            terminal.main(runtime)
+        runtime.session.assert_not_called()
+        for item in ('/help', '/about', 'Ctrl-T', '/live off', '5.51', 'ga1a ask', 'Cline'):
+            self.assertIn(item,output.getvalue())
+
+    def test_ask_submits_one_plain_message(self):
+        stdin = Mock(buffer=BytesIO(b'One\ntwo\n'))
+        stdin.isatty.return_value = False
+        output = StringIO()
+        rows = [event('blue\x1b'),event(' sky','stop'),b'data: [DONE]']
+        with patch.object(terminal.sys,'stdin',stdin), redirect_stdout(output), \
+                patch.object(terminal,'request',return_value=rows) as transport:
+            terminal.ask(Mock())
+        self.assertEqual(output.getvalue(),'blue sky\n')
+        transport.assert_called_once()
+        self.assertEqual(transport.call_args.args[2],dict(model='qwen4-off',stream=True,
+                         ga1a_direct=True,messages=[dict(role='user',content='One\ntwo')]))
+
+    def test_ask_rejects_non_text_and_incomplete_output(self):
+        with patch.object(terminal.sys,'stdin') as stdin, patch.object(terminal,'request') as transport, \
+                redirect_stdout(StringIO()) as output:
+            stdin.isatty.return_value = False
+            for data in (b'',b'\xff',b'/update',b' <task>do it',b'x'*65537,b'a\0b'):
+                stdin.buffer = BytesIO(data)
+                with self.assertRaises(SystemExit):
+                    terminal.ask(Mock())
+            transport.assert_not_called()
+            stdin.buffer = BytesIO(b'hello')
+            transport.return_value = [event('partial','length'),b'data: [DONE]']
+            with self.assertRaises(SystemExit):
+                terminal.ask(Mock())
+            self.assertEqual(output.getvalue(),'')
+
     def test_stream_retains_only_visible_complete_turns(self):
         history, output = [], StringIO()
         rows = [event('blue'), event(' sky\x1b]52;c;payload\x07\r\u202e'), event(stop='stop'), b'data: [DONE]']

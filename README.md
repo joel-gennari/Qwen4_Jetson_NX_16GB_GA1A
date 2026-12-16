@@ -1,8 +1,12 @@
-# GA1A OS 1.11.0 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.12.1 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
-**GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
+**GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The earlier [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
+
+**Try it now.** Run `ga1a`. Press **Ctrl-G** in an empty fast prompt for an editable idea. Try changing the boat in the sunset to a spaceship. Press again before editing to cycle ideas. Type `/help` for controls and `/about` for examples.
+
+**Keep the work that still fits.** In a [220-line JavaScript test](quality/stream92/README.md) we interrupted generation after line 201 and changed the last 20 declarations. A [Python client with independent checks](chat/STREAM_SECTIONS.md) kept 200 verified lines. The revision took **5.51 s vs 44.63 s** for a full rewrite, measured from cancellation. This opt-in approach needs structured sections and a validator. Ordinary chat and Cline discard obsolete output.
 
 **Give one reply more time.** In the Jetson live terminal press **Ctrl-T** while typing to cycle Off → Short → Full. Your draft stays put. Press Enter and the next turn goes back to your usual speed. Use [`/think short`, `/think full` or `/think off`](ga1a_os/LIVE.md#give-one-reply-more-time) to set the default for this session.
 
@@ -132,7 +136,7 @@ python3 -B index/usage.py "$PROJECT" net_fee --allow lib/fees.py lib/invoice.py 
 
 ## Run a headless job
 
-Use Python 3.10 or later from the repository root on the host with the project. Run Qwen4 locally or use the [SSH tunnel](SETUP.md#one-computer-over-ssh) to the Jetson. The worker uses the raw model server on loopback port 8094. Leave the worker process and tunnel running while disconnected. No system service is installed.
+Use Python 3.10 or later from the repository root on the host with the project. On the installed Jetson, the worker also ships in `~/.local/share/ga1a-os/current`. Running `ga1a` alone opens chat. It cannot modify your checkout. Run Qwen4 locally or use the [SSH tunnel](SETUP.md#one-computer-over-ssh) to the Jetson. The worker uses the raw model server on loopback port 8094. Leave the worker process and tunnel running while disconnected. No system service is installed.
 
 For automated **functional verification**, use a [trusted Python host](ga1a_worker/README.md#optional-host-verification) to test each proposed edit before writing it. The worker returns a failing check and the rejected source to Qwen4 for a bounded retry, then checks the finished project again. The command below pauses jobs that require a host verifier. See the [browser game example](quality/freight80/README.md) for a working host.
 
@@ -230,7 +234,13 @@ In the [restart test](quality/progress60/README.md), GA1A recovered the previous
 
 ## Connect to a headless Jetson
 
-**Changing a long code request?** A [Python API client](chat/STREAM_SECTIONS.md) can keep complete sections that pass your own checks. In a [220-line JavaScript test](quality/stream92/README.md), changing the final 20 declarations after line 201 took 5.51 s instead of 44.63 s. These times start at cancellation. The example requires structured output and an independent validator. Cline continues to handle its own tasks and approvals.
+**Cline is optional.** For one question, pipe text into the installed Jetson command or the updated Mac SSH launcher. This uses the running gateway with no client history or file tools.
+
+```sh
+printf '%s\n' 'Explain this Python expression in one sentence: items[::-1]' | ga1a ask
+```
+
+For approved multi-file changes, [run the built-in worker](#run-a-headless-job) with an explicit plan. For interactive file access, see the [Cline launcher and client comparison](chat/CLINE.md). A [custom streaming client](chat/STREAM_SECTIONS.md) can validate and reuse sections during revisions.
 
 **New board?** Start with the [rebuild guide](SETUP.md#rebuilding-on-another-jetson). The repository includes source, build instructions, checksums and measurements. Obtain the model and draft weights separately. The tested configuration uses one 32,768-token slot, [pinned llama.cpp and custom SM87 libraries](CODING_RUNBOOK.md) with a Q8 DFlash2 draft model. A clean rebuild on a second board remains unverified.
 
