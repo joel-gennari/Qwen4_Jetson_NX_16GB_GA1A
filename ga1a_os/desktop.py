@@ -186,6 +186,8 @@ class Draft:
             self.cancel()
             if kind == 'harness':
                 self.frame = ('Prompt', ['Add a question after the space. One turn only.'])
+            elif text.strip() == '/play':
+                self.frame = ('Moon Duel', ['Enter to play against Qwen4. Esc returns to this chat.'])
             elif text.casefold().split(maxsplit=1)[:1] == ['/remember']:
                 self.frame = ('Local note', ['Review before saving. No note is sent while typing.'])
             elif text.strip() == '/':
@@ -319,7 +321,7 @@ class Session:
         self.link.request('status', self.thinking)
         self.permissions()
         controls = '/files    /find words    ' if self.project else ''
-        print(blue('  /help   /prompts   '+controls+'/status   /doctor   /new   /exit'))
+        print(blue('  /help  /prompts  '+controls+'/play  /status  /doctor  /new  /exit'))
         self.show_mode()
 
     def show_mode(self):
@@ -357,7 +359,12 @@ class Session:
         if self.project is not None and kind != 'chat':
             self.check_permission()
         ws = self.project.ws if self.project else None
-        if q == '/doctor':
+        if q == '/play':
+            if self.link.pending:
+                raise ValueError('Answer the pending clarification before starting Moon Duel.')
+            from ga1a_os import moon
+            moon.play()
+        elif q == '/doctor':
             doctor.run(project='Trusted' if self.grant else 'This session only' if self.project else 'Chat only')
         elif q == '/undo':
             if self.project.undo():
@@ -451,6 +458,7 @@ class Session:
             self.link.request('guide',q)
             if q in ('/help','/about'):
                 print(harness.HELP)
+                print('  /play     Moon Duel against Qwen4   ·   Esc to return')
                 print('  /doctor   Check connection, model and device health')
                 self.permissions()
                 if self.project:

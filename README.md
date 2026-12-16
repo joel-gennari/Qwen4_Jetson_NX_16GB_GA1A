@@ -84,6 +84,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | At the prompt | What it does |
 | --- | --- |
 | `/` or `/prompts` | See [one-message prompts](ga1a_os/PROJECT.md#one-message-prompts). Try `/code Write a Python palindrome test` or `/math What is 15% of 240?` |
+| `/play` | Challenge Qwen4 to [Moon Duel](ga1a_os/LIVE.md#moon-duel) in the Mac or Linux terminal. Space starts the match. Esc returns to chat. |
 | `/status`, `/untrust` | Check the mode or forget the active project and switch to chat only |
 | `/undo` | Review and restore the last approved project save in this session. Stops if the file has changed. |
 | `/remember Check the mobile menu` | Review and save one local note for this folder |

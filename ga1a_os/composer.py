@@ -374,7 +374,7 @@ class Screen:
     frame = None
     size = None
 
-    def draw(self, frame, size):
+    def draw(self, frame, size, *, cursor=True):
         if self.frame == frame and self.size == size:
             return
         old, previous, _ = self.frame or ([], 0, 0)
@@ -406,7 +406,9 @@ class Screen:
             output.append(move_up(position - row))
         if column:
             output.append(f'{CSI}{column}C')
-        output.extend([CSI + '?7h', CSI + '?25h'])
+        output.append(CSI + '?7h')
+        if cursor:
+            output.append(CSI + '?25h')
         self.frame, self.size = frame, size
         sys.stdout.write(''.join(output))
         sys.stdout.flush()

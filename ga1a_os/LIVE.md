@@ -16,6 +16,27 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 - Use Page Up and Page Down to read a longer reply. Edit the request to discard the old preview. Ctrl-U clears the input. Escape cancels preview work and leaves your input intact. Return still sends normally.
 - **Checking task** means the planner is still running. Return can finish this check and use it for the answer. If you submit before the pause, the normal request starts on Return. A busy model, expiry or an interrupted check can also mean waiting for a fresh answer.
 
+## Moon Duel
+
+Type `/play` in the current workstation launcher on Mac or Linux with a connected Jetson. Use a UTF-8 terminal at least 55 columns by 19 rows. The game works in chat only and in a project. Finish any pending clarification first. A fresh workstation install from this source works with the signed 1.13.0 Jetson gateway. The older launcher bundled with that release predates the game.
+
+You're the blue astronaut. Press **Space** to launch and fire. The first to five points wins. If both hits land on the same tick, neither side scores.
+
+| Key | Action |
+| --- | --- |
+| A / D or ← / → | Back up or advance a short distance |
+| W or ↑ | Jump. Fire on the way up to change height. |
+| S or ↓ | Duck under a high shot |
+| D then S or → then ↓ | Slide under a lower shot |
+| Space | Fire through a gap in the rising blocks |
+| P | Pause or resume. The game pauses after 45 seconds without input. |
+| R after a win | Play again |
+| Esc, Q or `/stop` then Enter | Return to the same chat |
+
+A clear shot from the starting position takes **1.2 seconds**. Moving closer cuts that time. Both players get double bursts at 10 seconds and triples at 22 seconds on the match clock. Each pulse travels at the same speed.
+
+Qwen4 picks the red astronaut's moves. The game predicts which lanes the rising blocks will cover. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses a burst, slide, duck, jump, advance or retreat. It can miss a late shot. The footer shows the latest decision time. If the model falls behind the game waits, and repeated failures return you to chat. Playing uses the same inference slot as other requests. Press P or exit before starting another task.
+
 ## Save an HTML page
 
 1. Start a new chat with the [desktop launcher](../GA1A.command) and a compatible Jetson terminal, both version 1.12.3 or later. Ask for one complete HTML document in a single code block.

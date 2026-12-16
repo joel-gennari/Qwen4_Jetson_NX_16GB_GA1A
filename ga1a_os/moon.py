@@ -1,0 +1,526 @@
+"""Moon Duel. Fixed-step arcade physics in an inline terminal panel."""
+from contextlib import contextmanager
+from dataclasses import dataclass
+import json
+import math
+import os
+from pathlib import Path
+import pkgutil
+import random
+import select
+import shlex
+import subprocess
+import sys
+import time
+
+from ga1a_os.moon_pilot import MOVES
+
+
+WIDTH, HEIGHT, GOAL = 80, 12, 5
+STEP = 1 / 60
+SPEED = 52.5  # 63 cells from muzzle to the far suit in 1.2 seconds.
+CYAN, BLUE, SKY, INK, RED, PINK, GOLD = 87, 69, 117, 24, 203, 217, 221
+ARROWS = {'A':'w', 'B':'s', 'C':'d', 'D':'a'}
+
+
+@dataclass
+class Suit:
+    side: int
+    advance: float = 0
+    run: float = 0
+    jump: float = 0
+    duck: float = 0
+    slide: float = 0
+    reload: float = 0
+    flash: float = 0
+
+    @property
+    def x(self):
+        return 6 + self.advance if self.side == 1 else WIDTH - 6 - self.advance
+
+    @property
+    def y(self):
+        return round(5 * 4 * self.jump * (1 - self.jump))
+
+    @property
+    def height(self):
+        return 1 if self.slide else 2 if self.duck else 4
+
+    def act(self, key):
+        if key == 'w' and not (self.jump or self.slide):
+            self.duck = 0
+            self.jump = 1
+        elif key in ('a','d') and not self.slide:
+            self.run = .26 if key == 'd' else -.26
+            if self.run > 0 and self.duck > .35:
+                self.act('s')
+        elif key == 's' and not (self.jump or self.slide):
+            if self.run > 0:
+                self.slide, self.duck = .56, 0
+            else:
+                self.duck = .64
+
+    def tick(self):
+        velocity = 15 if self.slide else 9 if self.run > 0 else -9 if self.run < 0 else 0
+        self.advance = max(0, min(10, self.advance + STEP * velocity))
+        self.run = max(0, self.run - STEP) if self.run > 0 else min(0, self.run + STEP)
+        for key in ('jump','duck','slide','reload','flash'):
+            setattr(self, key, max(0, getattr(self, key) - STEP))
+
+
+@dataclass
+class Bolt:
+    x: float
+    y: int
+    side: int
+
+
+@dataclass
+class Lift:
+    x: int
+    y: float
+    speed: float
+    height: int
+
+    def covers(self, y, after=0):
+        return 0 <= y - math.floor(self.y + after * self.speed) < self.height
+
+
+class Match:
+    def __init__(self, rng=None):
+        self.rng = rng or random.Random()
+        self.score = [0, 0]
+        self.clock = self.hold = 0
+        self.winner = None
+        self.reset()
+
+    def lift(self, x, y):
+        return Lift(x, y, self.rng.uniform(1.45, 3.3), self.rng.choice((2, 2, 3)))
+
+    def reset(self):
+        self.last = -1
+        self.blue, self.red = Suit(1), Suit(-1)
+        self.bolts, self.sparks, self.queue = [], [], []
+        self.lifts = [self.lift(x, y) for x, y in zip((27, 40, 53), (5, 1, 8))]
+        self.message = ''
+
+    @property
+    def level(self):
+        return 1 + (self.clock >= 10) + (self.clock >= 22)
+
+    def fire(self, suit):
+        if suit.reload:
+            return
+        suit.reload = .34 + .07 * (self.level-1)
+        self.pulse(suit)
+        for i in range(1, self.level):
+            self.queue.append((self.clock + .135*i, suit))
+
+    def pulse(self, suit):
+        suit.flash = .09
+        self.bolts.append(Bolt(suit.x + 3 * suit.side, suit.y + min(2, suit.height-1), suit.side))
+
+    def action(self, key):
+        if self.hold or self.winner is not None:
+            return
+        if key == ' ':
+            self.fire(self.blue)
+        else:
+            self.blue.act(key)
+
+    def state(self):
+        # Only the nearest unobstructed incoming pulse matters to the pilot.
+        incoming = -1
+        for bolt in sorted(self.bolts, key=lambda b: -b.x):
+            if bolt.side == 1 and bolt.x < self.red.x and not self.blocked(bolt.x, bolt.y):
+                incoming = bolt.y
+                break
+        return [self.blue.y+self.blue.height-1, incoming, int(self.blocked(self.red.x, 1, -1)),
+                int(self.blocked(self.red.x, 2, -1)), self.last]
+
+    def blocked(self, x, y, direction=1):
+        return any((block.x-x)*direction > 0 and block.covers(y, abs(block.x-x)/SPEED)
+                   for block in self.lifts)
+
+    def combo(self, move):
+        # Each move is a short sequence of the same keys the human uses.
+        self.last = MOVES.index(move)
+        for key in {'S':'ds', 'J':'w', 'D':'s', 'R':'a', 'A':'d', 'B':''}[move]:
+            self.red.act(key)
+        if move == 'J':
+            self.queue.append((self.clock+.075, self.red))
+        else:
+            self.fire(self.red)
+            if move == 'B' and self.level == 1:
+                self.queue.append((self.clock+.32, self.red))
+
+    def burst(self, x, y, shade):
+        for _ in range(8):
+            self.sparks.append((x, y, self.rng.uniform(-12,12), self.rng.uniform(-5,9), .32, shade))
+
+    def tick(self):
+        self.clock += STEP
+        self.sparks = [(x+vx*STEP,y+vy*STEP,vx,vy-19*STEP,t-STEP,hue)
+                       for x,y,vx,vy,t,hue in self.sparks if t > STEP]
+        if self.hold:
+            self.hold = max(0, self.hold - STEP)
+            if not self.hold and self.winner is None:
+                self.reset()
+            return
+        if self.winner is not None:
+            return
+        self.blue.tick()
+        self.red.tick()
+        self.queue.sort(key=lambda event: event[0])
+        while self.queue and self.queue[0][0] <= self.clock:
+            self.pulse(self.queue.pop(0)[1])
+        for i, block in enumerate(self.lifts):
+            block.y += block.speed * STEP
+            if block.y >= HEIGHT:
+                self.lifts[i] = self.lift(block.x + self.rng.randint(-2,2), -self.rng.uniform(2,5))
+                self.lifts[i].x = max(24+i*13, min(30+i*13, self.lifts[i].x))
+        hits = set()
+        for bolt in self.bolts[:]:
+            bolt.x += bolt.side * STEP * SPEED
+            target = self.red if bolt.side == 1 else self.blue
+            if any(abs(block.x-bolt.x) <= 1.5 and block.covers(bolt.y) for block in self.lifts):
+                self.burst(bolt.x, bolt.y, GOLD)
+            elif abs(bolt.x-target.x) <= 2 and target.y <= bolt.y < target.y+target.height:
+                hits.add(0 if bolt.side == 1 else 1)
+                self.burst(bolt.x, bolt.y, RED if target is self.red else CYAN)
+            elif 0 < bolt.x < WIDTH:
+                continue
+            self.bolts.remove(bolt)
+        if hits:
+            self.hold = 1.05
+            self.message = 'CROSS HIT  ·  DRAW'
+            if len(hits) == 1:
+                side = hits.pop()
+                self.score[side] += 1
+                self.message = ('YOU' if side == 0 else 'GA1A') + '   +1'
+                if self.score[side] == GOAL:
+                    self.winner = side
+
+
+# Fixed cell sprites. The visor and suit pack swap sides on the far player.
+TITLE = ('█▄ ▄█ ▄▀▀▄ ▄▀▀▄ █▄  █   █▀▀▄ █  █ █▀▀▀ █   ',
+         '█ ▀ █ █  █ █  █ █ ▀▄█   █  █ █  █ █▀▀  █   ',
+         '▀   ▀  ▀▀   ▀▀  ▀   ▀   ▀▀▀   ▀▀  ▀▀▀▀ ▀▀▀▀')
+STARS = [(2,9), (8,6), (13,10), (19,4), (25,8), (35,10), (46,7),
+         (59,10), (66,5), (77,8), (70,11), (40,4), (3,4), (56,6)]
+SUIT = (' ▗██▄ ', '▐█▌■■▌', '▐██▛▀╼', ' ▟ ▙  ')
+DUCK = ('▐██■■▌', '▟██▙━╼')
+SLIDE = ('▀▜██■╼',)
+MIRROR = str.maketrans('▗▄▐▌▛▙▟╼▘▝▖▜', '▖▄▌▐▜▟▙╾▝▘▗▛')
+
+
+def sprite(suit, clock):
+    rows = list(SLIDE if suit.slide else DUCK if suit.duck else SUIT)
+    if len(rows) == 4:
+        if suit.jump:
+            rows[-1] = ' ▀ ▜▄ '
+        elif suit.run and int(clock*10) % 2:
+            rows[-1] = '▝▘ ▝█ '
+    if suit.side < 0:
+        rows = [line[::-1].translate(MIRROR) for line in rows]
+    return rows
+
+
+def paint(cells):
+    if "NO_COLOR" in os.environ:
+        return "".join(ch for ch,_ in cells)
+    line, current = [], None
+    for char, shade in cells:
+        if char != ' ' and shade != current:
+            line.append(f'\033[38;5;{shade}m')
+            current = shade
+        line.append(char)
+    if current is not None:
+        line.append('\033[0m')
+    return ''.join(line)
+
+
+def render(game, size, mode, entry='', pilot=''):
+    from ga1a_os.composer import colour
+    width = min(136, size.columns-5)
+    if width < 50 or size.lines < 19:
+        return [colour('  Enlarge to 55 × 19  ·  Esc quits'[:max(0,size.columns-1)], SKY)]
+    grid = [[(' ', INK)]*width for _ in range(HEIGHT+2)]
+
+    def put(x, y, text, shade, solid=False):
+        if -2 <= y < HEIGHT:
+            for i,ch in enumerate(text, x):
+                if 0 <= i < width and (solid or ch != ' '):
+                    grid[y+2][i] = ch, shade
+
+    def col(x):
+        return round((width-1)*x/WIDTH)
+
+    def banner(y, text, shade):
+        text = '  '+text+'  '
+        put((width-len(text))//2, y, text, shade, True)
+
+    clock = game.clock
+    for i,(x,y) in enumerate(STARS):
+        lit = (int(clock*2)+i*3) % 11 == 0
+        put(col(x), y, '✦' if lit else '·', SKY if lit else 31)
+    # A ringed ice planet and a distant ridge above the landing strip.
+    px = col(16)
+    for y, row in enumerate(() if mode == 'intro' or game.winner is not None else ('    ▄███▄  ', '  ▄████▓▓╱─', '─╱▒▓▓▓▓▀   ', '    ▀▀▀    ')):
+        put(px-5, 10-y, row, (32,25,24,18)[y])
+    for x in range(width):
+        wave = math.sin(x*.32)+math.sin(x*.13)
+        ridge = (wave+2)*.65
+        for row in range(int(ridge)):
+            put(x, row, '█', 17)
+        put(x, int(ridge), '▁▂▃▄▅▆▇█'[int(ridge%1*8)], 17)
+        put(x, -1, '▀', 33 if x%8 else SKY)
+        put(x, -2, '▔' if x%8 < 3 else '·', INK)
+    for block in game.lifts:
+        if mode == 'intro' and block.y > 3:
+            continue
+        y = math.floor(block.y)
+        x = col(block.x)-1
+        for j in range(block.height):
+            put(x, y+j, '▐▓▌' if j else '▐▄▌', 75 if j else 33)
+        if y > 0:
+            put(x+1,y-1,'╵' if int(clock*8)%2 else '·', SKY)
+    for suit,base,light in ((game.blue,CYAN,159),(game.red,RED,PINK)):
+        x = col(suit.x)
+        rows = sprite(suit, clock)
+        for y in range(3):
+            put(x-3, y, '      ', INK, True)
+        if suit.jump:
+            put(x-1,0,'▁▁▁', 31)
+        if suit.slide:
+            put(x-6 if suit.side > 0 else x+3,0,'· ▪',light)
+        for i, row in enumerate(reversed(rows)):
+            for k,char in enumerate(row):
+                shade = light if char in '╼╾' or i == 3 else base
+                if char == '■':
+                    shade = 27 if suit.side == 1 else 124
+                put(x+k-3, suit.y+i, char, shade)
+        if suit.flash:
+            put(x+suit.side*3, suit.y+min(2,suit.height-1),'✦',GOLD)
+    for bolt in game.bolts:
+        x = col(bolt.x)
+        put(x-bolt.side, bolt.y, '━', 39 if bolt.side > 0 else 197)
+        put(x, bolt.y, '╸' if bolt.side > 0 else '╺', 159 if bolt.side > 0 else PINK)
+    for x,y,_,_,life,hue in game.sparks:
+        put(col(x),round(y),'✦' if life > .18 else '·',hue)
+
+    if mode == 'intro' or game.winner is not None:
+        for row, text in enumerate(TITLE):
+            banner(10-row,text,(159,75,69)[row])
+        if game.winner is None:
+            banner(6, 'FIRST TO 5   ·   SPACE TO LAUNCH', CYAN)
+            banner(4, 'Move forward + duck to slide', SKY)
+        else:
+            banner(6,'YOU WIN' if game.winner == 0 else 'GA1A WINS',CYAN if not game.winner else RED)
+            banner(4, 'R  Rematch     Esc  Chat', SKY)
+    elif mode != 'play':
+        banner(7, mode, GOLD)
+    elif game.hold:
+        banner(7,game.message, GOLD)
+    elif any(t <= clock < t+1.1 for t in (10,22)):
+        banner(9, ('DOUBLE' if game.level == 2 else 'TRIPLE')+' BURST', GOLD)
+
+    def frame(row):
+        return '  '+colour('│',BLUE)+row+colour('│',BLUE)
+
+    def side(score):
+        return '◆'*score + '◇'*(GOAL-score)
+
+    a,b = game.score
+    left, right = f'  YOU  {a}  '+side(a), side(b)[::-1]+f'  {b}  GA1A  '
+    middle = f'BURST × {game.level}'
+    top = ' GA1A  ·  MOON DUEL '
+    exit_hint = ' Exit  Esc · Q · /stop '
+    lines = ['  '+colour('╭─', BLUE)+colour(top, SKY)+colour('─'*(width-len(top)-len(exit_hint)-2),BLUE)
+             +colour(exit_hint,117)+colour('─╮',BLUE),
+             frame(colour(left,CYAN)+colour(middle.center(width-len(left)-len(right)),GOLD)+colour(right,RED))]
+    lines += [frame(paint(row)) for row in reversed(grid)]
+    controls = 'A D  move   W  jump   S  duck   Space  fire'
+    if width >= 70:
+        controls = 'A D / ← →  move    W ↑  jump    S ↓  duck    Space  fire'
+    lines.append(frame(colour(controls.center(width), SKY)))
+    footer = ' '+(entry or pilot or 'Qwen4  ·  Jetson')[:24]+' '
+    tip = ' D + S  slide  ·  P  pause ' if width >= 62 else ' D+S slide  P pause '
+    lines.append('  '+colour('╰─', BLUE)+colour(footer, CYAN)
+                 +colour('─'*(width-len(footer)-len(tip)-2), BLUE)+colour(tip, SKY)+colour('─╯',BLUE))
+    return lines
+
+
+@contextmanager
+def pilot(local):
+    # A dedicated, short-lived channel keeps game turns out of the chat protocol.
+    script = pkgutil.get_data('ga1a_os', 'moon_pilot.py').decode()
+    if local:
+        args = [sys.executable, '-EsBu', '-c', script]
+    else:
+        remote = 'cd "$HOME/.local/share/ga1a-os/current" && exec python3 -EsBu -c ' + shlex.quote(script)
+        args = ['/usr/bin/ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+                '-o', 'ClearAllForwardings=yes', '-o', 'ConnectTimeout=5', 'jetson', remote]
+    cwd = Path.home()/'.local/share/ga1a-os/current' if local else Path.home()
+    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, cwd=cwd, bufsize=0) as proc:
+        try:
+            yield proc
+        finally:
+            proc.stdin.close()
+            try:
+                proc.wait(.35)
+            except subprocess.TimeoutExpired:
+                proc.terminate()
+                try:
+                    proc.wait(.5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+
+
+class Arcade:
+    def __init__(self):
+        self.match = Match()
+        self.intro = True
+        self.paused = False
+        self.entry = ''
+        self.pilot = ''
+        self.sent = None
+        self.failures = 0
+        self.next_call = 0
+        self.discard = False
+        self.first = True
+        self.active = time.monotonic()
+
+    def key(self, key):
+        self.active = time.monotonic()
+        if key in ('\x03','\x04','\x1b','q','Q'):
+            return False
+        if self.entry:
+            if key in ('\r','\n'):
+                if self.entry == '/stop':
+                    return False
+                self.entry = ''
+            elif key in ('\x7f','\b'):
+                self.entry = self.entry[:-1]
+            elif len(key) == 1 and '/stop'.startswith(self.entry + key.lower()):
+                self.entry += key.lower()
+            else:
+                self.entry = ''
+            return True
+        if key == '/':
+            self.entry = '/'
+            return True
+        if key.startswith('\x1b[200~'):
+            return key[6:].strip().lower() != '/stop'
+        if key.startswith(('\x1b[','\x1bO')):
+            key = ARROWS.get(key[2:],'')
+        key = key.lower()
+        if self.match.winner is not None:
+            if key == 'r':
+                self.match = Match()
+                self.first = True
+                self.next_call = 0
+                self.discard = self.sent is not None
+        elif self.intro:
+            if key == ' ':
+                self.intro = False
+                self.match.fire(self.match.blue)
+        elif key == 'p':
+            self.paused = not self.paused
+        elif key in ('a','d','s','w',' ') and not self.paused and not self.first:
+            self.match.action(key)
+        return True
+
+    def update(self, proc, now, small):
+        game = self.match
+        if not self.intro and game.winner is None and now-self.active >= 45:
+            self.paused = True
+        if self.paused or self.entry or small:
+            return 'PAUSED   ·   P TO RESUME' if self.paused else 'PAUSED'
+        if self.sent is not None and select.select([proc.stdout],[],[],0)[0]:
+            reply = proc.stdout.readline(4)
+            if not reply:
+                raise ConnectionError
+            elapsed = now-self.sent
+            self.sent = None
+            if not self.discard and not game.hold and game.winner is None:
+                if len(reply) == 2 and chr(reply[0]) in MOVES:
+                    game.combo(chr(reply[0]))
+                    self.first = False
+                    self.failures = 0
+                    self.pilot = f'Qwen4  ·  {round(elapsed*1000)} ms'
+                else:
+                    self.failures += 1
+                    self.next_call = now+.65
+            self.discard = False
+        if proc.poll() is not None or self.failures >= 4 or (self.sent is not None and now-self.sent > 8):
+            raise ConnectionError
+        if self.intro:
+            return 'intro'
+        if game.hold or game.winner is not None:
+            self.discard = self.sent is not None
+            return 'play'
+        if self.sent is None and now >= self.next_call:
+            proc.stdin.write(json.dumps(game.state()).encode()+b'\n')
+            self.sent = now
+            self.next_call = now+.72
+        if self.failures:
+            return 'WAITING FOR QWEN4'
+        if self.first or (self.sent is not None and now-self.sent > 1.2):
+            return 'LINKING TO QWEN4'
+        return 'play'
+
+
+def play(*, local=False):
+    """Own the input area until exit. No alternate screen or scrollback flood."""
+    if os.name != 'posix' or not sys.stdin.isatty() or os.environ.get('TERM','dumb') == 'dumb':
+        print('  Moon Duel needs a Mac or Linux terminal.')
+        return
+    import termios
+    import tty
+    from ga1a_os import composer
+
+    fd = sys.stdin.fileno()
+    saved = termios.tcgetattr(fd)
+    screen = composer.Screen()
+    arcade = Arcade()
+    pending = []
+    failed = False
+    try:
+        with pilot(local) as proc:
+            tty.setraw(fd, termios.TCSANOW)
+            sys.stdout.write('\r\n'+composer.CSI+'?2004h')
+            previous = time.monotonic()
+            lag = 0
+            while True:
+                now = time.monotonic()
+                size = os.get_terminal_size(fd)
+                if not size.columns or not size.lines:
+                    size = os.terminal_size((80, 24))
+                small = size.columns < 55 or size.lines < 19
+                mode = arcade.update(proc, now, small)
+                if mode == 'play':
+                    lag += min(.1, now-previous)
+                    while lag >= STEP:
+                        arcade.match.tick()
+                        lag -= STEP
+                previous = now
+                rows = render(arcade.match,size,mode,arcade.entry,arcade.pilot)
+                screen.draw((rows,len(rows)-1,0),size,cursor=False)
+                if pending or select.select([fd],[],[],max(0,1/30-(time.monotonic()-now)))[0]:
+                    if not arcade.key(composer.read_key(fd,pending)):
+                        break
+    except (EOFError, KeyboardInterrupt):
+        pass
+    except OSError:
+        failed = True
+    finally:
+        try:
+            screen.finish(None)
+        finally:
+            termios.tcsetattr(fd,termios.TCSANOW,saved)
+    a,b = arcade.match.score
+    print(f'  Moon Duel   ·   You {a}   /   GA1A {b}')
+    if failed:
+        print('  Qwen4 unavailable or busy. Try /doctor, then /play.')

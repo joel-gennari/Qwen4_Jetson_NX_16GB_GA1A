@@ -77,6 +77,8 @@ def guide(command, *, local=False, desktop=False):
     section('Chat', '/new   Clear this chat     /status   Check model     /exit   Quit',
             '/about   What GA1A can do')
     if not local:
+        if not desktop:
+            section('Moon Duel', '/play   Face Qwen4 in the arena. Esc returns to chat.')
         section('Live replies',
                 '/live fast      Start answering during pauses',
                 '/live checked   Check the task first',
@@ -285,6 +287,12 @@ def main(runtime, *, desktop=None):
                 save_page(page, desktop)
             elif command == '/exit':
                 return
+            elif command == '/play':
+                if pending_mode is not None:
+                    print('  Answer the pending clarification before starting Moon Duel.')
+                else:
+                    from ga1a_os import moon
+                    moon.play(local=True)
             elif command in ('/help', '/about'):
                 guide(command, desktop=bool(desktop))
             elif command in ('/live on', '/live fast', '/live checked', '/live off'):

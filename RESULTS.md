@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**[Moon Duel](JOURNAL.md#17-december-2026--moon-duel) · 17 December 2026.** The workstation played two scripted matches against Qwen4 on the reference Jetson. Nine follow-up choices took 0.61–0.74 s each in a separate ten-request check. These are game decisions, separate from coding throughput.
+
 **[Workstation setup and recovery](JOURNAL.md#17-december-2026--workstation-setup-and-recovery) · 17 December 2026.** A Mac installed and updated the launcher in disposable homes and checked a running Jetson. Undo restored an exact HTML file and refused a conflicting edit. The read-only reminder check identified a changed heading. Linux passed 94 targeted checks. First boot on a separate device remains open.
 
 **[Folder trust and prompts](ga1a_os/PROJECT.md) · 17 December 2026.** Five Mac sessions against the Jetson covered home protection, temporary access, remembered access, revocation and the default chat-only choice. A reviewed edit preserved a byte-identical backup. The next edit was declined. Both `/math` and `/code` produced replies before Enter. [Checks](JOURNAL.md#17-december-2026--folder-trust-and-specialist-prompts)
