@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**Document editing · 17 December 2026.** The [browser check](chat/check_documents.cjs) passed on the 1.13.0 candidate against the running boost72 model. Three short substitutions produced exact downloads in text, Markdown and HTML. This checks transfer and review, not long-document fidelity.
+
 **Round 93 · 17 December 2026.** [GA1A 1.12.1](ga1a_os/LIVE.md) passed the owner gateway checks on boost72. [One-shot chat](chat/CLINE.md#how-much-client-do-you-need) returned all three expected short answers in 580–771 ms on the board. The connectivity prompt took 58 input tokens vs 11,106 plus a 244-token planner in the earlier Cline fixture. Separate runs and different client capabilities. The installed [worker](ga1a_worker/README.md) completed two dependent Python edits with checks and approvals across three consumer processes. No generated code ran.
 
 **Round 92 · 16–17 December 2026.** [Long headless streams](quality/stream92/README.md) on boost72. A client with independent checks kept 200 out of 201 streamed lines on each late edit. Revisions of Python and JavaScript declarations finished in 4.64 and 5.51 seconds. The complete outputs matched the controls. CSS passed in 5.69 seconds after full regeneration hit its token limit. The [opt-in helper](chat/STREAM_SECTIONS.md) requires explicit sections and validation. The real Cline CLI completed a synthetic task on each gateway version without changes to its handling of edits or approvals.

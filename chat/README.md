@@ -30,6 +30,17 @@ The conversation lives in the helper's memory. **New chat** clears it. Control-C
 | `./"Jetson Chat.command" --session ID` | Rejoin a specific chat using an ID from the list. |
 | `./"Jetson Chat.command" --stop` | Stop the current version when idle. Add `--session ID` to stop a particular version. |
 
+## Edit one document
+
+1. Click the paperclip beside the question or drop one file into Project Chat. Check the name, size and contents. You can close the window now without sending anything.
+2. Ask for an edit such as “Change Friday to Saturday and leave the times alone.” Choose **Send** or press Enter. Shift+Enter adds a line.
+3. **Changes** marks removals in red and additions in green. Compare **Original** and **Edited** before saving. For another pass, enter a request and select **Revise**. Each pass starts with the latest revision. The comparison always uses your original.
+4. Choose **Save a copy**. Look in browser downloads for a name like `agenda - edited.md`. Your browser controls the final folder and any filename conflicts. Close the document when done. Save before leaving the tab.
+
+Use UTF-8 plain text, Markdown or a complete HTML page up to 48 KiB. Word and PDF files need conversion first. Each edit sends the current text and request to the helper and model without your filename, project context or conversation. It stays out of chat history. Cancellation discards the pending result. A busy model may finish processing the prompt before it stops.
+
+The model must return the full document within its context and output limits. Try a shorter file if the reply cuts off. An edit can omit details even if generation completed. Review carefully. HTML appears as text. Treat the downloaded code as untrusted.
+
 ## Local folders
 
 Open **Project files** at the top left in desktop Chrome. **Open folder** lists supported text and code files on this device. The folder can contain a story, notes or source code. Git is optional. Filter by relative path, use **View** to inspect a file locally and tick files to include them. The root `AGENTS.md` is selected by default, regardless of capitalisation. Untick it to omit it. The model receives that file as project guidance and other files as reference material.

@@ -17,7 +17,7 @@ from ga1a_os import engine, image, package
 from ga1a_os.package import require
 
 
-VERSION = '1.12.3'
+VERSION = '1.13.0'
 UNITS = ('ga1a-reference-start.service', 'ga1a-reference.service')
 LAUNCHER = b'''#!/bin/sh
 set -eu

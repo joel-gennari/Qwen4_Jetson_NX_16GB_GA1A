@@ -264,7 +264,7 @@ class TestChat(unittest.TestCase):
         self.assertIsNone(done['stages']['prompt_ms'])
 
     def test_browser_files_stay_with_running_helper(self):
-        files={'/':'index.html','/app.js':'app.js','/folders.js':'folders.js','/app.css':'app.css','/preview.html':'preview.html'}
+        files={'/':'index.html','/app.js':'app.js','/folders.js':'folders.js','/documents.js':'documents.js','/app.css':'app.css','/preview.html':'preview.html'}
         def update(version):
             for name in files.values():
                 (self.home/name).write_text(version+name)

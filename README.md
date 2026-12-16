@@ -1,10 +1,12 @@
-# GA1A OS 1.12.3 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.13.0 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
 **GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The earlier [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
 
 **Try it now.** Run `ga1a`. Press **Ctrl-G** (**Fn+Ctrl-G** on Mac) in an empty fast prompt for an editable idea. Press again to cycle ideas. Try changing the boat in the sunset to a spaceship. Type `/help` for controls and `/about` for examples.
+
+**Edit a document without copying and pasting.** Open [Jetson Chat](Jetson%20Chat.command), click **Attach** or drop in a text, Markdown or HTML file. Ask for a change and press **Send**. Compare the edits and choose **Save a copy** to download a separate file. [How document editing works](chat/README.md#edit-one-document)
 
 **Save a page straight to your Desktop.** In the [Mac launcher](GA1A.command), type [`/save`](ga1a_os/LIVE.md#save-an-html-page) after GA1A finishes one HTML page. The chat shows the full path. Each save creates a new file. A [Windows launcher](GA1A.cmd) is also included, pending a Windows hardware test.
 
@@ -22,7 +24,7 @@ The working system runs on existing JetPack. A [minimal Linux overlay](ga1a_os/I
 
 **Get release notices.** On GitHub choose **Watch → Custom → Releases**. In the GA1A terminal use `/update` to check once or `/update on` for optional daily checks.
 
-**Signed updates in 1.11.0.** After a signed release is published, exit chat and run `ga1a update --install` on an idle, supported Jetson with the gateway stopped. From a Mac or Linux source folder use `python3 -B -m ga1a_os.local update --install` to install a separate local copy. Older versions need one manual upgrade. [Setup and offline rollback](ga1a_os/UPDATES.md)
+**Signed updates from 1.11.0 onward.** To install a newer stable release, exit chat and run `ga1a update --install` on an idle, supported Jetson with the gateway stopped. From a Mac or Linux source folder use `python3 -B -m ga1a_os.local update --install` to install a separate local copy. Older versions need one manual upgrade. [Setup and offline rollback](ga1a_os/UPDATES.md)
 
 ## Try it on a Mac or Linux PC
 

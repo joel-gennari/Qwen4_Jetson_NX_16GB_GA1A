@@ -1213,7 +1213,8 @@ byId('remember').onsubmit=e=>{
   run({op:'save',kind,scope,text:byId('note').value,original:reviewing});
 };
 byId('about').onclick=()=>byId('about-panel').showModal();
-byId('reset').onclick=()=>run({op:'reset'});
+const clearDocument=window.setupDocuments?.({key,clearIdle,status,canOpen:()=>!busy&&!pendingTask&&!!key});
+byId('reset').onclick=()=>{clearDocument?.();run({op:'reset'});};
 async function readPower(){
   const button=byId('power-refresh');
   button.disabled=true;

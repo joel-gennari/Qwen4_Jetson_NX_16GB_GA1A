@@ -100,7 +100,7 @@ class GatewayTests(unittest.TestCase):
                     browser = {'Origin': http.origin, 'X-Session': http.key}
                     api = {'Authorization': 'Bearer ' + key}
                     state = b'{"op":"state"}'
-                    for path in ('/', '/app.css', '/app.js', '/folders.js', '/preview.html'):
+                    for path in ('/', '/app.css', '/app.js', '/folders.js', '/documents.js', '/preview.html'):
                         page = request(path, 200)
                         for credential in (key, http.key):
                             self.assertNotIn(credential.encode(), page)

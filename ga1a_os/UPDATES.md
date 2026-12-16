@@ -19,7 +19,7 @@ Newer versions appear between turns or at the next launch. An offline or failed 
 
 ## Install a signed update
 
-GA1A 1.11.0 introduces signed downloads. The shell commands below require Python 3.10+, `/usr/bin/openssl`, and a published stable GitHub Release with a matching package and signature. Until the first release, a download reports that no stable release was found. A push to `main` alone never triggers an installation.
+GA1A 1.11.0 introduces signed downloads. The shell commands below require Python 3.10+, `/usr/bin/openssl`, and a published stable GitHub Release with a matching package and signature. A push to `main` alone never triggers an installation.
 
 ### Mac or Linux text chat
 

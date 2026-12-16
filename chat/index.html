@@ -6,6 +6,7 @@
 <title>Qwen4.GA1A · Project chat</title>
 <link rel="stylesheet" href="/app.css">
 <script defer src="/folders.js"></script>
+<script defer src="/documents.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body class="plain">
@@ -61,7 +62,7 @@
     <div id="intro">
       <small id="label">QWEN4 ON JETSON</small>
       <h1>What are you working on?</h1>
-      <p id="guide">Ask a question or open a folder to work with code, notes or a draft.</p>
+      <p id="guide">Ask a question, drop in a document to edit, or open a project folder.</p>
       <p id="privacy">Loading chat… If the controls stay disabled, reload this tab or reopen chat from the launcher.</p>
     </div>
     <div id="messages"></div>
@@ -93,6 +94,11 @@
     <form id="question" method="dialog" aria-label="Ask Qwen">
       <button type="button" hidden id="folder-attached" aria-controls="folder-panel"></button>
       <label for="ask" class="sr">Question</label>
+      <input type="file" id="document-input" accept=".txt,.md,.markdown,.htm,.html" hidden>
+      <button id="attach" type="button" aria-label="Attach a document" title="Edit one text, Markdown or HTML file" aria-haspopup="dialog" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m20 12-8.5 8.5a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7l-9.5 9.5a2 2 0 0 1-2.8-2.8l8.6-8.6"/></svg>
+        <span>Attach</span>
+      </button>
       <textarea name="question" id="ask" rows="3" placeholder="Ask a question or describe a change…" required></textarea>
       <details id="fixed-box" hidden>
         <summary>Fixed input · Optional</summary>
@@ -197,6 +203,30 @@
   </section>
  </aside>
 </div>
+<div id="document-drop" hidden>Drop one file to edit</div>
+<dialog id="document" aria-labelledby="doc-title">
+  <div class="doc-head">
+    <span id="doc-ext"></span>
+    <div><h2 id="doc-title" dir="auto"></h2><p id="doc-details"></p></div>
+    <button id="doc-close" type="button" aria-label="Close document">×</button>
+  </div>
+  <div id="doc-tabs" role="group" aria-label="Review document" hidden>
+    <button type="button" data-view="changes">Changes</button>
+    <button type="button" data-view="original">Original</button>
+    <button type="button" data-view="edited">Edited</button>
+  </div>
+  <div id="doc-page" tabindex="0" dir="auto" aria-label="Document text"></div>
+  <form id="doc-form" method="dialog">
+    <label for="doc-ask">What would you like to change?</label>
+    <textarea id="doc-ask" rows="2" required autocomplete="off" placeholder="Make it friendlier and keep the dates unchanged." autofocus></textarea>
+    <p id="doc-status" role="status"></p>
+    <div id="doc-actions">
+      <button id="doc-cancel" type="button" hidden>Cancel edit</button>
+      <button id="doc-send" class="primary" type="submit">Send</button>
+      <button id="doc-save" class="primary" type="button" hidden>Save a copy</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="new-project" aria-labelledby="new-project-title">
   <form id="create-project">
     <h2 id="new-project-title">New project</h2>
