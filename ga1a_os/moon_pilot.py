@@ -25,7 +25,7 @@ def decide(runtime, terminal, state):
         return '-'
     slot, = runtime.get(8094, 'slots', timeout=2)
     if slot['is_processing']:
-        return '-'
+        return '~'  # Still draining the last reply, or another client is active.
     # Separate direct request through the owner gateway. No chat, drafts or tools.
     body = terminal.request_body([], question, True, 'off')
     stream = terminal.request(info, '/chat/completions', body)
@@ -52,4 +52,7 @@ if __name__ == '__main__':
             move = decide(headless, terminal, json.loads(line))
         except Exception:
             move = '-'
-        print(move, flush=True)
+        try:
+            print(move, flush=True)
+        except BrokenPipeError:
+            break  # The player exited during inference.

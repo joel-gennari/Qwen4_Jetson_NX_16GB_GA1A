@@ -20,7 +20,7 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 
 Type `/play` in the current workstation launcher on Mac or Linux with a connected Jetson. Use a UTF-8 terminal at least 55 columns by 15 rows with a font that supports Unicode Braille patterns. Each standing astronaut uses four columns and two rows. The game works in chat only and in a project. Finish any pending clarification first. A fresh workstation install from this source works with the signed 1.13.0 Jetson gateway. The older launcher bundled with that release predates the game.
 
-You're the blue astronaut. Press **Space** to launch and fire. The first to five points wins. If both hits land on the same tick, neither side scores.
+You're the blue astronaut. Press **Space** to launch and fire. **You have five lives. GA1A has unlimited respawns.** Every hit on GA1A adds one to the centre score. A hit on you costs one life. If both land together, both count. After a hit the arena resets with your score, remaining lives and burst level intact. Losing your last life ends the run.
 
 | Key | Action |
 | --- | --- |
@@ -31,16 +31,16 @@ You're the blue astronaut. Press **Space** to launch and fire. The first to five
 | Space | Fire through a gap in the rising blocks |
 | P | Pause or resume. The game pauses after 45 seconds without input. |
 | M | Mute or unmute effects for this game |
-| R after a win | Play again |
+| R after game over | Start over with five lives, zero points and single shots |
 | Esc, Q or `/stop` then Enter | Return to the same chat |
 
 **Sound** plays on the workstation. Listen for a high pop from blue, a lower pop from red, a rising jump tone and a quiet sliding sound. The game creates four short local clips, plays them with macOS `afplay` or an available Linux player and removes them on normal exit. Playback is optional. A missing player or a native Jetson session over SSH leaves the game silent. Mute never changes system volume.
 
 **Break a line, then fire through the gap.** The blue vertical lines rise slowly. Each absorbs one shot from either side and scatters into stars and dust for up to a second. The next shot can pass through the dust. Another line can still block it farther along. Watch for your blue shots and GA1A’s red ones.
 
-A clear shot from the starting position takes **1.2 seconds**. Moving closer cuts that time. Both players get double bursts at 10 seconds and triples at 22 seconds on the match clock. Each pulse travels at the same speed.
+A clear shot from the starting position takes **1.2 seconds**. Moving closer cuts that time. Both players get double bursts at 10 seconds and triples at 22 seconds on the match clock. Each pulse travels at the same speed. Pauses and respawn breaks do not advance the clock. The rising lines use the same range of speeds throughout.
 
-Qwen4 picks the red astronaut's moves. The game predicts which shots will break a line and which can get through. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses a burst, slide, duck, jump, advance or retreat. It can miss a late shot. The footer shows the latest decision time. If the model falls behind the game waits, and repeated failures return you to chat. Playing uses the same inference slot as other requests. Press P or exit before starting another task.
+Qwen4 picks the red astronaut's moves. Before asking, the game simulates up to **1.2 seconds** (72 ticks) in a private copy. It advances both players, scheduled bursts, rising lines and their replacements. It estimates the scene when a reply should arrive and checks for an impact through the end of the flight. Each request starts fresh. The forecast assumes no new keypresses and cannot change the live score, play sounds or consume the next random barrier. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses a burst, slide, duck, jump, advance or retreat. It can miss a late shot. The footer shows the latest successful request time. A brief busy response triggers a fresh check while play continues. Sustained contention still pauses play and repeated failures return you to chat. [Timing check](../JOURNAL.md#17-december-2026--moon-duel-timing) Playing uses the same inference slot as other requests. Press P or exit before starting another task.
 
 ## Save an HTML page
 

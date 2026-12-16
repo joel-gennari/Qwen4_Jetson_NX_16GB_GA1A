@@ -1020,3 +1020,26 @@ The [terminal game](ga1a_os/LIVE.md#moon-duel) needs a usable model choice befor
 ### 17 December 2026 · Local sound cues
 
 The [workstation](ga1a_os/moon_audio.py) synthesises short cues for both players. The slide measured 12.8 dB below the quieter shot by RMS. A scripted match on the same Jetson verified both shots, jump, mute, rematch and exit. The first sequence did not trigger an audible slide event, so a separate forward and duck sequence verified its dispatch. The Mac playback checks used zero player volume. Actual speaker levels and native Linux playback remain unverified. The Mac suite ran 242 checks with one skipped, and 113 targeted checks passed on Jetson.
+
+## 17 December 2026 · Moon Duel timing
+
+- Hypothesis and control. An occasional busy slot after a streamed choice triggers the old 650 ms delay. Require the same choices and shorter gaps across three pairs. Retain the original prompt and restore the old scheduling on regression. Same MAXN boost72, r88, signed 1.13.0 Jetson and 32K slot. No inference settings changed.
+- Screening. At 720 ms between starts, 4 of 20 checks found a busy slot. Waiting 105 ms after each choice gave 19 valid choices out of 20. A shorter prompt with that spacing gave 16 of 20 and narrowed the moves. Reject the shorter wording.
+- Replay. A warm SSH peer received eight synthetic states per run. Incoming heights were −1, 2, 0, 1, 3, 2, 1, −1. For zero-based index i, player height was 1 on multiples of three and 3 otherwise. Low blockage was zero, high was i modulo two and the last move was i modulo six. Control waited 720 ms between starts and 650 ms on a busy check. Candidate waited 60 ms after success and rechecked a busy slot after 80 ms up to four times before backing off. Both used the same direct one-letter question. Measured wall time to the eighth choice, without frame rendering, audio or prediction.
+
+| Order | Control seconds | New seconds | Busy checks, control / new |
+| --- | ---: | ---: | ---: |
+| Control first | 6.537 | 6.379 | 1 / 7 |
+| Candidate first | 8.277 | 6.299 | 4 / 3 |
+| Control first | 6.883 | 6.226 | 2 / 4 |
+
+All six runs returned the same eight moves. Total time fell from 21.697 to 18.904 s and the longest consecutive gap from 1.500 to 0.956 s. The candidate made more lightweight slot checks. No extra generations were submitted on a busy check. This measures scheduling on one synthetic sequence, separate from model speed or playing skill.
+
+- [The arena](ga1a_os/moon.py) now simulates up to 72 ticks on a copy before dispatch. The forecast includes changes of posture, delayed shots, line crossings and breaks. An initial test placed the second pulse beyond the 1.2 s window. Moving its starting point forward tests both impacts inside the window. The [tests](ga1a_os/test_moon.py) include the final tick, RNG isolation, suppression of speculative sounds and a sustained busy slot. Two live scripted matches finished without the wait banner. Count consecutive busy replies so the elapsed time of a subsequent valid request cannot itself trigger a pause.
+- One earlier exit closed the channel while the peer was replying and logged a broken pipe. Treat that close as normal termination. Keep the forecast in the workstation game only. Check different player tactics before tuning difficulty.
+
+## 17 December 2026 · Five-life score attack
+
+The player has five lives and the opponent always returns. Show the score in the centre, count simultaneous hits on both sides and carry the current burst level across respawns. The [offline test](ga1a_os/test_moon.py) scores 12 points before spending all five lives and checks a fresh restart. Leave rising line speeds unchanged so the later bursts are the main difficulty increase.
+
+A longer live session exposed a problem with repeated jumps. At 75 ms the first pulse already passed above a standing player. The first pulse now launches at takeoff using the regular cooldown and upgraded burst. Later pulses track height during the jump. Keep the model in charge of the move. Recheck balance with human players.

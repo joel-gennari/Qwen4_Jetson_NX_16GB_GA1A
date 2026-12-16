@@ -1,5 +1,6 @@
 """Moon Duel. Fixed-step arcade physics in an inline terminal panel."""
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
 import json
 import math
@@ -16,7 +17,7 @@ import time
 from ga1a_os.moon_pilot import MOVES
 
 
-WIDTH, HEIGHT, GOAL = 80, 18, 5  # Two vertical lanes per terminal row.
+WIDTH, HEIGHT, LIVES = 80, 18, 5  # Two vertical lanes per terminal row.
 MIN_COLS, MIN_ROWS = 55, 15
 STEP = 1 / 60
 SPEED = 52.5  # 63 cells from muzzle to the far suit in 1.2 seconds.
@@ -93,9 +94,9 @@ class Match:
     def __init__(self, rng=None, sound=None):
         self.sound = sound
         self.rng = rng or random.Random()
-        self.score = [0, 0]
+        self.score = 0
+        self.lives = LIVES
         self.clock = self.hold = 0
-        self.winner = None
         self.reset()
 
     def lift(self, lane, y=None):
@@ -131,7 +132,7 @@ class Match:
         self.bolts.append(Bolt(suit.x + 3 * suit.side, suit.y + min(2, suit.height-1), suit.side))
 
     def action(self, key):
-        if self.hold or self.winner is not None:
+        if self.hold or not self.lives:
             return
         if key == ' ':
             self.fire(self.blue)
@@ -161,6 +162,29 @@ class Match:
                 broken.add(j)
         return stopped
 
+    def forecast(self, delay):
+        """Predict one full flight assuming neither player presses another key."""
+        # Copy the event queue and random state together so scheduled pulses
+        # refer to the copied suits. Forecasts cannot play sounds or score.
+        future = deepcopy(self, {id(self.sound): None})
+        reply_tick = round(min(.9, delay) / STEP)
+        state = future.state() if not reply_tick else None
+        for tick in range(1, round(1.2 / STEP)+1):
+            impact = future.tick()
+            if future.hold:
+                # Discard the actual reply if a point settles before it arrives.
+                # A new player input can still invalidate the predicted point.
+                if state is None:
+                    return self.state()
+                if impact is not None:
+                    state[1] = impact
+                return state
+            if tick == reply_tick:
+                state = future.state()
+        # Account for shots that miss a moving suit or shatter on a new lift.
+        state[1] = -1
+        return state
+
     def state(self):
         stopped = self.interceptions(self.bolts)
         incoming = max((b for i, b in enumerate(self.bolts)
@@ -175,28 +199,27 @@ class Match:
         self.last = MOVES.index(move)
         for key in {'S':'ds', 'J':'w', 'D':'s', 'R':'a', 'A':'d', 'B':''}[move]:
             self.move(self.red, key)
-        if move == 'J':
-            self.queue.append((self.clock+.075, self.red))
-        else:
-            self.fire(self.red)
-            if move == 'B' and self.level == 1:
-                self.queue.append((self.clock+.32, self.red))
+        # Fire at takeoff. Delaying a jump shot by 75 ms sends even the
+        # first pulse over a standing suit and bypasses the burst cooldown.
+        self.fire(self.red)
+        if move == 'B' and self.level == 1:
+            self.queue.append((self.clock+.32, self.red))
 
     def burst(self, x, y, shade):
         for _ in range(8):
             self.sparks.append((x, y, self.rng.uniform(-12,12), self.rng.uniform(-5,9), .32, shade))
 
     def tick(self):
-        self.clock += STEP
         self.sparks = [(x+vx*STEP,y+vy*STEP,vx,vy-19*STEP,t-STEP,hue)
                        for x,y,vx,vy,t,hue in self.sparks if t > STEP]
         if self.hold:
             self.hold = max(0, self.hold - STEP)
-            if not self.hold and self.winner is None:
+            if not self.hold and self.lives:
                 self.reset()
             return
-        if self.winner is not None:
+        if not self.lives:
             return
+        self.clock += STEP
         self.blue.tick()
         self.red.tick()
         self.queue.sort(key=lambda event: event[0])
@@ -206,7 +229,8 @@ class Match:
             block.y += block.speed * STEP
             if block.y >= HEIGHT:
                 self.lifts[i] = self.lift(i)
-        hits = set()
+        blue_hit = False
+        red_impact = None
         for bolt in self.bolts[:]:
             before = bolt.x
             bolt.x += bolt.side * STEP * SPEED
@@ -222,20 +246,23 @@ class Match:
                                                 self.rng.uniform(2, 9), self.rng.uniform(.7, 1), SKY))
                 self.lifts[line] = self.lift(line)
             elif abs(bolt.x-target.x) <= 2 and target.y <= bolt.y < target.y+target.height:
-                hits.add(0 if bolt.side == 1 else 1)
+                if bolt.side == 1:
+                    red_impact = bolt.y
+                else:
+                    blue_hit = True
                 self.burst(bolt.x, bolt.y, RED if target is self.red else CYAN)
             elif 0 < bolt.x < WIDTH:
                 continue
             self.bolts.remove(bolt)
-        if hits:
+        # One point or life per suit per tick, even if several pulses connect.
+        if red_impact is not None or blue_hit:
             self.hold = 1.05
-            self.message = 'CROSS HIT  ·  DRAW'
-            if len(hits) == 1:
-                side = hits.pop()
-                self.score[side] += 1
-                self.message = ('YOU' if side == 0 else 'GA1A') + '   +1'
-                if self.score[side] == GOAL:
-                    self.winner = side
+            self.score += int(red_impact is not None)
+            self.lives -= int(blue_hit)
+            self.message = '+1 POINT' if red_impact is not None else ''
+            if blue_hit:
+                self.message += ('  ·  ' if self.message else '') + 'LIFE LOST'
+        return red_impact
 
 
 # Fixed cell sprites. The visor and suit pack swap sides on the far player.
@@ -347,15 +374,15 @@ def render(game, size, mode, entry='', pilot='', audio=''):
         put(x-bolt.side, bolt.y//2, dash, 33 if bolt.side > 0 else 196)
         put(x, bolt.y//2, dash, 75 if bolt.side > 0 else RED)
 
-    if mode == 'intro' or game.winner is not None:
+    if mode == 'intro' or not game.lives:
         for row, text in enumerate(TITLE):
             banner(8-row,text,(159,75,69)[row])
-        if game.winner is None:
-            banner(4, 'FIRST TO 5   ·   SPACE TO LAUNCH', CYAN)
+        if game.lives:
+            banner(4, 'FIVE LIVES   ·   SPACE TO LAUNCH', CYAN)
             banner(2, 'One hit breaks a barrier. Fire again!', SKY)
         else:
-            banner(4,'YOU WIN' if game.winner == 0 else 'GA1A WINS',CYAN if not game.winner else RED)
-            banner(2, 'R  Rematch     Esc  Chat', SKY)
+            banner(4, f'GAME OVER   ·   SCORE {game.score}', RED)
+            banner(2, 'R  Play again     Esc  Chat', SKY)
     elif mode != 'play':
         banner(7, mode, GOLD)
     elif game.hold:
@@ -366,17 +393,14 @@ def render(game, size, mode, entry='', pilot='', audio=''):
     def frame(row):
         return '  '+colour('│',BLUE)+row+colour('│',BLUE)
 
-    def side(score):
-        return '◆'*score + '◇'*(GOAL-score)
-
-    a,b = game.score
-    left, right = f'  YOU  {a}  '+side(a), side(b)[::-1]+f'  {b}  GA1A  '
-    middle = f'BURST × {game.level}'
+    left = '  LIVES  ' + '◆'*game.lives + '◇'*(LIVES-game.lives)
+    right = f'BURST × {game.level}  '.rjust(len(left))
+    middle = f'SCORE  {game.score:04d}'
     top = ' GA1A  ·  MOON DUEL '
     exit_hint = ' Exit  Esc · Q · /stop '
     lines = ['  '+colour('╭─', BLUE)+colour(top, SKY)+colour('─'*(width-len(top)-len(exit_hint)-2),BLUE)
              +colour(exit_hint,117)+colour('─╮',BLUE),
-             frame(colour(left,CYAN)+colour(middle.center(width-len(left)-len(right)),GOLD)+colour(right,RED))]
+             frame(colour(left,CYAN)+colour(middle.center(width-len(left)-len(right)),GOLD)+colour(right,SKY))]
     lines += [frame(paint(row)) for row in reversed(grid)]
     controls = 'A D  move   W  jump   S  duck   Space  fire'
     if width >= 70:
@@ -431,6 +455,8 @@ class Arcade:
         self.sent = None
         self.failures = 0
         self.next_call = 0
+        self.delay = .60
+        self.busy_checks = 0
         self.discard = False
         self.first = True
         self.active = time.monotonic()
@@ -462,11 +488,13 @@ class Arcade:
         if key == 'm' and self.sound:
             self.sound.toggle()
             return True
-        if self.match.winner is not None:
+        if not self.match.lives:
             if key == 'r':
                 self.match = Match(sound=self.sound)
                 self.first = True
                 self.next_call = 0
+                self.failures = 0
+                self.busy_checks = 0
                 self.discard = self.sent is not None
         elif self.intro:
             if key == ' ':
@@ -480,7 +508,7 @@ class Arcade:
 
     def update(self, proc, now, small):
         game = self.match
-        if not self.intro and game.winner is None and now-self.active >= 45:
+        if not self.intro and game.lives and now-self.active >= 45:
             self.paused = True
         if self.paused or self.entry or small:
             return 'PAUSED   ·   P TO RESUME' if self.paused else 'PAUSED'
@@ -490,30 +518,42 @@ class Arcade:
                 raise ConnectionError
             elapsed = now-self.sent
             self.sent = None
-            if not self.discard and not game.hold and game.winner is None:
+            if not self.discard and not game.hold and game.lives:
                 if len(reply) == 2 and chr(reply[0]) in MOVES:
+                    if not self.first and .1 < elapsed < 1.2:
+                        self.delay = .7*self.delay + .3*elapsed
                     game.combo(chr(reply[0]))
                     self.first = False
                     self.failures = 0
+                    self.busy_checks = 0
+                    self.next_call = now+.06
                     self.pilot = f'Qwen4  ·  {round(elapsed*1000)} ms'
+                elif reply == b'~\n':
+                    # A slot check is cheap. Re-sample the live arena next time
+                    # instead of queuing another generation against a busy slot.
+                    self.busy_checks += 1
+                    self.next_call = now+(.08 if self.busy_checks <= 4 else .35)
                 else:
                     self.failures += 1
-                    self.next_call = now+.65
+                    self.next_call = now+.12
             self.discard = False
-        if proc.poll() is not None or self.failures >= 4 or (self.sent is not None and now-self.sent > 8):
+        if (proc.poll() is not None or self.failures >= 4 or self.busy_checks >= 15
+                or (self.sent is not None and now-self.sent > 8)):
             raise ConnectionError
         if self.intro:
             return 'intro'
-        if game.hold or game.winner is not None:
+        if game.hold or not game.lives:
+            self.busy_checks = 0
+            self.failures = 0
             self.discard = self.sent is not None
             return 'play'
         if self.sent is None and now >= self.next_call:
-            proc.stdin.write(json.dumps(game.state()).encode()+b'\n')
+            state = game.forecast(0 if self.first else self.delay)
+            proc.stdin.write(json.dumps(state).encode()+b'\n')
             self.sent = now
-            self.next_call = now+.72
-        if self.failures:
+        if self.failures >= 2 or self.busy_checks >= 6:
             return 'WAITING FOR QWEN4'
-        if self.first or (self.sent is not None and now-self.sent > 1.2):
+        if self.first or (self.sent is not None and now-self.sent > 1.5):
             return 'LINKING TO QWEN4'
         return 'play'
 
@@ -569,7 +609,6 @@ def play(*, local=False):
             screen.finish(None)
         finally:
             termios.tcsetattr(fd,termios.TCSANOW,saved)
-    a,b = arcade.match.score
-    print(f'  Moon Duel   ·   You {a}   /   GA1A {b}')
+    print(f'  Moon Duel   ·   Score {arcade.match.score}')
     if failed:
         print('  Qwen4 unavailable or busy. Try /doctor, then /play.')

@@ -27,8 +27,8 @@ class Arena(unittest.TestCase):
         advance(g,71)
         self.assertFalse(g.hold)
         advance(g,1)
-        self.assertIn('DRAW',g.message)
-        self.assertEqual(g.score,[0,0])
+        self.assertIn('LIFE LOST',g.message)
+        self.assertEqual((g.score,g.lives),(1,4))
 
     def test_upgrades_change_count_only(self):
         for start,count in ((0,1),(10,2),(22,3)):
@@ -40,11 +40,11 @@ class Arena(unittest.TestCase):
             advance(g,20)
             self.assertEqual(len(g.bolts),count)
             advance(g,51)
-            self.assertEqual(g.score,[0,0])
+            self.assertEqual((g.score,g.lives),(0,5))
             g.tick()
-            self.assertEqual(g.score,[1,0])
+            self.assertEqual((g.score,g.lives),(1,5))
             advance(g,65)
-            self.assertEqual(g.score,[1,0])
+            self.assertEqual((g.score,g.lives),(1,5))
             self.assertFalse(g.bolts)
 
     def test_block_and_prediction(self):
@@ -59,7 +59,7 @@ class Arena(unittest.TestCase):
         g.action(' ')
         self.assertEqual(g.state()[1],2)
         advance(g,72)
-        self.assertEqual(g.score,[1,0])
+        self.assertEqual((g.score,g.lives),(1,5))
 
     def test_second_pulse_passes_through_shattered_line(self):
         for side in (1,-1):
@@ -75,7 +75,7 @@ class Arena(unittest.TestCase):
             self.assertTrue(g.sparks)
             self.assertLess(g.lifts[0].y + g.lifts[0].height, 0)
             advance(g, 45)
-            self.assertEqual(g.score, [1,0] if side == 1 else [0,1])
+            self.assertEqual((g.score,g.lives),(1,5) if side == 1 else (0,4))
 
     def test_dust_fades_and_barrier_returns(self):
         g = self.game
@@ -115,6 +115,39 @@ class Arena(unittest.TestCase):
             self.assertIn('\x1b[38;5;196m━',frame)
             self.assertIn('\x1b[38;5;33m━',frame)
 
+    def test_prediction_includes_final_tick_and_does_not_change_play(self):
+        g = self.game
+        g.sound = Mock()
+        g.action(' ')
+        self.assertEqual(g.forecast(.6)[1],2)
+        # Move the burst closer so both pulses arrive within 1.2 seconds.
+        g.blue.advance = 10
+        g.bolts[0].x += 10
+        g.lifts = [moon.Lift(53,-1.1,2,3)]
+        # Not yet above ground at chest height. The line rises into the shot.
+        self.assertFalse(g.lifts[0].covers(2))
+        g.queue.append((.15,g.blue))
+        for _ in range(2):
+            before = g.rng.getstate()
+            self.assertEqual(g.forecast(.6)[1],2)
+            self.assertEqual(before,g.rng.getstate())
+        self.assertEqual(len(g.queue),1)
+        self.assertEqual((g.score,g.lives),(0,5))
+        self.assertEqual(g.clock,0)
+        g.sound.assert_called_once_with('blue')
+        g.queue.clear()
+        self.assertEqual(g.forecast(.6)[1],-1)
+        advance(g,72)
+        self.assertEqual((g.score,g.lives),(0,5))
+
+    def test_forecast_ignores_overhead_and_predicts_a_later_hit(self):
+        g = self.game
+        g.bolts = [moon.Bolt(30,6,1),moon.Bolt(10,1,1)]
+        self.assertEqual(g.state()[1],6)
+        self.assertEqual(g.forecast(.45)[1],1)
+        advance(g,72)
+        self.assertEqual((g.score,g.lives),(1,5))
+
     def test_evasion(self):
         for height,keys,point in [(2,'s',0),(2,'w',0),(1,'s',1),(1,'ds',0),(0,'ds',1)]:
             g = moon.Match()
@@ -124,7 +157,7 @@ class Arena(unittest.TestCase):
             for key in keys:
                 g.action(key)
             advance(g,35)
-            self.assertEqual(g.score,[0,point],(height,keys))
+            self.assertEqual(g.lives,5-point,(height,keys))
 
     def test_no_crossing_over(self):
         g = self.game
@@ -134,19 +167,59 @@ class Arena(unittest.TestCase):
                 advance(g,20)
             self.assertEqual(g.blue.advance,bound)
 
-    def test_both_victories(self):
-        for side in (0,1):
-            a = moon.Arcade()
-            a.intro = a.first = False
-            g = a.match
-            g.score[side] = 4
+    def test_jump_fires_at_takeoff_with_regular_burst_and_cooldown(self):
+        g = self.game
+        g.clock = 25
+        g.combo('J')
+        g.combo('J')
+        self.assertEqual(len(g.bolts),1)
+        self.assertEqual(len(g.queue),2)
+        advance(g,20)
+        self.assertEqual(len(g.bolts),3)
+        self.assertEqual(g.bolts[0].y,2)
+        self.assertGreater(g.bolts[-1].y,3)
+        advance(g,52)
+        self.assertEqual(g.lives,4)
+
+    def test_endless_opponent_and_five_lives(self):
+        a = moon.Arcade()
+        a.intro = a.first = False
+        g = a.match
+        g.clock = 22
+        for n in range(1,13):
             g.lifts.clear()
-            g.fire(g.red if side else g.blue)
-            advance(g,200)
-            self.assertEqual(g.winner,side)
-            a.key('R')
-            self.assertEqual(a.match.score,[0,0])
-            self.assertTrue(a.first)
+            g.fire(g.blue)
+            advance(g,72)
+            self.assertEqual((g.score,g.lives),(n,5))
+            advance(g,65)
+            self.assertFalse(g.hold)
+            self.assertEqual(g.level,3)
+        for remaining in reversed(range(5)):
+            g.lifts.clear()
+            g.fire(g.red)
+            advance(g,72)
+            self.assertEqual((g.score,g.lives),(12,remaining))
+            advance(g,65)
+            self.assertEqual(g.level,3)
+        g.action(' ')
+        before = g.clock
+        advance(g,200)
+        self.assertEqual(g.clock,before)
+        self.assertEqual((g.score,g.lives),(12,0))
+        a.key('R')
+        self.assertEqual((a.match.score,a.match.lives,a.match.level),(0,5,1))
+        self.assertTrue(a.first)
+
+    def test_respawn_does_not_spend_upgrade_clock(self):
+        g = self.game
+        g.clock = 8.7
+        g.fire(g.red)
+        advance(g,72)
+        self.assertEqual(g.lives,4)
+        advance(g,64)
+        self.assertEqual(g.level,1)
+        advance(g,8)
+        self.assertEqual(g.level,2)
 
     def test_micro_suits_match_collision_lanes(self):
         for side in (1,-1):
@@ -196,6 +269,9 @@ class Arena(unittest.TestCase):
                     rows = moon.render(self.game,os.terminal_size((cols,19)),mode)
                     self.assertEqual(len(rows),14)
                     self.assertIn('/stop',rows[0])
+                    self.assertIn('LIVES  ◆◆◆◆◆',rows[1])
+                    self.assertIn('SCORE  0000',rows[1])
+                    self.assertEqual(rows[1].count('◆'),5)
                     self.assertNotIn('\x1b',''.join(rows))
                     self.assertEqual({composer.cells(r) for r in rows},{min(cols-1,105)})
             self.assertIn('Enlarge',moon.render(self.game,os.terminal_size((54,24)),'play')[0])
@@ -270,7 +346,7 @@ class Pilot(unittest.TestCase):
                 self.assertEqual(body['messages'],[dict(role='user',content=moon_pilot.prompt(state))])
         runtime.get.return_value = [{'is_processing':True}]
         with patch.object(terminal,'request') as call:
-            self.assertEqual(moon_pilot.decide(runtime,terminal,state),'-')
+            self.assertEqual(moon_pilot.decide(runtime,terminal,state),'~')
             call.assert_not_called()
         for bad in ('hello',[0]*4,[True]*5,[-8]*5):
             with self.assertRaises(ValueError):
@@ -302,6 +378,43 @@ class Pilot(unittest.TestCase):
             a.update(proc,3,False)
             self.assertEqual(a.match.red.jump,1)
             self.assertIn('PAUSED',a.update(proc,a.active+46,False))
+
+    def test_short_busy_check_keeps_moving_and_refreshes_state(self):
+        a = moon.Arcade()
+        a.first = a.intro = False
+        a.match.lifts = []
+        proc = Mock()
+        proc.poll.return_value = None
+        proc.stdout.readline.side_effect = [b'~\n', b'D\n']
+        with patch.object(moon.select,'select',return_value=([proc.stdout],[],[])):
+            self.assertEqual(a.update(proc,0,False),'play')
+            self.assertEqual(a.update(proc,.01,False),'play')
+            self.assertEqual(a.update(proc,.05,False),'play')
+            proc.stdin.write.assert_called_once()
+            a.key(' ')
+            self.assertEqual(a.update(proc,.10,False),'play')
+            self.assertEqual(json.loads(proc.stdin.write.call_args.args[0])[1],2)
+            with patch.object(moon.select,'select',return_value=([],[],[])):
+                self.assertEqual(a.update(proc,.65,False),'play')
+            self.assertEqual(a.update(proc,.7,False),'play')
+            self.assertTrue(a.match.red.duck)
+            self.assertEqual(a.busy_checks,0)
+
+    def test_sustained_busy_slot_still_yields(self):
+        a = moon.Arcade()
+        a.first = a.intro = False
+        proc = Mock()
+        proc.poll.return_value = None
+        proc.stdout.readline.return_value = b'~\n'
+        with patch.object(moon.select,'select',return_value=([proc.stdout],[],[])):
+            for i in range(6):
+                a.update(proc,i,False)
+                result = a.update(proc,i+.01,False)
+            self.assertIn('WAITING',result)
+            with self.assertRaises(ConnectionError):
+                for i in range(6,16):
+                    a.update(proc,i,False)
+                    a.update(proc,i+.01,False)
 
     def test_pending_question_and_chat_preserved(self):
         from ga1a_os import desktop
