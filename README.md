@@ -84,7 +84,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | At the prompt | What it does |
 | --- | --- |
 | `/` or `/prompts` | See [one-message prompts](ga1a_os/PROJECT.md#one-message-prompts). Try `/code Write a Python palindrome test` or `/math What is 15% of 240?` |
-| `/play` | Play as a tiny astronaut against Qwen4 in [Moon Duel](ga1a_os/LIVE.md#moon-duel) in the Mac or Linux terminal. Score as many hits as you can in five lives. Press Space to start. A/D move, W jumps, Space slides in your last direction. Double-tap to chain slides or jump out with W. Reverse at the edge. Both sides fire automatically. Shots at the same height cancel. Slide to fire low or jump to fire high. Esc returns to chat. |
+| `/play` | Challenge Qwen4 to [Moon Duel](#moon-duel) in the terminal. Esc returns to chat. |
 | `/status`, `/untrust` | Check the mode or forget the active project and switch to chat only |
 | `/undo` | Review and restore the last approved project save in this session. Stops if the file has changed. |
 | `/remember Check the mobile menu` | Review and save one local note for this folder |
@@ -101,6 +101,18 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 **Coming back tomorrow?** Save a short reminder with `/remember`. The next time you open that project, GA1A shows the note. Use `/resume` to see what changed and what to do next. [How undo and reminders work](ga1a_os/PROJECT.md#undo-and-reminders)
 
 **Privacy.** Live typing sends unfinished messages to your Jetson. Choose `/live off` before entering sensitive text. File contents have a separate review step. Inspect the paths and line ranges, press `v` to view excerpts and approve only what you want to share. [File limits and backups](ga1a_os/PROJECT.md#boundaries) · [Privacy guide](PRIVACY.md)
+
+## Moon Duel
+
+**How many times can you hit Qwen4 before you lose five lives?** You're the blue astronaut. The same model that helps you code on the Jetson plays the red one.
+
+![Moon Duel in the GA1A terminal. The blue astronaut jumps over a red shot as a low blue shot heads towards Qwen4 on the opposite ledge.](ga1a_os/moon-duel.svg)
+
+On Mac or Linux, run `ga1a` with your Jetson connected. Type `/play`, press Enter, then press **Space** to start. Both astronauts fire automatically.
+
+**Shots at the same height cancel in midair.** Standing fires through the middle, jumping fires high and sliding fires low. Try sliding just before the next volley to sneak a shot under Qwen4’s return fire.
+
+Move with **A/D**, jump with **W** and slide with **Space**. Double-tap Space to chain slides, or jump straight out of one. At the ledge, reverse direction. **Esc** brings you back to the same chat. [Controls and how Qwen4 plays](ga1a_os/LIVE.md#moon-duel)
 
 ## Connect to a headless Jetson
 
