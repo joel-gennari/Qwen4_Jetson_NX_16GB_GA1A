@@ -230,6 +230,8 @@ In the [restart test](quality/progress60/README.md), GA1A recovered the previous
 
 ## Connect to a headless Jetson
 
+**Changing a long code request?** A [Python API client](chat/STREAM_SECTIONS.md) can keep complete sections that pass your own checks. In a [220-line JavaScript test](quality/stream92/README.md), changing the final 20 declarations after line 201 took 5.51 s instead of 44.63 s. These times start at cancellation. The example requires structured output and an independent validator. Cline continues to handle its own tasks and approvals.
+
 **New board?** Start with the [rebuild guide](SETUP.md#rebuilding-on-another-jetson). The repository includes source, build instructions, checksums and measurements. Obtain the model and draft weights separately. The tested configuration uses one 32,768-token slot, [pinned llama.cpp and custom SM87 libraries](CODING_RUNBOOK.md) with a Q8 DFlash2 draft model. A clean rebuild on a second board remains unverified.
 
 | With a working Jetson | How to start |

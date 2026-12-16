@@ -1,0 +1,18 @@
+[
+  {
+    "version": "1.10.1", "gateway": "installed", "cli": "2.14.0", "result_matched": true,
+    "project_unchanged": true, "client_ms": 57055, "peak_c": 48.312, "minimum_available_mib": 1914,
+    "steps": [
+      {"phase": "planner", "prompt_tokens": 244, "cached_tokens": 0, "completion_tokens": 191, "elapsed_ms": 6879},
+      {"phase": "answer", "prompt_tokens": 11106, "cached_tokens": 0, "completion_tokens": 22, "elapsed_ms": 37094}
+    ]
+  },
+  {
+    "version": "1.11.0", "gateway": "temporary", "cli": "2.14.0", "result_matched": true,
+    "project_unchanged": true, "client_ms": 59703, "peak_c": 48.375, "minimum_available_mib": 1742,
+    "steps": [
+      {"phase": "planner", "prompt_tokens": 244, "cached_tokens": 0, "completion_tokens": 191, "elapsed_ms": 6855},
+      {"phase": "answer", "prompt_tokens": 11072, "cached_tokens": 0, "completion_tokens": 22, "elapsed_ms": 36661}
+    ]
+  }
+]

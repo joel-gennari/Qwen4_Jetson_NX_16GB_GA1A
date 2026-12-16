@@ -1,4 +1,6 @@
-# Results guide · 2026-12-16
+# Results guide · 2026-12-17
+
+**Round 92 · 16–17 December 2026.** [Long headless streams](quality/stream92/README.md) on boost72. A client with independent checks kept 200 out of 201 streamed lines on each late edit. Revisions of Python and JavaScript declarations finished in 4.64 and 5.51 seconds. The complete outputs matched the controls. CSS passed in 5.69 seconds after full regeneration hit its token limit. The [opt-in helper](chat/STREAM_SECTIONS.md) requires explicit sections and validation. The real Cline CLI completed a synthetic task on each gateway version without changes to its handling of edits or approvals.
 
 **Signed updater · 16 December 2026.** [1.11.0](ga1a_os/UPDATES.md) passed [offline installation and rollback checks](ga1a_os/test_release.py) with temporary signing keys and simulated assets. A rebuilt 1.10.1 matched the [recorded digest](ga1a_os/LIVE.md#build-record) and completed a local archive upgrade and rollback. No stable release was available for a live download. The Jetson reference remains on 1.10.1.
 

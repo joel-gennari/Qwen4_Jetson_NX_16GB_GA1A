@@ -99,6 +99,12 @@ Use `/calculate @calc Compute 17 times 6.` to load the arithmetic operation alon
 - A complete schedule runs locally with `thinking` set to `Off` and `context` set to zero. For other calculations the command requests one **Full** generation with up to 1,536 thinking tokens inside 3,072 total. Fixed local functions validate and compute the answer. The bridge skips planning, drafting and Idle review for this request. It never executes generated code. The raw `/v1` route stays unchanged.
 - Use a single plain text block without XML in the question. Omit custom stop sequences and allow at least 3,072 output tokens. `qwen4-off`, non-32K slots, tool conversations, invalid operations and oversized records fail without a second attempt. Send a separate ordinary question to return to normal chat.
 
+## Changing a request while code is streaming
+
+Cline owns its task history, tool permissions and retries. If the task changes, cancel it, inspect any files already changed and state the new requirements. A cancelled tool call is never a verified prefix. Do not splice partial XML into the next request.
+
+For a custom client with a trusted local validator, the [section reuse example](STREAM_SECTIONS.md) can retain complete, verified sections of a plain text stream. The [device checks](../quality/stream92/README.md) measure that client and check Cline connectivity separately. Ordinary Cline sessions do not call the helper.
+
 ## Check context before a long request
 
 **Automatic checks.** The bridge now measures each model request against the active slot before generation, even for short inputs and tool replies. It counts the rendered messages, specialist guidance, tool results and template. If the answer alone cannot fit, GA1A stops before Check task. The planner, any design votes, calculator, draft, shared component and each idle review call must also fit their own window. An optional step can fail independently. The bridge keeps the original messages.

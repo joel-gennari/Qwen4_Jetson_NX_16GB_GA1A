@@ -151,6 +151,8 @@ Use boost72 as the [GA1A OS](GA1A_OS.md) performance baseline on the qualified r
 
 For [live terminal typing](ga1a_os/LIVE.md), preserve exact matching of the draft, history and thinking budget. Check Ctrl-T during streaming, a one-turn reset and taking over on Enter. Keep [forced continuation](jetson/partial90/README.md) and [verified proposals](jetson/reuse91/README.md) isolated. The eight interrupted cases are used. Never execute generated markup.
 
+For [long stream revisions](chat/STREAM_SECTIONS.md), run `python3 -B -m unittest discover -s quality/stream92` and `python3 -B -m quality.stream92.report`. Keep reuse client-owned, scoped to a single plan and subject to independent prefix and whole-output checks. Never splice Cline tool streams. The [Round 92 fixtures](quality/stream92/README.md) are used.
+
 ## Active reference · 16 December 2026
 
 The upgraded Jetson runs [boost72](jetson/speed71/README.md) with its [own manifest](jetson/boost72.sha256) and 32K slot. The six-task comparison reached 52.53 generation tokens/s, 49.40 with request overhead. Keep the original boost manifest for the baseline and older trial scripts. Confirm the active profile before testing. Do not substitute a new library under an old checksum. For live headless checks on boost72 use [the dedicated bundle](jetson/speed71/worker.py). Preserve both profiles and restore the initial selection after a trial.

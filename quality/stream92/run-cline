@@ -1,0 +1,36 @@
+#!/bin/bash
+# Run from a private trial directory. Only the screened completion uses stdout.
+set -eu
+umask 077
+d=$PWD
+[[ $d =~ ^$HOME/qwen4/stream92-[a-zA-Z0-9]{8}$ ]]
+cd "$HOME/qwen4"
+exec 9>runs/lock
+flock -n 9
+cmp profile profile.boost72
+sha256sum --quiet -c boost72.sha256
+test "$(pgrep -x llama-server)" = "$(cat logs/server.pid)"
+test -z "$(ss -lntH 'sport = :18094')"
+test -z "$(ss -ntH state established 'sport = :8094')"
+cd "$HOME/.local/share/ga1a-os/current"
+python3 -EsB - <<'PY'
+import json,subprocess
+from ga1a_os.headless import STATE, session
+from ga1a_os.smoke import call
+info = session(STATE)
+assert info['model_port']==8094
+for port in (info['editor_port'],info['browser_port']):
+    assert not subprocess.check_output(['ss','-ntH','state','established',f'sport = :{port}'])
+slot, = json.loads(call(8094,'/slots',200))
+assert slot['is_processing'] is False
+rows=json.loads(call(info['editor_port'],'/ga1a/v1/usage',200,headers={'Authorization':'Bearer '+info['api_key']}))
+assert not any(t['status'] in ('running','pending') for t in rows['requests'][:1])
+PY
+cd "$d"
+trap 'echo $? >cline.exit' EXIT
+args=()
+if test -f ga1a-1.11.0.pyz; then
+    args=(--package)
+fi
+python3 -B ../tune/monitor.py cline.csv python3 -B cline_device.py "${args[@]}" 9>&- 2>cline.log
+cmp ../profile ../profile.boost72
