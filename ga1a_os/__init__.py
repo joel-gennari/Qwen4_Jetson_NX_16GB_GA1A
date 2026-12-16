@@ -1,1 +1,1 @@
-"""Offline preparation for the GA1A installer and minimal Linux image."""
+"""GA1A's private headless package, runtime checks and Jetson image preparation."""

@@ -1,0 +1,17 @@
+[Unit]
+Description=GA1A local headless assistant
+ConditionPathExists=%h/ga1a-engine/runtime/profile.boost72
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/ga1a-os/current
+ExecStart=/usr/bin/python3 -EsB -m ga1a_os.headless serve --own-engine --runtime %h/ga1a-engine/runtime
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStopSec=60
+KillMode=mixed
+Restart=on-failure
+RestartSec=30s
+
+[Install]
+WantedBy=default.target

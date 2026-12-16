@@ -1,5 +1,7 @@
 # Run Qwen4 on a headless Jetson Orin NX 16 GB
 
+For the private 1.4.0 package, follow the [installer guide](ga1a_os/PACKAGE.md) and [headless startup](ga1a_os/HEADLESS.md). A qualified runtime is required. To prepare a separate clean target see the [minimal Linux overlay](ga1a_os/IMAGE.md) and [down72 build recipe](ga1a_os/REBUILD.md). Preserve the original server and system drive.
+
 ## Get the source
 
 On GitHub, copy this repository’s HTTPS URL from **Code**. Run the following in Bash on the gateway host. Keep the source checkout separate from the installed `~/qwen4` runtime.

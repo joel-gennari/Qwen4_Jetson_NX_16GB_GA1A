@@ -4,7 +4,7 @@
 
 GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a Jetson Orin NX with 16 GB of shared memory. Use it through a [headless worker](#run-a-headless-job), [Cline](chat/CLINE.md), the [API](#connect-to-a-headless-jetson) or a [browser](chat/README.md). The model weights stayed the same. We changed how the Jetson generates code, how the assistant handles unclear requirements and how it verifies work across restarts.
 
-[Get started](SETUP.md) · [Run a job](#run-a-headless-job) · [Tool calling](#tool-calling) · [Benchmarks](RESULTS.md) · [Roadmap](ROADMAP.md#harness-priorities) · [GA1A OS plan](GA1A_OS.md)
+[Get started](SETUP.md) · [Run a job](#run-a-headless-job) · [Tool calling](#tool-calling) · [Benchmarks](RESULTS.md) · [Roadmap](ROADMAP.md#harness-priorities) · [GA1A OS](GA1A_OS.md) · [Private installer](ga1a_os/PACKAGE.md) · [Headless pilot and SSH access](ga1a_os/PILOT.md)
 
 ## From stock Qwen4 to GA1A 1.4
 

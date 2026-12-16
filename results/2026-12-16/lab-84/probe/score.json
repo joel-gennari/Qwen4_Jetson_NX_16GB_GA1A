@@ -1,0 +1,32 @@
+{
+  "eligible": true,
+  "comparisons": 491520,
+  "resources": [
+    {
+      "rows": 2,
+      "registers": 64,
+      "shared": 1536,
+      "local": 0
+    },
+    {
+      "rows": 4,
+      "registers": 64,
+      "shared": 1536,
+      "local": 8
+    }
+  ],
+  "reductions_pct": [
+    {
+      "weighted": 6.9366,
+      "balanced24": 7.5024,
+      "skew24": 6.9385,
+      "distinct40": 4.9233
+    },
+    {
+      "weighted": 7.1934,
+      "balanced24": 7.6489,
+      "skew24": 7.8662,
+      "distinct40": 4.8408
+    }
+  ]
+}

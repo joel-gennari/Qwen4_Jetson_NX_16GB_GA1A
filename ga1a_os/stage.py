@@ -9,8 +9,6 @@ import re
 import tarfile
 from tempfile import NamedTemporaryFile
 
-from ga1a_os.baseline import report
-from jetson.speed71.release import EVIDENCE, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / 'snapshots/2026-12-12-boost'
@@ -34,8 +32,7 @@ def manifest(sources):
     return ''.join(f'{files[name]}  {name}\n' for name in sorted(files)).encode()
 
 
-def contents():
-    validate(EVIDENCE)
+def controls():
     profiles = ('boost72', 'boost')
     files = {}
     for name in profiles:
@@ -54,6 +51,14 @@ def contents():
         SNAPSHOT / 'weights.sha256', ENGINE / 'boost.sha256', ENGINE / 'boost72.sha256'])
     if len(files['required.sha256'].splitlines()) != 18:
         raise ValueError('Incomplete reference inventory')
+    return files
+
+
+def contents():
+    from ga1a_os.baseline import report
+    from jetson.speed71.release import EVIDENCE, validate
+    validate(EVIDENCE)
+    files = controls()
     files['PREFLIGHT.txt'] = Path(__file__).with_name('PREFLIGHT.txt').read_bytes()
     files['baseline.json'] = (json.dumps(report(), indent=2, allow_nan=False) + '\n').encode()
     for name in ('LICENSE', 'THIRD_PARTY.md', 'LICENSES/llama.cpp.txt'):

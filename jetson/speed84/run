@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Launch from ~/qwen4 with a fresh bundle as a direct child of that directory.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+[[ $d =~ ^[a-z0-9_-]+$ ]]
+(cd "$d" && sha256sum --quiet -c inputs.sha256)
+sha256sum --quiet -c "$d/runtime.sha256"
+out=$d/results
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+cmp profile profile.boost72
+cp profile "$out/profile.before"
+sha256sum -c boost72.sha256
+(cd dot-experiment/down72/full && sha256sum --quiet -c qualification.txt)
+[[ $(pgrep -x llama-server) == "$(cat logs/server.pid)" ]]
+if ss -lntH 'sport = :18094' | grep -q .; then exit 1; fi
+case "$(./qwen4 status | tail -1)" in
+    sleeping) ;;
+    awake)
+        curl -fsS --max-time 3 http://127.0.0.1:8094/slots |
+            python3 -B -c 'import json,sys; slot,=json.load(sys.stdin); sys.exit(0 if slot["is_processing"] is False and slot["n_ctx"]==32768 else 1)' ;;
+    *) exit 1 ;;
+esac
+if ss -ntH state established 'sport = :8094' | grep -q .; then exit 1; fi
+restore(){
+    rc=$?
+    trap - EXIT
+    cmp profile "$out/profile.before"
+    sha256sum --quiet -c boost72.sha256
+    ./qwen4 start 9>&-
+    curl -fsS --max-time 5 http://127.0.0.1:8094/health
+    echo "$rc" >"$out/exit"
+    exit "$rc"
+}
+trap restore EXIT
+./qwen4 stop
+for i in 0 1 2 3 4 5; do
+    if pgrep -x llama-server; then exit 1; fi
+    sha256sum --quiet -c "$d/runtime.sha256"
+    sha256sum --quiet -c boost72.sha256
+    python3 -B tune/monitor.py "$out/$i.csv" python3 -B "$d/trial.py" "$out" "$i" > "$out/$i.jsonl"
+    python3 -B -c 'import json,sys;r=list(map(json.loads,open(sys.argv[1]))); sys.exit(not r or any(t["different"] for t in r if "parsed" not in t))' "$out/$i.jsonl"
+    echo 0 > "$out/$i.exit"
+    echo "Complete $i"
+done

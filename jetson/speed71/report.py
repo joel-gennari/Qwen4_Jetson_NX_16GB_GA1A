@@ -33,8 +33,9 @@ def compare(arms):
                 faster=[k for k in sum(GROUPS,()) if b[k]['timings']['predicted_ms']<a[k]['timings']['predicted_ms']])
 
 
-def report(root):
-    jobs = groups()
+def report(root, *, jobs=None, fresh=FRESH):
+    if jobs is None:
+        jobs = groups()
     arms = dict(A={},B={})
     guard = dict(A=[],B=[])
     for i,arm in enumerate(ORDER):
@@ -53,7 +54,7 @@ def report(root):
     results = compare(arms)
     for arm,rows in arms.items():
         stats = summary([rows[k] for names in zip(*GROUPS) for k in names],guard[arm])
-        stats.update(short=rate(rows,SHORT),edits=rate(rows,EDITS),fresh=rate(rows,[f[0] for f in FRESH]),
+        stats.update(short=rate(rows,SHORT),edits=rate(rows,EDITS),fresh=rate(rows,[f[0] for f in fresh]),
                      differences={k:v['different'] for k,v in rows.items() if v['different']})
         results[arm] = stats
     a,b=results['A'],results['B']

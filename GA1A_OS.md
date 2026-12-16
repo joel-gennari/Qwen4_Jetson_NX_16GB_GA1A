@@ -1,6 +1,6 @@
 # GA1A OS
 
-16 December 2026 · First live profile complete · [Active checklist](ROADMAP.md#ga1a-os)
+16 December 2026 · Private installer and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
 **Goal** · Give one owner a headless Linux computer that runs GA1A locally and still accepts their own software. Start with the Orin NX 16 GB. Build one GA1A package for two routes.
 
@@ -9,7 +9,7 @@
 
 The intended first run is power on, connect to a trusted LAN, pair the owner and open a private browser link or connect an editor. Keep inference on loopback and use the [authenticated gateway](chat/LAN.md) for optional LAN access. No Mac dependency. Aim for one download with a clear preview of additional model downloads, storage needs and permissions.
 
-**What exists today** · A [working reference installation](SETUP.md), a [headless worker](ga1a_worker/README.md) and a [live boost72 timing breakdown](ga1a_os/PROFILE.md). Neither distribution is ready to install. The first release needs one way to add a module. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
+**What exists today** · A [working headless pilot](ga1a_os/PILOT.md) on the existing Jetson, [private owner installer](ga1a_os/PACKAGE.md), [loopback gateway](ga1a_os/HEADLESS.md), [headless worker](ga1a_worker/README.md), [one approved file operation](ga1a_os/MODULES.md) and [live performance measurements](ga1a_os/PROFILE.md). The [minimal Linux overlay](ga1a_os/IMAGE.md) still requires a separately provisioned NVIDIA system. Boot and recovery remain unqualified. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
 
 ## Five components
 
@@ -25,7 +25,7 @@ Keep the API, Core, Manager and module interface stable across upgrades. Change 
 
 ## 1. Account for a pass
 
-**Measured on 16 December.** The [Round 83 trace](ga1a_os/PROFILE.md) puts 64.764 of 77.134 traced ms into verification, including 11.305 ms for grouped15. The unprofiled control took 73.579 ms/pass. Gaps totalled 5.253 traced ms and their causes remain unresolved. Hardware memory counters were unavailable. Keep boost72 as the reference and [resume at step 2](#2-test-one-improvement).
+**Measured on 16 December.** The [Round 83 trace](ga1a_os/PROFILE.md) puts 64.764 of 77.134 traced ms into verification, including 11.305 ms for grouped15. The unprofiled control took 73.579 ms/pass. Gaps totalled 5.253 traced ms and their causes remain unresolved. Hardware memory counters were unavailable. Keep boost72 as the reference.
 
 **To repeat**, first reproduce the saved budget locally. Then follow [device preflight](AGENTS.md#run-jetson-experiments-safely). Check SSH, other jobs, profile, loaded libraries, model hashes, disk, temperature and memory. Preserve the initial running state. If the slot is busy, leave it alone. The isolated runner temporarily stops idle chat and restores it. Leave system configuration, boot and power unchanged.
 
@@ -55,7 +55,9 @@ tar -tf "$work/ga1a-preflight.tar"
 
 ## 2. Test one improvement
 
-Start with the [grouped15 probe](ga1a_os/PROFILE.md#what-could-move-5257-tokenss). Compare four output rows per warp with the qualified two. A 10% shorter kernel would save about 1.08 ms per ordinary pass if the trace shares hold. Test it in isolation first. Keep the working library untouched.
+**Decision · 16 December.** [Round 84](jetson/speed84/PLAN.md) improved all six long generation times with matching replies. 53.24 tokens/s is an isolated result. The caller acceptance gate failed in both arms. Keep boost72 selected.
+
+The initial plan started with the [grouped15 probe](ga1a_os/PROFILE.md#what-could-move-5257-tokenss). Compare four output rows per warp with the qualified two. A 10% shorter kernel would save about 1.08 ms per ordinary pass if the trace shares hold. Test it in isolation first. Keep the working library untouched.
 
 Use the [profiling backlog](ROADMAP.md#reversible-profiling-and-implementation) to pick one measured cost. Declare the expected saving, control, threshold and rollback before testing. Alternate at least three matched pairs with identical prompts, sampling, limits and cache conditions. Keep profiled runs outside speed claims. Compare pooled generation and wall throughput, first text, temperature, RAM, edit quality and verified fixes per hour.
 
@@ -67,11 +69,13 @@ The [offline builder](ga1a_os/stage.py) prepares a private **preflight archive**
 
 On a trusted, idle test system, compare the extracted `controls.sha256` from the kit directory and `required.sha256` from the root of a separate candidate runtime using `sha256sum -c`. The second list covers the recorded stock binaries, both tuned profiles, shared template and three model files. Hashing weights can disturb caches. Do it outside timings. A match checks file contents only. Verify library links, actual loaded paths, host dependencies and behaviour independently. Keep the archive away from the serving directory.
 
-Next, reproduce the [build chain](SETUP.md#rebuilding-on-another-jetson) through [down72](jetson/speed71/README.md). Package the shared worker and gateway alongside the verified engine. Check board, JetPack, free space and [third-party terms](THIRD_PARTY.md) before fetching missing components. Install in a fresh versioned location. Verify locally before switching. An interrupted, incompatible or corrupt installation must leave the previous version usable. Keep model data, user files and credentials outside updates.
+**Private package · 16 December.** The [zipapp](ga1a_os/PACKAGE.md) installs the Python software and reference controls. [Runtime migration](ga1a_os/HEADLESS.md#separate-runtime-for-a-provisioned-system) verifies and copies exactly the listed files from an existing qualified engine. The [build recipe](ga1a_os/REBUILD.md) preserves the final CUDA patches and inventories the original link inputs. No software or weights are fetched automatically.
+
+A new host without an existing qualified runtime still needs to reproduce the [build chain](SETUP.md#rebuilding-on-another-jetson) through [down72](jetson/speed71/README.md). Package the shared worker and gateway alongside the verified engine. Check board, JetPack, free space and [third-party terms](THIRD_PARTY.md) before fetching missing components. Install in a fresh versioned location. Verify locally before switching. An interrupted, incompatible or corrupt installation must leave the previous version usable. Keep model data, user files and credentials outside updates.
 
 ## 4. Let the owner extend it
 
-Start with a small application manager that lists modules, shows their resource needs and lets the owner enable, disable or remove them. Demonstrate one file operation on disposable inputs, such as exporting an SVG to PNG. No camera, graphics suite or store is required for the base install.
+The [module manager](ga1a_os/MODULES.md) implements a single versioned gzip adapter for a small file. It verifies an exact decompression round trip before publishing. The owner approves every input and new destination. It measures resources at dispatch and before publishing. It cannot reserve resources against external clients. No camera, graphics suite or store is required for the base install.
 
 - **Add a module.** The owner can install compatible software normally. Their assistant may prepare a reviewable recipe. A versioned description names the operation, supported versions, inputs, output check, memory estimate and required file or device access. Bind it to a reviewed adapter. Treat model responses and module descriptions as data. Keep installation, permission and execution separate.
 - **Control access.** Default to disabled. Allow one approved operation on specific inputs and destinations. Recheck scope on dispatch, stop on changed permissions and let the owner revoke access. Avoid a general command runner. Keep [automatic tool selection](quality/loading78/README.md) experimental. Remove a module without deleting the owner's application or files.
@@ -80,6 +84,6 @@ Start with a small application manager that lists modules, shows their resource 
 
 ## 5. Qualify the image
 
-Use the same package on a clean compatible JetPack installation and on a separate minimal Linux test image. Provide a provisioned owner login and independently tested serial access. Verify boot without a monitor, authenticated access after a restart, the sample module, safe handling of resource pressure, upgrade, uninstall and rollback. Compare cold boot to ready, loaded RAM, sustained generation, first text and verified work. Preserve user-installed software across GA1A updates.
+**Resume here.** Follow the [image assembly and recovery prerequisites](ga1a_os/IMAGE.md). Use the same package on a clean compatible JetPack installation and on a separate minimal Linux test image. Provide a provisioned owner login and independently tested serial access. Verify boot without a monitor, authenticated access after a restart, the sample module, safe handling of resource pressure, upgrade, uninstall and rollback. Compare cold boot to ready, loaded RAM, sustained generation, first text and verified work. Preserve user-installed software across GA1A updates.
 
 [Explicit approval](ROADMAP.md#discussion-required) precedes live service, boot, storage, firmware or power changes. Before flashing, verify off-device NVMe and QSPI backups, an independent USB recovery host and a tested restore. The [same-drive snapshot](snapshots/2026-12-12-boost/README.md) cannot recover the entire board. Keep Super separate. Follow the [release checklist](PRIVACY.md#before-sharing) before distribution.

@@ -839,3 +839,17 @@ Both early arms passed. The first positions run stopped on a checkpoint replay c
 [Long inputs](results/2026-12-16/lab-83/context.jsonl) took 55.626 and 77.715 seconds to first text for 20K and 28K. Correct follow-ups reused each full prefix and showed text in 0.669 and 0.646 seconds. [Guards](results/2026-12-16/lab-83/guards.json) peaked at 49.781 °C and bottomed at 1,685 MiB available. Both jobs restored normal chat. Rechecked profile, manifest, loaded libraries, SSH, health, idle 32K slot, experiment lock and trial port.
 
 Keep boost72. No speed change claimed. Next probe four rows per warp against the two-row grouped15 mode 5 in isolation. This kernel took 11.305 ms per traced pass. Retain minimal Linux as a distribution goal.
+
+## 16 December 2026 · Round 84 · Four rows per warp
+
+Tested four output rows instead of two with the original group15 mode 5 plan, IQ1_M target, Q8 DFlash2 depth four, 32K, MAXN 918 MHz, pinned llama.cpp source, greedy seed 1 and no thinking or cache reuse. The [two-seed probe](dot-experiment/group84/README.md) passed 491,520 bitwise checks and reduced weighted duration by 6.94% and 7.19%. The isolated library used the qualified down72 sources and logged candidate dispatch only in the three B arms.
+
+The [three paired comparisons](jetson/speed84/PLAN.md) improved pooled coding generation from 52.5117 to 53.2357 tokens/s, request throughput from 49.3802 to 50.0140. The 32 primary cases matched including groups and bisect cutoffs. Neither engine met the three-caller criterion. Both hit the 16-token limit on the second caller. Treat all new tasks as used. No timing output was executed. Keep boost72 and preserve the candidate for research only. Checked service restoration and the loaded libraries after each stage.
+
+## 16 December 2026 · Round 85 · Headless installation and module pilot
+
+Built the [private installer and overlay](ga1a_os/PILOT.md). An offline combined test exposed a name collision between benchmark and chat imports. Separated the inventory from benchmark setup and tested the gateway in a separate interpreter. The compiled server had an absolute RUNPATH. Prioritised the staged stock libraries after tuned ones and checked the running maps. Preserved [six CUDA sources and a private build inventory](ga1a_os/REBUILD.md). The recipe references 151 previously built stock objects. A clean rebuild remains unverified.
+
+On the same Orin NX, verified the overlay payload and board prerequisites, installed the package, exercised an upgrade and rollback in a disposable location and checked the optional user unit syntax without enabling it. Copied the 25 verified runtime files into a new owner directory, retaining about 23 GiB on disk. The guarded 18094 session answered a synthetic authenticated request and shut down. Rechecked SSH, hashes, loaded paths, idle slot, lock and health on the restored 8094 server. The [module test and live counts](results/2026-12-16/lab-85/pilot.json) verified one file with four expected refusals. Left an owner-only loopback gateway running against the original boost72 service. Checked the authenticated editor, browser session, denial without a key and temporary SSH tunnel. No keys, inputs, session state or binaries in Git.
+
+Next qualify clean JetPack and minimal Linux installations with independent recovery. Only the reference board and its mounted system drive were available. No boot configuration, system service, driver, power or LAN changes. A local exclusion in the existing browser About panel still prevents release clearance.

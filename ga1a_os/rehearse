@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Launch from ~/qwen4 with bash "$HOME/<fresh-bundle>/rehearse".
+set -euo pipefail
+umask 077
+d=$(basename "$(dirname "$0")")
+[[ $0 == "$HOME/$d/rehearse" ]]
+[[ $d =~ ^[a-z0-9_-]+$ ]]
+d="$HOME/$d"
+(cd "$d" && sha256sum --quiet -c inputs.sha256)
+sha256sum --quiet -c "$d/runtime.sha256"
+base="$HOME/.local/share/ga1a-os"
+target="$HOME/ga1a-engine"
+python3 -IB "$d/ga1a.pyz" verify --root "$base"
+test ! -e "$target"
+out=$d/results
+mkdir "$out"
+exec 9>runs/lock
+flock -n 9
+cmp profile profile.boost72
+cp profile "$out/profile.before"
+sha256sum -c boost72.sha256
+(cd dot-experiment/down72/full && sha256sum --quiet -c qualification.txt)
+[[ $(pgrep -x llama-server) == "$(cat logs/server.pid)" ]]
+if ss -lntH 'sport = :18094' | grep -q .; then exit 1; fi
+case "$(./qwen4 status | tail -1)" in
+    sleeping) ;;
+    awake)
+        curl -fsS --max-time 3 http://127.0.0.1:8094/slots |
+            python3 -B -c 'import json,sys; slot,=json.load(sys.stdin); sys.exit(0 if slot["is_processing"] is False and slot["n_ctx"]==32768 else 1)' ;;
+    *) exit 1 ;;
+esac
+if ss -ntH state established 'sport = :8094' | grep -q .; then exit 1; fi
+restore(){
+    rc=$?
+    trap - EXIT
+    cmp profile "$out/profile.before"
+    sha256sum --quiet -c boost72.sha256
+    ./qwen4 start 9>&-
+    curl -fsS --max-time 5 http://127.0.0.1:8094/health
+    echo "$rc" >"$out/exit"
+    exit "$rc"
+}
+trap restore EXIT
+./qwen4 stop
+if pgrep -x llama-server; then exit 1; fi
+here=$PWD
+(
+    cd "$base/current"
+    python3 -B "$here/tune/monitor.py" "$out/copy.csv" nice -n 15 python3 -EsB -m ga1a_os.headless copy \
+        --runtime "$here" --dest "$target"
+)
+echo 0 > "$out/copy.exit"
+python3 -B tune/monitor.py "$out/standalone.csv" python3 -B "$d/rehearse.py" "$base/current" "$target/runtime" "$out/state" >"$out/smoke.json"
+if pgrep -x llama-server; then exit 1; fi
+echo 0 > "$out/standalone.exit"
+python3 -IB "$d/ga1a.pyz" verify --root "$base"

@@ -1,6 +1,10 @@
 # Results guide · 2026-12-16
 
-**Round 83 · [GA1A OS](GA1A_OS.md).** The [boost72 profile](ga1a_os/PROFILE.md) found 83.96% of a traced pass in Qwen4 verification. The matched unprofiled stock request took 73.579 ms/pass against the [six-request reference](ga1a_os/baseline.py) of 73.376 ms. Investigate grouped15 [next](ROADMAP.md#ga1a-os). The working installation and 52.57 tokens/s reference remain unchanged. Minimal Linux, installation on a second board and boot recovery remain unverified.
+**Round 85 · 16 December 2026.** [Private headless pilot](ga1a_os/PILOT.md) on the existing Jetson. Both the separately copied runtime and the restored boost72 service answered via the installed authenticated API. Verified one approved file export. The [OS overlay](ga1a_os/IMAGE.md) contains the same installer. It still needs a provisioned minimal Linux system and separate boot and recovery qualification.
+
+**Round 84 · 16 December 2026.** The [four-row CUDA kernel](dot-experiment/group84/README.md) passed 491,520 bitwise comparisons. On the [six paired coding jobs](jetson/speed84/PLAN.md) it reached 53.24 generation tokens/s against 52.51, a 1.38% gain. All 32 primary replies matched. Both engines cut off one new caller answer at 16 tokens. Keep boost72. No operating system comparison was performed.
+
+**Round 83 · [GA1A OS](GA1A_OS.md).** The [boost72 profile](ga1a_os/PROFILE.md) found 83.96% of a traced pass in Qwen4 verification. The matched unprofiled stock request took 73.579 ms/pass against the [six-request reference](ga1a_os/baseline.py) of 73.376 ms. See [Round 84](jetson/speed84/PLAN.md) for the grouped15 decision. The working installation and 52.57 tokens/s reference remain unchanged. Minimal Linux, installation on a second board and boot recovery remain unverified.
 
 **Round 82 · 16 December 2026.** [Thinking after verified failure](quality/repairs82/README.md) improved first repairs from 6/12 to 9/12 on synthetic Python functions. Waiting for the same failure twice gave 8/12 including retries. Eight separately seeded stalls yielded 5/8 with an extra Off call and 7/8 with 512. In three selected misses another 512 matched 1,024. [Enable 512](ga1a_worker/README.md#thinking-after-a-verified-failure) after a host rejection on new Off plans with at least 2,048 tokens unless explicitly overridden. Keep larger increases opt-in.
 

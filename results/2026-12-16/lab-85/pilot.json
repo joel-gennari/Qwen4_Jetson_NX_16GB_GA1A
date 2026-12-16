@@ -1,0 +1,63 @@
+{
+  "artifact_sha256": {
+    "ga1a-1.4.0.pyz": "07653b02680d5c4f5cfacb7a59e50ad70c4698ef0aeac7acb5587c07f4cf8e96",
+    "ga1a-1.4.0-overlay.tar": "0d809bdf3144c4bd2831dae24dec702bdb4a820577a6d50b81ad47ac3b66d13a"
+  },
+  "guards": {
+    "copy": {
+      "exit": 0,
+      "samples": 95,
+      "peak_C": 46.062,
+      "min_MiB": 12928
+    },
+    "standalone": {
+      "exit": 0,
+      "samples": 63,
+      "peak_C": 47.0,
+      "min_MiB": 2230
+    },
+    "module": {
+      "exit": 0,
+      "samples": 4,
+      "peak_C": 45.062,
+      "min_MiB": 2782
+    },
+    "attached": {
+      "exit": 0,
+      "samples": 8,
+      "peak_C": 46.375,
+      "min_MiB": 2236
+    }
+  },
+  "smoke": {
+    "ready_with_hashes_s": 51.573,
+    "model": {
+      "profile": "boost72",
+      "context": 32768,
+      "sleeping": false
+    },
+    "gateway": {
+      "browser": true,
+      "authenticated_editor": true,
+      "denied": 2,
+      "correct": true,
+      "output_tokens": 113,
+      "wall_s": 5.6916
+    },
+    "session_closed": true
+  },
+  "attached": {
+    "browser": true,
+    "authenticated_editor": true,
+    "denied": 2,
+    "correct": true,
+    "output_tokens": 113,
+    "wall_s": 5.7178
+  },
+  "module": {
+    "cli_calls": 15,
+    "denials": 4,
+    "verified_files": 1
+  },
+  "restoration_exit": 0
+}

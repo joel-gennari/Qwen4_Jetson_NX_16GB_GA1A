@@ -1,0 +1,113 @@
+{
+  "equal": 32,
+  "changed": [],
+  "faster": [
+    "stock",
+    "tiles",
+    "sphere",
+    "calendar",
+    "runsort",
+    "quota"
+  ],
+  "A": {
+    "original": {
+      "tokens": 3102,
+      "generation_s": 57.18481,
+      "wall_s": 60.9054,
+      "generation_tps": 54.2452,
+      "wall_tps": 50.9314
+    },
+    "newer": {
+      "tokens": 2545,
+      "generation_s": 50.35308,
+      "wall_s": 53.4521,
+      "generation_tps": 50.5431,
+      "wall_tps": 47.6127
+    },
+    "combined": {
+      "tokens": 5647,
+      "generation_s": 107.53789,
+      "wall_s": 114.3575,
+      "generation_tps": 52.5117,
+      "wall_tps": 49.3802
+    },
+    "differences": {},
+    "max_C": 49.062,
+    "min_MiB": 2054,
+    "short": {
+      "tokens": 1907,
+      "generation_s": 37.44127,
+      "wall_s": 42.4044,
+      "generation_tps": 50.9331,
+      "wall_tps": 44.9717
+    },
+    "edits": {
+      "tokens": 560,
+      "generation_s": 9.48052,
+      "wall_s": 13.735,
+      "generation_tps": 59.0685,
+      "wall_tps": 40.7718
+    },
+    "fresh": {
+      "tokens": 938,
+      "generation_s": 17.46278,
+      "wall_s": 20.0019,
+      "generation_tps": 53.7142,
+      "wall_tps": 46.8955
+    },
+    "median_first_s": 1.09655,
+    "callers_correct": 2
+  },
+  "B": {
+    "original": {
+      "tokens": 3102,
+      "generation_s": 56.38988,
+      "wall_s": 60.1372,
+      "generation_tps": 55.0099,
+      "wall_tps": 51.582
+    },
+    "newer": {
+      "tokens": 2545,
+      "generation_s": 49.6856,
+      "wall_s": 52.7712,
+      "generation_tps": 51.2221,
+      "wall_tps": 48.2271
+    },
+    "combined": {
+      "tokens": 5647,
+      "generation_s": 106.07549,
+      "wall_s": 112.9084,
+      "generation_tps": 53.2357,
+      "wall_tps": 50.014
+    },
+    "differences": {},
+    "max_C": 48.968,
+    "min_MiB": 2074,
+    "short": {
+      "tokens": 1907,
+      "generation_s": 36.97524,
+      "wall_s": 41.8783,
+      "generation_tps": 51.575,
+      "wall_tps": 45.5367
+    },
+    "edits": {
+      "tokens": 560,
+      "generation_s": 9.372,
+      "wall_s": 13.6161,
+      "generation_tps": 59.7525,
+      "wall_tps": 41.1278
+    },
+    "fresh": {
+      "tokens": 938,
+      "generation_s": 17.22813,
+      "wall_s": 19.7485,
+      "generation_tps": 54.4458,
+      "wall_tps": 47.4973
+    },
+    "median_first_s": 1.09315,
+    "callers_correct": 2
+  },
+  "gain_pct": 1.379,
+  "qualifies": false,
+  "matched_callers": 3
+}
