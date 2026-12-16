@@ -37,6 +37,16 @@ class Editing(unittest.TestCase):
         self.assertEqual(self.editor.text, 'three')
         self.preview.update.assert_called_with('three')
 
+    def test_mac_hint_survives_narrow_windows(self):
+        from ga1a_os.typing_preview import Preview
+        preview = Preview(None, [], direct=True)
+        self.addCleanup(preview.close)
+        with patch.dict(os.environ, NO_COLOR='1'):
+            for cols in (32, 48, 80, 131):
+                frame, _, _ = self.editor.frame(os.terminal_size((cols, 24)), preview.snapshot())
+                self.assertIn('Ctrl-G (Fn+Ctrl-G on Mac)', '\n'.join(frame))
+                self.assertTrue(all(c.cells(line) < cols for line in frame))
+
     def test_thinking_shortcut_preserves_cursor_and_draft(self):
         self.type('light blue balloon', c.CSI+'D')
         before = (self.editor.cursor, self.editor.text)

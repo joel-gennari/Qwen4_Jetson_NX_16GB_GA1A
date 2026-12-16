@@ -5,8 +5,10 @@ from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
+import tempfile
 import textwrap
 import unicodedata
 
@@ -19,6 +21,7 @@ MARK = (
     ' ▀████▀   ██  ██   ████  ██  ██      ▀████▀   █████▀',
 )
 HELP = '/help   Controls    /about   Capabilities    /status    /new    /exit'
+IDEA_KEYS = 'Ctrl-G (Fn+Ctrl-G on Mac)'
 THINKING = ('off', 'short', 'full')
 BASE = '/ga1a/v1'
 
@@ -78,9 +81,10 @@ def guide(command, *, local=False):
                 '/live checked   Check the task first',
                 '/live off       Send only on Enter',
                 'Live modes send unsent drafts to the Jetson. Use a UTF-8 terminal.',
-                'Ctrl-G   Try an idea in an empty fast chat. Press again for another.',
+                IDEA_KEYS + '   Load an idea. Press again to cycle.',
                 'Ctrl-T   Cycle thinking for one draft     Esc   Cancel preview',
                 'PgUp/PgDn   Scroll reply     Ctrl-U   Clear before cursor')
+        section('HTML pages', '/save   Save the last HTML page on the Jetson and show how to copy it.')
         section('Thinking', '/think off   Fast     /think short   512 tokens     /think full   1,536',
                 'These settings last for the session. Thinking can delay the first word.')
         section('One question from the shell', "printf '%s\\n' 'What is a mutex?' | ga1a ask")
@@ -178,6 +182,46 @@ def answer(info, history, prompt, *, transport=None, ticket=None, direct=False, 
     raise Unavailable('Incomplete reply. This turn was left out of the conversation.')
 
 
+def html_page(reply):
+    """Accept a single whole page, plain or in a standalone Markdown block."""
+    text = reply.strip()
+    if re.search(r'(?m)^ *```', text):
+        blocks = re.split(r'(?m)^ *```', text)
+        if len(blocks) != 3 or blocks[2].split('\n', 1)[0].strip():
+            return None
+        language, _, text = blocks[1].partition('\n')
+        if language.strip().lower() not in ('', 'html', 'htm'):
+            return None
+        text = text.strip()
+    if (re.fullmatch(r'(?:<!doctype\s+html\s*>\s*)?<html\b[^>]*>.*</html\s*>', text, re.I | re.S)
+            and len(re.findall(r'</?html\b', text, re.I)) == 2):
+        return text + '\n'
+    return None
+
+
+def save_page(page):
+    if not page:
+        print('  Ask for one complete HTML page, then use /save.')
+        return
+    directory = Path.home() / '.local/state/ga1a-pages'
+    try:
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        info = directory.stat()
+        if (directory.resolve() != directory or info.st_uid != os.getuid()
+                or info.st_mode & 0o077 or any((p / '.git').exists() for p in (directory, *directory.parents))):
+            raise OSError
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=directory,
+                                         prefix='ga1a-', suffix='.html', delete=False) as output:
+            output.write(page)
+    except OSError:
+        print('  Cannot save. Check the private folder ~/.local/state/ga1a-pages.')
+        return
+    name = Path(output.name).name
+    print(blue('  Saved on Jetson   ~/.local/state/ga1a-pages/' + name))
+    print('  Copy from a new Mac Terminal tab, then review before opening.')
+    print(f'  scp jetson:.local/state/ga1a-pages/{name} ~/Downloads/')
+
+
 def ask(runtime):
     """One submitted question. No draft, history, update check or client tools."""
     if sys.stdin.isatty():
@@ -215,6 +259,7 @@ def main(runtime):
     direct = live
     thinking, pending_mode = 'off', None
     history = []
+    page = None
     command = '/status'
     preview = None
     while True:
@@ -223,8 +268,11 @@ def main(runtime):
                 status(runtime, thinking)
             elif command == '/new':
                 history.clear()
+                page = None
                 pending_mode = None
                 print('  Started a new conversation.')
+            elif command == '/save':
+                save_page(page)
             elif command == '/exit':
                 return
             elif command in ('/help', '/about'):
@@ -251,6 +299,7 @@ def main(runtime):
                 if not notices.handle(command):
                     print('  ' + HELP)
             elif command:
+                page = None
                 local = preview.local_answer(command) if preview else None
                 if local is not None:
                     print(blue('  GA1A  ') + local)
@@ -263,6 +312,10 @@ def main(runtime):
                     answer(runtime.session(runtime.STATE), history, command, ticket=ticket, direct=direct,
                            thinking=mode)
                     pending_mode = mode if history[-1]['content'].startswith('GA1A decision ') else None
+                    if pending_mode is None:
+                        page = html_page(history[-1]['content'])
+                        if page:
+                            print(blue('  /save   Save this page and get the Mac copy command'))
         except Unavailable as exc:
             print('\n  ' + str(exc))
         except KeyboardInterrupt:

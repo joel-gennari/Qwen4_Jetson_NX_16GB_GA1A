@@ -1,8 +1,8 @@
 # A reply before Return
 
-GA1A 1.12.1 · 17 December 2026 · Jetson owner terminal
+GA1A 1.12.2 · 17 December 2026 · Jetson owner terminal
 
-**Find your way around.** Type `/help` for controls or `/about` for capabilities and limits. In an empty fast prompt, Ctrl-G loads a starter such as a six-word mystery on Mars. Press it again to cycle suggestions. The preview can start on the Jetson, but only Return submits a turn. Once you edit, Ctrl-G leaves your words alone. It is inactive during clarification.
+**Find your way around.** Type `/help` for controls or `/about` for capabilities and limits. In an empty fast prompt, **Ctrl-G** (**Fn+Ctrl-G** on Mac) loads a starter such as a six-word mystery on Mars. Press it again to cycle suggestions. The preview can start on the Jetson, but only Return submits a turn. Once you edit, Ctrl-G leaves your words alone. It is inactive during clarification.
 
 **Ask once.** From the shell use `ga1a help`, `ga1a about` or `printf '%s\n' 'What is a mutex?' | ga1a ask`. On a Mac use the latest [SSH launcher](../GA1A.command). Ask accepts up to 64 KiB of UTF-8 plain text on stdin and prints a complete visible answer. It skips the planner and sends no conversation history, tools or project files. Use the [worker](../ga1a_worker/README.md) for a reviewed edit plan. Never pipe generated answers into a shell.
 
@@ -13,6 +13,14 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 - **Reply ready** means the answer is prepared. Press Return to submit the unchanged turn. If a question needs answering, **Question ready** shows the clarification first. Only submission can create a pending decision. No tools run in the preview.
 - Use Page Up and Page Down to read a longer reply. Edit the request to discard the old preview. Ctrl-U clears the input. Escape cancels preview work and leaves your input intact. Return still sends normally.
 - **Checking task** means the planner is still running. Return can finish this check and use it for the answer. If you submit before the pause, the normal request starts on Return. A busy model, expiry or an interrupted check can also mean waiting for a fresh answer.
+
+## Save an HTML page
+
+1. Ask for one complete HTML document in a single code block. Press Return to submit the request and wait for the reply to finish.
+2. At the Jetson chat prompt type `/save`. GA1A saves the page without the Markdown fences. It shows the file location and a short `scp` command.
+3. On your Mac press **Command-T** to open a new Terminal tab. Run the printed command there. It uses the `jetson` SSH alias and copies the page to **Downloads**. Review the file before opening it in your browser. It may contain scripts or load external resources.
+
+Only the latest submitted reply is eligible. Drafts, interrupted answers, multiple code blocks and pages missing their closing `</html>` tag are excluded. The check looks for document boundaries. It cannot establish correctness or safety. Each explicit save creates a separate owner-only file under `~/.local/state/ga1a-pages/` on the Jetson. Clearing chat does not remove your exports. Remove them when no longer needed.
 
 ## Give one reply more time
 
@@ -101,7 +109,7 @@ These are individual functional checks on boost72 at 32K. The generation engine 
 
 ## Build record
 
-To reproduce the historical 1.10.1 artifacts use commit `a5f2916`, the [package builder](PACKAGE.md) with version `1.10.1` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+For the 1.12.1 build use commit `a38bc3b`. To reproduce the historical 1.10.1 artifacts use commit `a5f2916`, the [package builder](PACKAGE.md) with version `1.10.1` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
 
 | Private artifact | SHA-256 on the build host |
 | --- | --- |
@@ -109,3 +117,5 @@ To reproduce the historical 1.10.1 artifacts use commit `a5f2916`, the [package 
 | ga1a-1.10.1-overlay.tar | `f64397d6954609bff4486b5d49857d7316983cf475c9f20ddb3e07d36ec0af76` |
 | ga1a-1.12.1.pyz | `06710a39f559cae84a850df4c5503836f4911eb96cb5523381cedef1d67ec3f2` |
 | ga1a-1.12.1-overlay.tar | `e2e3ac19d4cec98157f5afcb5658c9a7692afb133eb29cd04d5e4b112dc3145c` |
+| ga1a-1.12.2.pyz | `a55b270f8ab5dd48be0a3111ea9c7da7432e9ead56550eacf3c4a6a4ec0fecca` |
+| ga1a-1.12.2-overlay.tar | `5306c79555a6c6c602aaf5373b60b253b2ef11438ccc44464412204b1f47c763` |

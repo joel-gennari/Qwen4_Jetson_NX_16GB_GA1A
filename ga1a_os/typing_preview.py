@@ -7,7 +7,7 @@ import threading
 import time
 
 from ga1a_os.running_sum import RunningSum
-from ga1a_os.terminal import THINKING, request_body
+from ga1a_os.terminal import IDEA_KEYS, THINKING, request_body
 
 
 IDEAS = (
@@ -69,7 +69,7 @@ class Preview:
             return ['Review the proposed rule before sending.']
         if not self.direct:
             return [hint('')]
-        return ['Try   ' + IDEAS[self.idea], 'Ctrl-G   Load an idea or cycle to the next one']
+        return ['Try   ' + IDEAS[self.idea], IDEA_KEYS + '   Load or cycle ideas']
 
     def next_idea(self):
         if self.pending or not self.direct:

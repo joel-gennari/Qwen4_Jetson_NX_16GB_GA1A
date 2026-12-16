@@ -5,6 +5,7 @@ import json
 from unittest.mock import patch, Mock
 import os
 from pathlib import Path
+import tempfile
 import unittest
 
 from ga1a_os import terminal
@@ -25,8 +26,52 @@ class TerminalTests(unittest.TestCase):
                 patch('builtins.input',side_effect=['/help','/about','/exit']), redirect_stdout(output):
             terminal.main(runtime)
         runtime.session.assert_not_called()
-        for item in ('/help', '/about', 'Ctrl-T', '/live off', '5.51', 'ga1a ask', 'Cline'):
+        for item in ('/help', '/about', 'Ctrl-T', '/live off', '5.51', 'ga1a ask', 'Cline',
+                     'Ctrl-G (Fn+Ctrl-G on Mac)', '/save'):
             self.assertIn(item,output.getvalue())
+
+    def test_save_requires_one_whole_page(self):
+        page = '<!DOCTYPE html>\n<html lang="en"><body>☀</body></html>'
+        for reply in (page, 'Here\n```html\n' + page + '\n```\nOpen locally.'):
+            self.assertEqual(terminal.html_page(reply), page + '\n')
+        for reply in (page[:-7], '```html\n' + page, page + page, '```js\n' + page + '\n```',
+                      '```html\n' + page + '\n```\n```html\n' + page + '\n```', 'hello'):
+            self.assertIsNone(terminal.html_page(reply))
+
+    def test_only_explicit_save_exports_completed_reply(self):
+        page = '<html><body>Test</body></html>'
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            out = StringIO()
+            out.isatty = lambda: True
+            commands = ['/save','page','/save','/save','broken','/save','page','/new','/save','/exit']
+            def answer(info, history, prompt, **kwargs):
+                if prompt == 'broken':
+                    raise terminal.Unavailable('interrupted')
+                history.append(dict(role='assistant',content=page))
+            with patch.dict(os.environ, TERM='dumb', HOME=str(home)), redirect_stdout(out), \
+                    patch.object(terminal.sys.stdin,'isatty',return_value=True), \
+                    patch.object(terminal,'status'), patch.object(terminal,'welcome'), patch('ga1a_os.updates.Notices'), \
+                    patch('builtins.input',side_effect=commands), patch.object(terminal,'answer',side_effect=answer):
+                terminal.main(Mock())
+            files = list((home/'.local/state/ga1a-pages').iterdir())
+            self.assertEqual(len(files), 2)
+            for path in files:
+                self.assertEqual(path.read_text(), page + '\n')
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                self.assertIn('scp jetson:.local/state/ga1a-pages/' + path.name + ' ~/Downloads/', out.getvalue())
+
+    def test_save_refuses_linked_export_directory(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            home = Path(tmp).resolve()
+            outside = home/'other'
+            outside.mkdir(mode=0o700)
+            folder = home/'.local/state/ga1a-pages'
+            folder.parent.mkdir(parents=True)
+            folder.symlink_to(outside)
+            with patch.dict(os.environ, HOME=str(home)):
+                terminal.save_page('<html></html>')
+            self.assertEqual(list(outside.iterdir()), [])
 
     def test_ask_submits_one_plain_message(self):
         stdin = Mock(buffer=BytesIO(b'One\ntwo\n'))
