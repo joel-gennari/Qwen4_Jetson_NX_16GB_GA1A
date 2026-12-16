@@ -1,0 +1,38 @@
+{
+  "stock0": {
+    "samples": 237,
+    "peak_C": 47.5,
+    "min_MiB": 3453,
+    "loaded_sha256": "54ac304475289c167cd4f842dc781418ebfe7962c001b46d450f10f3dd91cd47"
+  },
+  "boost0": {
+    "samples": 94,
+    "peak_C": 48.75,
+    "min_MiB": 2037,
+    "loaded_sha256": "97c79c0ddb0b193dcaf9e897a5dffcd36d935d8e4cb7bede1aded0e38a47e9e6"
+  },
+  "boost1": {
+    "samples": 79,
+    "peak_C": 48.843,
+    "min_MiB": 2222,
+    "loaded_sha256": "97c79c0ddb0b193dcaf9e897a5dffcd36d935d8e4cb7bede1aded0e38a47e9e6"
+  },
+  "stock1": {
+    "samples": 192,
+    "peak_C": 47.843,
+    "min_MiB": 3523,
+    "loaded_sha256": "54ac304475289c167cd4f842dc781418ebfe7962c001b46d450f10f3dd91cd47"
+  },
+  "stock2": {
+    "samples": 226,
+    "peak_C": 48.25,
+    "min_MiB": 3512,
+    "loaded_sha256": "54ac304475289c167cd4f842dc781418ebfe7962c001b46d450f10f3dd91cd47"
+  },
+  "boost2": {
+    "samples": 86,
+    "peak_C": 49.218,
+    "min_MiB": 2230,
+    "loaded_sha256": "97c79c0ddb0b193dcaf9e897a5dffcd36d935d8e4cb7bede1aded0e38a47e9e6"
+  }
+}

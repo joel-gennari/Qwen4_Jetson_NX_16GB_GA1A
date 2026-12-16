@@ -428,6 +428,8 @@ Compare direct, general review and the requested skill on each task. Preserve th
 
 ### Reversible profiling and implementation
 
+- [x] **Round 86 · 16 December.** [GPU activity replay](jetson/load86/README.md) measured 15.71 vs 52.63 generation tokens/s on stock and boost72 at 93.71% vs 95.27% GPU activity. All three pairs gained per estimated active second. Keep boost72. EMC counters were unavailable. Isolate individual runtime changes before attributing the gain.
+
 - [x] **Round 72 · 16 December.** [Larger tiles](dot-experiment/down72/README.md) cut weighted mixed projection time by 31.83% and 31.70%. [Matched runs](jetson/speed71/README.md) gained 5.77% overall on six long tasks. All three selected branches ran, with no output changes. Keep boost72 and original rollback. Check larger edits independently.
 - [x] **Round 71 · 16 December.** [Sharing activations](dot-experiment/down71/README.md) saved 14.48% and 14.03% on the layer-weighted mixed layout. A distinct-expert slowdown ruled out the XXS variant. Check more rows per warp before linking.
 - [x] **Round 70 · 16 December.** [Six-task replay](jetson/speed70/README.md) reproduced all six output hashes at 49.60 generation tokens/s and 47.09 including request time. The fastest Q8 HC layout missed 10% on both shapes. Keep boost unchanged and test larger contributors to verification time.

@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 86 · 16 December 2026.** [Stock vs boost72 with tegrastats](jetson/load86/README.md) reached **15.71 vs 52.63 generation tokens/s** (3.35×) on six long coding requests. GPU activity averaged 93.71% vs 95.27% at 918 MHz. All 30 replies matched their respective Round 73 hashes. This is a project replay on the same device.
+
 **Reference startup · 16 December 2026.** [Boot activation](ga1a_os/AUTOSTART.md) configured for the existing boost72 installation. The user units and disposable launcher checks passed. Live startup, USB access and a supervised reboot remain open.
 
 **Round 85 · 16 December 2026.** [Private headless pilot](ga1a_os/PILOT.md) on the existing Jetson. Both the separately copied runtime and the restored boost72 service answered via the installed authenticated API. Verified one approved file export. The [OS overlay](ga1a_os/IMAGE.md) contains the same installer. It still needs a provisioned minimal Linux system and separate boot and recovery qualification.

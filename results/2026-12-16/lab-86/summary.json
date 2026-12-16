@@ -1,0 +1,106 @@
+{
+  "long": {
+    "stock": {
+      "tokens": 5538,
+      "generation_s": 352.44984,
+      "request_s": 359.07407,
+      "generation_tps": 15.7129,
+      "request_tps": 15.423,
+      "cutoffs": [],
+      "unparsed": [],
+      "blocks_tps": [
+        15.7106,
+        15.7096,
+        15.7175
+      ]
+    },
+    "boost": {
+      "tokens": 5647,
+      "generation_s": 107.2959,
+      "request_s": 114.43872,
+      "generation_tps": 52.6302,
+      "request_tps": 49.3452,
+      "cutoffs": [],
+      "unparsed": [],
+      "blocks_tps": [
+        53.9836,
+        53.0765,
+        51.0792
+      ]
+    },
+    "changed_answers": [
+      "stock",
+      "calendar",
+      "tiles",
+      "runsort",
+      "sphere",
+      "quota"
+    ],
+    "speed_ratio": 3.3495
+  },
+  "edit": {
+    "stock": {
+      "tokens": 560,
+      "generation_s": 35.03086,
+      "request_s": 40.66192,
+      "generation_tps": 15.9859,
+      "request_tps": 13.7721,
+      "cutoffs": [],
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    },
+    "boost": {
+      "tokens": 560,
+      "generation_s": 9.53475,
+      "request_s": 13.86173,
+      "generation_tps": 58.7325,
+      "request_tps": 40.399,
+      "cutoffs": [],
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    },
+    "changed_answers": [],
+    "speed_ratio": 3.674
+  },
+  "short": {
+    "stock": {
+      "tokens": 2866,
+      "generation_s": 181.76311,
+      "request_s": 187.65955,
+      "generation_tps": 15.7678,
+      "request_tps": 15.2723,
+      "cutoffs": [],
+      "passed": [
+        "ledger",
+        "schedule",
+        "rollover"
+      ]
+    },
+    "boost": {
+      "tokens": 2597,
+      "generation_s": 51.93903,
+      "request_s": 57.6672,
+      "generation_tps": 50.0009,
+      "request_tps": 45.0343,
+      "cutoffs": [],
+      "passed": [
+        "ledger",
+        "loops",
+        "rollover"
+      ]
+    },
+    "changed_answers": [
+      "aliases",
+      "loops",
+      "schedule",
+      "slices"
+    ],
+    "speed_ratio": 3.1711
+  }
+}

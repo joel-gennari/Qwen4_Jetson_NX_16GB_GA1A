@@ -1,0 +1,103 @@
+{
+  "changed_from_round73": [],
+  "all": {
+    "stock": {
+      "intervals": 1374,
+      "generation_tps": 15.7129,
+      "activity_pct": 93.71,
+      "estimated_active_s": 330.2798,
+      "tokens_per_active_s": 16.7676,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 17.335,
+      "estimated_J_per_token": 1.10326
+    },
+    "boost": {
+      "intervals": 413,
+      "generation_tps": 52.6302,
+      "activity_pct": 95.27,
+      "estimated_active_s": 102.2211,
+      "tokens_per_active_s": 55.243,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 20.214,
+      "estimated_J_per_token": 0.38407
+    },
+    "active_rate_ratio": 3.2946
+  },
+  "0": {
+    "stock": {
+      "intervals": 461,
+      "generation_tps": 15.7106,
+      "activity_pct": 94.232,
+      "estimated_active_s": 111.3233,
+      "tokens_per_active_s": 16.6722,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 17.31,
+      "estimated_J_per_token": 1.10178
+    },
+    "boost": {
+      "intervals": 127,
+      "generation_tps": 53.9836,
+      "activity_pct": 95.252,
+      "estimated_active_s": 31.337,
+      "tokens_per_active_s": 56.6742,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 20.199,
+      "estimated_J_per_token": 0.37416
+    },
+    "active_rate_ratio": 3.3993
+  },
+  "1": {
+    "stock": {
+      "intervals": 398,
+      "generation_tps": 15.7096,
+      "activity_pct": 94.682,
+      "estimated_active_s": 96.794,
+      "tokens_per_active_s": 16.5919,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 17.341,
+      "estimated_J_per_token": 1.10383
+    },
+    "boost": {
+      "intervals": 136,
+      "generation_tps": 53.0765,
+      "activity_pct": 95.545,
+      "estimated_active_s": 33.8964,
+      "tokens_per_active_s": 55.5516,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 20.201,
+      "estimated_J_per_token": 0.38061
+    },
+    "active_rate_ratio": 3.3481
+  },
+  "2": {
+    "stock": {
+      "intervals": 515,
+      "generation_tps": 15.7175,
+      "activity_pct": 92.49,
+      "estimated_active_s": 122.1625,
+      "tokens_per_active_s": 16.9938,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 17.354,
+      "estimated_J_per_token": 1.10414
+    },
+    "boost": {
+      "intervals": 150,
+      "generation_tps": 51.0792,
+      "activity_pct": 95.035,
+      "estimated_active_s": 36.9877,
+      "tokens_per_active_s": 53.7476,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "input_W": 20.237,
+      "estimated_J_per_token": 0.39619
+    },
+    "active_rate_ratio": 3.1628
+  }
+}

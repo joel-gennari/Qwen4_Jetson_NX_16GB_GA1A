@@ -1,0 +1,122 @@
+{
+  "stock0": {
+    "stock": {
+      "intervals": 237,
+      "span_s": 60.55581,
+      "max_gap_ms": 256.358,
+      "sum_pct": 22664,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 4100788
+    },
+    "calendar": {
+      "intervals": 224,
+      "span_s": 57.1957,
+      "max_gap_ms": 256.173,
+      "sum_pct": 20778,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 3878922
+    }
+  },
+  "boost0": {
+    "stock": {
+      "intervals": 56,
+      "span_s": 14.32008,
+      "max_gap_ms": 256.103,
+      "sum_pct": 5359,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 1131373
+    },
+    "calendar": {
+      "intervals": 71,
+      "span_s": 18.13271,
+      "max_gap_ms": 256.089,
+      "sum_pct": 6738,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 1433846
+    }
+  },
+  "boost1": {
+    "tiles": {
+      "intervals": 74,
+      "span_s": 18.91835,
+      "max_gap_ms": 256.124,
+      "sum_pct": 7056,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 1491657
+    },
+    "runsort": {
+      "intervals": 62,
+      "span_s": 15.84118,
+      "max_gap_ms": 256.123,
+      "sum_pct": 5938,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 1255705
+    }
+  },
+  "stock1": {
+    "tiles": {
+      "intervals": 235,
+      "span_s": 60.04313,
+      "max_gap_ms": 256.506,
+      "sum_pct": 22422,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 4074501
+    },
+    "runsort": {
+      "intervals": 163,
+      "span_s": 41.64162,
+      "max_gap_ms": 255.967,
+      "sum_pct": 15262,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 2827067
+    }
+  },
+  "stock2": {
+    "sphere": {
+      "intervals": 215,
+      "span_s": 54.93192,
+      "max_gap_ms": 256.496,
+      "sum_pct": 20251,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 3733165
+    },
+    "quota": {
+      "intervals": 300,
+      "span_s": 76.58891,
+      "max_gap_ms": 256.561,
+      "sum_pct": 27381,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 5204322
+    }
+  },
+  "boost2": {
+    "sphere": {
+      "intervals": 90,
+      "span_s": 22.98376,
+      "max_gap_ms": 256.012,
+      "sum_pct": 8504,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 1819186
+    },
+    "quota": {
+      "intervals": 60,
+      "span_s": 15.32294,
+      "max_gap_ms": 255.971,
+      "sum_pct": 5751,
+      "min_MHz": 918.0,
+      "max_MHz": 918.0,
+      "sum_mW": 1216398
+    }
+  }
+}

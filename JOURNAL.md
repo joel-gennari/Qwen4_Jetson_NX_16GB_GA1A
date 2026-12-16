@@ -857,3 +857,11 @@ Next qualify clean JetPack and minimal Linux installations with independent reco
 ## 16 December 2026 · Reference startup configuration
 
 Enabled [owner startup](ga1a_os/AUTOSTART.md) on request. GA1A 1.4.0 verified and the original attached service passed its non-generating smoke check. The owner manager changed from Linger=no to yes. Verified unit hashes, syntax, default target membership and the disposable launcher with a changed profile, occupied lock, successful start and failure. The separate GPU trial held the device. No new live model, gateway start, USB test, reboot or benchmark. Keep the existing boost72 profile, pinned libraries and power settings. Wait for the owner's signal after all GPU tests before testing access or activation.
+
+## 16 December 2026 · Round 86 · GPU activity during code generation
+
+Replayed [Round 73](jetson/stock73/README.md) after [AastaLLL's suggestion](https://forums.developer.nvidia.com/t/392127/7). Verified the original boost72 CUDA manifest shared with origin/main at 0140468. Local commit 4841664 recorded a separate [1.38% experiment](jetson/speed84/PLAN.md), 52.51 to 53.24 tokens/s. Both builds hit the same 16-token caller limit. That candidate remains undeployed.
+
+The [three alternating pairs](jetson/load86/README.md) used the existing Orin NX, MAXN, 32K, IQ1_M and cold prompts. Sampled tegrastats at 250 ms and read devfreq. Six long Python jobs with thinking off yielded 15.71 vs 52.63 tokens/s, 93.71% vs 95.27% GPU activity at 918 MHz and 1.103 vs 0.384 estimated input J/token. [All three pairs](results/2026-12-16/lab-86/gpu.json) favoured boost72 per estimated active second. EMC unavailable. All 30 replies matched their respective prior hashes. No independent replication or single-kernel attribution.
+
+The original manual gateway exited when the idle model stopped. All six guarded sessions exited cleanly. Peak 49.218 °C and minimum 2,037 MiB available. Verified the restored model, profile, libraries, health, idle slot, free lock and closed trial port. Reattached the manual gateway with a fresh session after restoration. Browser, authenticated editor and both denial checks passed. No start of the new user units or reboot. Keep boost72.
