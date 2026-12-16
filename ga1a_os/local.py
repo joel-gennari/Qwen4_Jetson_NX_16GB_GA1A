@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from ga1a_os import terminal
+from ga1a_os import terminal, updates
 
 BASE = '/inference/v1'
 LIMIT = 1024 * 1024
@@ -74,7 +74,10 @@ def choose(ids):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    args = sys.argv[1:] if argv is None else argv
+    if args and args[0] in ('update', 'changelog'):
+        raise SystemExit(updates.command_line(args))
+    parser = argparse.ArgumentParser(description=__doc__, epilog=updates.HELP)
     parser.add_argument('--port', type=int, default=10100, help='Loopback port (default 10100)')
     parser.add_argument('--base', choices=(BASE, '/v1'), default=BASE, help='API path (default /inference/v1)')
     parser.add_argument('--model', help='Exact model ID to skip discovery')
@@ -89,6 +92,7 @@ def main(argv=None):
     except ImportError:
         pass
     terminal.welcome('Local chat   /   Magnitude' if info.base == BASE else 'Local chat   /   OpenAI-compatible API')
+    notices = updates.Notices()
     print('  Chat only. Jetson services and live preview are unavailable.')
     try:
         info.model = choose(models(info)) if info.model is None else model_id(info.model)
@@ -103,6 +107,7 @@ def main(argv=None):
     print('  ' + HELP)
     history = []
     while True:
+        notices.show()
         try:
             command = input('\n' + terminal.blue('  You', 117) + ' > ').strip()
         except (EOFError, KeyboardInterrupt):
@@ -117,7 +122,8 @@ def main(argv=None):
             elif command == '/status':
                 print('  Model listed.' if info.model in models(info) else '  Model unavailable.')
             elif command.startswith('/'):
-                print('  ' + HELP)
+                if not notices.handle(command):
+                    print('  ' + HELP)
             elif command:
                 terminal.answer(info, history, command, transport=request)
         except KeyboardInterrupt:

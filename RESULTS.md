@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**GA1A OS updates · 16 December 2026.** [Local tests](ga1a_os/test_updates.py) exercised release checks and switched disposable owner packages from 1.9.0 to 1.10.0 and back. The public repository had no stable release at the time of the check. [Publication and device verification](ROADMAP.md#ga1a-os) remain open. No inference or device baseline changed.
+
 **Round 89 · 16 December 2026.** [Real-time changes of mind](jetson/typing89/README.md) on boost72. A revised light scene reused 375/402 prompt tokens. First text took 347 ms after Enter for night with a 100 ms pause and 7 ms for a light blue balloon with a 750 ms pause. Finished HTML took about ten seconds. On three fresh scenes the median first text fell from 1,463 ms to 100 ms. Both arms missed the shape limits. In a separate text-only trial, editing a generated SVG took 10.49 s across three revisions vs 24.90 s to redraw. Visual correctness is unverified.
 
 **Round 88 · 16 December 2026.** [Changing drafts](jetson/prefix88/README.md) reused 606/630 tokens on a late edit and reduced median time to a short revised answer from 2.212 s to 0.518 s. An initial marked draft took 238 ms more. All 120 completed answers matched and all six cancellations released the slot. The reference Jetson now uses the extra checkpoint during fast typing. [GA1A 1.8](ga1a_os/LIVE.md) also handles bare arithmetic with operator precedence.

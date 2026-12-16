@@ -34,6 +34,8 @@ Use `-B` to avoid writing bytecode in the verified tree. The installer checks ev
 
 ## Upgrade, recover and uninstall
 
+Newer owner installations include [release checks and commands for verified upgrades and rollback](UPDATES.md). Keep these archive commands available for older versions and recovery.
+
 Stop using the package and leave its directory before changing versions. Keep each matching trusted zipapp. After checking the new archive's digest, use its `install` and `verify` commands. An interrupted upgrade before the switch leaves the previous selection intact. Retry with the same archive to finish an incomplete switch. Unpublished temporary directories left by abrupt process termination are ignored. Inspect them manually. Power-loss recovery needs separate device qualification.
 
 ```sh

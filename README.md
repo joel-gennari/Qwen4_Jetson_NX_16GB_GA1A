@@ -12,6 +12,8 @@
 
 The working system runs on existing JetPack. A [minimal Linux overlay](ga1a_os/IMAGE.md) is available for testing on a separate target. A bootable distribution still needs qualification.
 
+**Get release notices.** On GitHub choose **Watch → Custom → Releases**. In the GA1A terminal use `/update` to check once or `/update on` for optional daily checks. Older copies need one manual upgrade. [Updates and rollback](ga1a_os/UPDATES.md)
+
 ## Try it on a Mac or Linux PC
 
 Install Python 3.10 or newer. Open [Magnitude](https://magnitude.dev/), download a model that fits your hardware and leave the app running. On GitHub, select **Code → Download ZIP**. Extract the folder and open a terminal inside it.

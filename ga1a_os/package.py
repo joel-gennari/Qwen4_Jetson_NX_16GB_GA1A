@@ -40,6 +40,7 @@ def contents():
              'ga1a_os/ga1a.service', 'ga1a_os/smoke.py', 'ga1a_os/__init__.py',
              'ga1a_os/engine.py', 'ga1a_os/headless.py', 'ga1a_os/manager.py', 'ga1a_os/smoke_module.py',
              'ga1a_os/terminal.py', 'ga1a_os/composer.py', 'ga1a_os/typing_preview.py',
+             'ga1a_os/updates.py', 'ga1a_os/upgrade.py', 'ga1a_os/package.py',
              'ga1a_os/running_sum.py', 'ga1a_os/live.py']
     names.extend('ga1a_worker/' + name + '.py' for name in (
         '__init__', '__main__', 'contracts', 'engine', 'jobs', 'lint', 'provider', 'reading', 'recovery', 'retry'))
@@ -125,7 +126,7 @@ def stage_release(target, manifest, files):
         staged.rename(target)
 
 
-def manage(source, action, root):
+def manage(source, action, root, *, check_change=None):
     root = root.expanduser().absolute()
     if sys.platform == 'darwin' and str(root).startswith(('/var/', '/tmp/')):
         root = Path('/private', *root.parts[1:])
@@ -148,6 +149,8 @@ def manage(source, action, root):
         if active is not None:
             require(re.fullmatch('releases/' + VERSION, active), 'Unknown current link')
             private(root / active)
+        if check_change:
+            check_change(active, version, files)
         target = releases / version
         relative = str(target.relative_to(root))
         if action == 'install' and not os.path.lexists(target):

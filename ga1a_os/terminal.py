@@ -119,7 +119,8 @@ def main(runtime):
     except ImportError:
         pass
     welcome()
-    from ga1a_os import composer, typing_preview
+    from ga1a_os import composer, typing_preview, updates
+    notices = updates.Notices()
     capable = (os.environ.get('TERM', 'dumb') != 'dumb'
                and sys.stdout.encoding.lower() == 'utf-8')
     live = capable and (Path.home()/'.config/ga1a/live-typing').is_file()
@@ -142,7 +143,8 @@ def main(runtime):
                 if not live:
                     print('  Live preview off.')
             elif command.startswith('/'):
-                print('  ' + HELP)
+                if not notices.handle(command):
+                    print('  ' + HELP)
             elif command:
                 local = preview.local_answer(command) if preview else None
                 if local is not None:
@@ -162,6 +164,7 @@ def main(runtime):
             if preview:
                 preview.close()
                 preview = None
+        notices.show()
         if command == '/status':
             print('\n  ' + HELP)
         if live and command in ('/status', '/live on', '/live fast', '/live checked'):
@@ -183,5 +186,8 @@ def main(runtime):
 
 if __name__ == '__main__':
     sys.path.insert(0, str(Path.home()/'.local/share/ga1a-os/current'))
+    if len(sys.argv) > 1:
+        from ga1a_os import updates
+        raise SystemExit(updates.command_line(sys.argv[1:], installed=True))
     from ga1a_os import headless
     main(headless)

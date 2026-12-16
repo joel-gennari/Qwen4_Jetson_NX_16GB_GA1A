@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import StringIO
 import json
 import os
+import tempfile
 import threading
 import unittest
 from unittest.mock import patch
@@ -62,11 +63,22 @@ class LocalChat(unittest.TestCase):
 
     def chat(self, commands, *args, key=''):
         output = Console()
-        with patch.dict(os.environ, GA1A_LOCAL_API_KEY=key, NO_COLOR='1'), \
+        with tempfile.TemporaryDirectory() as home, \
+                patch.dict(os.environ, HOME=os.path.realpath(home), GA1A_LOCAL_API_KEY=key, NO_COLOR='1'), \
                 patch('sys.stdin', Console()), redirect_stdout(output), \
                 patch('builtins.input', side_effect=[*commands, '/exit']):
             local.main(['--port', self.port, *args])
         return output.getvalue()
+
+    def test_update_commands_never_reach_provider(self):
+        self.replies = [stream('OK')]
+        with patch('ga1a_os.updates.changelog', return_value='fixture'), \
+                patch('ga1a_os.updates.latest', return_value='900.0.0') as check:
+            out = self.chat(['/update on', '/update', '/changelog', '/update off', 'hello'])
+        check.assert_called_once_with()
+        self.assertIn('900.0.0 is available', out)
+        self.assertEqual(self.calls[-1][2]['messages'], [dict(role='user', content='hello')])
+        self.assertEqual(len(self.calls), 2)
 
     def test_exact_history_reset_status_and_auth(self):
         self.replies = [stream('Blue\x1b\r\x07\u202e sky'), stream('OK'), stream('Fresh')]
