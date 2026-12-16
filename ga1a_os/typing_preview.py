@@ -6,6 +6,8 @@ import socket
 import threading
 import time
 
+from ga1a_os.running_sum import RunningSum
+
 
 def hint(text):
     words = text.split()
@@ -30,6 +32,7 @@ class Busy(Exception):
 class Preview:
     def __init__(self, runtime, history, delay=.32, *, direct=False):
         self.direct = direct
+        self.addition = RunningSum()
         self.runtime = runtime
         self.history = list(history)
         self.delay = delay
@@ -74,15 +77,19 @@ class Preview:
                 return
             self.reset()
             self.text = text
-            self.status, self.lines = 'Live on Jetson', [hint(text)]
-            if self.direct:
-                self.lines = ['Type to preview a reply. Enter sends it.' if not text else '']
+            self.status = 'Live on Jetson'
+            self.lines = [hint(text)] if not self.direct else [
+                'Type to preview a reply. Enter sends it.' if not text else '']
+            if not text or text.startswith('/') or len(text) > 4096:
+                self.addition.clear()
             if text.startswith('/'):
                 self.status, self.lines = 'Command', ['Press Enter to apply.']
             elif self.history and self.history[-1]['content'].startswith('GA1A decision '):
                 self.status, self.lines = 'Decision pending', ['Review the proposed rule before sending.']
             elif len(text) > 4096:
                 self.status, self.lines = 'Long message', ['The full request will be checked on Enter.']
+            elif self.direct and (result := self.addition.update(text)):
+                self.status, self.lines = result
             elif len(text) >= 2:
                 delay = self.delay
                 if self.direct:
@@ -94,12 +101,22 @@ class Preview:
     def cancel(self):
         with self.lock:
             self.reset()
+            self.addition.clear()
             self.status, self.lines = 'Cancelled', ['Enter sends normally. Edit to start a new check.']
 
     def close(self):
         with self.lock:
             self.closed = True
             self.reset()
+            self.addition.clear()
+
+    def local_answer(self, text):
+        # Strictly the current, complete expression. Never consume an earlier
+        # result after cancellation, an edit or when a decision is pending.
+        with self.lock:
+            if not self.closed and self.direct and text == self.text:
+                return self.addition.answer
+        return None
 
     def submit(self, text):
         with self.lock:

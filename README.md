@@ -1,4 +1,4 @@
-# GA1A OS 1.6 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.7 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
@@ -24,7 +24,7 @@ This path uses [Magnitude’s local API](https://docs.magnitude.dev/api/overview
 
 The reference system uses an Orin NX 16 GB on JetPack with an already built, verified boost72 runtime. On this system run `ga1a` after installation. From a configured Mac, [GA1A.command](GA1A.command) connects over SSH. The repository supplies source and build tools. The model weights, compiled NVIDIA runtime and a bootable Linux image are separate.
 
-- **Real-time inference** — Type `/live fast` for direct replies or `/live on` to check the task first and ask for clarification when needed. Page Up and Page Down scroll. Escape cancels. Both modes send unsent drafts to the Jetson. Type `/live off` before entering private material. [How preview works](ga1a_os/LIVE.md)
+- **Real-time inference** — Enable live typing with `/live on`. Fast mode is the default. Try `calculate 1 + 1` and keep adding numbers to see an exact running total. Use `/live checked` to check the task first and ask for clarification when needed. Page Up and Page Down scroll. Escape cancels. Both modes send unsent drafts to the Jetson. Type `/live off` before entering private material. [How preview works](ga1a_os/LIVE.md)
 - **Keep loaded** — A dedicated Jetson can trade about 9.5 GiB of available shared RAM for faster first answers after idle periods. Other installations keep the ten-minute timer by default. [Installation and rollback](SETUP.md#install-the-owner-tools)
 - **Headless operation** — The owner can use a browser, editor or terminal and keep Linux login independent. [Startup and recovery](ga1a_os/AUTOSTART.md)
 

@@ -17,7 +17,7 @@ MARK = (
     ' ██  ██   ██  ██    ██   ██  ██      ██  ██       ██',
     ' ▀████▀   ██  ██   ████  ██  ██      ▀████▀   █████▀',
 )
-HELP = '/status   Model    /new   Clear chat    /live fast|on|off   Preview    /exit   Quit'
+HELP = '/status   Model    /new   Clear chat    /live fast|checked|off    /exit   Quit'
 BASE = '/ga1a/v1'
 
 
@@ -123,7 +123,7 @@ def main(runtime):
     capable = (os.environ.get('TERM', 'dumb') != 'dumb'
                and sys.stdout.encoding.lower() == 'utf-8')
     live = capable and (Path.home()/'.config/ga1a/live-typing').is_file()
-    direct = live and (Path.home()/'.config/ga1a/live-fast').is_file()
+    direct = live
     history = []
     command = '/status'
     preview = None
@@ -136,16 +136,22 @@ def main(runtime):
                 print('  Started a new conversation.')
             elif command == '/exit':
                 return
-            elif command in ('/live on', '/live fast', '/live off'):
+            elif command in ('/live on', '/live fast', '/live checked', '/live off'):
                 live = capable and command != '/live off'
-                direct = live and command == '/live fast'
+                direct = live and command != '/live checked'
                 if not live:
                     print('  Live preview off.')
             elif command.startswith('/'):
                 print('  ' + HELP)
             elif command:
-                ticket = preview.submit(command) if preview else None
-                answer(runtime.session(runtime.STATE), history, command, ticket=ticket, direct=direct)
+                local = preview.local_answer(command) if preview else None
+                if local is not None:
+                    print(blue('  GA1A  ') + local)
+                    history.extend([dict(role='user', content=command),
+                                    dict(role='assistant', content=local)])
+                else:
+                    ticket = preview.submit(command) if preview else None
+                    answer(runtime.session(runtime.STATE), history, command, ticket=ticket, direct=direct)
         except Unavailable as exc:
             print('\n  ' + str(exc))
         except KeyboardInterrupt:
@@ -158,7 +164,7 @@ def main(runtime):
                 preview = None
         if command == '/status':
             print('\n  ' + HELP)
-        if live and command in ('/status', '/live on', '/live fast'):
+        if live and command in ('/status', '/live on', '/live fast', '/live checked'):
             mode = 'Fast · Direct replies' if direct else 'Checked · Task check first'
             print(blue('  ' + mode + ' · Drafts on this Jetson · /live off to disable'))
         try:

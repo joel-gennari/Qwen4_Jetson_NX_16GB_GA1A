@@ -39,7 +39,8 @@ def contents():
              'ga1a_os/PACKAGE.md', 'ga1a_os/MODULES.md', 'ga1a_os/HEADLESS.md',
              'ga1a_os/ga1a.service', 'ga1a_os/smoke.py', 'ga1a_os/__init__.py',
              'ga1a_os/engine.py', 'ga1a_os/headless.py', 'ga1a_os/manager.py', 'ga1a_os/smoke_module.py',
-             'ga1a_os/terminal.py', 'ga1a_os/composer.py', 'ga1a_os/typing_preview.py', 'ga1a_os/live.py']
+             'ga1a_os/terminal.py', 'ga1a_os/composer.py', 'ga1a_os/typing_preview.py',
+             'ga1a_os/running_sum.py', 'ga1a_os/live.py']
     names.extend('ga1a_worker/' + name + '.py' for name in (
         '__init__', '__main__', 'contracts', 'engine', 'jobs', 'lint', 'provider', 'reading', 'recovery', 'retry'))
     for name in names:

@@ -21,7 +21,7 @@ Wait for the model and gateway checks to finish. Verify readiness and start the 
 ~/.local/bin/ga1a
 ```
 
-If `~/.local/bin` is on PATH, simply run `ga1a`. The local `./ga1a` script inside the checkout targets Magnitude. Use `/live fast` for [real-time replies](ga1a_os/LIVE.md) or `/live on` for a preview with a task check. To start at boot follow the [owner service and recovery checks](ga1a_os/AUTOSTART.md) before enabling the unit. Lingering starts the account's user manager and other enabled units at boot.
+If `~/.local/bin` is on PATH, simply run `ga1a`. The local `./ga1a` script inside the checkout targets Magnitude. Use `/live fast` for [real-time replies](ga1a_os/LIVE.md) or `/live checked` for a preview with a task check. Enabling live typing with `/live on` selects fast mode. To start at boot follow the [owner service and recovery checks](ga1a_os/AUTOSTART.md) before enabling the unit. Lingering starts the account's user manager and other enabled units at boot.
 
 Omit `--keep-loaded` for the original 600-second idle unload. To change the policy later create or remove just the empty `~/.config/ga1a/keep-loaded` file. It applies on the next model start. The startup unit leaves an existing model running. For a service-owned idle model with no connected clients, stop the gateway, stop the idle model with `~/qwen4/qwen4 stop`, restart the startup unit, then start the gateway again. Check the actual process flags and get fresh credentials. Avoid stopping a model in use. A manually started model must be stopped separately when idle.
 

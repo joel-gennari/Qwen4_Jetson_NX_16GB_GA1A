@@ -1,22 +1,34 @@
 # A reply before Return
 
-GA1A 1.6.0 · 16 December 2026 · Jetson owner terminal
+GA1A 1.7.0 · 16 December 2026 · Jetson owner terminal
 
-Run `ga1a` and type `/live fast`. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
+Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
 
 - **Fast** starts a direct reply after about 75 ms at a word or sentence boundary or 180 ms mid-word. This skips the separate planner even if you press Return immediately. The model may make an assumption where the planner would have asked you. You can switch modes at any prompt.
-- **Checked** starts a task check after 320 ms of quiet. Use `/live on` when a clarification matters. The first hint comes from the client. The panel can show the model’s interpretation, then the answer as it streams. Both modes show only visible output.
+- **Checked** starts a task check after 320 ms of quiet. Use `/live checked` when a clarification matters. The first hint comes from the client. The panel can show the model’s interpretation, then the answer as it streams. Both modes show only visible output.
 - **Reply ready** means the answer is prepared. Press Return to submit the unchanged turn. If a question needs answering, **Question ready** shows the clarification first. Only submission can create a pending decision. No tools run in the preview.
 - Use Page Up and Page Down to read a longer reply. Edit the request to discard the old preview. Ctrl-U clears the input. Escape cancels preview work and leaves your input intact. Return still sends normally.
 - **Checking task** means the planner is still running. Return can finish this check and use it for the answer. If you submit before the pause, the normal request starts on Return. A busy model, expiry or an interrupted check can also mean waiting for a fresh answer.
 
+## Try a running sum
+
+Type `calculate 1 + 1` and add ` + 1` a few times. After a plus sign the panel shows **Subtotal**. Each new number shows **Exact sum**. Change an earlier number and the [terminal calculator](running_sum.py) rebuilds the total. Extending the last number reuses the subtotal through the last unchanged plus. Only Return adds the complete expression and result to the conversation.
+
+This fast-mode shortcut accepts the word `calculate` followed by nonnegative whole numbers separated by plus signs, with an optional final `?` or `=`. It allows up to 128 digits per number and 4,096 characters in the message. It runs in the terminal process on the Jetson. No model call is needed for a supported sum. Other requests, including decimals, explanations and different operators, still use the model. No expression is executed as code.
+
+In a real SSH session, starting with `calculate 1` and appending nine ones took 14–27 ms per new digit to visible total, median 21 ms. Extending the final number to 10 gave 19. Undo restored 10 and changing the first 1 to 4 gave 13. The gateway recorded no model submissions for these calculations. A separate chat check prepared the correct word in 1.22 s on the first run following service restoration and 636 ms on the warm repeat. Return to word took 142 ms and 23 ms respectively. Both discarded a superseded word correctly.
+
 ## What goes to the Jetson
 
-With preview on, unsent text and completed turns can reach the local model. Use `/live off` **before** entering sensitive text. This command applies to the current session. An empty `~/.config/ga1a/live-typing` file on the Jetson enables preview for future compatible terminals. For fast mode at startup also create an empty `~/.config/ga1a/live-fast` file. Remove the live-typing file to start future sessions with preview off. Use a UTF-8 terminal over trusted SSH.
+With preview on, unsent text and completed turns can reach the local model. Use `/live off` **before** entering sensitive text. This command applies to the current session. An empty `~/.config/ga1a/live-typing` file on the Jetson enables preview for future compatible terminals. Fast mode starts automatically when live typing is enabled. The old live-fast file is no longer needed. Remove the live-typing file to start future sessions with preview off. Use a UTF-8 terminal over trusted SSH.
 
 The [client](typing_preview.py) limits speculative work to ordinary messages of 2–4,096 characters and 64 KiB including encoded history. Commands and replies to pending decisions use the submitted path. The [gateway](live.py) checks the same request and answer settings as the [editor](../chat/editor.py). A single-use ticket binds the work to the request including history. It requires a connected client and expires within three minutes of planning. A matching submission can take over an answer in progress. Changed input discards the old work. Unsent turns stay out of chat history and request accounting. The model cache, server logs and terminal scrollback can still retain data. Editing frequently can waste GPU work and displace useful cached context on the single slot.
 
+[Round 87](../jetson/prefix87/README.md) measured a faster checkpoint for longer edits. Fresh prompts and repeats slowed down, so the working engine still uses its original checkpoints.
+
 ## Live terminal tests
+
+These measurements and the terminal capture are from version 1.6. Version 1.7 changes the mode selector and adds running sums.
 
 [This capture](terminal.svg) reproduces an 88-column SSH terminal frame as SVG. The model began streaming a haiku at 540 ms and finished at 1.473 s. The input had not been submitted. Only the visible frame is included. On a second run, pressing Return during generation delivered the start of the answer in 46 ms and the stream completed with one reused answer step.
 
@@ -55,9 +67,9 @@ These are individual functional checks on boost72 at 32K. The generation engine 
 
 ## Build record
 
-From this checkout use the [package builder](PACKAGE.md) with version `1.6.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+From this checkout use the [package builder](PACKAGE.md) with version `1.7.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
 
 | Private artifact | SHA-256 on the build host |
 | --- | --- |
-| ga1a-1.6.0.pyz | `fb46679a901f5b510b81f649d2b4e529203043c3379db5efeedb760b00e722d9` |
-| ga1a-1.6.0-overlay.tar | `4e8c3714db169685f6dd8df36bb1ca04efb3186d46dccfc5c1b6aed0299c5a68` |
+| ga1a-1.7.0.pyz | `0b3410ae9d535c4eca752f88b93e1d78e6e65d7da2e8803c0f6610cef4c8e415` |
+| ga1a-1.7.0-overlay.tar | `55e5525486136f2cc2e6a1103073320abae09848c717663b2ffb29d097af2aa2` |

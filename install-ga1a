@@ -17,7 +17,7 @@ from ga1a_os import engine, image, package
 from ga1a_os.package import require
 
 
-VERSION = '1.6.0'
+VERSION = '1.7.0'
 UNITS = ('ga1a-reference-start.service', 'ga1a-reference.service')
 LAUNCHER = b'''#!/bin/sh
 set -eu
@@ -54,7 +54,7 @@ def check_release(current):
     require((current / 'ga1a_os/runtime.sha256').read_bytes() == engine.inventory(),
             'The installer and source runtime inventories differ')
     subprocess.run([sys.executable, '-EsB', '-c',
-                    'from ga1a_os import headless, terminal, composer, typing_preview, live\n'
+                    'from ga1a_os import headless, terminal, composer, typing_preview, running_sum, live\n'
                     'headless.gateway_modules()'], cwd=current, check=True, timeout=30)
 
 
