@@ -28,7 +28,7 @@ def verify(path, digest):
         raise ValueError('Unexpected input ' + path.name)
 
 
-def build():
+def build(transform=patch):
     r6 = ROOT / 'router/r6'
     src = r6 / 'server-context.cpp'
     verify(src, SOURCE)
@@ -41,7 +41,7 @@ def build():
     work = OUT / 'candidate'
     work.mkdir()
     changed = work / src.name
-    changed.write_text(patch(src.read_text()))
+    changed.write_text(transform(src.read_text()))
     cwd = repo/'build'
     ninja, = [line.split('=',1)[1] for line in (cwd/'CMakeCache.txt').read_text().splitlines()
               if line.startswith('CMAKE_MAKE_PROGRAM:FILEPATH=')]
@@ -95,7 +95,7 @@ def measure(prompt, expected, fresh):
                 generated=timing['predicted_n'], prompt_ms=timing['prompt_ms'], wall_ms=wall)
 
 
-def trial(index, arm):
+def trial(index, arm, run=None):
     from ga1a_os.headless import configuration
     from ga1a_os import engine
     engine.verify(ROOT,weights=False)
@@ -126,19 +126,26 @@ def trial(index, arm):
                 str(path.resolve()) in maps for path in [router/LIB, *[ROOT/k for k in engine.LIBRARIES if not k.endswith(LIB)]]):
             raise RuntimeError('Wrong trial libraries or slot')
         measure('Reply with the word bright.', 'bright', True)
-        with (OUT/'rows.jsonl').open('a') as results:
-            for size, kind, prompt, expected in cases():
-                row = measure(prompt,expected,kind=='fresh' or kind=='8')
-                results.write(json.dumps(dict(index=index,arm=arm,size=size,kind=kind,**row))+'\n')
-                results.flush()
-                if size != 'sum' and (not row['ok'] or row['stop']!='stop'):
-                    raise ValueError('Incorrect or incomplete answer: '+size+' '+kind)
+        if run:
+            run(index, arm)
+        else:
+            original_cases(index, arm)
     finally:
         if p.poll() is None:
             p.terminate()
             p.wait(timeout=40)
-    if log.read_bytes().count(b'qwen4_route=coding') < 16:
+    if run is None and log.read_bytes().count(b'qwen4_route=coding') < 16:
         raise ValueError('Check router dispatch')
+
+
+def original_cases(index, arm):
+    with (OUT/'rows.jsonl').open('a') as results:
+        for size, kind, prompt, expected in cases():
+            row = measure(prompt,expected,kind=='fresh' or kind=='8')
+            results.write(json.dumps(dict(index=index,arm=arm,size=size,kind=kind,**row))+'\n')
+            results.flush()
+            if size != 'sum' and (not row['ok'] or row['stop']!='stop'):
+                raise ValueError('Incorrect or incomplete answer: '+size+' '+kind)
 
 
 if __name__ == '__main__':

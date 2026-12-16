@@ -52,7 +52,7 @@ def model_status(root, pid, port, *, timeout=3):
     maps = (proc/'maps').read_text()
     stock = [engine.BIN + name for name in ('libggml-base.so.1', 'libggml-cpu.so.1',
                                             'libggml.so.1', 'libmtmd.so.1')]
-    if not all(str((root/lib).resolve())+'\n' in maps for lib in (*engine.LIBRARIES, *stock)):
+    if not all(str((root/lib).resolve())+'\n' in maps for lib in (*engine.libraries(root, port), *stock)):
         raise ValueError('Wrong model libraries')
     args = (proc/'cmdline').read_bytes().split(b'\0')
     for name, value in [('--host','127.0.0.1'),('--port',str(port)),('--spec-draft-n-max','4'),
@@ -77,7 +77,7 @@ def configuration(root, port):
                QWEN4_MIXED='1', QWEN4_BUILD='shortlist', GGML_CUDA_GRAPH_CHUNK_SIZE='512',
                # The vendor build has an absolute RUNPATH. Resolve the staged
                # stock dependencies first, after the three tuned directories.
-               LD_LIBRARY_PATH=':'.join([*(str((root/name).parent) for name in engine.LIBRARIES[:3]),
+               LD_LIBRARY_PATH=':'.join([*(str((root/name).parent) for name in engine.libraries(root, port)[:3]),
                                         str(root/engine.BIN)]))
     cmd = ['./serve','IQ1_M','0','32768',str(port),'--sleep-idle-seconds',idle_seconds(port),'--temp','0',
            '-b','1024','-ub','1024','--chat-template-file',str(root/'contracts16/contract.jinja'),

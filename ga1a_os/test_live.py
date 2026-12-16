@@ -31,6 +31,7 @@ class Model(BaseHTTPRequestHandler):
             self.wfile.write(b'{"input_tokens":30}')
             return
         planner = body.get('reasoning_budget_tokens') == 256
+        self.server.hints.append(body.get('ga1a_live'))
         self.server.calls.append('plan' if planner else 'answer')
         if planner:
             self.server.allow.wait(2)
@@ -68,6 +69,7 @@ class LiveTests(unittest.TestCase):
 
     def setUp(self):
         self.model.calls = []
+        self.model.hints = []
         self.model.allow = threading.Event()
         self.model.allow.set()
         self.model.finish = threading.Event()
@@ -194,6 +196,18 @@ class LiveTests(unittest.TestCase):
         latest = self.engine.usage.recent()[0]['steps']
         self.assertEqual(len(latest), 1)
         self.assertTrue(latest[0]['reused'])
+
+    def test_checkpoint_hint_scoped_to_fast_edits(self):
+        self.preview.direct = True
+        self.ready()
+        self.assertEqual(self.model.hints, [None])
+        self.text += ' Count again.'
+        ticket = self.ready()
+        self.direct(self.text, ticket)
+        self.assertEqual(self.model.hints, [None, True])
+        self.assertTrue(self.engine.usage.recent()[0]['steps'][0]['reused'])
+        self.direct(self.text)
+        self.assertEqual(self.model.hints, [None, True, None])
 
     def test_fast_preview_cannot_bypass_checked_chat(self):
         self.preview.direct = True

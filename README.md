@@ -1,8 +1,10 @@
-# GA1A OS 1.7 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.8 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
 **GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
+
+**Edit the last word.** In a [matched Jetson test](jetson/prefix88/README.md), a 630-token draft reused 606 tokens and the revised answer was ready in 0.52 s, down from 2.21 s. The first marked draft cost 0.24 s more. In fast mode, try typing `1+1+1*2`. The blue panel shows **4** before Enter, calculated locally with multiplication first.
 
 **54 tokens/s in the fastest coding block, 52.63 tokens/s overall.** The [six-request benchmark](results/2026-12-16/lab-86/summary.json) measured generation on the boost72 engine. In a separate [interactive test](ga1a_os/LIVE.md#live-terminal-tests), three one-word answers were ready in 358–619 ms with `/live fast`. Enter took another 14–28 ms when the reply was ready. Longer replies and fresh prompts take more time.
 

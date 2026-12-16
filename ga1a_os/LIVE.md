@@ -1,6 +1,6 @@
 # A reply before Return
 
-GA1A 1.7.0 · 16 December 2026 · Jetson owner terminal
+GA1A 1.8.0 · 16 December 2026 · Jetson owner terminal
 
 Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
 
@@ -14,7 +14,11 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 
 Type `calculate 1 + 1` and add ` + 1` a few times. After a plus sign the panel shows **Subtotal**. Each new number shows **Exact sum**. Change an earlier number and the [terminal calculator](running_sum.py) rebuilds the total. Extending the last number reuses the subtotal through the last unchanged plus. Only Return adds the complete expression and result to the conversation.
 
-This fast-mode shortcut accepts the word `calculate` followed by nonnegative whole numbers separated by plus signs, with an optional final `?` or `=`. It allows up to 128 digits per number and 4,096 characters in the message. It runs in the terminal process on the Jetson. No model call is needed for a supported sum. Other requests, including decimals, explanations and different operators, still use the model. No expression is executed as code.
+In fast mode the word `calculate` is optional for expressions with a binary operator. Type `1+1+1` to see **3**. Type `*` and the panel waits for the next number. Append `2` to see **4**. Parentheses change the result of `(1+1+1)*2` to **6**. These are terminal calculations. They work independently of the model’s choice of language and formatting.
+
+The parser supports addition, subtraction, multiplication, division, decimal numbers, unary minus, parentheses and a final `?` or `=`. It uses exact fractions and displays terminating decimals up to 128 places. Limits are 4,096 characters, 128 digits per number, 32 nested parentheses and 2,048 bits per intermediate numerator or denominator. Plain numbers and common date formats need `calculate` to force arithmetic. Explanations, unsupported syntax, checked mode and replies to a pending decision use normal chat. No expression is executed as code.
+
+On 1.8 the final digit of `1+1+1*2` appeared with the correct total after 26 ms in one 131-column SSH check. Enter delivered **4**. The panel also redrew the same result through 146 → 131 → 72 → 131 columns. The renderer disables automatic wrapping during each frame so a delayed SSH resize cannot turn a border into extra rows.
 
 In a real SSH session, starting with `calculate 1` and appending nine ones took 14–27 ms per new digit to visible total, median 21 ms. Extending the final number to 10 gave 19. Undo restored 10 and changing the first 1 to 4 gave 13. The gateway recorded no model submissions for these calculations. A separate chat check prepared the correct word in 1.22 s on the first run following service restoration and 636 ms on the warm repeat. Return to word took 142 ms and 23 ms respectively. Both discarded a superseded word correctly.
 
@@ -24,7 +28,11 @@ With preview on, unsent text and completed turns can reach the local model. Use 
 
 The [client](typing_preview.py) limits speculative work to ordinary messages of 2–4,096 characters and 64 KiB including encoded history. Commands and replies to pending decisions use the submitted path. The [gateway](live.py) checks the same request and answer settings as the [editor](../chat/editor.py). A single-use ticket binds the work to the request including history. It requires a connected client and expires within three minutes of planning. A matching submission can take over an answer in progress. Changed input discards the old work. Unsent turns stay out of chat history and request accounting. The model cache, server logs and terminal scrollback can still retain data. Editing frequently can waste GPU work and displace useful cached context on the single slot.
 
-[Round 87](../jetson/prefix87/README.md) measured a faster checkpoint for longer edits. Fresh prompts and repeats slowed down, so the working engine still uses its original checkpoints.
+## Prefix reuse while typing
+
+[Round 88](../jetson/prefix88/README.md) keeps the original checkpoint for exact repeats and adds an earlier one for long, changing fast drafts on the reference Jetson. A first marked draft can be slower. The first single paste, checked replies and ordinary submitted requests skip the hint. Other installations with the original r6 router retain the same preview controls without the extra checkpoint.
+
+On the deployed 1.8 client, editing a synthetic travel question from France to Japan replaced Paris with Tokyo in 654 ms over SSH. The submitted reply reused 684 of 708 prompt tokens and arrived 36 ms after Enter. This single interactive check includes the terminal pause and network. It is separate from the paired loopback measurements.
 
 ## Live terminal tests
 
@@ -67,9 +75,9 @@ These are individual functional checks on boost72 at 32K. The generation engine 
 
 ## Build record
 
-From this checkout use the [package builder](PACKAGE.md) with version `1.7.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+From this checkout use the [package builder](PACKAGE.md) with version `1.8.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
 
 | Private artifact | SHA-256 on the build host |
 | --- | --- |
-| ga1a-1.7.0.pyz | `0b3410ae9d535c4eca752f88b93e1d78e6e65d7da2e8803c0f6610cef4c8e415` |
-| ga1a-1.7.0-overlay.tar | `55e5525486136f2cc2e6a1103073320abae09848c717663b2ffb29d097af2aa2` |
+| ga1a-1.8.0.pyz | `673e6f24ccc19f737c1ef76c154c28cff6046e29077575e5587f138d371a4c26` |
+| ga1a-1.8.0-overlay.tar | `247f25c3d65a6026f6e8f9e3527dc3adae58278b7140a0a3f8e4ae5f4e5dc038` |

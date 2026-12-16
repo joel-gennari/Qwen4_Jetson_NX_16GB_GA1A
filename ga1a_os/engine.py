@@ -10,6 +10,9 @@ HERE = Path(__file__).resolve().parent
 BIN = 'llama.cpp/build/bin/'
 LIBRARIES = ('dot-experiment/down72/full/libggml-cuda.so.1', 'tune/compact/libllama-common.so.1',
              'router/r6/libllama-server-impl.so', 'coding-build/shortlist/libllama.so.1')
+PREVIEW = 'router/r88/libllama-server-impl.so'
+PREVIEW_SHA = '827610cccec259398b11feb38ae3eb925ca2a3e66e4b0a55819273a5baa33ea6'
+ORIGINAL_LAUNCHER = '4d0be94ec797f028a6b0865fabcc99a82af354ab1a24fe7aaca316c2e1520f07'
 LINKS = {BIN + 'lib' + name + '.so.1': 'lib' + name + suffix for name, suffix in (
     ('ggml', '.so.1.2.0'), ('ggml-base', '.so.1.2.0'), ('ggml-cpu', '.so.1.2.0'),
     ('mtmd', '.so.1.1.1'), ('ggml-cuda', '.so.1.2.0'), ('llama', '.so.1.1.1'),
@@ -50,13 +53,31 @@ def digest(path):
     return h.hexdigest()
 
 
+def libraries(root, port):
+    """Only the serving slot may use the separately qualified optional router."""
+    path = root / PREVIEW
+    if port != 8094 or not path.parent.is_dir():
+        return LIBRARIES
+    if (path.is_symlink() or path.parent.is_symlink() or not path.is_file()
+            or not path.resolve().is_relative_to(root.resolve()) or digest(path) != PREVIEW_SHA):
+        raise ValueError('Unverified live preview router')
+    return (*LIBRARIES[:2], PREVIEW, *LIBRARIES[3:])
+
+
 def verify(root, *, weights=True):
     root = root.resolve(strict=True)
+    original = libraries(root, 8094) == LIBRARIES
     for name, expected in entries().items():
         path = root / name
         if not path.resolve().is_relative_to(root) or not path.is_file():
             raise ValueError('Missing or external engine file ' + name)
-        if (weights or not name.startswith('models/')) and digest(path) != expected:
+        if not weights and name.startswith('models/'):
+            continue
+        actual = digest(path)
+        # Existing r6 installations can upgrade the terminal independently.
+        if name == 'qwen4' and original and actual == ORIGINAL_LAUNCHER:
+            continue
+        if actual != expected:
             raise ValueError('Engine hash mismatch ' + name)
     for name, dest in LINKS.items():
         link = root / name

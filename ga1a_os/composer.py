@@ -344,7 +344,10 @@ class Screen:
             return
         old, previous, _ = self.frame or ([], 0, 0)
         lines, row, column = frame
-        output = [CSI + '?25l']
+        # The local terminal can shrink before SSH delivers the new size.
+        # Clip that stale frame instead of wrapping borders onto extra rows
+        # and leaving the relative cursor below the input on the next draw.
+        output = [CSI + '?25l', CSI + '?7l']
         position = min(previous, size.lines - 1)
         if size != self.size or len(lines) < len(old):
             output.extend([move_up(position), CSI + 'J'])
@@ -368,7 +371,7 @@ class Screen:
             output.append(move_up(position - row))
         if column:
             output.append(f'{CSI}{column}C')
-        output.append(CSI + '?25h')
+        output.extend([CSI + '?7h', CSI + '?25h'])
         self.frame, self.size = frame, size
         sys.stdout.write(''.join(output))
         sys.stdout.flush()
@@ -377,7 +380,7 @@ class Screen:
         output = move_up(self.frame[1] if self.frame else 0) + CSI + 'J'
         if submitted is not None:
             output += colour('  You > ', 117) + submitted.replace('\n', '\r\n') + '\r\n'
-        sys.stdout.write(output + CSI + '0m' + CSI + '?2004l' + CSI + '?25h')
+        sys.stdout.write(CSI + '?7h' + output + CSI + '0m' + CSI + '?2004l' + CSI + '?25h')
         sys.stdout.flush()
 
 

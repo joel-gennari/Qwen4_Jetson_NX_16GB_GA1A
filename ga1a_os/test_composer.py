@@ -107,6 +107,20 @@ class Editing(unittest.TestCase):
         self.assertEqual(panel.reflow(['other'], 3), ['oth', 'er'])
         self.assertEqual(panel.reflow([], 3), [])
 
+    def test_stale_width_frame_cannot_wrap_during_ssh_resize(self):
+        screen = c.Screen()
+        self.type('1+1+1*2')
+        for cols in (145, 131, 72, 131):
+            size = os.terminal_size((cols, 37))
+            with patch.object(sys, 'stdout', StringIO()) as out:
+                screen.draw(self.editor.frame(size, ('Exact calculation', ['4'])), size)
+                raw = out.getvalue()
+            self.assertLess(raw.index(c.CSI + '?7l'), raw.index('You >'))
+            self.assertLess(raw.index('╯'), raw.index(c.CSI + '?7h'))
+            self.assertEqual(raw.count('You >'), 1)
+            self.assertIn(c.CSI + 'J', raw)
+            self.assertNotIn(c.CSI + '2J', raw)
+
     def test_only_changed_rows_travel_over_ssh(self):
         size = os.terminal_size((72, 24))
         screen = c.Screen()

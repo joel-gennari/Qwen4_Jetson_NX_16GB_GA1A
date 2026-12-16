@@ -38,6 +38,7 @@ class Preview:
         self.delay = delay
         self.lock = threading.Condition()
         self.text = ''
+        self.editing = False
         self.status = 'Live on Jetson'
         self.lines = [hint('')]
         self.revision = 0
@@ -76,6 +77,8 @@ class Preview:
             if self.closed or self.text == text:
                 return
             self.reset()
+            # Skip the extra checkpoint on a one-shot paste or replacement.
+            self.editing = len(self.text) >= 16 and self.text[:16] == text[:16]
             self.text = text
             self.status = 'Live on Jetson'
             self.lines = [hint(text)] if not self.direct else [
@@ -192,12 +195,14 @@ class Preview:
         conn = HTTPConnection('127.0.0.1', info['editor_port'], timeout=110)
         try:
             conn.connect()
+            headers = {'Authorization':'Bearer '+info['api_key'], 'Content-Type':'application/json'}
             with self.lock:
                 if self.revision != revision:
                     return
                 self.peer = conn.sock
-            conn.request('POST','/ga1a/v1/preview',body,
-                         {'Authorization':'Bearer '+info['api_key'], 'Content-Type':'application/json'})
+                if self.direct and self.editing:
+                    headers['X-GA1A-Editing'] = '1'
+            conn.request('POST','/ga1a/v1/preview', body, headers)
             with conn.getresponse() as response:
                 if response.status == 409:
                     raise Busy

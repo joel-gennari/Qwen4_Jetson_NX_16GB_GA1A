@@ -49,6 +49,23 @@ class HeadlessTests(unittest.TestCase):
             marker.unlink()
             self.assertEqual(headless.idle_seconds(8094), '600')
 
+    def test_optional_router_is_pinned_and_excludes_trials(self):
+        root = self.fixture()
+        path = root / engine.PREVIEW
+        self.assertEqual(engine.libraries(root, 8094), engine.LIBRARIES)
+        path.parent.mkdir()
+        path.write_text('modified')
+        with self.assertRaises(ValueError):
+            engine.verify(root)
+        with patch.object(engine, 'PREVIEW_SHA', engine.digest(path)):
+            engine.verify(root)
+            for port, router in [(8094, 'r88'), (18094, 'r6')]:
+                _, env = headless.configuration(root, port)
+                self.assertIn('router/' + router + ':', env['LD_LIBRARY_PATH'])
+            staged = engine.stage(root, self.base/'new')
+            self.assertEqual(engine.libraries(staged, 8094), engine.LIBRARIES)
+        self.assertIn(engine.PREVIEW_SHA, (Path(__file__).parents[1]/'jetson/qwen4').read_text())
+
     def test_migrate_only_qualified_files(self):
         root = self.fixture()
         dest = self.base/'new'

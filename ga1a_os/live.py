@@ -133,7 +133,8 @@ class Live:
                 send(ticket=draft.ticket, task=plan['task'], plan=plan['plan'],
                      ask=plan['ask'], assumption=plan.get('assumption',''))
             if direct or not plan['ask']:
-                self.generate(draft, answer, send, slot if direct else None)
+                self.generate(draft, answer, send, slot if direct else None,
+                              editing=direct and handler.headers.get('X-GA1A-Editing') == '1')
             engine.gate.release_project(job)
             while not job.cancelled() and not draft.claimed.is_set() and not disconnected(peer, .15):
                 with self.lock:
@@ -148,7 +149,7 @@ class Live:
                 if self.ready is draft:
                     self.ready = None
 
-    def generate(self, draft, body, send, slot):
+    def generate(self, draft, body, send, slot, *, editing=False):
         from request_usage import Turn, PATH
         job = draft.job
         turn = Turn(threading.Lock(), lambda: job)
@@ -180,7 +181,8 @@ class Live:
                         finish = choice.get('finish_reason') or finish
                 if finish != 'stop' or not visible:
                     raise ValueError
-            job.request(PATH,body,read)
+            # Scheduling hint only. The prompt, ticket and submission stay identical.
+            job.request(PATH, dict(body, ga1a_live=True) if editing else body, read)
         draft.output.put(step)
         if not draft.claimed.is_set():
             send(complete=True)

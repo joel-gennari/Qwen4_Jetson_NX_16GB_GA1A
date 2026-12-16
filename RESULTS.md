@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 88 · 16 December 2026.** [Changing drafts](jetson/prefix88/README.md) reused 606/630 tokens on a late edit and reduced median time to a short revised answer from 2.212 s to 0.518 s. An initial marked draft took 238 ms more. All 120 completed answers matched and all six cancellations released the slot. The reference Jetson now uses the extra checkpoint during fast typing. [GA1A 1.8](ga1a_os/LIVE.md) also handles bare arithmetic with operator precedence.
+
 **Round 87 · 16 December 2026.** [Checkpoint placement](jetson/prefix87/README.md) reduced median time for a 687-token edit from 2,328.8 to 415.4 ms. All 90 answers matched. Keep the new router isolated because fresh and repeated requests regressed. [GA1A 1.7](ga1a_os/LIVE.md#try-a-running-sum) separately updates explicit integer sums on the Jetson in 14–27 ms over SSH in a nine-addition check.
 
 **Real-time terminal · 16 December 2026.** [GA1A 1.6](ga1a_os/LIVE.md#live-terminal-tests) is running on existing JetPack. Three matched one-word requests were ready in 358–619 ms with fast preview and 5.56–8.14 s with the task check. Sending an unchanged fast reply took 14–28 ms once ready. Immediate Enter without waiting for a preview took 429–529 ms. These are terminal latency observations on boost72. The engine and coding benchmark are unchanged.

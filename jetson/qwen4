@@ -63,6 +63,18 @@ case "${1:-status}" in
                                     echo "Profile verification failed. Use --auto to restore the original routing profile." >&2
                                     exit 1
                                 fi
+                                # Optional, separately pinned router. Keep the full r6
+                                # manifest for rollback and the other profiles.
+                                if [[ "$lookup" == boost72 && -d router/r88 ]]; then
+                                    file=router/r88/libllama-server-impl.so
+                                    expected=827610cccec259398b11feb38ae3eb925ca2a3e66e4b0a55819273a5baa33ea6
+                                    if [[ -L router/r88 || -L $file || ! -f $file ]] ||
+                                       ! echo "$expected  $file" | sha256sum --quiet -c -; then
+                                        echo "Unverified live preview router." >&2
+                                        exit 1
+                                    fi
+                                    export LD_LIBRARY_PATH="$PWD/router/r88:$LD_LIBRARY_PATH"
+                                fi
                                 backend=dot-experiment/iq2/t4
                                 if [[ "$lookup" == project ]]; then
                                     backend=dot-experiment/next/t5
