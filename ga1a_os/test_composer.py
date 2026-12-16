@@ -26,6 +26,16 @@ class Editing(unittest.TestCase):
         for key in keys:
             self.editor.key(key, self.preview, 24)
 
+    def test_thinking_shortcut_preserves_cursor_and_draft(self):
+        self.type('light blue balloon', c.CSI+'D')
+        before = (self.editor.cursor, self.editor.text)
+        self.type('\x14')
+        self.preview.cycle_thinking.assert_called_once_with()
+        self.assertEqual((self.editor.cursor, self.editor.text), before)
+        self.type(c.PASTE+'a\x14b')
+        self.preview.cycle_thinking.assert_called_once_with()
+        self.assertNotIn('\x14', self.editor.text)
+
     def test_edit_graphemes_and_move_without_resending(self):
         self.type('e', '\u0301', '文', '👩', '\u200d', '💻', '🇦', '🇺')
         self.assertEqual(self.editor.parts, ['é', '文', '👩‍💻', '🇦🇺'])

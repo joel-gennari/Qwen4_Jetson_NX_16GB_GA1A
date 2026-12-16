@@ -149,6 +149,8 @@ Use boost72 as the [GA1A OS](GA1A_OS.md) performance baseline on the qualified r
 
 - [Headless Cline](chat/CLINE.md) uses the opt-in `/ga1a/v1` text endpoint. Preserve raw `/v1`, explicit human decisions and separate browser history. Keep automated live editor tests isolated from private files and restrict any client tools to the synthetic fixture. [Stock comparison](quality/stock35/README.md), [scene reuse](quality/scene38/README.md), [project edits](quality/projects39/README.md) and [component reuse](quality/components40/README.md) are development evidence. Never execute generated scene code.
 
+For [live terminal typing](ga1a_os/LIVE.md), preserve exact matching of the draft, history and thinking budget. Check Ctrl-T during streaming, a one-turn reset and taking over on Enter. Keep [forced continuation](jetson/partial90/README.md) and [verified proposals](jetson/reuse91/README.md) isolated. The eight interrupted cases are used. Never execute generated markup.
+
 ## Active reference · 16 December 2026
 
 The upgraded Jetson runs [boost72](jetson/speed71/README.md) with its [own manifest](jetson/boost72.sha256) and 32K slot. The six-task comparison reached 52.53 generation tokens/s, 49.40 with request overhead. Keep the original boost manifest for the baseline and older trial scripts. Confirm the active profile before testing. Do not substitute a new library under an old checksum. For live headless checks on boost72 use [the dedicated bundle](jetson/speed71/worker.py). Preserve both profiles and restore the initial selection after a trial.

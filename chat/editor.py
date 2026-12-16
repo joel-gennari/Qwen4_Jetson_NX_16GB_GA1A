@@ -18,6 +18,7 @@ import cline_review
 import review_session
 import shared_work
 import specialists
+import thinking
 import design_route
 from request_usage import ContextOverflow, History, PATH, measure_answer
 
@@ -97,6 +98,13 @@ def payload(body):
     result = dict(model='qwen4', messages=messages, temperature=0, seed=1, presence_penalty=1.5,
                   stream=True, cache_prompt=True, max_tokens=min(3072, limit),
                   chat_template_kwargs={'enable_thinking': True}, reasoning_budget_tokens=512)
+    if 'ga1a_thinking' in body:
+        mode = body['ga1a_thinking']
+        if body['model'] != 'qwen4' or mode not in ('short', 'full'):
+            raise ValueError('Use qwen4 with short or full thinking.')
+        result['reasoning_budget_tokens'] = thinking.BUDGETS[mode]
+        if limit <= result['reasoning_budget_tokens']:
+            raise ValueError('Leave room for the answer after thinking.')
     if body['model']=='qwen4-off':
         result['chat_template_kwargs']['enable_thinking'] = False
         del result['reasoning_budget_tokens']

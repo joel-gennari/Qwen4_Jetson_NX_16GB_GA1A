@@ -2,7 +2,9 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import json
-from unittest.mock import patch
+from unittest.mock import patch, Mock
+import os
+from pathlib import Path
 import unittest
 
 from ga1a_os import terminal
@@ -25,6 +27,31 @@ class TerminalTests(unittest.TestCase):
             self.assertNotIn(token, output.getvalue())
             self.assertNotIn(token, history[1]['content'])
         self.assertEqual([m['role'] for m in history], ['user', 'assistant'])
+
+    def test_chat_default_one_turn_override_and_pending_decision(self):
+        commands = iter(['/think full', 'one', 'two', '/think off', 'three', 'four',
+                         '/think full', 'Confirm proposal', 'five', '/exit'])
+        sent = []
+        def read(preview):
+            command = next(commands)
+            if command in ('one', 'four'):
+                preview.cycle_thinking()
+            return command
+
+        def answer(info, history, prompt, *, thinking, **kwargs):
+            sent.append((prompt, thinking, len(history)))
+            reply = 'GA1A decision fixture' if prompt == 'four' else 'ok'
+            history.extend([dict(role='user',content=prompt),dict(role='assistant',content=reply)])
+
+        with patch.dict(os.environ, TERM='xterm'), patch.object(terminal,'status'), \
+                patch.object(terminal.sys.stdin,'isatty',return_value=True), \
+                patch.object(terminal.sys,'stdout',Mock(encoding='utf-8',isatty=lambda:True)), \
+                patch.object(Path,'is_file',lambda p:p.name=='live-typing'), \
+                patch('ga1a_os.composer.read_prompt',side_effect=read), \
+                patch.object(terminal,'answer',side_effect=answer):
+            terminal.main(Mock())
+        self.assertEqual(sent, [('one','off',0),('two','full',2),('three','off',4),('four','short',6),
+                                ('Confirm proposal','short',8),('five','full',10)])
 
     def test_no_automatic_retry_or_partial_history(self):
         for rows in ([event('answer')], [event('cut', 'length'), b'data: [DONE]'],

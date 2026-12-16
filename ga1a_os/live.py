@@ -9,6 +9,12 @@ import threading
 import time
 
 
+def terminal_model(body):
+    if 'ga1a_thinking' in body:
+        return body.get('model') == 'qwen4' and body['ga1a_thinking'] in ('short', 'full')
+    return body.get('model') == 'qwen4-off'
+
+
 class Draft:
     """The foreground consumer can take over a running text-only generation."""
     def __init__(self, key, job, result, step, peer):
@@ -43,9 +49,9 @@ class Live:
     def direct(body):
         # This is a terminal-only choice. Never skip the normal planner for
         # commands, tool clients, system prompts or the regular API format.
-        return (body.get('ga1a_direct') is True and body.get('model') == 'qwen4-off'
+        return (body.get('ga1a_direct') is True and terminal_model(body)
                 and body.get('stream') is True
-                and not set(body) - {'model', 'messages', 'stream', 'ga1a_preview', 'ga1a_direct'}
+                and not set(body) - {'model', 'messages', 'stream', 'ga1a_preview', 'ga1a_direct', 'ga1a_thinking'}
                 and all(set(m) == {'role', 'content'} and m['role'] in ('user', 'assistant')
                         and isinstance(m['content'], str)
                         and (m['role'] != 'user' or not m['content'].lstrip().startswith(('/', '<task>')))
@@ -74,8 +80,8 @@ class Live:
             if not 0 < size <= 65536:
                 return handler.error(413, 'Invalid preview size.')
             body = json.loads(handler.rfile.read(size))
-            if (not isinstance(body, dict) or body.get('model') != 'qwen4-off'
-                    or set(body) - {'model','messages','stream','ga1a_direct'}):
+            if (not isinstance(body, dict) or not terminal_model(body)
+                    or set(body) - {'model','messages','stream','ga1a_direct','ga1a_thinking'}):
                 raise ValueError
             messages = body['messages']
             if not isinstance(messages, list) or not messages or any(
@@ -157,6 +163,7 @@ class Live:
         with turn.observe(step, job.cancelled) as monitor:
             def read(stream):
                 finish, visible = None, False
+                confirmed = not body['chat_template_kwargs']['enable_thinking']
                 for raw in monitor(stream):
                     if not draft.claimed.is_set() and disconnected(draft.peer):
                         job.stop()
@@ -172,8 +179,16 @@ class Live:
                         delta = choice.get('delta', {})
                         if delta.get('tool_calls') or delta.get('function_call'):
                             raise ValueError
+                        # Match the editor's reasoning check. Forward only the
+                        # state transition and visible answer, never private text.
+                        if not confirmed and (delta.get('reasoning') or delta.get('reasoning_content')):
+                            confirmed = True
+                            if not draft.claimed.is_set():
+                                send(state='Thinking', rows=[])
                         text = delta.get('content')
                         if text:
+                            if not confirmed:
+                                raise ValueError('Thinking unconfirmed')
                             visible |= bool(text.strip())
                             draft.output.put(text)
                             if not draft.claimed.is_set():

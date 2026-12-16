@@ -160,6 +160,8 @@ class Panel:
         label = ('GA1A  ·  ' if size >= 26 else '') + status
         position = f'{top + 1}–{top + count}/{len(content)}' if last else ''
         help_text = 'PgUp/PgDn scroll   Esc cancel' if last else 'Enter send   Esc cancel'
+        if len(help_text) + len(position) + 20 <= inner:
+            help_text = 'Ctrl-T think   ' + help_text
         if len(help_text) + len(position) + 3 > inner:
             help_text = 'PgUp/PgDn' if last else 'Esc cancel'
         footer = (position + '   ' + help_text).strip()
@@ -227,6 +229,10 @@ class Editor:
             raise KeyboardInterrupt
         if key == '\x04':
             raise EOFError
+        if key == '\x14':  # Ctrl-T, this prompt only
+            preview.cycle_thinking()
+            self.panel.start = None
+            return
         if key == ESC:
             preview.cancel()
             self.panel.start = None

@@ -1,6 +1,6 @@
 # A reply before Return
 
-GA1A 1.9.0 · 16 December 2026 · Jetson owner terminal
+GA1A 1.10.1 · 16 December 2026 · Jetson owner terminal
 
 Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
 
@@ -9,6 +9,24 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 - **Reply ready** means the answer is prepared. Press Return to submit the unchanged turn. If a question needs answering, **Question ready** shows the clarification first. Only submission can create a pending decision. No tools run in the preview.
 - Use Page Up and Page Down to read a longer reply. Edit the request to discard the old preview. Ctrl-U clears the input. Escape cancels preview work and leaves your input intact. Return still sends normally.
 - **Checking task** means the planner is still running. Return can finish this check and use it for the answer. If you submit before the pause, the normal request starts on Return. A busy model, expiry or an interrupted check can also mean waiting for a fresh answer.
+
+## Give one reply more time
+
+Start `ga1a` in a new terminal session. Type “Draw a boy holding a light” and wait for the answer to start. Append “ blue balloon” and press **Ctrl-T**. The preview clears and the panel shows **Short this turn**. Press Enter whenever you like. GA1A can continue the current generation while you wait. Your following message returns to the session default.
+
+| Control | Effect |
+| --- | --- |
+| Ctrl-T in the live composer | Cycle Off → Short → Full → Off on this draft. Keeps the text, cursor and prior conversation. |
+| `/think` | Toggle the session between Off and Short. From Full it returns to Off. |
+| `/think short` or `/think full` | Allow up to 512 or 1,536 reasoning tokens within the 3,072-token response budget. |
+| `/think off` | Return to direct generation. Each new terminal session starts here. |
+| `/status` | Show the default, model readiness and context size. |
+
+Thinking and task checking are independent. `/live checked` adds a planning step. A pending clarification keeps its original mode until resolved. `/live off` disables previews and Ctrl-T, while the slash commands still work. The local arithmetic path remains exact. These controls are for the Jetson terminal. The Magnitude client uses its own backend.
+
+When thinking is enabled, ordinary edits wait 320 ms before starting work. Ctrl-T starts the switch immediately. A mode change invalidates the previous reply, even for identical text. The moving dot and timer indicate the server has emitted a reasoning signal. Only the visible reply enters history. The extra budget can delay the first word and leaves less space for long answers. It cannot guarantee a better result.
+
+In a 1.10.0 SSH replay, the light drawing was already streaming when “ blue balloon” and Ctrl-T arrived. Short spent 15.56 s between the thinking indicator and visible writing. Enter at that point showed the opening SVG in 39 ms. The revised output named a balloon, ended the SVG and finished normally. The gateway recorded 40.25 s for the entire answer. Markup was checked as text only. In 1.10.1 a prepared Short reply took 26 ms from Enter to the requested word. A fast follow-up remembered that word. Enter during Full thinking continued the running request. All three used their own matching previews.
 
 ## Try a running sum
 
@@ -32,7 +50,7 @@ The [client](typing_preview.py) limits speculative work to ordinary messages of 
 
 [Round 89](../jetson/typing89/README.md) puts long automatic guidance before the editable text for fast replies. In the private Jetson replay, changing a light to a light blue balloon kept 375/402 input tokens. After a 750 ms pause, first text arrived 7 ms after Enter and the complete answer took 9.76 seconds. With a 100 ms pause on a night scene first text took 347 ms. These are warm client timings on the device, before SSH and terminal drawing. An incomplete draft or an edit near the beginning can take longer.
 
-Changing the prompt still discards the old answer. The separate [snapshot test](../jetson/typing89/README.md#editing-completed-code-in-memory) asked the model to edit completed SVG code in memory. The terminal does not automatically submit discarded drafts as context.
+Changing the prompt still discards the old answer. [Partial continuation](../jetson/partial90/README.md) kept about half of the interrupted text but produced a wrong configuration before a task-specific retry. [Verified proposals](../jetson/reuse91/README.md) preserved revised answers but saved only 1.3% overall in the stricter replay and slowed SQL. The separate [snapshot test](../jetson/typing89/README.md#editing-completed-code-in-memory) asked the model to edit completed SVG code in memory. The terminal does not automatically submit discarded drafts as context.
 
 [Round 88](../jetson/prefix88/README.md) keeps the original checkpoint for exact repeats and adds an earlier one for long, changing fast drafts on the reference Jetson. A first marked draft can be slower. The first single paste, checked replies and ordinary submitted requests skip the hint. Other installations with the original r6 router retain the same preview controls without the extra checkpoint.
 
@@ -79,9 +97,9 @@ These are individual functional checks on boost72 at 32K. The generation engine 
 
 ## Build record
 
-From this checkout use the [package builder](PACKAGE.md) with version `1.9.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+From this checkout use the [package builder](PACKAGE.md) with version `1.10.1` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
 
 | Private artifact | SHA-256 on the build host |
 | --- | --- |
-| ga1a-1.9.0.pyz | `1e9a78e55bea430b14655dc5bd81fcf97cdcbf95b856e472f1108115a1147893` |
-| ga1a-1.9.0-overlay.tar | `8f3fc8b8633205a3b2341fb33115f8af239dc06f36e85c8bc3cfe7bdec18a87e` |
+| ga1a-1.10.1.pyz | `6f6a4c4087d0e92ae2917e84bbf57cc09f0023bbdca2bf0af739e043e8110b92` |
+| ga1a-1.10.1-overlay.tar | `f64397d6954609bff4486b5d49857d7316983cf475c9f20ddb3e07d36ec0af76` |

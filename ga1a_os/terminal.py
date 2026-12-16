@@ -17,7 +17,8 @@ MARK = (
     ' ██  ██   ██  ██    ██   ██  ██      ██  ██       ██',
     ' ▀████▀   ██  ██   ████  ██  ██      ▀████▀   █████▀',
 )
-HELP = '/status   Model    /new   Clear chat    /live fast|checked|off    /exit   Quit'
+HELP = '/status    /new    /live fast|checked|off    /think off|short|full    /exit'
+THINKING = ('off', 'short', 'full')
 BASE = '/ga1a/v1'
 
 
@@ -63,7 +64,7 @@ def request(info, path, body=None):
             yield from response
 
 
-def status(runtime):
+def status(runtime, thinking='off'):
     info = runtime.session(runtime.STATE)
     models = json.loads(b''.join(request(info, '/models')))
     if not any(m['id'] == 'qwen4-off' for m in models['data']):
@@ -71,18 +72,28 @@ def status(runtime):
     props = runtime.get(info['model_port'], 'props')
     size = int(props['default_generation_settings']['n_ctx'])
     state = 'Sleeping (wakes on Send)' if props.get('is_sleeping') else 'Ready'
-    print(blue('  ' + state, 81) + f'   /   {size:,} context   /   Direct answers')
+    print(blue('  ' + state, 81) + f'   /   {size:,} context   /   Thinking {thinking}')
 
 
-def answer(info, history, prompt, *, transport=None, ticket=None, direct=False):
-    turn = {'role': 'user', 'content': prompt}
-    body = dict(model='qwen4-off', stream=True, messages=[*history, turn])
+def request_body(history, prompt, direct, thinking):
+    if thinking not in THINKING:
+        raise ValueError('Invalid thinking mode')
+    body = dict(model='qwen4-off', stream=True, messages=[*history, dict(role='user', content=prompt)])
     if direct:
         body['ga1a_direct'] = True
+    if thinking != 'off':
+        body.update(model='qwen4', ga1a_thinking=thinking)
+    return body
+
+
+def answer(info, history, prompt, *, transport=None, ticket=None, direct=False, thinking='off'):
+    body = request_body(history, prompt, direct, thinking)
+    turn = body['messages'][-1]
     if ticket:
         body['ga1a_preview'] = ticket
     parts, reason = [], None
-    print(blue('  GA1A  '), end='', flush=True)
+    label = '  GA1A  ' if thinking == 'off' else f'  GA1A · {thinking.title()}  '
+    print(blue(label), end='', flush=True)
     for line in (transport or request)(info, '/chat/completions', body):
         if not line.startswith(b'data:'):
             continue
@@ -125,15 +136,17 @@ def main(runtime):
                and sys.stdout.encoding.lower() == 'utf-8')
     live = capable and (Path.home()/'.config/ga1a/live-typing').is_file()
     direct = live
+    thinking, pending_mode = 'off', None
     history = []
     command = '/status'
     preview = None
     while True:
         try:
             if command == '/status':
-                status(runtime)
+                status(runtime, thinking)
             elif command == '/new':
                 history.clear()
+                pending_mode = None
                 print('  Started a new conversation.')
             elif command == '/exit':
                 return
@@ -142,6 +155,19 @@ def main(runtime):
                 direct = live and command != '/live checked'
                 if not live:
                     print('  Live preview off.')
+            elif command == '/think' or command.startswith('/think '):
+                value = command[6:].strip().lower()
+                if not value:
+                    value = 'short' if thinking == 'off' else 'off'
+                if value == 'on':
+                    value = 'short'
+                if value in THINKING:
+                    thinking = value
+                    print(blue(f'  Thinking {thinking} · chat default'))
+                    if pending_mode is not None:
+                        print('  This decision keeps its original setting.')
+                else:
+                    print('  Use /think off, /think short or /think full.')
             elif command.startswith('/'):
                 if not notices.handle(command):
                     print('  ' + HELP)
@@ -153,7 +179,11 @@ def main(runtime):
                                     dict(role='assistant', content=local)])
                 else:
                     ticket = preview.submit(command) if preview else None
-                    answer(runtime.session(runtime.STATE), history, command, ticket=ticket, direct=direct)
+                    # The gateway binds a clarification to its original model settings.
+                    mode = pending_mode or (preview.thinking if preview else thinking)
+                    answer(runtime.session(runtime.STATE), history, command, ticket=ticket, direct=direct,
+                           thinking=mode)
+                    pending_mode = mode if history[-1]['content'].startswith('GA1A decision ') else None
         except Unavailable as exc:
             print('\n  ' + str(exc))
         except KeyboardInterrupt:
@@ -172,7 +202,8 @@ def main(runtime):
             print(blue('  ' + mode + ' · Drafts on this Jetson · /live off to disable'))
         try:
             if live:
-                preview = typing_preview.Preview(runtime, history, direct=direct)
+                preview = typing_preview.Preview(runtime, history, direct=direct,
+                                                 thinking=pending_mode or thinking)
                 command = composer.read_prompt(preview).strip()
             else:
                 print('\n' + blue('  You', 117), end='', flush=True)

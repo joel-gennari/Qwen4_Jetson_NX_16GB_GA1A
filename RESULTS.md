@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Rounds 90–91 · 16 December 2026.** [Continuing interrupted drafts](jetson/partial90/README.md) kept 486/986 characters but needed a task-specific recovery. [Verifying proposals](jetson/reuse91/README.md) preserved all eight control replies in both comparisons. Allowing any matching span took 10.1% longer. Requiring an exact start saved 1.3% on the repeated set. Both controls and both candidates failed JSON and Python. Keep the original router. [GA1A 1.10.1](ga1a_os/LIVE.md#give-one-reply-more-time) adds optional thinking in the fast Jetson chat.
+
 **GA1A OS updates · 16 December 2026.** [Local tests](ga1a_os/test_updates.py) exercised release checks and switched disposable owner packages from 1.9.0 to 1.10.0 and back. The public repository had no stable release at the time of the check. [Publication and device verification](ROADMAP.md#ga1a-os) remain open. No inference or device baseline changed.
 
 **Round 89 · 16 December 2026.** [Real-time changes of mind](jetson/typing89/README.md) on boost72. A revised light scene reused 375/402 prompt tokens. First text took 347 ms after Enter for night with a 100 ms pause and 7 ms for a light blue balloon with a 750 ms pause. Finished HTML took about ten seconds. On three fresh scenes the median first text fell from 1,463 ms to 100 ms. Both arms missed the shape limits. In a separate text-only trial, editing a generated SVG took 10.49 s across three revisions vs 24.90 s to redraw. Visual correctness is unverified.

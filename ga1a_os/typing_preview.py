@@ -7,6 +7,7 @@ import threading
 import time
 
 from ga1a_os.running_sum import RunningSum
+from ga1a_os.terminal import THINKING, request_body
 
 
 def hint(text):
@@ -30,7 +31,10 @@ class Busy(Exception):
 
 
 class Preview:
-    def __init__(self, runtime, history, delay=.32, *, direct=False):
+    def __init__(self, runtime, history, delay=.32, *, direct=False, thinking='off'):
+        if thinking not in THINKING:
+            raise ValueError('Invalid thinking mode')
+        self.default_thinking = self.thinking = thinking
         self.direct = direct
         self.addition = RunningSum()
         self.runtime = runtime
@@ -40,20 +44,31 @@ class Preview:
         self.text = ''
         self.editing = False
         self.status = 'Live on Jetson'
-        self.lines = [hint('')]
+        self.lines = ['Start typing to see a reply. Ctrl-T cycles Off → Short → Full.' if direct else hint('')]
         self.revision = 0
         self.due = self.peer = self.ticket = None
         self.closed = self.running = False
         self.worker = threading.Thread(target=self.run, daemon=True)
-        self.worker.start()
         self.started = time.monotonic()
+        self.worker.start()
 
     def snapshot(self):
         with self.lock:
             state = self.status
-            if self.running and not self.ticket:
-                state += f' · {time.monotonic()-self.started:.1f}s'
-            return state, list(self.lines)
+            lines = list(self.lines)
+            if self.running and (not self.ticket or self.status == 'Thinking'):
+                elapsed = time.monotonic() - self.started
+                state += f' · {elapsed:.1f}s'
+                if self.status == 'Thinking':
+                    # A running indicator, independent of the private token stream.
+                    dot = (0, 1, 2, 3, 2, 1)[int(elapsed * 5) % 6]
+                    lines = [' '.join('●' if i == dot else '·' for i in range(4)),
+                             'Enter to continue with this reply.']
+            if self.thinking != self.default_thinking:
+                state = f'{self.thinking.title()} this turn · {state}'
+            elif self.thinking != 'off':
+                state = f'{self.thinking.title()} · {state}'
+            return state, lines
 
     def reset(self):
         self.revision += 1
@@ -67,17 +82,25 @@ class Preview:
             self.peer = None
         self.lock.notify_all()
 
-    def update(self, text):
+    def cycle_thinking(self):
+        with self.lock:
+            if self.closed or (self.history and self.history[-1]['content'].startswith('GA1A decision ')):
+                return
+            self.thinking = THINKING[(THINKING.index(self.thinking)+1) % len(THINKING)]
+            # Force a new revision even when the text hasn't changed.
+            self.update(self.text, switched=True)
+
+    def update(self, text, *, switched=False):
         boundary = text.endswith((' ', '\n'))
         text = text.strip()
         with self.lock:
-            if (self.direct and boundary and self.text == text and self.due is not None
+            if (self.direct and self.thinking == 'off' and boundary and self.text == text and self.due is not None
                     and not text.endswith(('.', '?', '!'))):
                 # A space is still typing. Avoid launching a request for each
                 # word and blocking the final sentence on a cancelled prefill.
                 self.due = time.monotonic() + min(self.delay, .18)
                 self.lock.notify_all()
-            if self.closed or self.text == text:
+            if self.closed or (not switched and self.text == text):
                 return
             self.reset()
             # Skip the extra checkpoint on a one-shot paste or replacement.
@@ -98,7 +121,9 @@ class Preview:
                 self.status, self.lines = result
             elif len(text) >= 2:
                 delay = self.delay
-                if self.direct:
+                if switched:
+                    delay = 0
+                elif self.direct and self.thinking == 'off':
                     # Start on sentence endings, leaving a short window for
                     # bursts of buffered input. Other edits wait for a pause.
                     delay = min(delay, .012 if text[-1] in '.?!' else .18)
@@ -188,10 +213,10 @@ class Preview:
         info = self.runtime.session(self.runtime.STATE)
         if info['model_port'] != 8094:
             return
-        request = dict(model='qwen4-off', stream=True, messages=[
-            *self.history, dict(role='user', content=text)])
-        if self.direct:
-            request['ga1a_direct'] = True
+        with self.lock:
+            if self.closed or revision != self.revision:
+                return
+            request = request_body(self.history, text, self.direct, self.thinking)
         body = json.dumps(request)
         if len(body) > 65536:
             return
@@ -221,6 +246,8 @@ class Preview:
                             return
                         if 'state' in event:
                             self.status = event['state']
+                            if self.status == 'Thinking':
+                                self.started = time.monotonic()
                             if 'rows' in event:
                                 self.lines = event['rows']
                         elif 'part' in event:

@@ -32,13 +32,14 @@ class Model(BaseHTTPRequestHandler):
             return
         planner = body.get('reasoning_budget_tokens') == 256
         self.server.hints.append(body.get('ga1a_live'))
+        self.server.budgets.append(body.get('reasoning_budget_tokens', 0))
         self.server.calls.append('plan' if planner else 'answer')
         if planner:
             self.server.allow.wait(2)
         else:
             self.server.finish.wait(2)
         reply = self.server.plan if planner else 'answer'
-        event = dict(choices=[dict(delta=dict(content=reply,reasoning_content='hidden'),finish_reason='stop')])
+        event = dict(choices=[dict(delta=dict(content=reply,reasoning_content='hidden' if self.server.signal else ''),finish_reason='stop')])
         try:
             self.wfile.write(b'data: '+json.dumps(event).encode()+b'\n\ndata: [DONE]\n\n')
         except OSError:
@@ -69,6 +70,8 @@ class LiveTests(unittest.TestCase):
 
     def setUp(self):
         self.model.calls = []
+        self.model.budgets = []
+        self.model.signal = True
         self.model.hints = []
         self.model.allow = threading.Event()
         self.model.allow.set()
@@ -250,6 +253,78 @@ class LiveTests(unittest.TestCase):
             self.assertAlmostEqual(preview.due, 10.18)
             preview.cancel()
             self.assertIsNone(preview.due)
+
+    def test_current_turn_cycle_invalidates_old_reply(self):
+        self.preview.direct = True
+        old = self.ready()
+        for mode in ('short', 'full', 'off'):
+            self.preview.cycle_thinking()
+            self.assertEqual(self.preview.thinking, mode)
+            self.assertEqual(self.preview.text, self.text)
+            wait_for(lambda: 'Reply ready' in self.preview.snapshot()[0])
+            self.assertNotEqual(self.preview.ticket, old)
+            self.assertEqual(self.preview.snapshot()[1], ['answer'])
+            old = self.preview.ticket
+        self.direct(self.text, old)
+        self.assertEqual(self.model.budgets, [0, 512, 1536, 0])
+        self.assertTrue(self.engine.usage.recent()[0]['steps'][0]['reused'])
+
+    def test_checked_thinking_uses_an_independent_budget(self):
+        self.preview.cycle_thinking()
+        ticket = self.ready()
+        with redirect_stdout(StringIO()) as output:
+            terminal.answer(self.info, [], self.text, ticket=ticket, thinking='short')
+        self.assertNotIn('hidden', output.getvalue())
+        self.assertEqual(self.model.budgets, [256, 512])
+        self.assertTrue(all(s['reused'] for s in self.engine.usage.recent()[0]['steps']))
+
+    def test_changed_thinking_cannot_claim_off_ticket(self):
+        self.preview.direct = True
+        ticket = self.ready()
+        with redirect_stdout(StringIO()):
+            terminal.answer(self.info, [], self.text, ticket=ticket, thinking='full', direct=True)
+        self.assertEqual(self.model.budgets, [0, 1536])
+        self.assertFalse(self.engine.usage.recent()[0]['steps'][0].get('reused'))
+
+    def test_preview_rejects_missing_reasoning_signal(self):
+        self.preview.direct = True
+        self.model.signal = False
+        self.preview.cycle_thinking()
+        self.preview.update(self.text)
+        wait_for(lambda: 'expired' in self.preview.snapshot()[0])
+        self.assertFalse(self.preview.ticket)
+        self.assertNotIn('answer', self.preview.snapshot()[1])
+
+    def test_explicit_thinking_only(self):
+        base = terminal.request_body([], 'hello', True, 'short')
+        self.assertTrue(live.Live.direct(base))
+        for change in (dict(ga1a_thinking='auto'),dict(ga1a_thinking=512),
+                       dict(model='qwen4-off'),dict(ga1a_thinking=None)):
+            bad = dict(base, **change)
+            self.assertFalse(live.Live.direct(bad))
+            with self.assertRaises(ValueError):
+                self.editor.payload(bad)
+        self.assertEqual(self.editor.payload(dict(model='qwen4', messages=base['messages']))
+                         ['reasoning_budget_tokens'], 512)
+        with self.assertRaises(ValueError):
+            self.editor.payload(dict(base, ga1a_thinking='full', max_tokens=1536))
+
+    def test_switch_while_streaming_and_switch_back(self):
+        p = self.preview
+        p.direct = True
+        self.model.finish.clear()
+        p.update(self.text)
+        wait_for(lambda: self.model.budgets == [0])
+        p.cycle_thinking()
+        p.cycle_thinking()
+        p.update(self.text + ' revised')
+        self.model.finish.set()
+        wait_for(lambda: 'Reply ready' in p.snapshot()[0])
+        self.assertEqual(self.model.budgets[-1], 1536)
+        self.assertEqual(p.text, self.text + ' revised')
+        p.cycle_thinking()
+        wait_for(lambda: p.snapshot()[0] == 'Reply ready')
+        self.assertEqual(self.model.budgets[-1], 0)
 
     def test_fast_preview_cannot_bypass_checked_chat(self):
         self.preview.direct = True
