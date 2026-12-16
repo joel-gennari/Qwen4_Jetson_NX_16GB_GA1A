@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>GA1A · Generation speed calculator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ee;color:#172e2a;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:40px 26px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bec9c1;padding-bottom:15px}
+small,header{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.045em;margin:32px 0 12px}
+h2{font-size:19px;letter-spacing:-.02em;margin-bottom:10px}
+p{color:#49605b}section{display:grid;grid-template-columns:1fr 1fr;margin:26px 0;overflow:hidden;border-radius:16px;background:white;border:1px solid #d3dad1}
+article,aside{padding:30px;min-width:0}
+aside{background:#102f2c;color:white}aside p{color:#c0d6ce}
+#speed{font-size:clamp(52px,7vw,72px);font-weight:600;letter-spacing:-.06em;color:#b4f780}
+#diff{color:#b4f780}aside small{color:#c0d6ce}
+label{display:block;font-weight:650}label strong{color:#006b55}
+input{width:100%;margin:16px 0 9px;accent-color:#00715c;cursor:pointer}
+details,article p,aside p{font-size:14px}
+article p+label{margin-top:24px}
+nav{gap:7px;justify-content:start;margin-top:20px}
+button{font:600 13px system-ui;background:#eff4ef;color:#135748;padding:9px 13px;border:1px solid #c2d4ca;border-radius:30px;cursor:pointer}
+button:hover{background:#d8eddb}
+.scale{display:grid;grid-template-columns:repeat(6,1fr) auto;color:#b6cec6;font-size:12px}
+.track{height:11px;background:#2b4844;border-radius:4px;margin:6px 0 12px;overflow:hidden}
+.track span{display:block;height:100%;background:#9db8b4}
+#scenario{background:#b4f780}
+.chart{margin-top:24px}
+.chart .row{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:right}
+th,td{padding:11px 6px;border-bottom:1px solid #d3dad1}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:650}
+details{margin-top:22px}summary{font-weight:600;cursor:pointer}details p{margin:10px 0}
+footer{margin-top:22px;color:#52665f;font-size:13px}
+@media(max-width:760px){section{grid-template-columns:1fr}main{padding:22px 16px}article,aside{padding:21px}table{font-size:13px}th,td{padding:10px 3px}}
+</style>
+<main>
+<header><span>GA1A / 1.4</span><span>Orin NX 16 GB · boost72 · 32K</span></header>
+<h1>What would get us to 60 tokens/s?</h1>
+<p>Six long Python requests averaged 52.57 tokens/s. Try accepting more draft tokens, cutting time per pass, or both.</p>
+<section>
+<article>
+<label for="accept"><span class="row">Draft tokens accepted <strong id="percent"></strong></span></label>
+<input id="accept" type="range" min="0" max="100" step="any" value="71.3285519125683">
+<p>Each pass checks four proposals together. It delivers one token plus the accepted sequence.</p>
+<label for="saved"><span class="row">Net time saved per pass <strong id="saving"></strong></span></label>
+<input id="saved" type="range" min="0" max="40" step="0.1" value="0">
+<p>Include the cost of any extra work. The last GPU change saved 4.24 ms per pass in a separate paired test.</p>
+<nav aria-label="Example assumptions">
+<button data-ms="0">Reset</button><button data-ms="0" data-a="80">80% accepted</button>
+<button data-ms="4" data-a="80">80% and 4 ms saved</button>
+<button data-ms="0" data-a="100">Perfect draft</button>
+</nav>
+</article>
+<aside aria-live="polite">
+<small>Modelled generation</small>
+<div><span id="speed"></span> tokens/s</div>
+<p><b id="diff"></b> compared with the measured rate</p>
+<div class="chart">
+<div class="row">Measured <span>52.57</span></div><div class="track"><span id="base"></span></div>
+<div class="row">Scenario <span id="value"></span></div><div class="track"><span id="scenario"></span></div>
+<div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span><span>125</span><span>150</span></div>
+</div>
+<p style="margin-top:20px"><span id="yield"></span> tokens per pass · <span id="cost"></span> ms per pass<br><span id="token"></span> ms per output token</p>
+</aside>
+</section>
+<h2>What each target requires</h2>
+<p>Each column holds the other slider fixed. “Over 100%” means acceptance alone cannot get there.</p>
+<table>
+<thead><tr><th>Tokens/s</th><th>Acceptance at selected pass time</th><th>Max pass time at selected acceptance</th></tr></thead>
+<tbody></tbody>
+</table>
+<details>
+<summary>Where the numbers come from</summary>
+<p>Round 73 timed 5,647 output tokens in 107,421.818 ms of generation. Round 72 recorded 4,177 accepted proposals with the same six answer hashes and 5,856 proposals. Four per pass gives 1,464 passes. Each request also produced one initial token.</p>
+<p>The calculation holds the pass count fixed. Output per pass = 1 + 4 × acceptance fraction + 6 / 1,464. Multiply by 1,000 and divide by the new pass time in milliseconds. Extra initial tokens account for the small difference from a long, uninterrupted stream.</p>
+<p>These are scenarios. Acceptance and pass cost can change together. Prompt time, model loading, networking and tool use are excluded. The six short prompts used greedy decoding with thinking off. The timing test checked syntax only.</p>
+</details>
+<footer>16 December 2026 · Local calculator · No device connection or changes</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const accept = byId('accept'), saved = byId('saved');
+const passes = 5856 / 4, currentMs = 107421.818 / passes, initial = 6 / passes;
+const measured = 5647 * 1000 / 107421.818;
+const baseline = 100 * 4177 / 5856;
+const targets = [55, 60, 65, 70, 80, 100].map(rate => {
+  const row = document.querySelector('tbody').insertRow();
+  row.insertCell().textContent = rate;
+  return {rate, acceptance:row.insertCell(), time:row.insertCell()};
+});
+function update() {
+  const ms = currentMs - saved.valueAsNumber;
+  const tokens = 1 + initial + 4 * accept.valueAsNumber / 100;
+  const rate = 1000 * tokens / ms;
+  const change = (rate / measured - 1) * 100;
+  byId('percent').textContent = accept.valueAsNumber.toFixed(2) + '%';
+  byId('saving').textContent = saved.valueAsNumber.toFixed(1) + ' ms';
+  byId('speed').textContent = byId('value').textContent = rate.toFixed(2);
+  byId('diff').textContent = (change > 0.05 ? '+' : '') + (Math.abs(change)<0.05 ? 0 : change).toFixed(1) + '%';
+  byId('yield').textContent = tokens.toFixed(3);
+  byId('cost').textContent = ms.toFixed(2);
+  byId('token').textContent = (ms / tokens).toFixed(2);
+  byId('base').style.width = measured / 150 * 100 + '%';
+  byId('scenario').style.width = rate / 150 * 100 + '%';
+  for (const {rate:goal, acceptance, time} of targets) {
+    const needed = (goal * ms / 1000 - 1 - initial) * 25;
+    acceptance.textContent = needed > 100 ? 'Over 100%' : Math.max(0,needed).toFixed(2) + '%';
+    time.textContent = (1000 * tokens / goal).toFixed(2) + ' ms';
+  }
+}
+for (const button of document.querySelectorAll('button')) {
+  button.onclick = () => {
+    accept.value = button.dataset.a ?? baseline;
+    saved.value = button.dataset.ms;
+    update();
+  };
+}
+accept.oninput = saved.oninput = update;
+update();
+</script>
+</html>
