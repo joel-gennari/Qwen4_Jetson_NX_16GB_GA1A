@@ -103,16 +103,11 @@ def relay(source, output, tag):
 
 
 def project_folder(root):
-    """Select project mode for common checkouts, including non-Git websites."""
-    if root == root.parent or root == Path.home() or root in (
-            Path.home() / name for name in ('Documents', 'Desktop', 'Downloads')):
-        return False
-    if any((root / name).exists() for name in ('.git','src','app','AGENTS.md','package.json','pyproject.toml')):
-        return True
-    with os.scandir(root) as entries:
-        return any(not entry.name.startswith('.') and entry.name.lower().endswith(
-            ('.html', '.htm', '.py', '.css', '.ts', '.js', '.jsx', '.tsx', '.vue', '.md', '.rs', '.go'))
-            and entry.is_file(follow_symlinks=False) for entry in entries)
+    """Use the same prompt in empty folders without scanning for markers."""
+    home = Path.home().resolve()
+    root = root.resolve()
+    return not (root == root.parent or home.is_relative_to(root)
+                or root in (home/'Documents', home/'Desktop', home/'Downloads'))
 
 
 def main(args):
@@ -121,12 +116,14 @@ def main(args):
             raise SystemExit('Open a terminal in the project folder and run ga1a .')
         # Trust only modules next to this launcher or inside the installed zipapp.
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from ga1a_os import project
-        return project.main()
+        from ga1a_os import desktop as workstation
+        return workstation.main(save)
     if args == ['chat']:
         args = []
     if args in (['--help'], ['help']):
-        print('  ga1a .       Work in the current folder over SSH')
+        print('  ga1a         Chat or work on files from the same prompt')
+        print('  ga1a .       Explicitly use the current folder')
+        print('  /files       List eligible files locally    /project   Ask about this folder')
         print('  ga1a chat    Open quick chat without project access', flush=True)
     if args:
         if len(args) != 1 or args[0] not in ('ask', 'help', '--help', 'about'):

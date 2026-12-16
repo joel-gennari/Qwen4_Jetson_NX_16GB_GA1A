@@ -4,14 +4,14 @@ from io import StringIO
 import os
 from pathlib import Path
 import runpy
-import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
-from ga1a_os.project import Project, Workspace, ask, gather, named_files, parse_patch, excerpt
+from ga1a_os.project import Project, gather, named_files, parse_patch, excerpt
 from tools.install_desktop import install
+from ga1a_os.workspace import Workspace
 
 
 def edit(path, old, new):
@@ -135,23 +135,16 @@ class Portal(unittest.TestCase):
             self.turn('Read AGENTS.md','y','n')
             self.assertFalse(self.chat.history)
 
-    def test_transport(self):
-        with patch('ga1a_os.project.subprocess.run') as call:
-            call.return_value = subprocess.CompletedProcess([],0,b'done\n')
-            self.assertEqual(ask('arbitrary $(data)'), 'done')
-            self.assertNotIn('arbitrary', str(call.call_args.args))
-            self.assertEqual(call.call_args.kwargs['input'], b'arbitrary $(data)')
-            self.assertNotIn('shell',call.call_args.kwargs)
-            call.return_value = subprocess.CompletedProcess([],1,b'partial')
-            self.assertRaises(ValueError,ask,'test')
-
     def test_installer(self):
         dest = self.root.parent/'bin'
         install(dest)
         install(dest,windows=True)
         with zipfile.ZipFile(dest/'ga1a') as z:
             self.assertEqual(set(z.namelist()),{'__main__.py','ga1a_os/__init__.py',
-                                                'ga1a_os/project.py','ga1a_os/workspace.py'})
+                                                'ga1a_os/project.py','ga1a_os/workspace.py',
+                                                'ga1a_os/desktop.py','ga1a_os/desktop_peer.py',
+                                                'ga1a_os/terminal.py','ga1a_os/composer.py',
+                                                'ga1a_os/typing_preview.py','ga1a_os/running_sum.py'})
         self.assertIn('%*',(dest/'ga1a.cmd').read_text())
         (dest/'ga1a').write_bytes(b'other')
         with self.assertRaises(ValueError):

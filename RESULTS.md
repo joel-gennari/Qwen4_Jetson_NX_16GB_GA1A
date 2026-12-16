@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**[Round 95 · 17 December 2026](jetson/speed95/README.md).** Combined chat and folder work reached median first text in 349 ms on immediate submission and 29 ms after a 750 ms pause. Chat alone took 338 and 47 ms. An approved CSS edit changed one property behind two linked stylesheets. The [four-row screen](results/2026-12-17/lab-95/comparison/summary.json) measured 51.86 vs 52.45 tokens/s on three long jobs. Both builds missed two fresh caller choices. Keep boost72.
+
 **[Workstation project mode](ga1a_os/PROJECT.md) · 17 December 2026.** On a synthetic project the Jetson proposed both requested edits correctly. The Mac saved both after approval and preserved the original bytes in backups. A trace found the CSS rule. A later stale edit and a declined change left the files intact. A separate read returned the correct value with an extra citation. [Trial record](JOURNAL.md#17-december-2026--workstation-project-mode)
 
 **Round 94 · 17 December 2026.** [Six long coding jobs](jetson/speed94/README.md) measured 52.51 vs 53.16 generation tokens/s for boost72 and the isolated four-row library. Both scored 1/3 on the extra caller checks. Keep boost72. [Three passage edits](results/2026-12-17/lab-94/document.jsonl) reduced total handler time from 10.27 to 3.61 seconds with exact whole-file results. This measures less work per edit. It does not establish 60 tokens/s on new code.

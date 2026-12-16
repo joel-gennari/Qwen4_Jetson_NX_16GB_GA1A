@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 94 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 95 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -43,6 +43,9 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 - [ ] **5. Qualify the image.** [Prepare a separate target](ga1a_os/IMAGE.md). Only the overlay and current-device pilot have passed. Confirm the clean JetPack and minimal Linux systems separately with owner access, serial console, verified off-device backups, USB recovery and a tested restore. Verify cold boot without a display, authenticated access after restart, resource pressure, module use, sustained speed, verified work, upgrade, uninstall and rollback. [Explicit approval](#discussion-required) precedes live system changes. Leave the current working board on boost72.
 
 - [x] **[Interactive project mode](ga1a_os/PROJECT.md) · 17 December.** The workstation client opens the current folder. A guarded Mac to Jetson trial verified two edits, a CSS trace, a follow-up read, a declined diff and refusal after a concurrent change. One answer added an unwanted citation. Check native Windows handling and larger repositories next.
+
+- [x] **[Round 95 · Unified chat and projects](jetson/speed95/README.md) · 17 December.** A single workstation session keeps live chat independent of file retrieval. A real Jetson traced an HTML page to the imported theme and changed only the approved property. Keep the combined prompt as the folder default. Native Windows remains open.
+- [x] **Four-row delivery screen · 17 December.** [Matched measurements](results/2026-12-17/lab-95/comparison/summary.json) show a 1.13% long generation gain on a subset, with slightly later first text. Both engines passed 1/3 replayed and 1/3 fresh caller checks. Retain boost72. Investigate the response format independently of kernel changes.
 
 **Proposed next coding milestone · supervised multi-file projects.** Connect chat to the existing worker. Start with one explicitly selected working copy and a user request. Preview file scope, proposed steps and checks before submission. Keep per-diff approval, restart, cancellation and final verification together. Test against the existing hand-authored plan on fresh multi-file tasks. Measure missed dependencies, unauthorized changes, verified outcomes, time and total input tokens. Keep plans advisory and preserve the existing API and Cline.
 

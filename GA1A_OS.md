@@ -4,7 +4,7 @@
 
 **Running on the reference board** · The [1.13.0 release](ga1a_os/UPDATES.md) runs the terminal and gateway. [Project Chat](chat/README.md#edit-one-document) can edit one document and save a copy. The terminal supports a one-message thinking override with Ctrl-T, [longer prefix reuse](jetson/prefix88/README.md) during live typing, local arithmetic and direct Desktop saves over SSH. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
 
-**Coding without an editor** · Use `ga1a` for conversation and `ga1a ask` for a single question. The installed [worker](ga1a_worker/README.md) accepts a separate, reviewed plan for a dedicated working copy. It can resume across restarts, request approval for each diff and check dependencies. A single conversational workflow for selecting files, reviewing a plan and managing the job remains to be built. Cline is optional.
+**Coding without an editor** · Use the [current workstation launcher](ga1a_os/PROJECT.md) to run `ga1a` for conversation and reviewed local file edits and `ga1a ask` for a single question. The installed [worker](ga1a_worker/README.md) accepts a separate, reviewed plan for a dedicated working copy. It can resume across restarts, request approval for each diff and check dependencies. A single conversational workflow for selecting files, reviewing a plan and managing the job remains to be built. Cline is optional.
 
 **Goal** · Give one owner a headless Linux computer that runs GA1A locally and still accepts their own software. Start with the Orin NX 16 GB. Build one GA1A package for two routes.
 

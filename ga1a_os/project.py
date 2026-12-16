@@ -3,20 +3,18 @@ from dataclasses import dataclass
 from difflib import unified_diff
 import json
 import os
-from pathlib import Path
 import posixpath
 import re
-import subprocess
 import sys
 import unicodedata
 
-from ga1a_os.workspace import Workspace, Snapshot, matching_line
+from ga1a_os.workspace import Snapshot, matching_line
 
 
 MAX_FILES = 6
 MAX_BYTES = 20000
 MAX_PULLS = 3
-EDIT = re.compile(r'\b(edit|update|replace|fix|amend|change|correct|rewrite|improve|rename|add|remove|adjust|modify|patch|refactor)\b', re.I)
+EDIT = re.compile(r'\b(edit|update|replace|fix|amend|change|correct|rewrite|improve|rename|add|remove|adjust|modify|patch|refactor|make|set|turn)\b', re.I)
 LINK = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|(?:href|src)\s*=\s*|@import\s+|url\(\s*)["']([^"'\n?#]+)""")
 HELP = """Ask about a bug, name a file, or describe an edit. Try
   Why does the reset button disappear on the account page?
@@ -50,20 +48,6 @@ def wants_edit(question):
         return False
     return bool(EDIT.search(question)) and not re.match(
         r'(why|how|where|what|which|explain|trace|diagnose|investigate|find)\b', question, re.I)
-
-
-def ask(prompt):
-    data = prompt.encode('utf-8')
-    if len(data) > 65536:
-        raise ValueError('Too much context. Try /new and name a specific file.')
-    # A fixed command, no SSH key material or project path in the request arguments.
-    ssh = str(Path(os.environ['SystemRoot'])/'System32/OpenSSH/ssh.exe') if os.name == 'nt' else '/usr/bin/ssh'
-    proc = subprocess.run([ssh, '-T', '-o', 'StrictHostKeyChecking=yes', '-o', 'BatchMode=yes',
-                           '-o', 'ConnectTimeout=8', 'jetson', 'exec "$HOME/.local/bin/ga1a" ask'],
-                          cwd=Path.home(), input=data, stdout=subprocess.PIPE, timeout=500)
-    if proc.returncode or not proc.stdout.strip():
-        raise ValueError('No complete reply. Check ssh jetson and the GA1A gateway.')
-    return proc.stdout.decode('utf-8').strip()
 
 
 @dataclass(frozen=True)
@@ -135,7 +119,7 @@ def named_files(names, request):
     return [name for pos, weight, name in sorted(hits) if weight == 0 or pos not in full_paths]
 
 
-def gather(ws, names, request, focus=None, *, pull=False):
+def gather(ws, names, request, focus=None, *, pull=False, related=()):
     found = {}
     def add(name, line=None, snap=None):
         if name in found or len(found) >= MAX_FILES:
@@ -159,7 +143,17 @@ def gather(ws, names, request, focus=None, *, pull=False):
         add(name)
     if not direct and focus and focus in names:
         add(focus)
-    if not direct or not wants_edit(request):
+        for name in related:
+            if name in names and len(found) < MAX_FILES-1:
+                add(name)
+    page = not direct and not pull and 'index.html' in names and re.search(
+        r'\b(?:web ?page|home ?page|site|website|page)\b',request,re.I)
+    if page:
+        add('index.html')
+    # For a page with linked assets, prefer its dependencies to unrelated stylesheets.
+    linked = page and 'index.html' in found and any(references(found['index.html'], names))
+    revisit = focus and related and not direct
+    if not linked and not revisit and (not direct or not wants_edit(request)):
         for snap, line in ws.search(request, limit=4):
             add(snap.name, line, snap)
             if len(found) >= 3:
@@ -200,7 +194,7 @@ def parse_patch(reply, parts):
 
 def prompt_for(question, parts, history, editing):
     rule = ('This is a read-only investigation. Cite paths and relevant lines, explain the cause '
-            'and distinguish evidence from guesses. Never claim to run tests.')
+            'and distinguish evidence from guesses. If the requested change is unclear, briefly identify the relevant code and ask one specific question about the desired result. Never claim to run tests.')
     if editing:
         rule = ('Propose exactly one edit to an existing file. Copy a unique block of original text '
                 'literally, including indentation. Keep unrelated text unchanged. Return only this format, '
@@ -234,20 +228,21 @@ def review(parts, previous):
 
 
 class Project:
-    def __init__(self, workspace, infer=ask):
+    def __init__(self, workspace, infer):
         self.ws, self.infer = workspace, infer
         self.reset()
 
     def reset(self):
         self.history = []
         self.focus = None
+        self.related = ()
 
-    def turn(self, question):
+    def turn(self, question, *, choice=False):
         if len(question.encode()) > 4096:
             raise ValueError('Use a shorter question.')
         names = self.ws.files()
-        parts = gather(self.ws, names, question, self.focus)
-        editing = wants_edit(question)
+        parts = gather(self.ws, names, question, self.focus, related=self.related)
+        editing = wants_edit(question) or choice
         if self.ws.truncated:
             print('  Search limited. Name a file or try a smaller folder.')
         if not parts and editing:
@@ -296,7 +291,7 @@ class Project:
             for line in unified_diff(file.text.split('\n'), revised.split('\n'), file.name, file.name, lineterm=''):
                 shade = {'+': 114, '-': 210, '@': 81}.get(line[:1])
                 print(colour(clean(line), shade) if shade else clean(line))
-            if input('  Apply this change? [y/N] ').strip().lower() not in ('y','yes'):
+            if input('  Save this change to ' + clean(file.name) + '? [y/N] ').strip().lower() not in ('y','yes'):
                 print('  Discarded. File unchanged.')
                 return
             for p in parts:
@@ -311,46 +306,7 @@ class Project:
                 print('  No applicable edit received. No files written.')
             if parts:
                 self.focus = parts[0].file.name
+        self.related = tuple(p.file.name for p in parts)
         self.history = (self.history+[(question,reply)])[-3:]
         if len(json.dumps(self.history,ensure_ascii=False).encode())>12000:
             self.history = []
-
-
-def main():
-    ws = Workspace(Path.cwd())
-    chat = Project(ws)
-    print(blue('\n  GA1A OS   /   Project')+'   ·   Jetson over SSH')
-    print('  '+clean(str(ws.root)))
-    print('  Ask about a bug or name a file to edit. Review before sending or saving.')
-    print(blue('  /open file    /find words    /new    /help    /exit\n'))
-    while True:
-        try:
-            line = input(blue('  You › ')).strip()
-            cmd, _, arg = line.partition(' ')
-            if not line:
-                continue
-            if line == '/exit':
-                return 0
-            if line == '/new':
-                chat.reset()
-                print('  Context cleared.')
-            elif line == '/help':
-                print(HELP)
-            elif cmd == '/open':
-                file = ws.read(arg)
-                print(clean(file.text))
-                chat.focus = file.name
-            elif cmd == '/find':
-                for file, n in ws.search(arg):
-                    print(clean(f'  {file.name}:{n}  '+file.text.split('\n')[n-1][:120]))
-                if ws.truncated:
-                    print('  Search limited. Try a smaller project folder.')
-            elif line.startswith('/'):
-                print('  Try /help for project controls.')
-            else:
-                chat.turn(line)
-        except (EOFError, KeyboardInterrupt):
-            print()
-            return 0
-        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
-            print('  '+clean(str(exc)))

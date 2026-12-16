@@ -16,7 +16,9 @@ def archive():
     data = BytesIO()
     data.write(b'#!/usr/bin/env -S python3 -I\n')
     with zipfile.ZipFile(data, 'w') as out:
-        for name in ('GA1A.command', 'ga1a_os/__init__.py', 'ga1a_os/project.py', 'ga1a_os/workspace.py'):
+        for name in ('GA1A.command', 'ga1a_os/__init__.py', 'ga1a_os/project.py', 'ga1a_os/workspace.py',
+                     'ga1a_os/desktop.py', 'ga1a_os/desktop_peer.py', 'ga1a_os/terminal.py',
+                     'ga1a_os/composer.py', 'ga1a_os/typing_preview.py', 'ga1a_os/running_sum.py'):
             src = ROOT / name
             if src.is_symlink() or not src.is_file():
                 raise ValueError('Missing or linked launcher source')
@@ -59,4 +61,4 @@ if __name__ == '__main__':
     print(f'GA1A desktop installed in {folder}')
     if str(folder) not in os.environ.get('PATH','').split(os.pathsep):
         print('Add that directory to your user PATH and reopen the terminal.')
-    print('In your project run ga1a .   For ordinary chat run ga1a chat.')
+    print('Run ga1a in your folder. For chat without file access run ga1a chat.')
