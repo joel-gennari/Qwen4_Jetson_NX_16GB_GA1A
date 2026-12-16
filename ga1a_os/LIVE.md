@@ -18,7 +18,7 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 
 ## Moon Duel
 
-Type `/play` in the current workstation launcher on Mac or Linux with a connected Jetson. Use a UTF-8 terminal at least 55 columns by 19 rows. The game works in chat only and in a project. Finish any pending clarification first. A fresh workstation install from this source works with the signed 1.13.0 Jetson gateway. The older launcher bundled with that release predates the game.
+Type `/play` in the current workstation launcher on Mac or Linux with a connected Jetson. Use a UTF-8 terminal at least 55 columns by 15 rows with a font that supports Unicode Braille patterns. Each standing astronaut uses four columns and two rows. The game works in chat only and in a project. Finish any pending clarification first. A fresh workstation install from this source works with the signed 1.13.0 Jetson gateway. The older launcher bundled with that release predates the game.
 
 You're the blue astronaut. Press **Space** to launch and fire. The first to five points wins. If both hits land on the same tick, neither side scores.
 
@@ -33,9 +33,11 @@ You're the blue astronaut. Press **Space** to launch and fire. The first to five
 | R after a win | Play again |
 | Esc, Q or `/stop` then Enter | Return to the same chat |
 
+**Break a line, then fire through the gap.** The blue vertical lines rise slowly. Each absorbs one shot from either side and scatters into stars and dust for up to a second. The next shot can pass through the dust. Another line can still block it farther along. Watch for your blue shots and GA1A’s red ones.
+
 A clear shot from the starting position takes **1.2 seconds**. Moving closer cuts that time. Both players get double bursts at 10 seconds and triples at 22 seconds on the match clock. Each pulse travels at the same speed.
 
-Qwen4 picks the red astronaut's moves. The game predicts which lanes the rising blocks will cover. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses a burst, slide, duck, jump, advance or retreat. It can miss a late shot. The footer shows the latest decision time. If the model falls behind the game waits, and repeated failures return you to chat. Playing uses the same inference slot as other requests. Press P or exit before starting another task.
+Qwen4 picks the red astronaut's moves. The game predicts which shots will break a line and which can get through. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses a burst, slide, duck, jump, advance or retreat. It can miss a late shot. The footer shows the latest decision time. If the model falls behind the game waits, and repeated failures return you to chat. Playing uses the same inference slot as other requests. Press P or exit before starting another task.
 
 ## Save an HTML page
 

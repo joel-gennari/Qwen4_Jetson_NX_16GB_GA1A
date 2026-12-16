@@ -59,6 +59,60 @@ class Arena(unittest.TestCase):
         advance(g,72)
         self.assertEqual(g.score,[1,0])
 
+    def test_second_pulse_passes_through_shattered_line(self):
+        for side in (1,-1):
+            g = moon.Match(random.Random(7))
+            g.clock = 10
+            g.lifts = [moon.Lift(40, 1, 1, 3)]
+            g.fire(g.blue if side == 1 else g.red)
+            advance(g, 10)
+            if side == 1:
+                self.assertEqual(g.state()[1], 2)
+            advance(g, 26)
+            self.assertEqual(len(g.bolts),1)
+            self.assertTrue(g.sparks)
+            self.assertLess(g.lifts[0].y + g.lifts[0].height, 0)
+            advance(g, 45)
+            self.assertEqual(g.score, [1,0] if side == 1 else [0,1])
+
+    def test_dust_fades_and_barrier_returns(self):
+        g = self.game
+        g.lifts = [moon.Lift(35, 0, 1, 3)]
+        g.action(' ')
+        advance(g, 30)
+        self.assertFalse(g.bolts)
+        self.assertTrue(g.sparks)
+        self.assertFalse(g.lifts[0].covers(0))
+        advance(g, 61)
+        self.assertFalse(g.sparks)
+        advance(g, 75)
+        self.assertTrue(g.lifts[0].covers(0))
+
+    def test_crossing_order_and_independent_barriers(self):
+        g = self.game
+        g.lifts = [moon.Lift(x, 1, 1, 3) for x in (25,35)]
+        g.bolts = [moon.Bolt(x,2,1) for x in (10,18,24)]
+        self.assertEqual(g.interceptions(g.bolts), {1,2})
+        advance(g, 30)
+        self.assertEqual(len(g.bolts),1)
+        self.assertAlmostEqual(g.bolts[0].x,10+30*moon.SPEED*moon.STEP)
+
+    @unittest.skipUnless(os.name == 'posix','ANSI terminal')
+    def test_clear_playfield_and_shot_colours(self):
+        g = self.game
+        g.lifts = [moon.Lift(37, 3, 1, 3), moon.Lift(46,-5,1,3)]
+        g.fire(g.blue)
+        g.fire(g.red)
+        with patch.dict(os.environ):
+            os.environ.pop('NO_COLOR', None)
+            frame = ''.join(moon.render(g,os.terminal_size((100,24)),'play'))
+            self.assertEqual(frame.count('┃'),1)
+            self.assertEqual(frame.count('╹'),1)
+            self.assertNotIn('▓',frame)
+            self.assertIn('✦',frame)
+            self.assertIn('\x1b[38;5;196m━',frame)
+            self.assertIn('\x1b[38;5;33m━',frame)
+
     def test_evasion(self):
         for height,keys,point in [(2,'s',0),(2,'w',0),(1,'s',1),(1,'ds',0),(0,'ds',1)]:
             g = moon.Match()
@@ -92,6 +146,27 @@ class Arena(unittest.TestCase):
             self.assertEqual(a.match.score,[0,0])
             self.assertTrue(a.first)
 
+    def test_micro_suits_match_collision_lanes(self):
+        for side in (1,-1):
+            for motion in ('','s','ds','w'):
+                suit = moon.Suit(side)
+                for key in motion:
+                    suit.act(key)
+                for i in range(60):
+                    rows = moon.sprite(suit,i/60)
+                    self.assertTrue(all(len(row)==4 for row in rows))
+                    occupied = set()
+                    for j,row in enumerate(reversed(rows)):
+                        for ch in row.strip().replace(' ',''):
+                            bits = ord(ch)-0x2800
+                            self.assertIn(bits,range(1,256))
+                            if bits & 0x1b:
+                                occupied.add(suit.y//2*2+j*2+1)
+                            if bits & 0xe4:
+                                occupied.add(suit.y//2*2+j*2)
+                    self.assertEqual(occupied,set(range(suit.y,suit.y+suit.height)))
+                    suit.tick()
+
     def test_controls(self):
         for arrow,key in moon.ARROWS.items():
             a = moon.Arcade()
@@ -117,10 +192,10 @@ class Arena(unittest.TestCase):
             for cols in (55,67,80,110,240):
                 for mode in ('intro','play','PAUSED'):
                     rows = moon.render(self.game,os.terminal_size((cols,19)),mode)
-                    self.assertEqual(len(rows),18)
+                    self.assertEqual(len(rows),14)
                     self.assertIn('/stop',rows[0])
                     self.assertNotIn('\x1b',''.join(rows))
-                    self.assertEqual({composer.cells(r) for r in rows},{min(cols-1,140)})
+                    self.assertEqual({composer.cells(r) for r in rows},{min(cols-1,105)})
             self.assertIn('Enlarge',moon.render(self.game,os.terminal_size((54,24)),'play')[0])
 
 

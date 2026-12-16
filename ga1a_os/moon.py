@@ -16,7 +16,8 @@ import time
 from ga1a_os.moon_pilot import MOVES
 
 
-WIDTH, HEIGHT, GOAL = 80, 12, 5
+WIDTH, HEIGHT, GOAL = 80, 18, 5  # Two vertical lanes per terminal row.
+MIN_COLS, MIN_ROWS = 55, 15
 STEP = 1 / 60
 SPEED = 52.5  # 63 cells from muzzle to the far suit in 1.2 seconds.
 CYAN, BLUE, SKY, INK, RED, PINK, GOLD = 87, 69, 117, 24, 203, 217, 221
@@ -94,14 +95,18 @@ class Match:
         self.winner = None
         self.reset()
 
-    def lift(self, x, y):
-        return Lift(x, y, self.rng.uniform(1.45, 3.3), self.rng.choice((2, 2, 3)))
+    def lift(self, lane, y=None):
+        height = self.rng.choice((4, 5, 6))
+        if y is None:
+            y = -height - self.rng.uniform(1, 1.5)
+        return Lift(25 + lane*10 + self.rng.randint(-2, 2), y,
+                    self.rng.uniform(1.8, 2.3), height)
 
     def reset(self):
         self.last = -1
         self.blue, self.red = Suit(1), Suit(-1)
         self.bolts, self.sparks, self.queue = [], [], []
-        self.lifts = [self.lift(x, y) for x, y in zip((27, 40, 53), (5, 1, 8))]
+        self.lifts = [self.lift(i, y) for i, y in enumerate((8, 1, 12, -6))]
         self.message = ''
 
     @property
@@ -128,19 +133,32 @@ class Match:
         else:
             self.blue.act(key)
 
-    def state(self):
-        # Only the nearest unobstructed incoming pulse matters to the pilot.
-        incoming = -1
-        for bolt in sorted(self.bolts, key=lambda b: -b.x):
-            if bolt.side == 1 and bolt.x < self.red.x and not self.blocked(bolt.x, bolt.y):
-                incoming = bolt.y
-                break
-        return [self.blue.y+self.blue.height-1, incoming, int(self.blocked(self.red.x, 1, -1)),
-                int(self.blocked(self.red.x, 2, -1)), self.last]
+    def interceptions(self, bolts):
+        # Predict crossings in tick order. A line can stop only one pulse, even
+        # if shots approach from opposite sides or share a burst.
+        crossings = []
+        for i, bolt in enumerate(bolts):
+            for j, line in enumerate(self.lifts):
+                distance = (line.x - bolt.x) * bolt.side
+                if distance > 0:
+                    ticks = math.ceil(distance / (STEP * SPEED))
+                    if line.covers(bolt.y, ticks * STEP):
+                        crossings.append((ticks, i, j))
+        stopped, broken = set(), set()
+        for _, i, j in sorted(crossings):
+            if i not in stopped and j not in broken:
+                stopped.add(i)
+                broken.add(j)
+        return stopped
 
-    def blocked(self, x, y, direction=1):
-        return any((block.x-x)*direction > 0 and block.covers(y, abs(block.x-x)/SPEED)
-                   for block in self.lifts)
+    def state(self):
+        stopped = self.interceptions(self.bolts)
+        incoming = max((b for i, b in enumerate(self.bolts)
+                        if b.side == 1 and b.x < self.red.x and i not in stopped),
+                       key=lambda b: b.x, default=None)
+        lanes = [int(len(self.bolts) in self.interceptions(self.bolts + [Bolt(self.red.x-3, y, -1)]))
+                 for y in (1, 2)]
+        return [self.blue.y+self.blue.height-1, incoming.y if incoming else -1, *lanes, self.last]
 
     def combo(self, move):
         # Each move is a short sequence of the same keys the human uses.
@@ -177,14 +195,22 @@ class Match:
         for i, block in enumerate(self.lifts):
             block.y += block.speed * STEP
             if block.y >= HEIGHT:
-                self.lifts[i] = self.lift(block.x + self.rng.randint(-2,2), -self.rng.uniform(2,5))
-                self.lifts[i].x = max(24+i*13, min(30+i*13, self.lifts[i].x))
+                self.lifts[i] = self.lift(i)
         hits = set()
         for bolt in self.bolts[:]:
+            before = bolt.x
             bolt.x += bolt.side * STEP * SPEED
             target = self.red if bolt.side == 1 else self.blue
-            if any(abs(block.x-bolt.x) <= 1.5 and block.covers(bolt.y) for block in self.lifts):
-                self.burst(bolt.x, bolt.y, GOLD)
+            line = next((i for i, bar in enumerate(self.lifts)
+                         if 0 < (bar.x-before)*bolt.side <= STEP*SPEED and bar.covers(bolt.y)), None)
+            if line is not None:
+                bar = self.lifts[line]
+                for row in range(math.floor(bar.y), math.floor(bar.y) + bar.height):
+                    if 0 <= row < HEIGHT:
+                        for _ in range(3):
+                            self.sparks.append((bar.x, row + self.rng.uniform(-.4, .4), self.rng.uniform(-8, 8),
+                                                self.rng.uniform(2, 9), self.rng.uniform(.7, 1), SKY))
+                self.lifts[line] = self.lift(line)
             elif abs(bolt.x-target.x) <= 2 and target.y <= bolt.y < target.y+target.height:
                 hits.add(0 if bolt.side == 1 else 1)
                 self.burst(bolt.x, bolt.y, RED if target is self.red else CYAN)
@@ -206,24 +232,35 @@ class Match:
 TITLE = ('█▄ ▄█ ▄▀▀▄ ▄▀▀▄ █▄  █   █▀▀▄ █  █ █▀▀▀ █   ',
          '█ ▀ █ █  █ █  █ █ ▀▄█   █  █ █  █ █▀▀  █   ',
          '▀   ▀  ▀▀   ▀▀  ▀   ▀   ▀▀▀   ▀▀  ▀▀▀▀ ▀▀▀▀')
-STARS = [(2,9), (8,6), (13,10), (19,4), (25,8), (35,10), (46,7),
-         (59,10), (66,5), (77,8), (70,11), (40,4), (3,4), (56,6)]
-SUIT = (' ▗██▄ ', '▐█▌■■▌', '▐██▛▀╼', ' ▟ ▙  ')
-DUCK = ('▐██■■▌', '▟██▙━╼')
-SLIDE = ('▀▜██■╼',)
-MIRROR = str.maketrans('▗▄▐▌▛▙▟╼▘▝▖▜', '▖▄▌▐▜▟▙╾▝▘▗▛')
+STARS = [(3,5), (8,7), (15,3), (14,6), (20,7), (25,4), (31,6), (38,7),
+         (45,5), (51,7), (54,4), (65,5), (69,7), (74,5), (78,7), (70,3),
+         (2,2), (59,7), (37,3)]
+SUIT = ('..###...', '.##..#..', '.##..#..', '..###...',
+        '#.##.###', '####....', '..#.#...', '.##.##..')
+DUCK = ('..###...', '.##..#..', '#####.##', '.##.##..')
+SLIDE = ('..####..', '###..###')
+DOTS = ((0,3), (1,4), (2,5), (6,7))
 
 
 def sprite(suit, clock):
-    rows = list(SLIDE if suit.slide else DUCK if suit.duck else SUIT)
-    if len(rows) == 4:
-        if suit.jump:
-            rows[-1] = ' ▀ ▜▄ '
-        elif suit.run and int(clock*10) % 2:
-            rows[-1] = '▝▘ ▝█ '
+    """Pack an 8-dot-wide suit into four Braille cells, aligned to its hitbox."""
+    pixels = SLIDE if suit.slide else DUCK if suit.duck else SUIT
+    if suit.jump:
+        pixels = SUIT[:-2] + ('.##.##..', '.#...##.')
+    elif suit.run and pixels is SUIT and int(clock*10) % 2:
+        pixels = SUIT[:-2] + ('.##..#..', '##...##.')
     if suit.side < 0:
-        rows = [line[::-1].translate(MIRROR) for line in rows]
-    return rows
+        pixels = tuple(row[::-1] for row in pixels)
+    if suit.y % 2:
+        pixels += ('........',)*2
+    pixels = ('........',)*(-len(pixels) % 4) + pixels
+
+    def cell(y, x):
+        bits = sum(1 << bit for j, pair in enumerate(DOTS) for i, bit in enumerate(pair)
+                   if pixels[y+j][x+i] == '#')
+        return chr(0x2800 + bits) if bits else ' '
+
+    return [''.join(cell(y,x) for x in range(0,8,2)) for y in range(0,len(pixels),4)]
 
 
 def paint(cells):
@@ -242,16 +279,16 @@ def paint(cells):
 
 def render(game, size, mode, entry='', pilot=''):
     from ga1a_os.composer import colour
-    width = min(136, size.columns-5)
-    if width < 50 or size.lines < 19:
-        return [colour('  Enlarge to 55 × 19  ·  Esc quits'[:max(0,size.columns-1)], SKY)]
-    grid = [[(' ', INK)]*width for _ in range(HEIGHT+2)]
+    width = min(101, size.columns-5)
+    if size.columns < MIN_COLS or size.lines < MIN_ROWS:
+        return [colour(f'  Enlarge to {MIN_COLS} × {MIN_ROWS}  ·  Esc quits'[:max(0,size.columns-1)], SKY)]
+    grid = [[(' ', INK)]*width for _ in range(HEIGHT//2+1)]
 
     def put(x, y, text, shade, solid=False):
-        if -2 <= y < HEIGHT:
+        if -1 <= y < HEIGHT//2:
             for i,ch in enumerate(text, x):
                 if 0 <= i < width and (solid or ch != ' '):
-                    grid[y+2][i] = ch, shade
+                    grid[y+1][i] = ch, shade
 
     def col(x):
         return round((width-1)*x/WIDTH)
@@ -264,66 +301,57 @@ def render(game, size, mode, entry='', pilot=''):
     for i,(x,y) in enumerate(STARS):
         lit = (int(clock*2)+i*3) % 11 == 0
         put(col(x), y, '✦' if lit else '·', SKY if lit else 31)
-    # A ringed ice planet and a distant ridge above the landing strip.
-    px = col(16)
-    for y, row in enumerate(() if mode == 'intro' or game.winner is not None else ('    ▄███▄  ', '  ▄████▓▓╱─', '─╱▒▓▓▓▓▀   ', '    ▀▀▀    ')):
-        put(px-5, 10-y, row, (32,25,24,18)[y])
     for x in range(width):
-        wave = math.sin(x*.32)+math.sin(x*.13)
-        ridge = (wave+2)*.65
-        for row in range(int(ridge)):
-            put(x, row, '█', 17)
+        wave = math.sin(.34*x)+math.sin(.124*x+1)+.32*math.sin(.67*x+1)
+        ridge = (wave+2.3)*.36
+        if ridge >= 1:
+            put(x, 0, '█', 17)
         put(x, int(ridge), '▁▂▃▄▅▆▇█'[int(ridge%1*8)], 17)
-        put(x, -1, '▀', 33 if x%8 else SKY)
-        put(x, -2, '▔' if x%8 < 3 else '·', INK)
+        put(x, -1, '▀', 33)
     for block in game.lifts:
         if mode == 'intro' and block.y > 3:
             continue
-        y = math.floor(block.y)
-        x = col(block.x)-1
-        for j in range(block.height):
-            put(x, y+j, '▐▓▌' if j else '▐▄▌', 75 if j else 33)
-        if y > 0:
-            put(x+1,y-1,'╵' if int(clock*8)%2 else '·', SKY)
+        bottom = math.floor(block.y)
+        top = bottom + block.height - 1
+        for row in range(max(0,bottom//2), top//2+1):
+            line = '╹' if row*2 < bottom else '╻' if row*2 == top else '┃'
+            put(col(block.x), row, line, SKY if row == top//2 else BLUE)
+    # Dust fades behind the players and shots and never obscures the floor.
+    for x,y,_,_,life,hue in game.sparks:
+        if round(y) >= 0:
+            dust = hue == SKY
+            star = life > (.65 if dust else .18)
+            put(col(x),round(y)//2,'✦' if star else '·', 31 if dust and life < .38 else hue)
     for suit,base,light in ((game.blue,CYAN,159),(game.red,RED,PINK)):
         x = col(suit.x)
         rows = sprite(suit, clock)
-        for y in range(3):
-            put(x-3, y, '      ', INK, True)
-        if suit.jump:
-            put(x-1,0,'▁▁▁', 31)
         if suit.slide:
-            put(x-6 if suit.side > 0 else x+3,0,'· ▪',light)
-        for i, row in enumerate(reversed(rows)):
-            for k,char in enumerate(row):
-                shade = light if char in '╼╾' or i == 3 else base
-                if char == '■':
-                    shade = 27 if suit.side == 1 else 124
-                put(x+k-3, suit.y+i, char, shade)
+            put(x-4 if suit.side > 0 else x+2,0,'··',light)
+        for i,row in enumerate(reversed(rows)):
+            put(x-2, suit.y//2+i, row, base, True)
         if suit.flash:
-            put(x+suit.side*3, suit.y+min(2,suit.height-1),'✦',GOLD)
+            put(x+suit.side*2, (suit.y+min(2,suit.height-1))//2,'✦',GOLD)
     for bolt in game.bolts:
         x = col(bolt.x)
-        put(x-bolt.side, bolt.y, '━', 39 if bolt.side > 0 else 197)
-        put(x, bolt.y, '╸' if bolt.side > 0 else '╺', 159 if bolt.side > 0 else PINK)
-    for x,y,_,_,life,hue in game.sparks:
-        put(col(x),round(y),'✦' if life > .18 else '·',hue)
+        dash = '▁' if bolt.y == 0 else '▔' if bolt.y % 2 else '━'
+        put(x-bolt.side, bolt.y//2, dash, 33 if bolt.side > 0 else 196)
+        put(x, bolt.y//2, dash, 75 if bolt.side > 0 else RED)
 
     if mode == 'intro' or game.winner is not None:
         for row, text in enumerate(TITLE):
-            banner(10-row,text,(159,75,69)[row])
+            banner(8-row,text,(159,75,69)[row])
         if game.winner is None:
-            banner(6, 'FIRST TO 5   ·   SPACE TO LAUNCH', CYAN)
-            banner(4, 'Move forward + duck to slide', SKY)
+            banner(4, 'FIRST TO 5   ·   SPACE TO LAUNCH', CYAN)
+            banner(2, 'One hit breaks a barrier. Fire again!', SKY)
         else:
-            banner(6,'YOU WIN' if game.winner == 0 else 'GA1A WINS',CYAN if not game.winner else RED)
-            banner(4, 'R  Rematch     Esc  Chat', SKY)
+            banner(4,'YOU WIN' if game.winner == 0 else 'GA1A WINS',CYAN if not game.winner else RED)
+            banner(2, 'R  Rematch     Esc  Chat', SKY)
     elif mode != 'play':
         banner(7, mode, GOLD)
     elif game.hold:
         banner(7,game.message, GOLD)
     elif any(t <= clock < t+1.1 for t in (10,22)):
-        banner(9, ('DOUBLE' if game.level == 2 else 'TRIPLE')+' BURST', GOLD)
+        banner(7, ('DOUBLE' if game.level == 2 else 'TRIPLE')+' BURST', GOLD)
 
     def frame(row):
         return '  '+colour('│',BLUE)+row+colour('│',BLUE)
@@ -498,7 +526,7 @@ def play(*, local=False):
                 size = os.get_terminal_size(fd)
                 if not size.columns or not size.lines:
                     size = os.terminal_size((80, 24))
-                small = size.columns < 55 or size.lines < 19
+                small = size.columns < MIN_COLS or size.lines < MIN_ROWS
                 mode = arcade.update(proc, now, small)
                 if mode == 'play':
                     lag += min(.1, now-previous)
