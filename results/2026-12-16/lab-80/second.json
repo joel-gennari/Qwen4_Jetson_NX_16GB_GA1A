@@ -1,0 +1,72 @@
+{
+  "status": "blocked",
+  "seconds": 284.084,
+  "attempts": 11,
+  "accepted": [
+    "levels",
+    "rules",
+    "session",
+    "page",
+    "app"
+  ],
+  "stops": {
+    "theme": "repeated_change"
+  },
+  "failures": [
+    {
+      "levels": [
+        "count_2_C"
+      ]
+    },
+    {
+      "rules": [
+        "remove_markdown_fence"
+      ]
+    },
+    {
+      "session": [
+        "remove_filename_header"
+      ]
+    },
+    {
+      "app": [
+        "remove_markdown_fence"
+      ]
+    },
+    {
+      "theme": [
+        "fit_desktop"
+      ]
+    },
+    {
+      "theme": [
+        "duplicate"
+      ]
+    }
+  ],
+  "verifier_rejections": [
+    {
+      "contract": "levels",
+      "failures": [
+        "count_2_C"
+      ]
+    },
+    {
+      "contract": "theme",
+      "failures": [
+        "fit_desktop"
+      ]
+    },
+    {
+      "contract": "theme",
+      "failures": [
+        "fit_desktop"
+      ]
+    }
+  ],
+  "identical_to_index_html": [
+    "page",
+    "theme",
+    "theme"
+  ]
+}

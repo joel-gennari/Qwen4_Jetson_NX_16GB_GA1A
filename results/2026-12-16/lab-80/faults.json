@@ -1,0 +1,70 @@
+{
+  "faults": [
+    {
+      "case": "move_count",
+      "rejection": [
+        "rules_0_0"
+      ],
+      "status": "complete",
+      "calls": 1,
+      "stops": {},
+      "identical_to_control": true
+    },
+    {
+      "case": "chain_push",
+      "rejection": [
+        "rules_1_0_identity"
+      ],
+      "status": "blocked",
+      "calls": 1,
+      "stops": {
+        "rules": "repeated_check"
+      },
+      "identical_to_control": false
+    },
+    {
+      "case": "after_win",
+      "rejection": [
+        "rules_0_9_identity"
+      ],
+      "status": "complete",
+      "calls": 1,
+      "stops": {},
+      "identical_to_control": false
+    }
+  ],
+  "evidence": [
+    {
+      "case": "move_count",
+      "rejection": [
+        "rules_0_0"
+      ],
+      "status": "complete",
+      "calls": 1,
+      "stops": {},
+      "identical_to_control": true
+    },
+    {
+      "case": "chain_push",
+      "rejection": [
+        "rules_1_0_identity"
+      ],
+      "status": "blocked",
+      "calls": 1,
+      "stops": {
+        "rules": "repeated_check"
+      },
+      "identical_to_control": false
+    },
+    {
+      "case": "after_win",
+      "rejection": [
+        "rules_0_9_identity"
+      ],
+      "status": "complete",
+      "calls": 1,
+      "stops": {},
+      "identical_to_control": false
+    }
+  ]
+}

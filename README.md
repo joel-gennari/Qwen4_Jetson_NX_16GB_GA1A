@@ -44,6 +44,8 @@ With identical information GA1A matched stock’s score in **48% less time**. [C
 
 ## Tool calling
 
+**Play [Lunar Freight](examples/lunar-freight/README.md), a four-sector offline puzzle.** Qwen4 on the Jetson wrote all six files from empty targets. The successful run took 4 minutes 37 seconds with one automatic retry. The [experiment](quality/freight80/README.md) includes three earlier stopped runs, two verifier bugs and independent checks of 41,240 movement decisions. The supervisor provided the task breakdown and tests. GA1A repaired two of three [injected movement bugs](quality/freight80/README.md#separate-repair-tests) on disposable copies.
+
 **Try [Arcfall](examples/arcfall/README.md), an offline browser arena.** The headless worker wrote nine files and fixed four after review. The [project report](quality/arena79/README.md) separates Qwen4's code from the renderer, game integration and browser tests written by the supervising assistant.
 
 **Group known dependencies automatically.** With [`"reads": "dependencies"`](ga1a_worker/README.md#group-dependency-reads), the worker includes the verified outputs named in a step’s `needs` together in one request. Qwen4 independently identified the expected pair in only 2/4 game steps. Review its suggestions when the relevant files are uncertain.
@@ -89,6 +91,8 @@ python3 -B index/usage.py "$PROJECT" net_fee --allow lib/fees.py lib/invoice.py 
 ## Run a headless job
 
 Use Python 3.10 or later from the repository root on the host with the project. Run Qwen4 locally or use the [SSH tunnel](SETUP.md#one-computer-over-ssh) to the Jetson. The worker uses the raw model server on loopback port 8094. Leave the worker process and tunnel running while disconnected. No system service is installed.
+
+For automated **functional verification**, use a [trusted Python host](ga1a_worker/README.md#optional-host-verification) to test each proposed edit before writing it. The worker returns a failing check and the rejected source to Qwen4 for a bounded retry, then checks the finished project again. The command below pauses jobs that require a host verifier. See the [browser game example](quality/freight80/README.md) for a working host.
 
 The [worker guide](ga1a_worker/README.md) shows how to prepare a plan. Choose a dedicated working copy and a private state directory outside Git on the same filesystem. In a persistent terminal on that host, start the queue processor.
 

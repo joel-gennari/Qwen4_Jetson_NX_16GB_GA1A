@@ -43,13 +43,16 @@ def validate(plan):
     names, files, targets = set(), set(), set()
     for step in plan["steps"]:
         fields = {"id", "target", "reads", "needs", "work", "checks"}
-        require(isinstance(step, dict) and fields <= step.keys() <= fields | {"ruff_names", "source_only"})
+        options = {"ruff_names", "source_only", "verify"}
+        require(isinstance(step, dict) and fields <= step.keys() <= fields | options)
         require(_ident(step["id"]) and step["id"] not in names and _text(step["work"]))
         require(_text(step["target"]) and step["target"] not in targets)
         if "ruff_names" in step:
             require(step["ruff_names"] is True and step["target"].endswith(".py"))
         if "source_only" in step:
             require(step["source_only"] is True)
+        if "verify" in step:
+            require(_ident(step["verify"]), "Invalid verification contract ID")
         for key in ("needs", "reads"):
             if key == "reads" and step[key] == "dependencies":
                 continue
@@ -69,6 +72,14 @@ def validate(plan):
         if section in plan:
             recovery._validate(plan[section], paths, schemas)
     return sorted(paths)
+
+
+def _workspace(root, journal, paths, plan):
+    # Pin contract IDs, targets and read selections to the journal and approvals.
+    # Older consumers cannot reopen a job requiring the host verifier.
+    binding = (recovery._hash(recovery._json(plan))
+               if any("verify" in step for step in plan["steps"]) else None)
+    return recovery.Workspace(root, journal, paths, schemas=plan.get("schemas"), verification=binding)
 
 
 def parse(raw):
@@ -154,7 +165,7 @@ class Queue:
     def workspace(self, j):
         journal = self.root / j["id"]
         require(os.path.lexists(journal / "recovery.json"), "Missing workspace journal")
-        ws = recovery.Workspace(j["workspace"], journal, j["paths"], schemas=j["plan"].get("schemas"))
+        ws = _workspace(j["workspace"], journal, j["paths"], j["plan"])
         require(ws.scope == j["scope"], "Changed checkout or journal")
         return ws
 
@@ -174,7 +185,7 @@ class Queue:
                             and parent not in root.parents, "A job already owns this workspace")
             key = secrets.token_hex(16)
             os.mkdir(key, 0o700, dir_fd=fd)
-            ws = recovery.Workspace(root, self.root / key, paths, schemas=plan.get("schemas"))
+            ws = _workspace(root, self.root / key, paths, plan)
             require(ws.root_id == root_id)
             if "baseline" in plan:
                 require(not ws.check(plan["baseline"]), "Baseline checks failed")

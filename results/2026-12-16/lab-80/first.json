@@ -1,0 +1,57 @@
+{
+  "status": "blocked",
+  "seconds": 189.677,
+  "attempts": 8,
+  "accepted": [
+    "levels",
+    "rules",
+    "session",
+    "page"
+  ],
+  "stops": {
+    "app": "repeated_check",
+    "theme": "dependency"
+  },
+  "failures": [
+    {
+      "levels": [
+        "border_2"
+      ]
+    },
+    {
+      "session": [
+        "remove_markdown_fence"
+      ]
+    },
+    {
+      "app": [
+        "offline_js"
+      ]
+    },
+    {
+      "app": [
+        "offline_js"
+      ]
+    }
+  ],
+  "verifier_rejections": [
+    {
+      "contract": "levels",
+      "failures": [
+        "border_2"
+      ]
+    },
+    {
+      "contract": "app",
+      "failures": [
+        "offline_js"
+      ]
+    },
+    {
+      "contract": "app",
+      "failures": [
+        "offline_js"
+      ]
+    }
+  ]
+}

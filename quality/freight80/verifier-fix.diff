@@ -1,0 +1,9 @@
+@@ -26,7 +26,7 @@
+   let code='';
+   for(const file of scripts) if(files[file]){
+     const js=files[file];
+-    requireCase(!/<\/?script|(?:\b(?:eval|Function|fetch|import|require|alert|prompt|open|setTimeout|setInterval|requestAnimationFrame|Worker|WebSocket|XMLHttpRequest)\s*\()|\b(?:localStorage|sessionStorage|location|indexedDB|navigator|parent|top\.|postMessage|document\.cookie)\b/i.test(js),
++    requireCase(!/<\/?script|(?:\b(?:eval|fetch|import|require|alert|prompt|open|setTimeout|setInterval|requestAnimationFrame|Worker|WebSocket|XMLHttpRequest)\s*\()|\b(?:localStorage|sessionStorage|location|indexedDB|navigator|parent|top\.|postMessage|document\.cookie)\b/i.test(js) && !/\bFunction\s*\(/.test(js),
+       'offline_js','Use local game logic and DOM events only. Remove script tags, external access, timers, dialogs or dynamic execution.');
+     code+='<script nonce="'+nonce+'">'+js+'</script>';
+   }

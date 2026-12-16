@@ -1,0 +1,41 @@
+{
+  "steps": {
+    "levels": [
+      "pass"
+    ],
+    "rules": [
+      "pass"
+    ],
+    "session": [
+      "pass"
+    ],
+    "page": [
+      "pass"
+    ],
+    "app": [
+      "pass"
+    ],
+    "theme": [
+      "delivery/invalid_reply",
+      "pass"
+    ]
+  },
+  "first_pass": 5,
+  "recovered": 1,
+  "calls": 7,
+  "timed_calls": 6,
+  "timed_tokens": 7506,
+  "timed_seconds": 139.621,
+  "timed_generation_rate": 53.76,
+  "elapsed_seconds": 277.299,
+  "peak_C": 52.062,
+  "minimum_MiB": 1737,
+  "sha256": {
+    "levels.js": "c4d2b40b7652e27cf9911b7439b335655a3a096815f60e8ffd9b78a56ce6f7c8",
+    "rules.js": "26b85e8e31040d5addd59154f59b59c8c24597aa416c37e6497a6f5fcf3822fd",
+    "session.js": "04e21034655a14d3f9bb6633d19d5395575f6b39f79abd62c451a38457257a55",
+    "index.html": "7cf10ceb06b067126ca40b05aef3ae27e269f2ed9a17853f4fc0560e734432c3",
+    "app.js": "c04b2d864a0a1059b1c42027d6ecedaaf49e50880832b7529039fb240d69fc12",
+    "style.css": "fa370570919f0e99812bd792eeb84315e744009e554265955cdad7daf1448717"
+  }
+}

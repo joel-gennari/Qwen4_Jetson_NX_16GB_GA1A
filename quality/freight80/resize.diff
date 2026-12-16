@@ -1,0 +1,10 @@
+@@ -47,6 +47,9 @@
+ async function layout(page,frame,width,height) {
+   await page.setViewportSize({width,height});
+   await page.evaluate(([w,h])=>{const f=document.querySelector('iframe');f.width=w;f.height=h;},[width,height]);
++  await page.evaluate(()=>document.querySelector('iframe').getBoundingClientRect().width);
++  await frame.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,
++                              [width,height],{timeout:2000});
+   const v=await frame.evaluate(()=>{
+     const box=e=>{const {x,y,width,height}=e.getBoundingClientRect();return {x,y,width,height};};
+     const board=document.getElementById('board');

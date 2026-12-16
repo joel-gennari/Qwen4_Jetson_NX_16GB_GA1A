@@ -182,7 +182,7 @@ def _snapshot(marks):
 class Workspace:
     """Bind one serialized journal to an isolated root and explicit file set."""
 
-    def __init__(self, root, state_dir, paths, *, schemas=None):
+    def __init__(self, root, state_dir, paths, *, schemas=None, verification=None):
         self.root, self.state = _absolute(root), _absolute(state_dir)
         _require(self.root != self.state and self.root not in self.state.parents
                  and self.state not in self.root.parents, "State must be outside the workspace")
@@ -218,6 +218,8 @@ class Workspace:
         self._schemas = json.loads(_json(schemas or {}))
         if self._schemas:
             scope.append(self._schemas)
+        if verification:
+            scope.append(["verification", verification])
         self.scope = _hash(_json(scope))
         with self._locked() as (fd, record):
             if record is None:
@@ -306,6 +308,12 @@ class Workspace:
             proposal["digest"] = _hash(_json(proposal))
             _save(fd, proposal)
             return proposal["digest"]
+
+    def candidate(self, digest, path):
+        """Read the exact journalled replacement to recheck a pending edit."""
+        with self._locked() as (_, r):
+            _require(digest and digest == r["digest"] and path == r["path"])
+            return r["text"]
 
     def diff(self):
         with self._locked() as (_, r):

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lunar Freight</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Lunar Freight</h1>
+<p>Push every orange crate onto a turquoise docking ring.</p>
+</header>
+<main>
+<section id="hud">
+<span class="label">Sector</span><span id="level">1</span>
+<span class="label">Moves</span><span id="moves">0</span>
+</section>
+<div id="board"></div>
+<p id="status"></p>
+<section id="controls">
+<button id="undo" type="button">Undo</button>
+<button id="restart" type="button">Restart</button>
+<button id="next" type="button" hidden>Next Sector</button>
+<div id="dpad">
+<button id="up" type="button">&#9650;</button>
+<button id="left" type="button">&#9664;</button>
+<button id="right" type="button">&#9654;</button>
+<button id="down" type="button">&#9660;</button>
+</div>
+<p class="hint">Arrows or WASD to move. Z undo. R restart.</p>
+</section>
+</main>
+<script src="levels.js"></script>
+<script src="rules.js"></script>
+<script src="session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "status": "blocked",
+  "seconds": 271.781,
+  "attempts": 7,
+  "accepted": [
+    "levels",
+    "rules",
+    "session",
+    "page",
+    "app"
+  ],
+  "stops": {
+    "theme": "repeated_check"
+  },
+  "failures": [
+    {
+      "theme": [
+        "fit_mobile"
+      ]
+    },
+    {
+      "theme": [
+        "fit_mobile"
+      ]
+    }
+  ],
+  "verifier_rejections": [
+    {
+      "contract": "theme",
+      "failures": [
+        "fit_mobile"
+      ]
+    },
+    {
+      "contract": "theme",
+      "failures": [
+        "fit_mobile"
+      ]
+    }
+  ],
+  "copied": "session.js inside app.js",
+  "first_style_replays": {
+    "before_resize_wait_failed": 3,
+    "after_resize_wait_passed": 3
+  },
+  "second_style_replay": []
+}

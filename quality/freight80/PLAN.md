@@ -1,0 +1,7 @@
+# Round 80 · No manual game fixes
+
+Freeze the goal, public file contracts, budgets and independent checks before the first generation. Use six empty files in a private disposable working directory. GA1A authors all HTML, CSS, levels, movement, game state and event wiring. The operator supplies requirements and tests. No editor or operator may write solutions, fix code, issue new hints, change acceptance criteria or retry a blocked job during this trial.
+
+Compare first candidates to the bounded loop with diagnostic feedback. Count functional failures, delivery failures and recovered steps separately. Require an accepted project with all checks rerun, a clean independent browser playthrough and at least one previously failing functional step corrected by the model to demonstrate a self-repair. If all first attempts pass, report that no repair was observed. A repeated identical failure, unavailable verifier or exhausted budget must be reported. Keep the original result on any later study.
+
+Run the worker on the Mac. Use one guarded boost72 model slot on the Jetson via a temporary SSH tunnel. 512 thinking tokens inside 5,120, at most 4 retries per step and 24 attempts total with the usual early stall limits. Stop the guarded client and remove the tunnel to roll back. Use no private project data, generated test commands, online assets or persistent runtime changes. Reserve a separate post-run test using real key and pointer events. Keep candidate text out of Git except reviewed final game files.

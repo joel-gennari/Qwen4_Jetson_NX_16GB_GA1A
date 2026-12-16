@@ -1,0 +1,11 @@
+@@ -93,7 +93,9 @@
+     dirs.forEach((dir,j)=>{
+       const next=oracle(s,dir), actual=values[j+1], code='rules_'+i+'_'+j;
+       requireCase(!actual.changed,'mutation','move modified its input. Copy state and crates before pushing.');
+-      requireCase((s===next)===actual.identity,code+'_identity','Return identical object on illegal moves and after victory, new object otherwise.');
++      requireCase((s===next)===actual.identity,code+'_identity','From player '+s.player+' with crates ['+s.crates.join(',')+'] and won='+s.won+
++          ', direction '+dir+' should '+(s===next?'return the identical input object unchanged':'return a new state')+
++          '. The returned object was '+(actual.identity?'identical.':'different.'));
+       requireCase(same(actual.s,next),code,'At player '+s.player+' moving '+dir+' expected player '+next.player+
+         ', crates '+next.crates.join(',')+', moves '+next.moves+' and won '+next.won+'. Keep walls and pads intact.');
+       s=next;

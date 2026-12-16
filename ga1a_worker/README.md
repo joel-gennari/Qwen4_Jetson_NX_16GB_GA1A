@@ -113,6 +113,28 @@ The response suggests zero, one or two names. Review them before using them as a
 
 For raw source replacements, add `"source_only": true` to a step. A leading Markdown fence or standalone target filename on the first nonblank line produces retry feedback before approval or a write. This narrow check can reject a valid first line matching the filename. Leave it off for documents, code samples and files where that line is intentional. Continue to check syntax and behaviour independently.
 
+## Optional host verification
+
+Add `"verify": "totals_v1"` to a step to require an additional check supplied by a trusted Python host. Keep the normal step and integration checks. Pass the callback to `engine.serve(queue, model, verifier=verify)` or `engine.dispatch(queue, key, model, verifier=verify)`. The CLI consumer has no verifier. It pauses these jobs before generation or application.
+
+For example, a step targeting `sum` with `"reads": ["rows"]` can check a total calculated from a file of integer rows.
+
+```python
+def verify(contract_id, files):
+    if contract_id != "totals_v1" or set(files) != {"sum", "rows"}:
+        raise ValueError("Unknown contract or inputs")
+    total = sum(map(int, files["rows"].splitlines()))
+    if files["sum"].strip() == str(total):
+        return []
+    return [{"rule": "total", "detail": "Include every row in the sum."}]
+```
+
+The callback receives a fresh dictionary of the target and the step's approved reads, with the proposed text substituted for the target. It returns an empty list on success or up to three diagnostics containing exactly `rule` and `detail`. Contract and rule IDs allow 1–64 ASCII letters, digits, underscores or hyphens. Use stable rule IDs and nonblank printable details up to 256 characters. Keep tests, expected values, tool output and secrets out of diagnostics. The private queue stores feedback and the most recent rejected file. A retry sends them to the model as `previous_candidate_diagnostics` and `previous_candidate` alongside the current approved files. The usual attempt and context limits apply.
+
+The worker checks a candidate before proposing it. It also requires a pass before skipping an already satisfied step, rechecks a pending edit on approval or recovery, and checks each contract again on the final files. A final regression blocks completion. A missing callback, exception or invalid result pauses the job with `verifier_unavailable`. Restore the same trusted verifier and use `resume ID`. A dispatched call still counts.
+
+The journal binds the plan and contract IDs to approvals. The host is responsible for keeping the implementation fixed across restarts. Use an explicit allowlist and version the IDs when checks change. Keep callbacks fast, bounded and independent of queue operations because recovery and final checks hold the metadata lock. Treat candidate text as untrusted data. Never run candidate code inside the worker or use a contract ID as a command, path or dynamic import. The [offline puzzle trial](../quality/freight80/README.md) uses an isolated browser probe on the testing host for a fixed synthetic game. The [disposable tests](test_verifier.py) exercise the interface using text files.
+
 ## Optional JSON contracts
 
 Use a plan-owned schema when several outputs could be valid. For example, add this top-level field to a plan that edits `fare.json`.
