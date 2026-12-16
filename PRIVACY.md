@@ -4,6 +4,7 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 
 | Material | Location and boundary |
 | --- | --- |
+| [Workstation projects](ga1a_os/PROJECT.md) | The workstation searches locally. On approval it sends relative paths, line ranges, excerpts and recent conversation with the question over SSH. A question without context goes directly on Enter. Inspect every selection, even in ignored trees. Model caches, device logs and terminal scrollback may retain data. Original files remain in unencrypted backups under `~/.local/state/ga1a-project/backups/` until removed. |
 | [Single document](chat/README.md#edit-one-document) | The browser reads the selected file locally. Send or Revise shares the chosen passage or full current text, format and request with the helper and model. No filename or chat history is included. Model caches may retain input. Comparisons stay in the tab. Save a copy uses browser downloads. |
 | Project registration and optional SSH socket setting | Private files under ~/.config/qwen4, outside Git |
 | Search indexes, vocabulary and approved notes | `~/.local/share/qwen4` on the helper host (the Jetson or a separate workstation). Paths, word postings and notes can be sensitive. The application does not encrypt them. |

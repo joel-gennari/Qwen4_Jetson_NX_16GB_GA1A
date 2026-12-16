@@ -4,7 +4,9 @@
 
 **GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The earlier [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
 
-**Try it now.** Run `ga1a`. Press **Ctrl-G** (**Fn+Ctrl-G** on Mac) in an empty fast prompt for an editable idea. Press again to cycle ideas. Try changing the boat in the sunset to a spaceship. Type `/help` for controls and `/about` for examples.
+**Work from your project folder.** [Install the workstation launcher](ga1a_os/PROJECT.md), open a terminal inside your project and run `ga1a`. Ask “Why does the reset button disappear on the account page?” Review the excerpts the Jetson needs, then approve or decline its proposed fix. Your computer keeps the files and saves a backup before each edit.
+
+**Try live chat.** Run `ga1a chat` on the workstation or `ga1a` on the Jetson. Press **Ctrl-G** (**Fn+Ctrl-G** on Mac) in an empty fast prompt for an editable idea. Press again to cycle ideas. Try changing the boat in the sunset to a spaceship. Type `/help` for controls and `/about` for examples.
 
 **Edit a document without copying and pasting.** Open [Jetson Chat](Jetson%20Chat.command), click **Attach** or drop in a text, Markdown or HTML file. Ask for a change and press **Send**. In the 1.13.1 development version on main, highlight a passage in text or Markdown and choose **Edit selection** to send just that passage. Compare the edits and choose **Save a copy** to download a separate file. [How document editing works](chat/README.md#edit-one-document)
 
@@ -252,7 +254,7 @@ For approved multi-file changes, [run the built-in worker](#run-a-headless-job) 
 
 | With a working Jetson | How to start |
 | --- | --- |
-| GA1A terminal | On the reference Mac or Jetson, run `ga1a`. [GA1A.command](GA1A.command) opens the same [terminal chat](ga1a_os/AUTOSTART.md#terminal-chat) over SSH. |
+| GA1A terminal | Use `ga1a .` for [local projects](ga1a_os/PROJECT.md), `ga1a chat` for [terminal chat](ga1a_os/AUTOSTART.md#terminal-chat) over SSH or `ga1a` directly on the Jetson. |
 | VS Code or terminal | Connect [Cline](chat/CLINE.md) to `/ga1a/v1` with model `qwen4`. Ordinary editor tasks use Check task, Short and a 3,072-token answer limit. `qwen4-off` turns off answer thinking. A live Cline CLI read passed. Full VS Code testing is pending. |
 | Direct model access | Open the [SSH tunnel](SETUP.md#one-computer-over-ssh) and use `/v1` with model `qwen4`. This bypasses the GA1A workflows. Raw thinking defaults off. |
 | GA1A API | [Start the editor bridge](chat/CLINE.md#connect-from-vs-code) and send text requests to `/ga1a/v1/chat/completions`. Use `/calculate` at the beginning of a standalone calculation. Check the returned inputs and operation. |

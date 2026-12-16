@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -I
-"""Interactive SSH launcher. Only a framed /save from this session creates a file."""
+"""Workstation launcher for local projects and remote interactive chat."""
 import base64
 from datetime import datetime
 import os
@@ -102,10 +102,35 @@ def relay(source, output, tag):
         output.flush()
 
 
+def project_folder(root):
+    """Select project mode for common checkouts, including non-Git websites."""
+    if root == root.parent or root == Path.home() or root in (
+            Path.home() / name for name in ('Documents', 'Desktop', 'Downloads')):
+        return False
+    if any((root / name).exists() for name in ('.git','src','app','AGENTS.md','package.json','pyproject.toml')):
+        return True
+    with os.scandir(root) as entries:
+        return any(not entry.name.startswith('.') and entry.name.lower().endswith(
+            ('.html', '.htm', '.py', '.css', '.ts', '.js', '.jsx', '.tsx', '.vue', '.md', '.rs', '.go'))
+            and entry.is_file(follow_symlinks=False) for entry in entries)
+
+
 def main(args):
+    if args in (['.'], ['project']) or (not args and project_folder(Path.cwd())):
+        if not sys.stdin.isatty() or not sys.stdout.isatty():
+            raise SystemExit('Open a terminal in the project folder and run ga1a .')
+        # Trust only modules next to this launcher or inside the installed zipapp.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from ga1a_os import project
+        return project.main()
+    if args == ['chat']:
+        args = []
+    if args in (['--help'], ['help']):
+        print('  ga1a .       Work in the current folder over SSH')
+        print('  ga1a chat    Open quick chat without project access', flush=True)
     if args:
         if len(args) != 1 or args[0] not in ('ask', 'help', '--help', 'about'):
-            raise SystemExit('Use ga1a [ask|help|about]')
+            raise SystemExit('Use ga1a [.|project|chat|ask|help|about]')
         if args == ['ask'] and sys.stdin.isatty():
             raise SystemExit('Pipe one question into ga1a ask.')
         option = '--desktop-help' if args[0] in ('help', '--help') else args[0]
@@ -127,5 +152,5 @@ def main(args):
 if __name__ == '__main__':
     try:
         sys.exit(main(sys.argv[1:]))
-    except (OSError, ValueError):
-        sys.exit('GA1A session interrupted. Check SSH and try again.')
+    except (OSError, ValueError) as exc:
+        sys.exit('GA1A could not start. '+ascii(str(exc)))

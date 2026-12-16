@@ -2,6 +2,8 @@
 
 GA1A 1.12.3 · 17 December 2026 · Jetson owner terminal
 
+On a workstation, run `ga1a chat` for this experience. Use `ga1a .` for [reviewed project reads and edits](PROJECT.md).
+
 **Find your way around.** Type `/help` for controls or `/about` for capabilities and limits. In an empty fast prompt, **Ctrl-G** (**Fn+Ctrl-G** on Mac) loads a starter such as a six-word mystery on Mars. Press it again to cycle suggestions. The preview can start on the Jetson, but only Return submits a turn. Once you edit, Ctrl-G leaves your words alone. It is inactive during clarification.
 
 **Ask once.** From the shell use `ga1a help`, `ga1a about` or `printf '%s\n' 'What is a mutex?' | ga1a ask`. On a Mac use the latest [SSH launcher](../GA1A.command). Ask accepts up to 64 KiB of UTF-8 plain text on stdin and prints a complete visible answer. It skips the planner and sends no conversation history, tools or project files. Use the [worker](../ga1a_worker/README.md) for a reviewed edit plan. Never pipe generated answers into a shell.
@@ -22,9 +24,9 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 
 The page travels over the existing SSH connection. The desktop launcher chooses a new timestamped HTML filename on every save and reports success after closing the file. No second command or remote export is needed. If access fails, check Desktop permissions and retry before asking a new question. Only the latest submitted reply is eligible. A draft, an interrupted reply, multiple blocks, a missing closing `</html>` tag or a page larger than 2 MiB cannot be transferred. The document check cannot establish safety or correctness.
 
-**Mac.** Use Python 3.10+ with the verified `jetson` SSH alias. Start `./GA1A.command` from the checkout, or install this file as the owner's `ga1a` launcher. The destination is `~/Desktop`. macOS may ask Terminal for Desktop access.
+**Mac.** Use Python 3.10+ with the verified `jetson` SSH alias. Start `./GA1A.command chat` from the checkout or [install the workstation launcher](PROJECT.md#install-the-workstation-launcher) and run `ga1a chat`. The destination is `~/Desktop`. macOS may ask Terminal for Desktop access.
 
-**Windows.** With the Python 3 launcher, [OpenSSH client](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview) and a verified `jetson` alias, keep `GA1A.cmd` beside `GA1A.command`. Run `.\GA1A.cmd` in Windows Terminal. The launcher asks Windows for the [Desktop known folder](https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid) so it can follow redirection. Tested with a simulated folder lookup only. Native Windows SSH and console behaviour still need verification.
+**Windows.** With the Python 3 launcher, [OpenSSH client](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview) and a verified `jetson` alias, keep `GA1A.cmd` beside `GA1A.command`. Run `.\GA1A.cmd chat` in Windows Terminal. The launcher asks Windows for the [Desktop known folder](https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid) so it can follow redirection. Tested with a simulated folder lookup only. Native Windows SSH and console behaviour still need verification.
 
 **Direct Jetson login.** Without the desktop launcher, `/save` creates a separate private file in `~/.local/state/ga1a-pages/` on the Jetson and prints a manual copy command. Clearing chat leaves saved files in place on either device.
 

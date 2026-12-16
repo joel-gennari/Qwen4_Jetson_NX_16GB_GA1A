@@ -143,6 +143,8 @@ Use boost72 as the [GA1A OS](GA1A_OS.md) performance baseline on the qualified r
 
 ### Project access and editor boundaries
 
+[Workstation project mode](ga1a_os/PROJECT.md) lives in the desktop launcher. Test with `python3 -B -m unittest ga1a_os.test_project ga1a_os.test_workspace` on disposable folders. Preserve the current directory boundary, fresh approval of shared excerpts, separate diff approval, stale checks and original backups. Keep client installation separate from the Jetson owner command.
+
 - [Project review](chat/README.md#project-review) is separate and opt-in per checkout. Keep queue data private, monitor only shared tracked sources, invalidate stale evidence and yield to foreground and answer review. Never apply a proposed fix. Use [synthetic queue checks](chat/test_project_review.py) and browser fixtures for changes.
 
 - [Local folders](chat/README.md#local-folders) belong to the browser. Use only selected text plus the visible default root AGENTS.md selection. Keep handles, indexes and unselected paths out of chat. Limit browser writes to explicit project or guidance creation. [Show preview](chat/README.md#html-preview) requires a user click and one-preview permission for supported Three.js CDNs. Test only with hand-written fixtures. Keep the sandbox separate from the authenticated chat.

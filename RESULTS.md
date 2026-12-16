@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**[Workstation project mode](ga1a_os/PROJECT.md) · 17 December 2026.** On a synthetic project the Jetson proposed both requested edits correctly. The Mac saved both after approval and preserved the original bytes in backups. A trace found the CSS rule. A later stale edit and a declined change left the files intact. A separate read returned the correct value with an extra citation. [Trial record](JOURNAL.md#17-december-2026--workstation-project-mode)
+
 **Round 94 · 17 December 2026.** [Six long coding jobs](jetson/speed94/README.md) measured 52.51 vs 53.16 generation tokens/s for boost72 and the isolated four-row library. Both scored 1/3 on the extra caller checks. Keep boost72. [Three passage edits](results/2026-12-17/lab-94/document.jsonl) reduced total handler time from 10.27 to 3.61 seconds with exact whole-file results. This measures less work per edit. It does not establish 60 tokens/s on new code.
 
 **First stable release · 17 December 2026.** [GA1A OS 1.13.0](ga1a_os/UPDATES.md) passed public download and update checks on a disposable Mac client and the owner Jetson. The board returned to 1.12.1 offline, then reinstalled 1.13.0 with the same awake model and enabled gateway. The installed browser repeated the three document checks. Clean-board image qualification remains open.
