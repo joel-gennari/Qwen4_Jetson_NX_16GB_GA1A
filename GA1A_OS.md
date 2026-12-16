@@ -1,8 +1,8 @@
 # GA1A OS
 
-17 December 2026 · Private installer and qualification · [Active checklist](ROADMAP.md#ga1a-os)
+17 December 2026 · Signed release and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
-**Running on the reference board** · The [1.12.3 desktop terminal](ga1a_os/LIVE.md) connects to the running 1.12.1 gateway. The terminal supports a one-message thinking override with Ctrl-T, [longer prefix reuse](jetson/prefix88/README.md) during live typing, local arithmetic and direct Desktop saves over SSH. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
+**Running on the reference board** · The [1.13.0 release](ga1a_os/UPDATES.md) runs the terminal and gateway. [Project Chat](chat/README.md#edit-one-document) can edit one document and save a copy. The terminal supports a one-message thinking override with Ctrl-T, [longer prefix reuse](jetson/prefix88/README.md) during live typing, local arithmetic and direct Desktop saves over SSH. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
 
 **Coding without an editor** · Use `ga1a` for conversation and `ga1a ask` for a single question. The installed [worker](ga1a_worker/README.md) accepts a separate, reviewed plan for a dedicated working copy. It can resume across restarts, request approval for each diff and check dependencies. A single conversational workflow for selecting files, reviewing a plan and managing the job remains to be built. Cline is optional.
 
@@ -13,7 +13,7 @@
 
 The intended first run is power on, connect to a trusted LAN, pair the owner and open a private browser link or connect an editor. Keep inference on loopback and use the [authenticated gateway](chat/LAN.md) for optional LAN access. No Mac dependency. Aim for one download with a clear preview of additional model downloads, storage needs and permissions.
 
-**What exists today** · A [working headless pilot](ga1a_os/PILOT.md) on the existing Jetson, [private owner installer](ga1a_os/PACKAGE.md), [loopback gateway](ga1a_os/HEADLESS.md), [headless worker](ga1a_worker/README.md), [one approved file operation](ga1a_os/MODULES.md) and [live performance measurements](ga1a_os/PROFILE.md). The [minimal Linux overlay](ga1a_os/IMAGE.md) still requires a separately provisioned NVIDIA system. A supervised reboot passed on the existing JetPack installation. Separate image boot and recovery remain unqualified. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
+**What exists today** · A [working headless pilot](ga1a_os/PILOT.md) on the existing Jetson, [owner installer](ga1a_os/PACKAGE.md), [loopback gateway](ga1a_os/HEADLESS.md), [headless worker](ga1a_worker/README.md), [one approved file operation](ga1a_os/MODULES.md) and [live performance measurements](ga1a_os/PROFILE.md). The [minimal Linux overlay](ga1a_os/IMAGE.md) still requires a separately provisioned NVIDIA system. A supervised reboot passed on the existing JetPack installation. Separate image boot and recovery remain unqualified. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
 
 ## Five components
 

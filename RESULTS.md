@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**First stable release · 17 December 2026.** [GA1A OS 1.13.0](ga1a_os/UPDATES.md) passed public download and update checks on a disposable Mac client and the owner Jetson. The board returned to 1.12.1 offline, then reinstalled 1.13.0 with the same awake model and enabled gateway. The installed browser repeated the three document checks. Clean-board image qualification remains open.
+
 **Document editing · 17 December 2026.** The [browser check](chat/check_documents.cjs) passed on the 1.13.0 candidate against the running boost72 model. Three short substitutions produced exact downloads in text, Markdown and HTML. This checks transfer and review, not long-document fidelity.
 
 **Round 93 · 17 December 2026.** [GA1A 1.12.1](ga1a_os/LIVE.md) passed the owner gateway checks on boost72. [One-shot chat](chat/CLINE.md#how-much-client-do-you-need) returned all three expected short answers in 580–771 ms on the board. The connectivity prompt took 58 input tokens vs 11,106 plus a 244-token planner in the earlier Cline fixture. Separate runs and different client capabilities. The installed [worker](ga1a_worker/README.md) completed two dependent Python edits with checks and approvals across three consumer processes. No generated code ran.

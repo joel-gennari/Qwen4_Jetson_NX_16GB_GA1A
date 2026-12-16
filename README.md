@@ -22,6 +22,8 @@
 
 The working system runs on existing JetPack. A [minimal Linux overlay](ga1a_os/IMAGE.md) is available for testing on a separate target. A bootable distribution still needs qualification.
 
+**[GA1A OS 1.13.0](ga1a_os/UPDATES.md)** · Open **Releases** on GitHub for the source ZIP, signed installer and checksums. Use an existing compatible runtime.
+
 **Get release notices.** On GitHub choose **Watch → Custom → Releases**. In the GA1A terminal use `/update` to check once or `/update on` for optional daily checks.
 
 **Signed updates from 1.11.0 onward.** To install a newer stable release, exit chat and run `ga1a update --install` on an idle, supported Jetson with the gateway stopped. From a Mac or Linux source folder use `python3 -B -m ga1a_os.local update --install` to install a separate local copy. Older versions need one manual upgrade. [Setup and offline rollback](ga1a_os/UPDATES.md)
