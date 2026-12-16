@@ -12,7 +12,7 @@ import wave
 
 
 RATE = 22050
-DURATIONS = {'blue': .073, 'red': .084, 'jump': .154, 'slide': .205}
+DURATIONS = {'blue': .073, 'red': .084, 'jump': .154, 'slide': .205, 'impact': .39}
 
 
 def samples(cue):
@@ -29,6 +29,12 @@ def samples(cue):
             # Low-pass noise, gently brushed in. No sharp transient.
             rustle += .21 * (rng.uniform(-1,1) - rustle)
             sample = .046 * rustle * math.sin(math.pi*u)**1.5
+        elif cue == 'impact':
+            # A brief crack over a descending, filtered rumble.
+            noise = rng.uniform(-1,1)
+            rustle += (.23-.19*u) * (noise-rustle)
+            phase += math.tau * (60 + 155*math.exp(-19*u)) / RATE
+            sample = envelope * (.34*rustle + .14*math.sin(phase) + .16*noise*math.exp(-27*u))
         elif cue == 'jump':
             phase += math.tau * (390 + 540*u) / RATE
             sample = .105 * envelope * (math.sin(phase) + .13*math.sin(2*phase))
@@ -76,6 +82,8 @@ class Sounds:
     def __call__(self, cue):
         if not cue or not self.player or self.muted or cue not in DURATIONS:
             return
+        if cue == 'impact':
+            self.stop()
         now = time.monotonic()
         running = []
         for proc, start in self.playing:
