@@ -2,7 +2,9 @@
 
 **GA1A generated code at 3.35× the speed of stock Qwen4 on the same 16 GB Jetson.** Across [six long Python requests](jetson/load86/README.md) with thinking off, generation rose from **15.71 to 52.63 tokens/s**. Total wait fell from **359 to 114 seconds**. That saved just over four minutes across six requests.
 
-GA1A turns a **Jetson Orin NX 16 GB** into a headless coding assistant running **Qwen4-35B-A3B IQ1_M** locally. Leave it on the network, open a terminal in a project on your computer and run `ga1a`. Ask a question, trace a bug through several files, review a change and save it back to your project. The Jetson does the inference. Your computer controls the files.
+**[Real-time inference](ga1a_os/LIVE.md) lets you see a reply before you press Enter.** In Fast mode, pause while typing and the Jetson starts streaming a draft into the terminal’s blue panel. Change the request and GA1A replaces the preview. Press Enter with the same request and GA1A can continue the reply already in progress.
+
+GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a headless **Jetson Orin NX 16 GB**. Open a terminal in a project on your computer and run `ga1a`. Ask a question, trace a bug through several files, review a change and save it back to your project. The Jetson does the inference. Your computer controls the files.
 
 [Get GA1A running](#get-ga1a-running) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
 
@@ -112,7 +114,7 @@ On Mac or Linux, run `ga1a` with your Jetson connected. Type `/play`, press Ente
 
 **Shots at the same height cancel in midair.** Standing fires through the middle, jumping fires high and sliding fires low. Try sliding just before the next volley to sneak a shot under Qwen4’s return fire.
 
-Move with **A/D**, jump with **W** and slide with **Space**. Double-tap Space to chain slides, or jump straight out of one. At the ledge, reverse direction. **Esc** brings you back to the same chat. [Controls and how Qwen4 plays](ga1a_os/LIVE.md#moon-duel)
+Move with **A/D**, jump with **W** and slide with **Space**. Double-tap Space to chain slides, or jump straight out of one. At the ledge, reverse direction. If the game loses its connection, it tries to reconnect once. Press **R** if prompted to retry. **Esc** brings you back to the same chat. [Controls and how Qwen4 plays](ga1a_os/LIVE.md#moon-duel)
 
 ## Connect to a headless Jetson
 

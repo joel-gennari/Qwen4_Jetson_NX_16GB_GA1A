@@ -1,4 +1,5 @@
 """Synthetic arena checks, without a running model or access to user files."""
+from contextlib import ExitStack, nullcontext
 import json
 import os
 import random
@@ -639,21 +640,106 @@ class Pilot(unittest.TestCase):
             self.assertTrue(a.match.red.slide)
             self.assertEqual(a.busy_checks,0)
 
-    def test_sustained_busy_slot_still_yields(self):
+    def test_slot_race_and_gateway_errors_are_distinct(self):
+        runtime = Mock()
+        runtime.session.return_value = {'model_port':8094}
+        runtime.get.return_value = [{'is_processing':False}]
+        state = json.dumps([2,2,0,1,10])
+        for reason, expected in [('Model busy. Try again when it is idle.', '~'),
+                                 ('Gateway unavailable. Check /status.', '!')]:
+            with patch.object(terminal, 'request', side_effect=terminal.Unavailable(reason)):
+                self.assertEqual(moon_pilot.response(runtime, terminal, state, False), expected)
+
+    def test_backslide_survives_lost_peer_and_s_is_only_a_pilot_move(self):
         a = moon.Arcade()
-        a.first = a.intro = False
+        for key in ' a ':
+            a.key(key)
+        advance(a.match, 4)
+        a.match.lives, a.match.score = 3, 8
+        blue = a.match.blue
+        self.assertTrue(blue.slide)
+        self.assertEqual(blue.slide_dir, -1)
+        original = vars(blue).copy()
+        lost, live = Mock(), Mock()
+        lost.poll.return_value = live.poll.return_value = None
+        lost.stdout.readline.return_value = b''
+        live.stdout.readline.return_value = b'S\n'
+        with ExitStack() as peers, patch.object(moon, 'pilot', side_effect=[
+                nullcontext(lost), nullcontext(live)]) as connect, patch.object(
+                moon.select, 'select', return_value=([1], [], [])):
+            a.connected_frame(peers, False, 1, False)
+            for t in (1.1, 1.3, 1.7):
+                self.assertEqual(a.connected_frame(peers, False, t, False), 'RECONNECTING')
+                for key in ('s', 'S', '\x1b[B', '\x1bOB'):
+                    self.assertTrue(a.key(key))
+                self.assertFalse(a.match.red.slide)
+            self.assertEqual(connect.call_count, 2)
+            live.stdin.write.assert_called_once_with(json.dumps(a.match.forecast(a.delay)).encode()+b'\n')
+            self.assertEqual(a.connected_frame(peers, False, 1.8, False), 'play')
+            self.assertTrue(a.match.red.slide)
+            self.assertEqual(vars(a.match.blue), original)
+            self.assertEqual((a.match.lives, a.match.score), (3, 8))
+            for key in '/Stop':
+                self.assertTrue(a.key(key))
+            self.assertFalse(a.key('\r'))
+
+    def test_two_dead_connections_wait_for_retry(self):
+        a = moon.Arcade()
+        dead = Mock()
+        dead.poll.return_value = 255
+        with ExitStack() as peers, patch.object(moon, 'pilot', return_value=nullcontext(dead)) as connect:
+            self.assertEqual(a.connected_frame(peers, False, 0, False), 'RECONNECTING')
+            for t in (.6, 5, 10):
+                self.assertIn('LINK LOST  ·  R retry', a.connected_frame(peers, False, t, False))
+                for key in 'sSd aw':
+                    self.assertTrue(a.key(key))
+                self.assertTrue(a.intro)
+            self.assertEqual(connect.call_count, 2)
+            dead.poll.return_value = None
+            a.key('R')
+            self.assertEqual(a.connected_frame(peers, False, 11, False), 'intro')
+            self.assertEqual(connect.call_count, 3)
+            self.assertFalse(a.key('\x1b'))
+
+    def test_timeout_retries_once_then_waits_for_fresh_move_on_r(self):
+        a = moon.Arcade()
+        a.key(' ')
         proc = Mock()
         proc.poll.return_value = None
-        proc.stdout.readline.return_value = b'~\n'
-        with patch.object(moon.select,'select',return_value=([proc.stdout],[],[])):
-            for i in range(6):
-                a.update(proc,i,False)
-                result = a.update(proc,i+.01,False)
-            self.assertIn('WAITING',result)
-            with self.assertRaises(ConnectionError):
-                for i in range(6,16):
-                    a.update(proc,i,False)
-                    a.update(proc,i+.01,False)
+        with ExitStack() as peers, patch.object(moon, 'pilot', return_value=nullcontext(proc)), patch.object(
+                moon.select, 'select', return_value=([], [], [])) as ready:
+            a.connected_frame(peers, False, 0, False)
+            self.assertEqual(a.connected_frame(peers, False, 8.1, False), 'RECONNECTING')
+            a.connected_frame(peers, False, 9, False)
+            self.assertIn('MOVE TIMED OUT', a.connected_frame(peers, False, 17.1, False))
+            self.assertEqual(proc.stdin.write.call_count, 2)
+            a.key('r')
+            self.assertEqual(a.connected_frame(peers, False, 18, False), 'RECONNECTING')
+            proc.stdout.readline.return_value = b'J\n'
+            ready.return_value = ([proc.stdout], [], [])
+            self.assertEqual(a.connected_frame(peers, False, 18.3, False), 'play')
+            self.assertTrue(a.match.red.jump)
+            self.assertFalse(a.reconnecting)
+
+    def test_sustained_busy_or_failed_moves_yield_in_arena(self):
+        for reply, limit, label in [(b'~\n', 15, 'QWEN4 BUSY'), (b'-\n', 4, 'NO VALID MOVE'),
+                                    (b'!\n', 4, 'GATEWAY UNAVAILABLE')]:
+            a = moon.Arcade()
+            a.key(' ')
+            proc = Mock()
+            proc.poll.return_value = None
+            proc.stdout.readline.return_value = reply
+            with ExitStack() as peers, patch.object(moon, 'pilot', return_value=nullcontext(proc)), patch.object(
+                    moon.select, 'select', return_value=([proc.stdout], [], [])):
+                for i in range(limit):
+                    a.connected_frame(peers, False, i, False)
+                    mode = a.connected_frame(peers, False, i+.01, False)
+                    if reply == b'~\n' and i < limit-1:
+                        self.assertIn('RETRYING', mode)
+                self.assertIn(label+'  ·  R retry', mode)
+                self.assertEqual(a.connected_frame(peers, False, 30, False), mode)
+                self.assertEqual(proc.stdin.write.call_count, limit)
+                self.assertFalse(a.key('q'))
 
     def test_pending_question_and_chat_preserved(self):
         from ga1a_os import desktop

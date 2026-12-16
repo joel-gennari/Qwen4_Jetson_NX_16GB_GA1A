@@ -1,5 +1,5 @@
 """Moon Duel. Fixed-step arcade physics in an inline terminal panel."""
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 import json
@@ -423,7 +423,7 @@ def render(game, size, mode, entry='', pilot='', audio=''):
         put(x-bolt.side, bolt.y//2, dash, 33 if bolt.side > 0 else 196)
         put(x, bolt.y//2, dash, 75 if bolt.side > 0 else RED)
 
-    if mode == 'intro' or (not game.lives and not game.hold):
+    if mode == 'intro' or (mode == 'play' and not game.lives and not game.hold):
         for row, text in enumerate(TITLE):
             banner(8-row,text,(159,75,69)[row])
         if game.lives:
@@ -505,6 +505,10 @@ def pilot(local):
                     proc.kill()
 
 
+class PilotProblem(ConnectionError):
+    """A fixed, player-facing status from the game's protocol."""
+
+
 class Arcade:
     def __init__(self, sound=None):
         self.sound = sound
@@ -512,6 +516,9 @@ class Arcade:
         self.intro = True
         self.paused = False
         self.entry = ''
+        self.proc = None
+        self.problem = ''
+        self.reconnecting = False
         self.pilot = ''
         self.sent = None
         self.failures = 0
@@ -549,6 +556,12 @@ class Arcade:
         if key == 'm' and self.sound:
             self.sound.toggle()
             return True
+        if self.problem:
+            if key == 'r':
+                self.problem = ''
+                self.reconnecting = True
+                self.next_call = 0
+            return True
         if not self.match.lives:
             if key in (' ', 'r') and not self.match.hold:
                 self.match = Match(sound=self.sound)
@@ -566,6 +579,33 @@ class Arcade:
             self.match.action(key)
         return True
 
+    def connected_frame(self, peers, local, now, small):
+        # Close only this game's child. Never restart a service or take over a
+        # busy slot. A fresh child must earn its first move from the live state.
+        if not self.problem:
+            if self.proc is None and now < self.next_call:
+                return 'RECONNECTING'
+            try:
+                if self.proc is None:
+                    self.proc = peers.enter_context(pilot(local))
+                return self.update(self.proc, now, small)
+            except OSError as exc:
+                peers.close()
+                self.proc = self.sent = None
+                self.pilot = ''
+                self.first = True
+                self.discard = False
+                self.failures = self.busy_checks = 0
+                if isinstance(exc, PilotProblem):
+                    self.problem = str(exc)
+                elif not self.reconnecting:
+                    self.reconnecting = True
+                    self.next_call = now + .5
+                    return 'RECONNECTING'
+                else:
+                    self.problem = 'MOVE TIMED OUT' if isinstance(exc, TimeoutError) else 'LINK LOST'
+        return self.problem + '  ·  R retry  ·  Esc chat'
+
     def update(self, proc, now, small):
         game = self.match
         if not self.intro and game.lives and now-self.active >= 45:
@@ -579,11 +619,11 @@ class Arcade:
             elapsed = now-self.sent
             self.sent = None
             if not self.discard and not game.hold and game.lives:
-                if len(reply) == 2 and chr(reply[0]) in MOVES:
+                if len(reply) == 2 and reply.endswith(b'\n') and chr(reply[0]) in MOVES:
                     if not self.first and .1 < elapsed < 1.2:
                         self.delay = .7*self.delay + .3*elapsed
                     game.combo(chr(reply[0]))
-                    self.first = False
+                    self.first = self.reconnecting = False
                     self.failures = 0
                     self.busy_checks = 0
                     self.next_call = now+.06
@@ -595,11 +635,16 @@ class Arcade:
                     self.next_call = now+(.08 if self.busy_checks <= 4 else .35)
                 else:
                     self.failures += 1
+                    if self.failures >= 4:
+                        raise PilotProblem('NO VALID MOVE' if reply == b'-\n' else 'GATEWAY UNAVAILABLE')
                     self.next_call = now+.12
             self.discard = False
-        if (proc.poll() is not None or self.failures >= 4 or self.busy_checks >= 15
-                or (self.sent is not None and now-self.sent > 8)):
+        if proc.poll() is not None:
             raise ConnectionError
+        if self.busy_checks >= 15:
+            raise PilotProblem('QWEN4 BUSY')
+        if self.sent is not None and now-self.sent > 8:
+            raise TimeoutError
         if self.intro:
             return 'intro'
         if game.hold or not game.lives:
@@ -611,7 +656,11 @@ class Arcade:
             state = game.forecast(self.delay)
             proc.stdin.write(json.dumps(state).encode()+b'\n')
             self.sent = now
-        if self.failures >= 2 or self.busy_checks >= 6:
+        if self.busy_checks >= 6 or (self.first and self.busy_checks):
+            return 'QWEN4 BUSY  ·  RETRYING'
+        if self.reconnecting:
+            return 'RECONNECTING'
+        if self.failures >= 2 or (self.first and self.failures):
             return 'WAITING FOR QWEN4'
         if self.sent is not None and now-self.sent > FLIGHT:
             return 'LINKING TO QWEN4'
@@ -636,7 +685,7 @@ def play(*, local=False):
     pending = []
     failed = False
     try:
-        with pilot(local) as proc, sound:
+        with ExitStack() as peers, sound:
             tty.setraw(fd, termios.TCSANOW)
             sys.stdout.write('\r\n'+composer.CSI+'?2004h')
             previous = time.monotonic()
@@ -647,7 +696,7 @@ def play(*, local=False):
                 if not size.columns or not size.lines:
                     size = os.terminal_size((80, 24))
                 small = size.columns < MIN_COLS or size.lines < MIN_ROWS
-                mode = arcade.update(proc, now, small)
+                mode = arcade.connected_frame(peers, local, now, small)
                 if mode == 'play':
                     lag += min(.1, now-previous)
                     while lag >= STEP:
@@ -671,4 +720,4 @@ def play(*, local=False):
             termios.tcsetattr(fd,termios.TCSANOW,saved)
     print(f'  Moon Duel   ·   Score {arcade.match.score}')
     if failed:
-        print('  Qwen4 unavailable or busy. Try /doctor, then /play.')
+        print('  Moon Duel terminal error. Try /play in a fresh terminal.')

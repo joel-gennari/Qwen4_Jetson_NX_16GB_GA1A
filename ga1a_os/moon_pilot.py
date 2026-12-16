@@ -26,11 +26,13 @@ def prompt(state):
             f'{goal} One letter only, no markdown.')
 
 
-def decide(runtime, terminal, state):
+def decide(runtime, terminal, state, *, retry=False):
     question = prompt(state)
+    if retry:
+        question += ' Return only the capital letter of one available move.'
     info = runtime.session(runtime.STATE)
     if info['model_port'] != 8094:
-        return '-'
+        return '!'
     slot, = runtime.get(8094, 'slots', timeout=2)
     if slot['is_processing']:
         return '~'  # Still draining the last reply, or another client is active.
@@ -53,13 +55,23 @@ def decide(runtime, terminal, state):
     return '-'
 
 
+def response(runtime, terminal, line, retry):
+    try:
+        return decide(runtime, terminal, json.loads(line), retry=retry)
+    except terminal.Unavailable as exc:
+        # The signed gateway can reject a race after the slot preflight.
+        return '~' if str(exc).startswith('Model busy.') else '!'
+    except Exception:
+        return '!'  # Never send exception text over the game protocol.
+
+
 if __name__ == '__main__':
     from ga1a_os import headless, terminal
+    retry = False
     for line in sys.stdin.buffer:
-        try:
-            move = decide(headless, terminal, json.loads(line))
-        except Exception:
-            move = '-'
+        move = response(headless, terminal, line, retry)
+        if move != '~':
+            retry = move == '-'
         try:
             print(move, flush=True)
         except BrokenPipeError:

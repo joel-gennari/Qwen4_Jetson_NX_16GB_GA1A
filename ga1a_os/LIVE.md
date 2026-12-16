@@ -29,12 +29,13 @@ You're the blue astronaut. Press **Space** to launch. Both astronauts fire autom
 | Space during play | Slide under high shots in the last direction you moved. The first slide defaults to forward. |
 | A or ←, then Space | Slide backwards |
 | D or →, then Space | Slide forward |
+| R at a retry prompt | Reconnect and keep your match |
 | P | Pause or resume. The game pauses after 45 seconds without input. |
 | M | Mute or unmute effects for this game |
 | Space or R after game over | Start over with five lives, zero points and the initial firing rate |
 | Esc, Q or `/stop` then Enter | Return to the same chat |
 
-**At the edge, reverse direction.** If you're at the front, press A then Space to slide back. At the rear, use D then Space. The footer shows which way to go. Trying to slide farther into an edge leaves you standing. A jump, a pause or a respawn keeps your last direction. Jump over low shots. If a shot is due during a slide, it travels along the ground. Sliding never delays the next shot.
+**S and Down have no movement binding.** Slide with Space. At the edge, reverse direction. If you're at the front, press A then Space to slide back. At the rear, use D then Space. The footer shows which way to go. Trying to slide farther into an edge leaves you standing. A jump, a pause or a respawn keeps your last direction. Jump over low shots. If a shot is due during a slide, it travels along the ground. Sliding never delays the next shot.
 
 **Sound** plays on the workstation. Listen for a high pop from blue, a lower pop from red, a rising jump tone and a quiet sliding sound. Hits have a short explosion sound. The game creates five short local clips, plays them with macOS `afplay` or an available Linux player and removes them on normal exit. Playback is optional. A missing player or a native Jetson session over SSH leaves the game silent. Mute never changes system volume.
 
@@ -51,7 +52,9 @@ A clear shot across the starting gap takes **2.5 seconds** throughout the game. 
 
 **Change your mind mid-slide.** W jumps immediately. Pressing the opposite direction breaks the slide and clears the queued move. A then W jumps backwards from the front edge, and A then Space slides back. Tap Space in the final 0.15 seconds of a jump to slide on landing. The arrow keys work too.
 
-Qwen4 picks the red astronaut's moves. Before asking, the game simulates up to **2.5 seconds** (150 ticks) in a private copy. It advances both players and checks which shots cancel. It estimates the scene when a reply should arrive and checks for an impact through the end of the flight. Each request starts fresh. The forecast assumes no new keypresses and cannot change the live score, play sounds or move either astronaut. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses to slide either way, jump, advance or retreat. It gets a cue to slide before firing at a standing player and to jump when a low shot is about to arrive. It can miss a late shot. The footer shows the latest successful request time. A brief busy response triggers a fresh check while play continues. Sustained contention still pauses play and repeated failures return you to chat. [Timing check](../JOURNAL.md#17-december-2026--moon-duel-timing) Playing uses the same inference slot as other requests. Press P or exit before starting another task.
+Qwen4 picks the red astronaut's moves. Before asking, the game simulates up to **2.5 seconds** (150 ticks) in a private copy. It advances both players and checks which shots cancel. It estimates the scene when a reply should arrive and checks for an impact through the end of the flight. Each request starts fresh. The forecast assumes no new keypresses and cannot change the live score, play sounds or move either astronaut. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses to slide either way, jump, advance or retreat. It gets a cue to slide before firing at a standing player and to jump when a low shot is about to arrive. It can miss a late shot. The footer shows the latest successful request time. [Timing check](../JOURNAL.md#17-december-2026--moon-duel-timing)
+
+**If a match pauses**, look at the centre of the arena. Moon Duel shares the Jetson’s inference slot with chat. It checks again after a brief busy signal and tries one automatic reconnect if the link drops or a move times out. If the problem persists, the game shows the reason and stops making requests. Press **R** to retry with your score and lives intact, or **Esc** to return to chat and run `/doctor`. Pause with P or exit before starting another task.
 
 ## Save an HTML page
 
