@@ -2,6 +2,8 @@
 
 16 December 2026 · Private installer and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
+**Running on the reference board** · The [1.6 terminal](ga1a_os/LIVE.md) streams answers during typing pauses. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
+
 **Goal** · Give one owner a headless Linux computer that runs GA1A locally and still accepts their own software. Start with the Orin NX 16 GB. Build one GA1A package for two routes.
 
 - **GA1A OS** puts the package on [NVIDIA minimal Jetson Linux](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/RootFileSystem.html) with the matching board support, CUDA, cooling, storage, SSH and serial console. A desktop is optional.

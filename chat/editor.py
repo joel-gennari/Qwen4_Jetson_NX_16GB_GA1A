@@ -403,6 +403,7 @@ class Editor:
         self.lock = threading.RLock()
         self.busy = threading.Lock()
         self.design_choice = None
+        self.live = None  # Only the installed headless gateway enables draft checks.
 
     def previous_choice(self, task):
         # A continuation can replay a vote, never start one from a tool result.
@@ -542,7 +543,7 @@ class Editor:
                 self.gate.leave()
             pending.done.set()
 
-    def handle(self, body, turn=None):
+    def handle(self, body, turn=None, *, prepared=None):
         if self.gate:
             self.gate.interrupt()
         self.review.cancel()
@@ -636,7 +637,18 @@ class Editor:
         checked = turn.check('answer', answer_request) if turn else None
         inventory = last[task.end():] if task else ''
         post = turn.post('planner', self.post) if turn else self.post
-        plan, work = shared_work.inspect(planning, post, prompt, inventory=inventory)
+        if self.live and body.get('ga1a_direct') is True and self.live.direct(body):
+            if prepared and prepared.answer_key == fingerprint(answer_request):
+                return prepared.stream(turn)
+            return self.generate(answer_request, turn=turn, checked=checked)
+        if prepared and not cline:
+            plan, work = prepared.result
+            if turn:
+                turn._append(dict(prepared.step, reused=True))
+            if not plan['ask'] and prepared.answer_key == fingerprint(answer_request):
+                return prepared.stream(turn)
+        else:
+            plan, work = shared_work.inspect(planning, post, prompt, inventory=inventory)
         if self.gate and cline:
             self.plan = (fingerprint(prompt),{k:plan.get(k,'') for k in ('plan','ask')})
         if not plan['ask']:
@@ -716,6 +728,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return self.error(401, 'API key required.')
+        if self.path == BASE+'/preview' and self.server.engine.live:
+            return self.server.engine.live.handle(self)
         measure = self.path == BASE+'/chat/completions/input_tokens'
         if not measure and self.path != BASE+'/chat/completions':
             return self.error(404, 'Unknown route.')
@@ -735,15 +749,20 @@ class Handler(BaseHTTPRequestHandler):
                 turn.update(status='busy')
             return self.error(409, 'Another request is active.')
         started = False
-        self.server.gate.enter()
+        prepared = None
+        entered = False
         try:
             body = json.loads(raw)
+            if not measure and engine.live and isinstance(body,dict) and body.get('ga1a_preview'):
+                prepared = engine.live.take(body['ga1a_preview'], engine.live.key(body))
+            self.server.gate.enter()
+            entered = True
             if measure:
                 result = context_budget(body, computation.Request(self.server.gate.port), self.server.gate)
                 self.headers_for(200)
                 self.wfile.write(json.dumps(result).encode())
                 return
-            events = engine.handle(body, turn)
+            events = engine.handle(body, turn, prepared=prepared) if prepared else engine.handle(body, turn)
             common = dict(id=turn.row['id'], model=body['model'], created=int(time.time()))
             if not body.get('stream'):
                 rows = list(events)
@@ -794,7 +813,10 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.error(502, 'Model unavailable or check failed.')
         finally:
-            self.server.gate.leave()
+            if prepared:
+                prepared.job.stop()
+            if entered:
+                self.server.gate.leave()
             engine.busy.release()
 
 

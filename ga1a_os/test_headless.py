@@ -38,6 +38,17 @@ class HeadlessTests(unittest.TestCase):
         self.addCleanup(mock.stop)
         return root
 
+    def test_residency_is_owner_selected_and_excludes_trials(self):
+        with patch.object(Path, 'home', return_value=self.base):
+            self.assertEqual(headless.idle_seconds(8094), '600')
+            marker = self.base/'.config/ga1a/keep-loaded'
+            marker.parent.mkdir(parents=True)
+            marker.touch()
+            self.assertEqual(headless.idle_seconds(8094), '-1')
+            self.assertEqual(headless.idle_seconds(18094), '600')
+            marker.unlink()
+            self.assertEqual(headless.idle_seconds(8094), '600')
+
     def test_migrate_only_qualified_files(self):
         root = self.fixture()
         dest = self.base/'new'

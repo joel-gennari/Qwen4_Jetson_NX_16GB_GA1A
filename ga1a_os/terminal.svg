@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="536" viewBox="0 0 990 536" xml:space="preserve">
+<rect width="990" height="536" rx="14" fill="#0b1220"/>
+<g font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="18" style="font-variant-ligatures:none;white-space:pre">
+<text x="33" y="190" fill="#5fafff" textLength="77" lengthAdjust="spacingAndGlyphs">GA1A OS</text>
+<text x="143" y="190" fill="#dae5f2" textLength="330" lengthAdjust="spacingAndGlyphs">/   Jetson Orin NX   /   Qwen4</text>
+<text x="33" y="214" fill="#5fd7ff" textLength="55" lengthAdjust="spacingAndGlyphs">Ready</text>
+<text x="121" y="214" fill="#dae5f2" textLength="429" lengthAdjust="spacingAndGlyphs">/   32,768 context   /   Direct answers</text>
+<text x="33" y="262" fill="#dae5f2" textLength="913" lengthAdjust="spacingAndGlyphs">/status   Model    /new   Clear chat    /live fast|on|off   Preview    /exit   Quit</text>
+<text x="33" y="286" fill="#5fafff" textLength="748" lengthAdjust="spacingAndGlyphs">Fast · Direct replies · Drafts on this Jetson · /live off to disable</text>
+<text x="33" y="334" fill="#87d7ff" textLength="55" lengthAdjust="spacingAndGlyphs">You &gt;</text>
+<text x="99" y="334" fill="#dae5f2" textLength="759" lengthAdjust="spacingAndGlyphs">Write a three-line haiku about a tiny computer dreaming of the stars.</text>
+<text x="66" y="358" fill="#87d7ff" textLength="220" lengthAdjust="spacingAndGlyphs">GA1A  ·  Reply ready</text>
+<text x="55" y="382" fill="#5fafff" textLength="264" lengthAdjust="spacingAndGlyphs">A screen glows at night—</text>
+<text x="55" y="406" fill="#5fafff" textLength="341" lengthAdjust="spacingAndGlyphs">pixels drift like distant suns,</text>
+<text x="55" y="430" fill="#87d7ff" textLength="209" lengthAdjust="spacingAndGlyphs">the cursor reaches.</text>
+<text x="66" y="502" fill="#5fafff" textLength="253" lengthAdjust="spacingAndGlyphs">Enter send   Esc cancel</text>
+</g>
+<path fill="#87d7ff" d="M44 40h11v12h-11zM55 28h44v24h-44zM99 40h11v12h-11zM143 40h11v12h-11zM154 28h44v24h-44zM198 40h11v12h-11zM242 40h11v12h-11zM253 28h22v24h-22zM308 40h11v12h-11zM319 28h44v24h-44zM363 40h11v12h-11zM440 40h11v12h-11zM451 28h44v24h-44zM495 40h11v12h-11zM539 40h11v12h-11zM550 28h55v24h-55z"/>
+<path fill="#5fd7ff" d="M44 52h22v24h-22zM143 52h22v24h-22zM187 52h22v24h-22zM253 52h22v24h-22zM308 52h22v24h-22zM352 52h22v24h-22zM440 52h22v24h-22zM484 52h22v24h-22zM539 52h22v24h-22z"/>
+<path fill="#5fafff" d="M44 76h22v24h-22zM77 88h11v12h-11zM88 76h22v24h-22zM143 76h66v24h-66zM253 76h22v24h-22zM308 76h66v24h-66zM440 76h22v24h-22zM484 76h22v24h-22zM539 76h11v12h-11zM550 76h44v24h-44zM594 88h11v12h-11z"/>
+<path fill="#5f87ff" d="M44 100h22v24h-22zM88 100h22v24h-22zM143 100h22v24h-22zM187 100h22v24h-22zM253 100h22v24h-22zM308 100h22v24h-22zM352 100h22v24h-22zM440 100h22v24h-22zM484 100h22v24h-22zM583 100h22v24h-22z"/>
+<path fill="#5f5fff" d="M44 124h11v12h-11zM55 124h44v24h-44zM99 124h11v12h-11zM143 124h22v24h-22zM187 124h22v24h-22zM242 124h44v24h-44zM308 124h22v24h-22zM352 124h22v24h-22zM440 124h11v12h-11zM451 124h44v24h-44zM495 124h11v12h-11zM539 124h55v24h-55zM594 124h11v12h-11z"/>
+<path fill="none" stroke="#5f87ff" stroke-width="1.7" stroke-linecap="round" d="M38.5 364v-6.5q0-5.5 5.5-5.5M44 352h11M297 352h660M957 352q5.5 0 5.5 5.5V364M38.5 364v24M962.5 364v24M38.5 388v24M962.5 388v24M38.5 412v24M962.5 412v24M38.5 436v24M962.5 436v24M38.5 460v24M962.5 460v24M38.5 484v6.5q0 5.5 5.5 5.5M44 496h11M330 496h627M957 496q5.5 0 5.5-5.5V484"/>
+<rect x="858" y="317" width="10" height="22" fill="#e1ecfa"/>
+</svg>

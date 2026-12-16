@@ -67,6 +67,11 @@ def model_status(root, pid, port, *, timeout=3):
     return dict(profile='boost72', context=32768, sleeping=props.get('is_sleeping'))
 
 
+def idle_seconds(port):
+    # Keep the isolated trial's original command and budget.
+    return '-1' if port == 8094 and (Path.home()/'.config/ga1a/keep-loaded').is_file() else '600'
+
+
 def configuration(root, port):
     env = dict(PATH='/usr/local/cuda/bin:/usr/bin:/bin', HOME=str(Path.home()), LANG='C.UTF-8',
                QWEN4_MIXED='1', QWEN4_BUILD='shortlist', GGML_CUDA_GRAPH_CHUNK_SIZE='512',
@@ -74,7 +79,7 @@ def configuration(root, port):
                # stock dependencies first, after the three tuned directories.
                LD_LIBRARY_PATH=':'.join([*(str((root/name).parent) for name in engine.LIBRARIES[:3]),
                                         str(root/engine.BIN)]))
-    cmd = ['./serve','IQ1_M','0','32768',str(port),'--sleep-idle-seconds','600','--temp','0',
+    cmd = ['./serve','IQ1_M','0','32768',str(port),'--sleep-idle-seconds',idle_seconds(port),'--temp','0',
            '-b','1024','-ub','1024','--chat-template-file',str(root/'contracts16/contract.jinja'),
            '--spec-ngram-simple-size-n','8','--spec-ngram-simple-size-m','48',
            '-md','models/dflash-Qwen4-35B-A3B-Q8_0.gguf','--spec-type','ngram-simple,draft-dflash2',
@@ -142,6 +147,9 @@ def gateway(port, state, pid, own):
         gate.port = port
         key = secrets.token_urlsafe(32)
         with editor.serve(key, model_port=port, gate=gate, idle=False) as api:
+            if port == 8094:
+                from ga1a_os.live import Live
+                api.engine.live = Live(editor, api.engine)
             http.review_link = api.review_link
             access = dict(model_pid=pid, model_port=port, owns_model=own,
                           browser_port=http.server_port, editor_port=api.server_port,

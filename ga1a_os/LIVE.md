@@ -1,0 +1,63 @@
+# A reply before Return
+
+GA1A 1.6.0 · 16 December 2026 · Jetson owner terminal
+
+Run `ga1a` and type `/live fast`. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
+
+- **Fast** starts a direct reply after about 75 ms at a word or sentence boundary or 180 ms mid-word. This skips the separate planner even if you press Return immediately. The model may make an assumption where the planner would have asked you. You can switch modes at any prompt.
+- **Checked** starts a task check after 320 ms of quiet. Use `/live on` when a clarification matters. The first hint comes from the client. The panel can show the model’s interpretation, then the answer as it streams. Both modes show only visible output.
+- **Reply ready** means the answer is prepared. Press Return to submit the unchanged turn. If a question needs answering, **Question ready** shows the clarification first. Only submission can create a pending decision. No tools run in the preview.
+- Use Page Up and Page Down to read a longer reply. Edit the request to discard the old preview. Ctrl-U clears the input. Escape cancels preview work and leaves your input intact. Return still sends normally.
+- **Checking task** means the planner is still running. Return can finish this check and use it for the answer. If you submit before the pause, the normal request starts on Return. A busy model, expiry or an interrupted check can also mean waiting for a fresh answer.
+
+## What goes to the Jetson
+
+With preview on, unsent text and completed turns can reach the local model. Use `/live off` **before** entering sensitive text. This command applies to the current session. An empty `~/.config/ga1a/live-typing` file on the Jetson enables preview for future compatible terminals. For fast mode at startup also create an empty `~/.config/ga1a/live-fast` file. Remove the live-typing file to start future sessions with preview off. Use a UTF-8 terminal over trusted SSH.
+
+The [client](typing_preview.py) limits speculative work to ordinary messages of 2–4,096 characters and 64 KiB including encoded history. Commands and replies to pending decisions use the submitted path. The [gateway](live.py) checks the same request and answer settings as the [editor](../chat/editor.py). A single-use ticket binds the work to the request including history. It requires a connected client and expires within three minutes of planning. A matching submission can take over an answer in progress. Changed input discards the old work. Unsent turns stay out of chat history and request accounting. The model cache, server logs and terminal scrollback can still retain data. Editing frequently can waste GPU work and displace useful cached context on the single slot.
+
+## Live terminal tests
+
+[This capture](terminal.svg) reproduces an 88-column SSH terminal frame as SVG. The model began streaming a haiku at 540 ms and finished at 1.473 s. The input had not been submitted. Only the visible frame is included. On a second run, pressing Return during generation delivered the start of the answer in 46 ms and the stream completed with one reused answer step.
+
+We sent the same synthetic request in the two modes in fresh terminal conversations on the same warm 32K boost72 slot. The instruction was “Repeat the word cobalt exactly once. Reply with just that lowercase word.” We varied the word, alternated which mode went first, waited for **Reply ready**, submitted and checked the word. All six submissions produced the requested word. The guard measured at most 46.09 °C and at least 2,077 MiB available.
+
+| Word | First mode | Checked to ready | Fast to ready | Fast Return to word |
+| --- | --- | ---: | ---: | ---: |
+| cobalt | Checked | 5,555 ms | 358 ms | 18 ms |
+| amber | Fast | 7,722 ms | 619 ms | 28 ms |
+| violet | Checked | 8,142 ms | 426 ms | 14 ms |
+
+The numbers include SSH, the pause and screen refresh. Cache conditions varied between turns. The three fast requests reused 34/38, 13/37 and 33/37 prompt tokens respectively. The checked answer steps reused none after planning. These observations describe short replies only. They do not establish accuracy or a fixed latency gain on other tasks.
+
+We also sent each prompt immediately in fast mode. The requested words appeared in 524, 429 and 529 ms after Return. With 95 ms between keystrokes and Return 95 ms after the last character, the corresponding delays were 481, 499 and 466 ms. Sending early still incurs model time.
+
+### Edits and cache limits
+
+Changing France to Japan with backspaces replaced Paris with Tokyo. Only Tokyo was delivered, in 15 ms after Return. Clearing a story mid-stream and asking for Italy’s capital produced Rome in 858 ms. The first automated check missed Paris because the word was already on screen and the terminal redraws only changed lines. The repeat checked both the stream and ready frame.
+
+The server can reuse an unchanged prefix when a compatible model state is available. Edits near the end of 149- and 708-token requests both reused only 13 tokens. The longer replacement took 2.579 s. A common text prefix alone cannot guarantee token reuse. The current router can restore a checkpoint at the start of the user message. It cannot rewind every intermediate recurrent state. Keep full history and exact request matching. No extra snapshots or persistent draft cache were enabled.
+
+## Earlier reference checks
+
+These are individual functional checks on boost72 at 32K. The generation engine was unchanged. The times measure different parts of a turn and should not be used to estimate sustained tokens per second.
+
+| Check | Observed |
+| --- | --- |
+| [Old 600-second idle policy](AUTOSTART.md#live-qualification) | The same one-word task took 26.30 s from confirmed sleep. |
+| Keep loaded | A warm check took 5.15 s. An observation window over ten minutes included requests. It was not an uninterrupted idle test. |
+| 1.5.0 planning only | A prepared check still left 696 ms of work after Return. |
+| 1.5.1 full reply | 5.609 s from synthetic input to ready, then 20 ms from Return to seeing the requested word over SSH. Both steps were reused. The planner accounted for 4,503 ms and generation for 661 ms. |
+| Replace the word before submission | The new word was correct and neither step was reused. The paired terminal check peaked at 45.94 °C with at least 2,004 MiB available. |
+| Ambiguous input | A question appeared after 5.935 s without Return. Clearing the line left no submitted turn. |
+
+[Keep loaded](../SETUP.md#install-the-owner-tools) disables the idle unload on the reference boost72 service. The original timer makes shared RAM available for other software. Short samples found about 9.5 GiB more memory available in sleep. Both idle readings were near 8.1 W at the board input. Longer power and thermal comparisons remain open. Keep the timer on a shared device if other workloads need that memory. Disabling live typing and restoring idle unload are independent choices.
+
+## Build record
+
+From this checkout use the [package builder](PACKAGE.md) with version `1.6.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+
+| Private artifact | SHA-256 on the build host |
+| --- | --- |
+| ga1a-1.6.0.pyz | `fb46679a901f5b510b81f649d2b4e529203043c3379db5efeedb760b00e722d9` |
+| ga1a-1.6.0-overlay.tar | `4e8c3714db169685f6dd8df36bb1ca04efb3186d46dccfc5c1b6aed0299c5a68` |

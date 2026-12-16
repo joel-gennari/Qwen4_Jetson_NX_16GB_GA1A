@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Real-time terminal · 16 December 2026.** [GA1A 1.6](ga1a_os/LIVE.md#live-terminal-tests) is running on existing JetPack. Three matched one-word requests were ready in 358–619 ms with fast preview and 5.56–8.14 s with the task check. Sending an unchanged fast reply took 14–28 ms once ready. Immediate Enter without waiting for a preview took 429–529 ms. These are terminal latency observations on boost72. The engine and coding benchmark are unchanged.
+
 **Round 86 · 16 December 2026.** [Stock vs boost72 with tegrastats](jetson/load86/README.md) reached **15.71 vs 52.63 generation tokens/s** (3.35×) on six long coding requests. GPU activity averaged 93.71% vs 95.27% at 918 MHz. All 30 replies matched their respective Round 73 hashes. This is a project replay on the same device.
 
 **Reference startup · 16 December 2026.** [Boot and access](ga1a_os/AUTOSTART.md) on existing JetPack. After a supervised reboot, model startup began at 10.84 s before the first SSH login. The gateway was ready at 67.01 s. The first guarded synthetic answer took 5.64 s. After ten idle minutes the same check took 26.30 s and retained the session. USB serial login and wired SSH passed. Minimal Linux still needs a separate boot test.

@@ -1,12 +1,40 @@
-# GA1A 1.4 · Qwen4 on a 16 GB Jetson
+# GA1A OS 1.6 · Real-time inference on a 16 GB Jetson
 
-**GA1A 1.4 generated code at 3.34× the speed of stock Qwen4** on the same 16 GB Jetson. Across [six long Python requests](jetson/stock73/README.md) with thinking off, generation rose from **15.72 to 52.57 tokens/s**. Total wait fell from **359 to 115 seconds**.
+![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
-GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a Jetson Orin NX with 16 GB of shared memory. Use it through a [headless worker](#run-a-headless-job), [Cline](chat/CLINE.md), the [API](#connect-to-a-headless-jetson) or a [browser](chat/README.md). The model weights stayed the same. We changed how the Jetson generates code, how the assistant handles unclear requirements and how it verifies work across restarts.
+**GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
+
+**54 tokens/s in the fastest coding block, 52.63 tokens/s overall.** The [six-request benchmark](results/2026-12-16/lab-86/summary.json) measured generation on the boost72 engine. In a separate [interactive test](ga1a_os/LIVE.md#live-terminal-tests), three one-word answers were ready in 358–619 ms with `/live fast`. Enter took another 14–28 ms when the reply was ready. Longer replies and fresh prompts take more time.
+
+The working system runs on existing JetPack. A [minimal Linux overlay](ga1a_os/IMAGE.md) is available for testing on a separate target. A bootable distribution still needs qualification.
+
+## Try it on a Mac or Linux PC
+
+Install Python 3.10 or newer. Open [Magnitude](https://magnitude.dev/), download a model that fits your hardware and leave the app running. On GitHub, select **Code → Download ZIP**. Extract the folder and open a terminal inside it.
+
+```sh
+python3 -B -m ga1a_os.local
+```
+
+Pick a model if prompted. Type your message and press Return. Use `/new` to start over or `/exit` to quit. If you cloned the repository with Git, the shortcut is `./ga1a` from the root of the checkout.
+
+This path uses [Magnitude’s local API](https://docs.magnitude.dev/api/overview). It provides **text chat only** with the model and speed of your own computer. No Jetson, SSH or additional Python dependencies are needed. See [local setup and troubleshooting](ga1a_os/LOCAL.md). Tested with a disposable API fixture. A live Magnitude installation still needs confirmation.
+
+## Run on a dedicated Jetson
+
+The reference system uses an Orin NX 16 GB on JetPack with an already built, verified boost72 runtime. On this system run `ga1a` after installation. From a configured Mac, [GA1A.command](GA1A.command) connects over SSH. The repository supplies source and build tools. The model weights, compiled NVIDIA runtime and a bootable Linux image are separate.
+
+- **Real-time inference** — Type `/live fast` for direct replies or `/live on` to check the task first and ask for clarification when needed. Page Up and Page Down scroll. Escape cancels. Both modes send unsent drafts to the Jetson. Type `/live off` before entering private material. [How preview works](ga1a_os/LIVE.md)
+- **Keep loaded** — A dedicated Jetson can trade about 9.5 GiB of available shared RAM for faster first answers after idle periods. Other installations keep the ten-minute timer by default. [Installation and rollback](SETUP.md#install-the-owner-tools)
+- **Headless operation** — The owner can use a browser, editor or terminal and keep Linux login independent. [Startup and recovery](ga1a_os/AUTOSTART.md)
 
 [Get started](SETUP.md) · [Run a job](#run-a-headless-job) · [Tool calling](#tool-calling) · [Benchmarks](RESULTS.md) · [Roadmap](ROADMAP.md#harness-priorities) · [GA1A OS](GA1A_OS.md) · [Private installer](ga1a_os/PACKAGE.md) · [Headless pilot and SSH access](ga1a_os/PILOT.md)
 
 ## From stock Qwen4 to GA1A 1.4
+
+**GA1A 1.4 generated code at 3.34× the speed of stock Qwen4** on the same 16 GB Jetson. Across [six long Python requests](jetson/stock73/README.md) with thinking off, generation rose from **15.72 to 52.57 tokens/s**. Total wait fell from **359 to 115 seconds**.
+
+GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a Jetson Orin NX with 16 GB of shared memory. Use it through a [headless worker](#run-a-headless-job), [Cline](chat/CLINE.md), the [API](#connect-to-a-headless-jetson) or a [browser](chat/README.md). The model weights stayed the same. We changed how the Jetson generates code, how the assistant handles unclear requirements and how it verifies work across restarts.
 
 The [original installation](results/2026-12-12/summary.tsv) recorded a median of **15.85 tokens/s** on a short mix of prose and code with a 4K window. For a fair comparison we reran the [original llama.cpp build](results/2026-12-13/lab-35/stock.sha256) and GA1A’s [boost72 profile](jetson/profile.boost72) with the same prompts, 32K window and sampling settings.
 

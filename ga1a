@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local chat on this computer. The installed Jetson command uses a separate launcher.
+set -eu
+cd "$(dirname "$0")"
+exec python3 -EsB -m ga1a_os.local "$@"

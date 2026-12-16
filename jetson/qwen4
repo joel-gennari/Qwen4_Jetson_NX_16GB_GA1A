@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run on the Jetson. Do not run as root or start at boot.
+# Run as the Jetson owner, including from the optional reference user unit.
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
@@ -32,7 +32,11 @@ case "${1:-status}" in
         if [[ -n "${2:-}" ]]; then selected="profile.$2"; fi
         read -r quant draft context graph threads build lookup <"$selected"
         export GGML_CUDA_GRAPH_CHUNK_SIZE="${graph:-512}"
-        args=(--sleep-idle-seconds 600 --temp 0)
+        idle=600
+        if [[ "${lookup:-}" == boost72 && -f "$HOME/.config/ga1a/keep-loaded" ]]; then
+            idle=-1
+        fi
+        args=(--sleep-idle-seconds "$idle" --temp 0)
         if [[ -n "${threads:-}" && "$threads" != 0 ]]; then args+=(-t "$threads"); fi
         case "$draft" in
             q[48]-[1-9])

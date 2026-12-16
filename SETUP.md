@@ -1,6 +1,31 @@
 # Run Qwen4 on a headless Jetson Orin NX 16 GB
 
-For the private 1.4.0 package, follow the [installer guide](ga1a_os/PACKAGE.md) and [headless startup](ga1a_os/HEADLESS.md). A qualified runtime is required. To prepare a separate clean target see the [minimal Linux overlay](ga1a_os/IMAGE.md) and [down72 build recipe](ga1a_os/REBUILD.md). Preserve the original server and system drive.
+For a Mac or Linux PC running Magnitude use [local terminal chat](ga1a_os/LOCAL.md).
+
+## Install the owner tools
+
+**Requires an already provisioned Jetson.** The installer checks Orin NX 16 GB, L4T R36.5.0, the reference device tree, CUDA 12, Python 3.10+ and the verified boost72 runtime with matching launcher under `~/qwen4`. Obtain weights and build the engine separately. See [rebuilding on another Jetson](#rebuilding-on-another-jetson). A stock Jetson alone does not satisfy these checks. A fresh board has yet to pass end-to-end qualification.
+
+On a fresh owner account with that runtime, from the cloned source directory, run without sudo
+
+```sh
+./install-ga1a --keep-loaded
+systemctl --user daemon-reload
+systemctl --user start ga1a-reference.service
+```
+
+Wait for the model and gateway checks to finish. Verify readiness and start the terminal.
+
+```sh
+(cd ~/.local/share/ga1a-os/current && python3 -EsB -m ga1a_os.smoke)
+~/.local/bin/ga1a
+```
+
+If `~/.local/bin` is on PATH, simply run `ga1a`. The local `./ga1a` script inside the checkout targets Magnitude. Use `/live fast` for [real-time replies](ga1a_os/LIVE.md) or `/live on` for a preview with a task check. To start at boot follow the [owner service and recovery checks](ga1a_os/AUTOSTART.md) before enabling the unit. Lingering starts the account's user manager and other enabled units at boot.
+
+Omit `--keep-loaded` for the original 600-second idle unload. To change the policy later create or remove just the empty `~/.config/ga1a/keep-loaded` file. It applies on the next model start. The startup unit leaves an existing model running. For a service-owned idle model with no connected clients, stop the gateway, stop the idle model with `~/qwen4/qwen4 stop`, restart the startup unit, then start the gateway again. Check the actual process flags and get fresh credentials. Avoid stopping a model in use. A manually started model must be stopped separately when idle.
+
+The installer refuses an occupied pilot or existing units. For upgrades follow the [versioned installer guide](ga1a_os/PACKAGE.md) with a new release number. The launcher and runtime inventory are checked together. Back up and update the runtime launcher and installed package as a matched pair. Do not substitute a new executable under a historical digest. Keep the original installation available for rollback. To prepare a separate clean target see the [minimal Linux overlay](ga1a_os/IMAGE.md) and [down72 build recipe](ga1a_os/REBUILD.md).
 
 ## Get the source
 

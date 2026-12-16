@@ -17,7 +17,7 @@ MARK = (
     ' ██  ██   ██  ██    ██   ██  ██      ██  ██       ██',
     ' ▀████▀   ██  ██   ████  ██  ██      ▀████▀   █████▀',
 )
-HELP = '/status   Check the model     /new   Clear this chat     /exit   Quit'
+HELP = '/status   Model    /new   Clear chat    /live fast|on|off   Preview    /exit   Quit'
 BASE = '/ga1a/v1'
 
 
@@ -27,13 +27,13 @@ def blue(text, shade=75):
     return f'\033[38;5;{shade}m{text}\033[0m'
 
 
-def welcome():
+def welcome(subtitle='Jetson Orin NX   /   Qwen4'):
     print()
     if shutil.get_terminal_size().columns >= 58 and sys.stdout.encoding.lower() == 'utf-8':
         for row, shade in zip(MARK, (117, 81, 75, 69, 63)):
             print('  ' + blue(row, shade))
         print()
-    print(blue('  GA1A OS') + '   /   Jetson Orin NX   /   Qwen4')
+    print(blue('  GA1A OS') + '   /   ' + subtitle)
 
 
 def visible(part):
@@ -71,15 +71,19 @@ def status(runtime):
     props = runtime.get(info['model_port'], 'props')
     size = int(props['default_generation_settings']['n_ctx'])
     state = 'Sleeping (wakes on Send)' if props.get('is_sleeping') else 'Ready'
-    print(blue('  ' + state, 81) + f'   /   {size:,} context   /   Thinking off')
+    print(blue('  ' + state, 81) + f'   /   {size:,} context   /   Direct answers')
 
 
-def answer(info, history, prompt):
+def answer(info, history, prompt, *, transport=None, ticket=None, direct=False):
     turn = {'role': 'user', 'content': prompt}
     body = dict(model='qwen4-off', stream=True, messages=[*history, turn])
+    if direct:
+        body['ga1a_direct'] = True
+    if ticket:
+        body['ga1a_preview'] = ticket
     parts, reason = [], None
     print(blue('  GA1A  '), end='', flush=True)
-    for line in request(info, '/chat/completions', body):
+    for line in (transport or request)(info, '/chat/completions', body):
         if not line.startswith(b'data:'):
             continue
         data = line[5:].strip()
@@ -92,8 +96,13 @@ def answer(info, history, prompt):
         event = json.loads(data)
         if 'error' in event:
             break
+        if event.get('choices') == []:
+            continue
         choice, = event['choices']
-        chunk = visible(choice['delta'].get('content') or '')
+        fragment = choice['delta'].get('content')
+        if fragment is not None and not isinstance(fragment, str):
+            raise Unavailable('Expected a text reply.')
+        chunk = visible(fragment or '')
         if chunk:
             parts.append(chunk)
             print(chunk, end='', flush=True)
@@ -110,8 +119,14 @@ def main(runtime):
     except ImportError:
         pass
     welcome()
+    from ga1a_os import composer, typing_preview
+    capable = (os.environ.get('TERM', 'dumb') != 'dumb'
+               and sys.stdout.encoding.lower() == 'utf-8')
+    live = capable and (Path.home()/'.config/ga1a/live-typing').is_file()
+    direct = live and (Path.home()/'.config/ga1a/live-fast').is_file()
     history = []
     command = '/status'
+    preview = None
     while True:
         try:
             if command == '/status':
@@ -121,22 +136,41 @@ def main(runtime):
                 print('  Started a new conversation.')
             elif command == '/exit':
                 return
+            elif command in ('/live on', '/live fast', '/live off'):
+                live = capable and command != '/live off'
+                direct = live and command == '/live fast'
+                if not live:
+                    print('  Live preview off.')
             elif command.startswith('/'):
                 print('  ' + HELP)
             elif command:
-                answer(runtime.session(runtime.STATE), history, command)
+                ticket = preview.submit(command) if preview else None
+                answer(runtime.session(runtime.STATE), history, command, ticket=ticket, direct=direct)
         except Unavailable as exc:
             print('\n  ' + str(exc))
         except KeyboardInterrupt:
             print('\n  Interrupted. No automatic retry.')
         except (OSError, HTTPException, ValueError, KeyError, TypeError):
             print('\n  Cannot reach GA1A. Check the service and try /status.')
+        finally:
+            if preview:
+                preview.close()
+                preview = None
         if command == '/status':
             print('\n  ' + HELP)
+        if live and command in ('/status', '/live on', '/live fast'):
+            mode = 'Fast · Direct replies' if direct else 'Checked · Task check first'
+            print(blue('  ' + mode + ' · Drafts on this Jetson · /live off to disable'))
         try:
-            print('\n' + blue('  You', 117), end='', flush=True)
-            command = input(' > ').strip()
+            if live:
+                preview = typing_preview.Preview(runtime, history, direct=direct)
+                command = composer.read_prompt(preview).strip()
+            else:
+                print('\n' + blue('  You', 117), end='', flush=True)
+                command = input(' > ').strip()
         except (EOFError, KeyboardInterrupt):
+            if preview:
+                preview.close()
             print()
             return
 

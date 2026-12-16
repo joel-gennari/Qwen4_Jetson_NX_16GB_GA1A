@@ -1,0 +1,160 @@
+#!/usr/bin/python3 -IB
+"""Install GA1A for a new owner on a provisioned boost72 Jetson. Never start or enable services."""
+import argparse
+from contextlib import suppress
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+SOURCE = Path(__file__).resolve().parent
+sys.path.insert(0, str(SOURCE))
+from ga1a_os import engine, image, package
+from ga1a_os.package import require
+
+
+VERSION = '1.6.0'
+UNITS = ('ga1a-reference-start.service', 'ga1a-reference.service')
+LAUNCHER = b'''#!/bin/sh
+set -eu
+cd "$HOME/.local/share/ga1a-os/current"
+exec /usr/bin/python3 -EsB -m ga1a_os.terminal "$@"
+'''
+
+
+def check_directory(home, path):
+    """Inspect each existing component before creating any owner files."""
+    part = home
+    for name in ('.', *path.relative_to(home).parts):
+        part = part / name
+        if os.path.lexists(part):
+            info = part.lstat()
+            require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
+                    and not info.st_mode & 0o022 and not (part / '.git').exists(),
+                    f'Use owner-controlled directories outside Git without links or shared writes: {part}')
+
+
+def check_target(runtime):
+    image.check_target()
+    for tool in ('cmp', 'curl', 'flock', 'ss', 'nohup'):
+        require(shutil.which(tool, path='/usr/bin:/bin'), 'Missing runtime tool ' + tool)
+    require((runtime / 'runs').is_dir(), 'Expected an existing ~/qwen4/runs directory')
+    lock = runtime / 'runs/lock'
+    if os.path.lexists(lock):
+        require(not lock.is_symlink() and lock.is_file(), 'Expected a regular ~/qwen4/runs/lock')
+    print('Checking boost72, including all library and model hashes. This can take a minute.', flush=True)
+    engine.verify(runtime, weights=True)
+
+
+def check_release(current):
+    require((current / 'ga1a_os/runtime.sha256').read_bytes() == engine.inventory(),
+            'The installer and source runtime inventories differ')
+    subprocess.run([sys.executable, '-EsB', '-c',
+                    'from ga1a_os import headless, terminal, composer, typing_preview, live\n'
+                    'headless.gateway_modules()'], cwd=current, check=True, timeout=30)
+
+
+def publish(path, data, mode):
+    """Publish a complete file only if its destination is still free."""
+    with tempfile.NamedTemporaryFile(dir=path.parent) as tmp:
+        tmp.write(data)
+        tmp.flush()
+        os.fchmod(tmp.fileno(), mode)
+        os.fsync(tmp.fileno())
+        info = os.fstat(tmp.fileno())
+        os.link(tmp.name, path)
+        return info
+
+
+def require_owner():
+    require(sys.version_info >= (3, 10) and os.geteuid() != 0 and os.getuid() == os.geteuid(),
+            'Run as the Jetson owner with Python 3.10 or later, without sudo')
+
+
+def install(home, *, units=True, keep_loaded=False):
+    require_owner()
+    require(home.is_absolute() and home.resolve(strict=True) == home, 'Expected an unlinked home directory')
+    root = home / '.local/share/ga1a-os'
+    launcher = home / '.local/bin/ga1a'
+    state = home / '.local/state/ga1a'
+    service = home / '.config/systemd/user'
+    marker = home / '.config/ga1a/keep-loaded'
+    runtime = home / 'qwen4'
+    for folder in (root.parent, launcher.parent, state.parent, service, marker.parent, runtime / 'runs'):
+        check_directory(home, folder)
+    for path in (root, launcher, state, marker):
+        require(not os.path.lexists(path), f'Fresh installs only. Preserve the existing {path}')
+    require(not any(service.glob('ga1a*.service*')) and not any(service.glob('*/ga1a*.service')),
+            'Existing GA1A user units detected. Use the documented upgrade procedure')
+    check_target(runtime)
+
+    files = {launcher: (LAUNCHER, 0o700)}
+    if units:
+        for name in UNITS:
+            source = SOURCE / 'ga1a_os' / name
+            require(source.is_file() and source.resolve() == source, 'Missing or linked unit ' + name)
+            files[service / name] = (source.read_bytes(), 0o600)
+    if keep_loaded:
+        files[marker] = (b'', 0o600)
+
+    root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root.parent) as work:
+        archive = Path(work) / f'ga1a-{VERSION}.pyz'
+        staged = Path(work) / 'candidate'
+        digest = package.build(archive, VERSION)
+        package.manage(archive, 'install', staged)
+        check_release(staged / 'current')
+        package.manage(archive, 'verify', staged)
+        archive.rename(staged / archive.name)
+
+        # Reserve a new root, publish the owner files exclusively, switch the package last.
+        created = {}
+        root.mkdir(mode=0o700)
+        try:
+            for path, (data, mode) in files.items():
+                path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                created[path] = publish(path, data, mode)
+            staged.rename(root)
+        except BaseException:
+            for path, info in created.items():
+                with suppress(OSError):
+                    if os.path.samestat(path.lstat(), info) and path.read_bytes() == files[path][0]:
+                        path.unlink()
+            with suppress(OSError):
+                root.rmdir()
+            raise
+    return digest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--no-units', action='store_true', help='omit the two inactive user service files')
+    parser.add_argument('--keep-loaded', action='store_true',
+                        help='keep boost72 in RAM after its next start instead of sleeping after 10 minutes')
+    args = parser.parse_args()
+    os.umask(0o077)
+    try:
+        digest = install(Path.home(), units=not args.no_units, keep_loaded=args.keep_loaded)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
+        parser.error(str(exc))
+    print(f'GA1A {VERSION} installed. No services started or enabled.')
+    print(f'Installer SHA-256  {digest}  ~/.local/share/ga1a-os/ga1a-{VERSION}.pyz')
+    print('When the Jetson is idle, start GA1A as the owner.')
+    if args.no_units:
+        print('  ~/qwen4/qwen4 start && cd ~/.local/share/ga1a-os/current && /usr/bin/python3 -EsB -m ga1a_os.headless serve')
+        print('Keep that terminal open.')
+    else:
+        print('  systemctl --user daemon-reload && systemctl --user start ga1a-reference.service')
+    print('Once ready, open another terminal and run')
+    print('  ~/.local/bin/ga1a')
+    if not args.no_units:
+        print('Optional unattended boot after testing. Lingering affects all enabled services for this account.')
+        print('  systemctl --user enable ga1a-reference.service && loginctl enable-linger "$(id -un)"')
+
+
+if __name__ == '__main__':
+    main()
