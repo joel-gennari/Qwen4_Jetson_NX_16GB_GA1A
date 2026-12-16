@@ -51,13 +51,15 @@ class Suit:
         if key == 'w' and not (self.jump or self.slide):
             self.duck = 0
             self.jump = 1
+            return 'jump'
         elif key in ('a','d') and not self.slide:
             self.run = .26 if key == 'd' else -.26
             if self.run > 0 and self.duck > .35:
-                self.act('s')
+                return self.act('s')
         elif key == 's' and not (self.jump or self.slide):
             if self.run > 0:
                 self.slide, self.duck = .56, 0
+                return 'slide'
             else:
                 self.duck = .64
 
@@ -88,7 +90,8 @@ class Lift:
 
 
 class Match:
-    def __init__(self, rng=None):
+    def __init__(self, rng=None, sound=None):
+        self.sound = sound
         self.rng = rng or random.Random()
         self.score = [0, 0]
         self.clock = self.hold = 0
@@ -122,6 +125,8 @@ class Match:
             self.queue.append((self.clock + .135*i, suit))
 
     def pulse(self, suit):
+        if self.sound:
+            self.sound('blue' if suit.side == 1 else 'red')
         suit.flash = .09
         self.bolts.append(Bolt(suit.x + 3 * suit.side, suit.y + min(2, suit.height-1), suit.side))
 
@@ -131,7 +136,12 @@ class Match:
         if key == ' ':
             self.fire(self.blue)
         else:
-            self.blue.act(key)
+            self.move(self.blue, key)
+
+    def move(self, suit, key):
+        cue = suit.act(key)
+        if cue and self.sound:
+            self.sound(cue)
 
     def interceptions(self, bolts):
         # Predict crossings in tick order. A line can stop only one pulse, even
@@ -164,7 +174,7 @@ class Match:
         # Each move is a short sequence of the same keys the human uses.
         self.last = MOVES.index(move)
         for key in {'S':'ds', 'J':'w', 'D':'s', 'R':'a', 'A':'d', 'B':''}[move]:
-            self.red.act(key)
+            self.move(self.red, key)
         if move == 'J':
             self.queue.append((self.clock+.075, self.red))
         else:
@@ -277,7 +287,7 @@ def paint(cells):
     return ''.join(line)
 
 
-def render(game, size, mode, entry='', pilot=''):
+def render(game, size, mode, entry='', pilot='', audio=''):
     from ga1a_os.composer import colour
     width = min(101, size.columns-5)
     if size.columns < MIN_COLS or size.lines < MIN_ROWS:
@@ -371,6 +381,10 @@ def render(game, size, mode, entry='', pilot=''):
     controls = 'A D  move   W  jump   S  duck   Space  fire'
     if width >= 70:
         controls = 'A D / ← →  move    W ↑  jump    S ↓  duck    Space  fire'
+    if audio:
+        if len(controls)+len(audio)+4 > width:
+            controls = 'WASD / Arrows   Space fire'
+        controls += '    '+audio
     lines.append(frame(colour(controls.center(width), SKY)))
     footer = ' '+(entry or pilot or 'Qwen4  ·  Jetson')[:24]+' '
     tip = ' D + S  slide  ·  P  pause ' if width >= 62 else ' D+S slide  P pause '
@@ -407,8 +421,9 @@ def pilot(local):
 
 
 class Arcade:
-    def __init__(self):
-        self.match = Match()
+    def __init__(self, sound=None):
+        self.sound = sound
+        self.match = Match(sound=self.sound)
         self.intro = True
         self.paused = False
         self.entry = ''
@@ -444,9 +459,12 @@ class Arcade:
         if key.startswith(('\x1b[','\x1bO')):
             key = ARROWS.get(key[2:],'')
         key = key.lower()
+        if key == 'm' and self.sound:
+            self.sound.toggle()
+            return True
         if self.match.winner is not None:
             if key == 'r':
-                self.match = Match()
+                self.match = Match(sound=self.sound)
                 self.first = True
                 self.next_call = 0
                 self.discard = self.sent is not None
@@ -508,15 +526,17 @@ def play(*, local=False):
     import termios
     import tty
     from ga1a_os import composer
+    from ga1a_os.moon_audio import Sounds
 
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
     screen = composer.Screen()
-    arcade = Arcade()
+    sound = Sounds(local)
+    arcade = Arcade(sound)
     pending = []
     failed = False
     try:
-        with pilot(local) as proc:
+        with pilot(local) as proc, sound:
             tty.setraw(fd, termios.TCSANOW)
             sys.stdout.write('\r\n'+composer.CSI+'?2004h')
             previous = time.monotonic()
@@ -534,7 +554,8 @@ def play(*, local=False):
                         arcade.match.tick()
                         lag -= STEP
                 previous = now
-                rows = render(arcade.match,size,mode,arcade.entry,arcade.pilot)
+                audio = ('M  unmute' if sound.muted else 'M  mute') if sound.player else ''
+                rows = render(arcade.match,size,mode,arcade.entry,arcade.pilot,audio)
                 screen.draw((rows,len(rows)-1,0),size,cursor=False)
                 if pending or select.select([fd],[],[],max(0,1/30-(time.monotonic()-now)))[0]:
                     if not arcade.key(composer.read_key(fd,pending)):

@@ -2,10 +2,12 @@
 import json
 import os
 import random
+import struct
+from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-from ga1a_os import moon, moon_pilot, terminal
+from ga1a_os import moon, moon_audio, moon_pilot, terminal
 
 
 def advance(game, frames):
@@ -197,6 +199,56 @@ class Arena(unittest.TestCase):
                     self.assertNotIn('\x1b',''.join(rows))
                     self.assertEqual({composer.cells(r) for r in rows},{min(cols-1,105)})
             self.assertIn('Enlarge',moon.render(self.game,os.terminal_size((54,24)),'play')[0])
+
+
+class Audio(unittest.TestCase):
+    def test_slide_is_quiet_and_clips_fade(self):
+        power = {}
+        for cue,duration in moon_audio.DURATIONS.items():
+            data = moon_audio.samples(cue)
+            n = round(duration * moon_audio.RATE)
+            values = struct.unpack(f'<{n}h',data)
+            self.assertEqual((values[0],values[-1]),(0,0))
+            power[cue] = sum(v*v for v in values)/n
+            self.assertGreater(power[cue],0)
+        for cue in ('blue','red','jump'):
+            self.assertLess(power['slide'],power[cue]/16)
+
+    def test_actions_and_mute(self):
+        sound = Mock()
+        a = moon.Arcade(sound)
+        a.key(' ')
+        a.first = False
+        a.key(' ')
+        a.key('d')
+        a.key('s')
+        a.key('s')
+        a.key('w')
+        advance(a.match,35)
+        a.key('w')
+        a.key('w')
+        a.match.combo('D')
+        self.assertEqual([c.args[0] for c in sound.call_args_list],['blue','slide','jump','red'])
+        a.key('M')
+        sound.toggle.assert_called_once_with()
+
+    def test_private_clips_and_optional_playback(self):
+        sound = moon_audio.Sounds()
+        sound.player = '/dummy'
+        with patch.object(moon_audio.subprocess,'Popen') as spawn, sound:
+            directory = Path(sound.folder.name)
+            self.assertTrue(Path(sound.path('jump')).is_file())
+            spawn.return_value.poll.return_value = None
+            sound('jump')
+            sound.toggle()
+            spawn.return_value.kill.assert_called_once()
+            sound('blue')
+            spawn.assert_called_once()
+            sound.toggle()
+            spawn.side_effect = OSError
+            sound('red')
+            self.assertIsNone(sound.player)
+        self.assertFalse(directory.exists())
 
 
 class Pilot(unittest.TestCase):

@@ -30,8 +30,11 @@ You're the blue astronaut. Press **Space** to launch and fire. The first to five
 | D then S or → then ↓ | Slide under a lower shot |
 | Space | Fire through a gap in the rising blocks |
 | P | Pause or resume. The game pauses after 45 seconds without input. |
+| M | Mute or unmute effects for this game |
 | R after a win | Play again |
 | Esc, Q or `/stop` then Enter | Return to the same chat |
+
+**Sound** plays on the workstation. Listen for a high pop from blue, a lower pop from red, a rising jump tone and a quiet sliding sound. The game creates four short local clips, plays them with macOS `afplay` or an available Linux player and removes them on normal exit. Playback is optional. A missing player or a native Jetson session over SSH leaves the game silent. Mute never changes system volume.
 
 **Break a line, then fire through the gap.** The blue vertical lines rise slowly. Each absorbs one shot from either side and scatters into stars and dust for up to a second. The next shot can pass through the dust. Another line can still block it farther along. Watch for your blue shots and GA1A’s red ones.
 
