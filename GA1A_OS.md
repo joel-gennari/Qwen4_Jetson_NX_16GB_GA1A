@@ -1,0 +1,81 @@
+# GA1A OS
+
+16 December 2026 · Design and offline preparation · [Active checklist](ROADMAP.md#ga1a-os)
+
+**Goal** · Give one owner a headless Linux computer that runs GA1A locally and still accepts their own software. Start with the Orin NX 16 GB. Build one GA1A package for two routes.
+
+- **GA1A OS** puts the package on [NVIDIA minimal Jetson Linux](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/RootFileSystem.html) with the matching board support, CUDA, cooling, storage, SSH and serial console. A desktop is optional.
+- **GA1A Installer** adds that same package to a supported JetPack system. Preserve the owner's apps, data, network and boot configuration. An incompatible host gets an explanation before any change.
+
+The intended first run is power on, connect to a trusted LAN, pair the owner and open a private browser link or connect an editor. Keep inference on loopback and use the [authenticated gateway](chat/LAN.md) for optional LAN access. No Mac dependency. Aim for one download with a clear preview of additional model downloads, storage needs and permissions.
+
+**What exists today** · A [working reference installation](SETUP.md), a [headless worker](ga1a_worker/README.md) and offline preparation tools. Neither distribution is ready to install. The first release needs one way to add a module. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
+
+## Five components
+
+| Component | Owns | Keep separate |
+| --- | --- | --- |
+| Core | Original request, project context, plans, approved memory, checks and restart recovery | No unrestricted shell or implicit permission from a previous conversation |
+| Engine | Model loading, tokenizer, drafting, GPU kernels, context limit and inference API | Pin weights and model settings separately from board libraries and firmware |
+| Tools | Small, named operations with typed inputs, scoped access and checkable outputs | Installing Linux software grants GA1A no access |
+| Manager | Installed modules, permissions, resource decisions, status, cancellation and rollback | One local interface first. Keep it usable when the model is unloaded |
+| OS | Minimal Linux, device support, headless startup, networking and recovery | Retain the standard Linux package manager and the owner's administrative access |
+
+Keep the API, Core, Manager and module interface stable across upgrades. Change one hardware or model manifest at a time. Repeat [portability checks](portability/README.md#requalification-checklist) and [matched workflow tests](portability/HARNESSES.md) against each new model's own direct answers. Never assume a library or draft model transfers to another chip or checkpoint.
+
+## 1. Account for a pass
+
+**Resume here when home.** First reproduce the saved budget locally. Then follow [device preflight](AGENTS.md#run-jetson-experiments-safely). Check SSH, other jobs, profile, loaded libraries, model hashes, disk, temperature and memory. Preserve the initial running state. If the slot is busy, leave it alone. No flash, service change or power switch is part of this step.
+
+From the source root, these commands use only recorded evidence and a fresh temporary directory.
+
+```sh
+python3 -B -m unittest discover -s ga1a_os
+python3 -B -m ga1a_os.baseline
+work=$(mktemp -d)
+python3 -B -m ga1a_os.stage "$work/ga1a-preflight.tar"
+tar -tf "$work/ga1a-preflight.tar"
+```
+
+**Control** · [Round 73](jetson/stock73/README.md) used IQ1_M, Q8 DFlash2 with four proposals, boost72, 32K, MAXN, greedy decoding, thinking off and six uncached short prompts with long code replies. The [offline report](ga1a_os/baseline.py) matches the six answer hashes and counts to the [Round 72](jetson/speed71/README.md) acceptance records. It derives **73.376 ms per pass**, **3.857 outputs per pass** including initial tokens and **71.33% draft acceptance**. This is 52.57 generation tokens/s or 49.28 including request time. Median first text was 1.262 s. Model load, LAN and editor time were outside these measurements.
+
+**Hypothesis** · Improving target verification or the accepted draft prefix will save more time than stripping Linux services. Use an isolated, warmed four-proposal trace and matching unprofiled control. Measure the following in order. Attribute overlapping work only once. Keep unknown time visible. End with a ranked cost, the cost of tracing itself and one proposed change. If counters are unavailable, document the gap and keep the control.
+
+| Part of the path | Evidence and physical limits | Measure on boost72 |
+| --- | --- | --- |
+| Input and prompt processing | Six JSON bodies total 3,631 bytes. At 1 Gbit/s the payload alone takes 0.029 ms. The local server spent 7.149 s processing 711 input tokens. | Separate network, tokenisation, first text and generation. Compare fresh 20K and 28K prompts with cached follow-ups separately. |
+| Memory and storage | At 102.4 GB/s peak, 794 MB of routed expert weights would take 7.76 ms with 24 distinct experts fetched once per layer. This excludes other traffic and compute. | Measure actual DRAM reads and writes, cache reuse, mapped table faults and contention. Count simultaneous compute and transfer once. |
+| Target verification | About 10.07 billion arithmetic operations per pass in routed projections alone. An older trace attributed 84.44% of elapsed time to target verification. | Time each projection format, attention, state updates and repeated conversions. Check whether throughput is limited by compute or memory. |
+| Draft and sampling | 4,177 of 5,856 proposals accepted. At today's pass cost four perfect proposals yield about 68.14 tokens/s in steady state. | Count accepted prefixes by position, draft and sampling time, edits and new code separately. |
+| Host and OS | An [older trace](jetson/round11/README.md) found 5.99% total gaps and 0.104% between graph launches. These overlap. Neither measures Linux overhead. | Time host preparation and uncovered waits. Measure boot, idle RAM and loaded headroom separately from generation. |
+
+[Full calculations](BARE_METAL.md) · [Interactive calculator](performance.html). At unchanged yield, 60 tokens/s needs 64.29 ms per pass. At 80% acceptance and 4 ms net saved, the model predicts 60.60 tokens/s. Even perfect four-token drafting needs 50 ms per pass for 100 sustained tokens/s. These are scenarios. The actual hardware ceiling is unknown.
+
+## 2. Test one improvement
+
+Use the [profiling backlog](ROADMAP.md#reversible-profiling-and-implementation) to pick one measured cost. Declare the expected saving, control, threshold and rollback before testing. Alternate at least three matched pairs with identical prompts, sampling, limits and cache conditions. Keep profiled runs outside speed claims. Compare pooled generation and wall throughput, first text, temperature, RAM, edit quality and verified fixes per hour.
+
+Follow [the paired checks](jetson/speed71/PLAN.md) with boost72 as the control. Require bitwise parity and identical replies for a transparent kernel change. For altered draft behaviour, verify the target decisions and score fresh independent tasks. Never execute timing answers. Preserve a direct control, check the two known short cutoffs and validate unseen multi-file work separately. Record a rejection as a result. Restore the starting profile and service, then verify SSH and health. Move on after one decision. **Aim for 60 tokens/s while keeping release readiness independent of that target.**
+
+## 3. Prepare one package
+
+The [offline builder](ga1a_os/stage.py) prepares a private **preflight archive**. It checks the saved boost72 qualification, stages the two launchers and both profiles, and writes the timing reference and checksums. The [checkout default](jetson/profile) stays on boost. Only the staged copy selects [boost72](jetson/profile.boost72). The archive contains no weights, compiled runtime, user data or service installer.
+
+On a trusted, idle test system, compare the extracted `controls.sha256` from the kit directory and `required.sha256` from the root of a separate candidate runtime using `sha256sum -c`. The second list covers the recorded stock binaries, both tuned profiles, shared template and three model files. Hashing weights can disturb caches. Do it outside timings. A match checks file contents only. Verify library links, actual loaded paths, host dependencies and behaviour independently. Keep the archive away from the serving directory.
+
+Next, reproduce the [build chain](SETUP.md#rebuilding-on-another-jetson) through [down72](jetson/speed71/README.md). Package the shared worker and gateway alongside the verified engine. Check board, JetPack, free space and [third-party terms](THIRD_PARTY.md) before fetching missing components. Install in a fresh versioned location. Verify locally before switching. An interrupted, incompatible or corrupt installation must leave the previous version usable. Keep model data, user files and credentials outside updates.
+
+## 4. Let the owner extend it
+
+Start with a small application manager that lists modules, shows their resource needs and lets the owner enable, disable or remove them. Demonstrate one file operation on disposable inputs, such as exporting an SVG to PNG. No camera, graphics suite or store is required for the base install.
+
+- **Add a module.** The owner can install compatible software normally. Their assistant may prepare a reviewable recipe. A versioned description names the operation, supported versions, inputs, output check, memory estimate and required file or device access. Bind it to a reviewed adapter. Treat model responses and module descriptions as data. Keep installation, permission and execution separate.
+- **Control access.** Default to disabled. Allow one approved operation on specific inputs and destinations. Recheck scope on dispatch, stop on changed permissions and let the owner revoke access. Avoid a general command runner. Keep [automatic tool selection](quality/loading78/README.md) experimental. Remove a module without deleting the owner's application or files.
+- **Manage resources.** Start with one job at a time. Check the active slot, available shared RAM, temperature, disk and expected peak demand. Queue or decline work when busy, unknown or too large. Keep foreground access and SSH responsive. Show the reason. Defer automatic unloading until explicit save, idle release, reload cost and recovery have been tested. Never interrupt another job.
+- **Prove it.** Test denial, unavailable software, low memory, cancellation, failed output checks and restart without duplicate actions. The [Round 73 low point](results/2026-12-16/lab-73/guards.json) was 2,131 MiB available. That is one observation. The [experiment guard](jetson/tune/monitor.py) stops isolated trials at or above 75 °C or below 1,200 MiB available. Establish a separate operating reserve from measurements before admitting concurrent work.
+
+## 5. Qualify the image
+
+Use the same package on a clean compatible JetPack installation and on a separate minimal Linux test image. Provide a provisioned owner login and independently tested serial access. Verify boot without a monitor, authenticated access after a restart, the sample module, safe handling of resource pressure, upgrade, uninstall and rollback. Compare cold boot to ready, loaded RAM, sustained generation, first text and verified work. Preserve user-installed software across GA1A updates.
+
+[Explicit approval](ROADMAP.md#discussion-required) precedes live service, boot, storage, firmware or power changes. Before flashing, verify off-device NVMe and QSPI backups, an independent USB recovery host and a tested restore. The [same-drive snapshot](snapshots/2026-12-12-boost/README.md) cannot recover the entire board. Keep Super separate. Follow the [release checklist](PRIVACY.md#before-sharing) before distribution.

@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Next phase · [GA1A OS](GA1A_OS.md).** [Offline reconstruction](ga1a_os/baseline.py) matched six Round 73 replies to Round 72 acceptance records. The 5,647 outputs took 1,464 passes at 73.376 ms per pass on average. The [preflight kit](ga1a_os/stage.py) prepares files for checking the reference installation. The [next measurement](ROADMAP.md#ga1a-os) is a fresh boost72 trace. Minimal Linux, installation on a second board and boot recovery remain unverified.
+
 **Round 82 · 16 December 2026.** [Thinking after verified failure](quality/repairs82/README.md) improved first repairs from 6/12 to 9/12 on synthetic Python functions. Waiting for the same failure twice gave 8/12 including retries. Eight separately seeded stalls yielded 5/8 with an extra Off call and 7/8 with 512. In three selected misses another 512 matched 1,024. [Enable 512](ga1a_worker/README.md#thinking-after-a-verified-failure) after a host rejection on new Off plans with at least 2,048 tokens unless explicitly overridden. Keep larger increases opt-in.
 
 **Round 81 · 16 December 2026.** [Repeated failures](quality/repeat81/README.md) reproduced the double-crate miss with thinking Off. First repairs passed 6/9 with Off and 9/9 with 512 thinking tokens on one game. Two first attempts repeated a host check. On matched inputs another Off call recovered neither, while [one bounded escalation](ga1a_worker/README.md#one-higher-thinking-budget-on-a-repeated-failure) recovered both. Keep this opt-in.

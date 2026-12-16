@@ -1,0 +1,19 @@
+GA1A OS | Offline engine preparation | Orin NX 16 GB
+
+This is a reference kit. It cannot boot or install GA1A.
+Keep it in a separate private directory. Do not unpack over a running system.
+
+baseline.json records the old six-request comparison. No timing in it is live.
+engine/ holds staged launchers and profiles only. boost72 is the candidate
+and boost is the fallback. Neither can run without the external files.
+
+From the trusted extracted kit directory on Linux, check the included files
+with "sha256sum -c controls.sha256". For a separate, trusted runtime on idle
+hardware, run "sha256sum -c /absolute/path/to/required.sha256" from the runtime
+root. This reads all three large model files and may affect cached timings.
+Do not run it during inference or measurement.
+
+A mismatch needs investigation. Do not replace files or change checksums.
+File matches alone cannot establish hardware compatibility, valid library
+links, correct execution, memory capacity or safe recovery. Follow GA1A_OS.md
+and the device procedure in AGENTS.md from the source repository.

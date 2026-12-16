@@ -14,7 +14,20 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 
 **Completed · [Round 51](quality/loop51/README.md).** Six passes per suite. MBPP delivery improved while functional totals held. Supplied signatures, maths and strict constraints stay direct after reversals. Exact text and optimisation guidance each added one solve across six cases, provisionally enabled. Bounded tools solved 9/12 fresh and 4/5 on the [known challenges](results/2026-12-14/lab-51/calculations.json). Keep tools opt-in. Next validate on unseen operations and protect valid answers during self-correction. All device jobs finished with the original service healthy.
 
-**Continue in this order.** Take the first unchecked step below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
+**Continue in this order.** Resume the first unchecked [GA1A OS step](#ga1a-os) below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
+
+### GA1A OS
+
+**Next phase · 16 December 2026.** Build [one headless package](GA1A_OS.md) for NVIDIA minimal Linux and compatible existing JetPack installations. Keep the working board on boost72. The [headless worker](ga1a_worker/README.md) and [gateway](chat/LAN.md) give us a starting point. A [clean install](SETUP.md#rebuilding-on-another-jetson) and [boot recovery](snapshots/2026-12-12-boost/README.md) still need proof. Keep owner-selected tools while the [tool choice trial](#priority--choosing-and-checking-computational-tools) remains open.
+
+- [x] **Offline preparation · 16 December.** The [six matched records](ga1a_os/baseline.py) reproduce 52.57 tokens/s at 73.376 ms per pass. The [preflight archive](ga1a_os/stage.py) stages boost72, its boost fallback and 18 external file hashes. [Offline tests](ga1a_os/test_stage.py) cover incomplete writes, missing inputs and an occupied destination. No live qualification.
+- [ ] **1. Account for a pass.** Back on the home network, [check the installed profile](GA1A_OS.md#1-account-for-a-pass) and measure the current four-proposal path, memory headroom and first answer. Record the largest measured cost and any unaccounted time.
+- [ ] **2. Test one improvement.** [Use the measured bottleneck](GA1A_OS.md#2-test-one-improvement). Keep or reject one reversible change with paired timings, parity and independent quality checks. Carry the winning baseline forward even if 60 tokens/s remains out of reach.
+- [ ] **3. Prepare one package.** [Stage and verify](GA1A_OS.md#3-prepare-one-package) the same GA1A files for a minimal Linux root filesystem and an existing JetPack system. Rehearse missing files, interrupted setup and rollback without touching the serving directory.
+- [ ] **4. Let the owner extend it.** [Prove resource management and one module](GA1A_OS.md#4-let-the-owner-extend-it) with a disposable fixture. Verify permission denial, low memory, cancellation, recovery and removal. Leave application choice to the owner.
+- [ ] **5. Qualify the image.** [Test a clean system](GA1A_OS.md#5-qualify-the-image) with the installer and the minimal Linux image separately. Verify cold boot, headless use, updates, uninstall and recovery before distribution. [Explicit approval](#discussion-required) precedes any live service, storage or boot changes.
+
+### Completed harness priorities
 
 - [x] **1. [25,000-token snapshot](quality/snapshot52/README.md) · 15 December.** Median save plus restore 1.745 s. Whole switch 72.62 → 5.44 s with exact answers in all pairs. Eligible for step 4. Retain transcript replay as fallback.
 - [x] **2. [Claude Code compatibility](quality/clients53/README.md) · 15 December.** Local Messages read and resume passed. Keep the launcher restricted to one approved file. The GA1A bridge serves Chat Completions.
@@ -61,7 +74,7 @@ Keep the current engine as the baseline. Revisit speed tuning when a measured bo
 
 ## Priority · choosing and checking computational tools
 
-Our largest opportunity is to help Qwen4 recognise **when to use specialised computation, which operation fits, and how to supply and verify its inputs**. In [Round 51](quality/loop51/README.md#calculations-and-the-opus-replay) instructions alone took 1/12 to 2/12 on fresh synthetic tasks. Adding a bounded calculator reached 9/12. A valid call can still answer the wrong question.
+Before automatic application selection, test **when to use specialised computation, which operation fits, and how to supply and verify its inputs**. In [Round 51](quality/loop51/README.md#calculations-and-the-opus-replay) instructions alone took 1/12 to 2/12 on fresh synthetic tasks. Adding a bounded calculator reached 9/12. A valid call can still answer the wrong question.
 
 - [x] **15 December · [Browser calculator](chat/README.md#calculator).** Suggest a calculation for a standalone request and support an explicit command. Show the result, chosen arguments and source references separately. Keep ordinary answers and the raw API available.
 - [x] **15 December · [API and Cline calculator](chat/CLINE.md#standalone-calculations).** Use the same bounded operations for standalone text requests. Keep client tool results, system defaults and project inventory outside the calculator.
@@ -88,6 +101,8 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 ## Next tests
 
 Follow the [numbered priorities](#harness-priorities). Each step starts with local fixtures. Keep the working installation unchanged.
+
+For [GA1A OS](GA1A_OS.md), use the [performance budget](BARE_METAL.md) and [reversible profiling tests](#reversible-profiling-and-implementation) on the current IQ1_M model. Keep the different IQ2_XXS checkpoint, Super, paused trials and reserved prompts separate. Offline staging can proceed while the board is unavailable. Record live evidence separately.
 
 ### What counts as progress on coding
 
