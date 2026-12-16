@@ -21,14 +21,17 @@ WIDTH, HEIGHT, LIVES = 80, 18, 5  # Two vertical lanes per terminal row.
 MIN_COLS, MIN_ROWS = 55, 15
 SPAWN, MAX_ADVANCE, MAX_RETREAT = 6, 10, 2
 STEP = 1 / 60
-FLIGHT = 2.2
+FLIGHT = 2.5
 FLIGHT_TICKS = round(FLIGHT / STEP)
 SPEED = (WIDTH - 2*SPAWN - 3 - 2) / FLIGHT  # Muzzle to the edge of the opposite suit at spawn.
-FIRE_TICKS = (60, 45, 33, 24, 18)
-LEVEL_TICKS = round(10 / STEP)
+FIRE_TICKS = (78, 63, 51, 42, 36)
+SLIDE_TICKS = (36, 34, 32, 30, 28)
+SLIDE_DISTANCE = MAX_ADVANCE / 2
+RECOVERY = 6  # Upright ticks between slides, even on key repeat.
+LEVEL_TICKS = round(12 / STEP)
 RESPAWN = 1.05
 CYAN, BLUE, SKY, INK, RED, PINK, GOLD = 87, 69, 117, 24, 203, 217, 221
-ARROWS = {'A':'w', 'B':'s', 'C':'d', 'D':'a'}
+ARROWS = {'A':'w', 'C':'d', 'D':'a'}
 
 
 @dataclass
@@ -37,10 +40,10 @@ class Suit:
     advance: float = 0
     run: float = 0
     jump: float = 0
-    duck: float = 0
-    slide: float = 0
+    slide: int = 0
+    slide_duration: int = 0
+    recovery: int = 0
     slide_dir: int = 1
-    direction: float = 0
     hit: bool = False
     flash: float = 0
 
@@ -62,35 +65,43 @@ class Suit:
 
     @property
     def height(self):
-        return 1 if self.slide else 2 if self.duck else 4
+        return 1 if self.slide else 4
 
-    def act(self, key):
+    @property
+    def at_limit(self):
+        if self.advance >= MAX_ADVANCE - 1e-9:
+            return 1
+        if self.advance <= -MAX_RETREAT + 1e-9:
+            return -1
+        return 0
+
+    def act(self, key, level=1):
         if key == 'w' and not (self.jump or self.slide):
-            self.duck = 0
             self.jump = 1
             return 'jump'
         elif key in ('a','d') and not self.slide:
-            self.run = .26 if key == 'd' else -.26
-            # Terminals send taps and repeats, with no key-up event. Remember
-            # direction across the initial repeat delay, without extra travel.
-            self.direction = math.copysign(.5, self.run)
-        elif key == 's' and not (self.jump or self.slide):
-            self.duck = .64
-        elif key == ' ' and not (self.jump or self.slide):
-            backward = self.direction < 0 or (not self.direction and self.advance >= MAX_ADVANCE)
-            self.slide_dir = -1 if backward else 1
-            self.slide = .60
-            self.duck = self.run = self.direction = 0
+            self.slide_dir = 1 if key == 'd' else -1
+            self.run = .26
+        elif key == ' ' and not (self.jump or self.slide or self.recovery):
+            if self.at_limit == self.slide_dir:
+                return
+            self.slide = self.slide_duration = SLIDE_TICKS[level-1]
+            self.run = 0
             return 'slide'
 
     def tick(self):
-        velocity = 9 if self.run > 0 else -9 if self.run < 0 else 0
+        travel = 9 * STEP * self.slide_dir if self.run else 0
         if self.slide:
-            velocity = self.slide_dir * (6 + 22*self.slide)
-        self.advance = max(-MAX_RETREAT, min(MAX_ADVANCE, self.advance + STEP * velocity))
-        self.direction = math.copysign(max(0, abs(self.direction)-STEP), self.direction)
-        self.run = max(0, self.run - STEP) if self.run > 0 else min(0, self.run + STEP)
-        for key in ('jump','duck','slide','flash'):
+            # Sample the middle of each tick so easing always sums to one slide.
+            remaining = (self.slide - .5) / self.slide_duration
+            travel = self.slide_dir * SLIDE_DISTANCE * (.5 + remaining) / self.slide_duration
+            self.slide -= 1
+            if not self.slide:
+                self.recovery = RECOVERY
+        elif self.recovery:
+            self.recovery -= 1
+        self.advance = max(-MAX_RETREAT, min(MAX_ADVANCE, self.advance + travel))
+        for key in ('run','jump','flash'):
             setattr(self, key, max(0, getattr(self, key) - STEP))
 
 
@@ -128,9 +139,9 @@ class Match:
         return Lift(25 + lane*10 + self.rng.randint(-2, 2), y,
                     self.rng.uniform(1.8, 2.3), height)
 
-    def reset(self):
+    def reset(self, direction=1):
         self.last = -1
-        self.blue, self.red = Suit(1), Suit(-1)
+        self.blue, self.red = Suit(1, slide_dir=direction), Suit(-1)
         self.bolts, self.sparks, self.shards = [], [], []
         self.shot_at = None
         self.lifts = [self.lift(i, y) for i, y in enumerate((8, 1, 12, -6))]
@@ -156,7 +167,7 @@ class Match:
         self.move(self.blue, key)
 
     def move(self, suit, key):
-        cue = suit.act(key)
+        cue = suit.act(key, self.level)
         if cue and self.sound:
             self.sound(cue)
 
@@ -206,13 +217,13 @@ class Match:
                         if b.side == 1 and b.x < self.red.x and i not in stopped),
                        key=lambda b: b.x, default=None)
         lanes = [int(len(self.bolts) in self.interceptions(self.bolts + [Bolt(self.red.x-3, y, -1)]))
-                 for y in (1, 2)]
+                 for y in (0, 2)]
         return [self.blue.y+self.blue.height-1, incoming.y if incoming else -1, *lanes, self.last]
 
     def combo(self, move):
         # Each move is a short sequence of the same keys the human uses.
         self.last = MOVES.index(move)
-        for key in {'S':'d ', 'B':'a ', 'J':'w', 'D':'s', 'R':'a', 'A':'d'}[move]:
+        for key in {'S':'d ', 'B':'a ', 'J':'w', 'R':'a', 'A':'d'}[move]:
             self.move(self.red, key)
 
     def explode(self, suit):
@@ -236,7 +247,7 @@ class Match:
         if self.hold:
             self.hold = max(0, self.hold - STEP)
             if not self.hold and self.lives:
-                self.reset()
+                self.reset(self.blue.slide_dir)
             return
         if not self.lives:
             return
@@ -302,7 +313,6 @@ STARS = [(3,5), (8,7), (15,3), (14,6), (20,7), (25,4), (31,6), (38,7),
          (2,2), (59,7), (37,3)]
 SUIT = ('..###...', '.##..#..', '.##..#..', '..###...',
         '#.##.###', '####....', '..#.#...', '.##.##..')
-DUCK = ('..###...', '.##..#..', '#####.##', '.##.##..')
 SLIDE = ('..####..', '###..###')
 BACKSLIDE = ('##....##', '.######.')
 DOTS = ((0,3), (1,4), (2,5), (6,7))
@@ -310,7 +320,7 @@ DOTS = ((0,3), (1,4), (2,5), (6,7))
 
 def sprite(suit, clock):
     """Pack an 8-dot-wide suit into four Braille cells, aligned to its hitbox."""
-    pixels = DUCK if suit.duck else SUIT
+    pixels = SUIT
     if suit.slide:
         pixels = BACKSLIDE if suit.slide_dir < 0 else SLIDE
     if suit.jump:
@@ -433,17 +443,17 @@ def render(game, size, mode, entry='', pilot='', audio=''):
         for row, text in enumerate(TITLE):
             banner(8-row,text,(159,75,69)[row])
         if game.lives:
-            banner(4, 'FIVE LIVES   ·   ENTER TO LAUNCH', CYAN)
-            banner(2, 'Auto fire  ·  ← / → + Space to slide', SKY)
+            banner(4, 'FIVE LIVES   ·   SPACE TO LAUNCH', CYAN)
+            banner(2, 'Auto fire  ·  Space slides the way you moved', SKY)
         else:
             banner(4, f'GAME OVER   ·   SCORE {game.score}', RED)
-            banner(2, 'R  Play again     Esc  Chat', SKY)
+            banner(2, 'Space  Play again     Esc  Chat', SKY)
     elif mode != 'play':
         banner(7, mode, GOLD)
     elif game.hold:
         banner(7,game.message, GOLD)
     elif game.level > 1 and game.ticks - (game.level-1)*LEVEL_TICKS < 60:
-        banner(7, 'FASTER FIRE', GOLD)
+        banner(7, 'FASTER FIRE  ·  QUICKER SLIDES', GOLD)
 
     def frame(row):
         return '  '+colour('│',BLUE)+row+colour('│',BLUE)
@@ -457,16 +467,24 @@ def render(game, size, mode, entry='', pilot='', audio=''):
              +colour(exit_hint,117)+colour('─╮',BLUE),
              frame(colour(left,CYAN)+colour(middle.center(width-len(left)-len(right)),GOLD)+colour(right,SKY))]
     lines += [frame(paint(row)) for row in reversed(grid)]
-    controls = 'A D  move   W  jump   S  duck   Space  slide'
+    controls = 'A D  move   W  jump   Space  slide'
     if width >= 70:
-        controls = 'A D / ← →  move    W ↑  jump    S ↓  duck    Space  slide'
+        controls = 'A D / ← →  move    W ↑  jump    Space  slide'
     if audio:
         if len(controls)+len(audio)+4 > width:
-            controls = 'WASD / Arrows   Space slide'
+            controls = 'A D move   W jump   Space slide'
         controls += '    '+audio
     lines.append(frame(colour(controls.center(width), SKY)))
-    footer = ' '+(entry or pilot or 'Qwen4  ·  Jetson')[:24]+' '
-    tip = ' ← / → + Space  ·  P  pause ' if width >= 62 else ' P  pause '
+    tip = ' P  pause '
+    if mode == 'play' and game.lives and not game.hold and not game.blue.slide:
+        if game.blue.at_limit == 1:
+            tip = ' A + Space  ·  P pause '
+        elif game.blue.at_limit == -1:
+            tip = ' D + Space  ·  P pause '
+        elif width >= 62:
+            direction = '←' if game.blue.slide_dir < 0 else '→'
+            tip = f' Space slides {direction}  ·  P pause '
+    footer = ' '+(entry or pilot or 'Qwen4  ·  Jetson')[:min(24,width-len(tip)-4)]+' '
     lines.append('  '+colour('╰─', BLUE)+colour(footer, CYAN)
                  +colour('─'*(width-len(footer)-len(tip)-2), BLUE)+colour(tip, SKY)+colour('─╯',BLUE))
     return lines
@@ -544,7 +562,7 @@ class Arcade:
             self.sound.toggle()
             return True
         if not self.match.lives:
-            if key == 'r' and not self.match.hold:
+            if key in (' ', 'r') and not self.match.hold:
                 self.match = Match(sound=self.sound)
                 self.first = True
                 self.next_call = 0
@@ -552,11 +570,11 @@ class Arcade:
                 self.busy_checks = 0
                 self.discard = self.sent is not None
         elif self.intro:
-            if key in ('\r','\n'):
+            if key == ' ':
                 self.intro = False
         elif key == 'p':
             self.paused = not self.paused
-        elif key in ('a','d','s','w',' ') and not self.paused:
+        elif key in ('a','d','w',' ') and not self.paused:
             self.match.action(key)
         return True
 

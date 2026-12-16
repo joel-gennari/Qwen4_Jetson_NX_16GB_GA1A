@@ -187,7 +187,7 @@ class Draft:
             if kind == 'harness':
                 self.frame = ('Prompt', ['Add a question after the space. One turn only.'])
             elif text.strip() == '/play':
-                self.frame = ('Moon Duel', ['Enter to play against Qwen4. Esc returns to this chat.'])
+                self.frame = ('Moon Duel', ['Enter opens the arena. Space starts play. Esc returns to chat.'])
             elif text.casefold().split(maxsplit=1)[:1] == ['/remember']:
                 self.frame = ('Local note', ['Review before saving. No note is sent while typing.'])
             elif text.strip() == '/':

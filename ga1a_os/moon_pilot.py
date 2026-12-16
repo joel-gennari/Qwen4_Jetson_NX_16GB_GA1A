@@ -3,7 +3,7 @@ import json
 import sys
 
 
-MOVES = 'BDJSAR'
+MOVES = 'BJSAR'
 
 
 def prompt(state):
@@ -14,7 +14,7 @@ def prompt(state):
     danger = {-1:'none', 0:'ground', 1:'knee', 2:'chest', 3:'head'}.get(threat, 'overhead')
     lane = 'low' if high and not low or height < 2 else 'high'
     previous = MOVES[last] if 0 <= last < len(MOVES) else '-'
-    return ('Auto-fire duel. J jump, S slide forward, D duck, B slide back, A advance, R retreat. '
+    return ('Auto-fire duel. J jump, S slide forward, B slide back, A advance, R retreat. '
             f'Incoming: {danger}. Aim {lane}. Last: {previous}. One letter only, no markdown.')
 
 

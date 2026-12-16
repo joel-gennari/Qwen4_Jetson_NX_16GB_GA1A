@@ -2,6 +2,7 @@
 import json
 import os
 import random
+import re
 import struct
 from pathlib import Path
 import unittest
@@ -22,19 +23,19 @@ class Arena(unittest.TestCase):
 
     def test_fixed_flight_in_both_directions(self):
         g = self.game
-        self.assertAlmostEqual(moon.FLIGHT_TICKS * moon.STEP, 2.2)
-        advance(g,131)
+        self.assertAlmostEqual(moon.FLIGHT_TICKS * moon.STEP, 2.5)
+        advance(g,149)
         self.assertFalse(g.hold)
-        self.assertEqual([b.side for b in g.bolts], [1,-1]*3)
+        self.assertEqual([b.side for b in g.bolts], [1,-1]*2)
         g.tick()
         self.assertIn('LIFE LOST',g.message)
         self.assertEqual((g.score,g.lives),(1,4))
 
     def test_equal_automatic_cadence_with_no_trigger_or_model_bonus(self):
-        for level,period in enumerate((60,45,33,24,18)):
+        for level,period in enumerate((78,63,51,42,36)):
             g = moon.Match()
             g.lifts.clear()
-            g.ticks = level*600
+            g.ticks = level*moon.LEVEL_TICKS
             g.combo('B')
             g.action(' ')
             self.assertFalse(g.bolts)
@@ -43,22 +44,42 @@ class Arena(unittest.TestCase):
             g.tick()
             self.assertEqual([b.side for b in g.bolts],[1,-1,1,-1])
             self.assertEqual([b.y for b in g.bolts[:2]],[0,0])
-            self.assertAlmostEqual(g.bolts[0].x,9+(period+1)*63/132)
+            self.assertAlmostEqual(g.bolts[0].x,9+(period+1)*63/150)
+
+    def test_slides_lower_shots_without_delaying_auto_fire(self):
+        for level,period in enumerate(moon.FIRE_TICKS):
+            g = moon.Match()
+            g.lifts.clear()
+            g.ticks = level * moon.LEVEL_TICKS
+            advance(g,period-10)
+            g.action(' ')
+            g.combo('S')
+            advance(g,10)
+            self.assertEqual([bolt.y for bolt in g.bolts],[2,2])
+            g.tick()
+            self.assertEqual([bolt.y for bolt in g.bolts],[2,2,0,0])
+            g.bolts.clear()  # Keep the opening volley from ending the round.
+            advance(g,period-1)
+            self.assertFalse(g.bolts)
+            g.tick()
+            self.assertEqual([bolt.y for bolt in g.bolts],[2,2])
 
     def test_automatic_followup_passes_broken_line_and_dust_fades(self):
         for side in (1,-1):
             g = moon.Match(random.Random(17))
             # First shot hits the near line. Opposite shot flies overhead.
             (g.red if side == 1 else g.blue).jump = .5
-            g.lifts = [moon.Lift(25 if side==1 else 55, 1, 1, 3)]
-            advance(g,34)
+            g.lifts = [moon.Lift(x, 11, 1, 3) for x in (25,35,45,55)]
+            lane = 0 if side == 1 else 3
+            g.lifts[lane].y = 1
+            advance(g,39)
             self.assertTrue(g.sparks)
             self.assertEqual([b.side for b in g.bolts],[-side])
-            self.assertLess(g.lifts[0].y+g.lifts[0].height,0)
+            self.assertLess(g.lifts[lane].y+g.lifts[lane].height,0)
             advance(g,61)
             self.assertFalse(g.sparks)
             self.assertTrue(any(b.side==side for b in g.bolts))
-            advance(g,97)
+            advance(g,128)
             self.assertTrue(g.hold)
             self.assertTrue(g.red.hit if side==1 else g.blue.hit)
 
@@ -117,7 +138,7 @@ class Arena(unittest.TestCase):
         self.assertEqual((g.score,g.lives),(0,5))
         self.assertEqual(g.clock,0)
         g.sound.assert_not_called()
-        advance(g,132)
+        advance(g,150)
         self.assertEqual((g.score,g.lives),(0,4))
 
     def test_forecast_ignores_overhead_and_predicts_a_later_hit(self):
@@ -125,15 +146,15 @@ class Arena(unittest.TestCase):
         g.bolts = [moon.Bolt(30,6,1),moon.Bolt(10,1,1)]
         self.assertEqual(g.state()[1],6)
         self.assertEqual(g.forecast(.45)[1],1)
-        advance(g,131)
+        advance(g,149)
         self.assertEqual((g.score,g.lives),(1,5))
 
     def test_evasion(self):
-        for height,keys,point in [(2,'s',0),(2,'w',0),(1,'s',1),(1,'d ',0),(1,'a ',0),(0,'d ',1)]:
+        for height,keys,point in [(2,'s',1),(2,'w',0),(1,'s',1),(1,'d ',0),(1,'a ',0),(0,'d ',1)]:
             g = moon.Match()
             g.lifts.clear()
             g.bolts.append(moon.Bolt(71,height,-1))
-            advance(g,111)
+            advance(g,129)
             for key in keys:
                 g.action(key)
             advance(g,35)
@@ -148,34 +169,109 @@ class Arena(unittest.TestCase):
                     g.blue.tick()
             self.assertEqual(g.blue.advance,bound)
 
-    def test_slide_direction_grace_pose_and_duck(self):
+    def test_space_launches_then_slides_forward(self):
+        a = moon.Arcade()
+        a.key('\r')
+        self.assertTrue(a.intro)
+        a.key(' ')
+        self.assertFalse(a.intro)
+        for key in ('s','S','\x1b[B','\x1bOB'):
+            a.key(key)
+            self.assertEqual(a.match.blue,moon.Suit(1))
+        a.key(' ')
+        a.match.tick()
+        self.assertGreater(a.match.blue.advance,0)
+        self.assertEqual(a.match.blue.height,1)
+
+    def test_direction_survives_wait_jump_and_respawn(self):
         for key,sign in [('d',1),('a',-1),('\x1b[C',1),('\x1b[D',-1)]:
             a = moon.Arcade()
-            a.key('\r')
+            a.key(' ')
             blue = a.match.blue
             blue.advance = 4
             a.key(key)
-            advance(a.match,19)
+            a.key('w')
+            advance(a.match,100)
             x = blue.x
             a.key(' ')
             self.assertEqual(blue.slide_dir,sign)
             self.assertEqual(blue.height,1)
             advance(a.match,8)
             self.assertGreater((blue.x-x)*sign,0)
-            self.assertEqual(len(a.match.bolts),2)
+            a.match.hold = moon.RESPAWN
+            advance(a.match,65)
+            self.assertEqual(a.match.blue.slide_dir,sign)
+            self.assertEqual(a.match.blue.height,4)
+
+    def test_sliding_into_either_edge_is_blocked_for_both_players(self):
         g = self.game
-        g.action('d')
-        g.action('s')
-        self.assertEqual(g.blue.height,2)
+        g.sound = Mock()
+        for suit in (g.blue,g.red):
+            for bound,into,away in [(10,'d','a'),(-2,'a','d')]:
+                suit.advance = bound
+                g.move(suit,into)
+                g.sound.reset_mock()
+                for _ in range(50):
+                    g.move(suit,' ')
+                    suit.tick()
+                self.assertEqual((suit.height,suit.advance),(4,bound))
+                g.sound.assert_not_called()
+                g.move(suit,away)
+                g.move(suit,' ')
+                suit.tick()
+                self.assertEqual(suit.height,1)
+                self.assertNotEqual(suit.advance,bound)
+                g.sound.assert_called_once_with('slide')
+                for _ in range(42):
+                    suit.tick()
+
+    def test_no_stationary_dodge_at_an_edge(self):
+        g = self.game
+        g.blue.advance = moon.MAX_ADVANCE
+        g.bolts = [moon.Bolt(g.blue.x+2.1,3,-1)]
         g.action(' ')
-        self.assertEqual(g.blue.height,1)
-        self.assertNotEqual(moon.sprite(blue,0),moon.sprite(g.blue,0))
+        g.tick()
+        self.assertEqual(g.lives,4)
+
+    def test_faster_slides_cover_same_ground_and_require_upright_gap(self):
+        for level,ticks in enumerate((36,34,32,30,28)):
+            g = moon.Match()
+            g.ticks = (level+1)*moon.LEVEL_TICKS-1
+            g.action(' ')
+            self.assertEqual(g.blue.slide,ticks)
+            advance(g,ticks)
+            self.assertAlmostEqual(g.blue.advance,5)
+            g.action('a')
+            for _ in range(6):
+                g.action(' ')
+                self.assertEqual(g.blue.height,4)
+                g.tick()
+            g.action(' ')
+            self.assertEqual(g.blue.height,1)
+            self.assertEqual(g.blue.slide_dir,-1)
+
+    def test_two_late_shots_can_be_dodged_with_opposite_slides(self):
+        g = self.game
+        g.ticks = 4 * moon.LEVEL_TICKS
+        # Clear lane, two incoming shots exactly one top-level interval apart.
+        g.bolts = [moon.Bolt(g.blue.x+2 + ticks*moon.STEP*moon.SPEED,2,-1)
+                   for ticks in (14,50)]
+        g.action(' ')
+        advance(g,34)
+        self.assertEqual(g.blue.height,4)
+        self.assertAlmostEqual(g.blue.advance,5)
+        g.action('a')
+        g.action(' ')
+        advance(g,32)
+        self.assertAlmostEqual(g.blue.advance,0)
+        self.assertEqual((g.lives,g.hold),(5,0))
+        self.assertFalse(any(b.side < 0 and abs(b.x-g.blue.x) <= 2 for b in g.bolts))
 
     def test_endless_opponent_and_five_lives(self):
         a = moon.Arcade()
         a.intro = a.first = False
         g = a.match
-        g.ticks = 22*60
+        g.ticks = 25*60
         for n in range(1,13):
             g.lifts.clear()
             g.bolts.append(moon.Bolt(71.9,2,1))
@@ -196,14 +292,14 @@ class Arena(unittest.TestCase):
         advance(g,200)
         self.assertEqual(g.clock,before)
         self.assertEqual((g.score,g.lives),(12,0))
-        a.key('R')
+        a.key(' ')
         self.assertEqual((a.match.score,a.match.lives,a.match.level),(0,5,1))
         self.assertTrue(a.first)
 
     def test_respawn_does_not_spend_upgrade_clock(self):
         g = self.game
-        g.ticks = 462
-        advance(g,132)
+        g.ticks = 564
+        advance(g,150)
         self.assertEqual(g.lives,4)
         advance(g,64)
         self.assertEqual(g.level,1)
@@ -239,7 +335,7 @@ class Arena(unittest.TestCase):
 
     def test_micro_suits_match_collision_lanes(self):
         for side in (1,-1):
-            for motion in ('','s','d ','a ','w'):
+            for motion in ('','d ','a ','w'):
                 suit = moon.Suit(side)
                 for key in motion:
                     suit.act(key)
@@ -263,7 +359,7 @@ class Arena(unittest.TestCase):
             a = moon.Arcade()
             b = moon.Arcade()
             for arc in (a,b):
-                arc.key('\r')
+                arc.key(' ')
                 arc.first = False
             a.key('\x1b['+arrow)
             b.key(key)
@@ -275,6 +371,17 @@ class Arena(unittest.TestCase):
         self.assertTrue(a.paused)
         a.key('p')
         self.assertFalse(a.paused)
+
+    @unittest.skipUnless(os.name == 'posix','ANSI terminal')
+    def test_edge_hints_fit_small_terminals(self):
+        from ga1a_os import composer
+        for position,hint in ((10,'A + Space'),(-2,'D + Space')):
+            self.game.blue.advance = position
+            rows = moon.render(self.game,os.terminal_size((55,15)),'play',
+                               pilot='x'*24,audio='M  unmute')
+            self.assertIn(hint,rows[-1])
+            visible = [re.sub(r'\x1b\[[0-9;]*m','',row) for row in rows]
+            self.assertEqual({composer.cells(row) for row in visible},{54})
 
     @unittest.skipUnless(os.name == 'posix','ANSI terminal')
     def test_layout_and_contrast(self):
@@ -309,7 +416,7 @@ class Audio(unittest.TestCase):
     def test_actions_and_mute(self):
         sound = Mock()
         a = moon.Arcade(sound)
-        a.key('\r')
+        a.key(' ')
         a.key('d')
         a.key(' ')
         a.key(' ')
@@ -317,7 +424,7 @@ class Audio(unittest.TestCase):
         advance(a.match,37)
         a.key('w')
         a.key('w')
-        a.match.combo('D')
+        a.match.combo('R')
         self.assertEqual([c.args[0] for c in sound.call_args_list],['slide','blue','red','jump'])
         a.key('M')
         sound.toggle.assert_called_once_with()
@@ -352,7 +459,7 @@ class Pilot(unittest.TestCase):
             yield b'data: {"choices":[{"delta":{"content":"**"}}]}'
             yield b'data: '+json.dumps({'choices':[{'delta':{'content':text}}]}).encode()
 
-        for text,want in [(' D','D'),('A;','-'),('JUMP','-'),('\x1b[5m','-')]:
+        for text,want in [(' B','B'),('D','-'),('A;','-'),('JUMP','-'),('\x1b[5m','-')]:
             with patch.object(terminal,'request',return_value=reply(text)) as call:
                 self.assertEqual(moon_pilot.decide(runtime,terminal,state),want)
                 body = call.call_args.args[-1]
@@ -373,7 +480,7 @@ class Pilot(unittest.TestCase):
         proc.stdout.readline.return_value = b'J\n'
         a.update(proc,0,False)
         proc.stdin.write.assert_not_called()
-        a.key('\r')
+        a.key(' ')
         a.update(proc,1,False)
         with patch.object(moon.select,'select',return_value=([],[],[])):
             a.update(proc,2,False)
@@ -399,19 +506,19 @@ class Pilot(unittest.TestCase):
         a.match.lifts = []
         proc = Mock()
         proc.poll.return_value = None
-        proc.stdout.readline.side_effect = [b'~\n', b'D\n']
+        proc.stdout.readline.side_effect = [b'~\n', b'B\n']
         with patch.object(moon.select,'select',return_value=([proc.stdout],[],[])):
             self.assertEqual(a.update(proc,0,False),'play')
             self.assertEqual(a.update(proc,.01,False),'play')
             self.assertEqual(a.update(proc,.05,False),'play')
             proc.stdin.write.assert_called_once()
-            a.key('s')
+            a.key(' ')
             self.assertEqual(a.update(proc,.10,False),'play')
-            self.assertEqual(json.loads(proc.stdin.write.call_args.args[0])[1],1)
+            self.assertEqual(json.loads(proc.stdin.write.call_args.args[0])[1],0)
             with patch.object(moon.select,'select',return_value=([],[],[])):
                 self.assertEqual(a.update(proc,.65,False),'play')
             self.assertEqual(a.update(proc,.7,False),'play')
-            self.assertTrue(a.match.red.duck)
+            self.assertTrue(a.match.red.slide)
             self.assertEqual(a.busy_checks,0)
 
     def test_sustained_busy_slot_still_yields(self):
