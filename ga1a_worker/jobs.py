@@ -43,7 +43,7 @@ def validate(plan):
     names, files, targets = set(), set(), set()
     for step in plan["steps"]:
         fields = {"id", "target", "reads", "needs", "work", "checks"}
-        options = {"ruff_names", "source_only", "verify", "repeat_thinking"}
+        options = {"ruff_names", "source_only", "verify", "repeat_thinking", "repair_thinking"}
         require(isinstance(step, dict) and fields <= step.keys() <= fields | options)
         require(_ident(step["id"]) and step["id"] not in names and _text(step["work"]))
         require(_text(step["target"]) and step["target"] not in targets)
@@ -53,6 +53,11 @@ def validate(plan):
             require(step["source_only"] is True)
         if "verify" in step:
             require(_ident(step["verify"]), "Invalid verification contract ID")
+        if "repair_thinking" in step:
+            budget = step["repair_thinking"]
+            require("verify" in step and "repeat_thinking" not in step and type(budget) is int
+                    and (budget == 0 or thinking < budget < tokens),
+                    "Expected zero or a larger verified repair budget below max_tokens")
         if "repeat_thinking" in step:
             budget = step["repeat_thinking"]
             require("verify" in step and type(budget) is int and thinking < budget < tokens,
@@ -76,6 +81,18 @@ def validate(plan):
         if section in plan:
             recovery._validate(plan[section], paths, schemas)
     return sorted(paths)
+
+
+def _new_plan(plan):
+    """Resolve defaults once at submission. Never reinterpret a saved approval."""
+    if plan.get("thinking", 512) != 0 or plan.get("max_tokens", 3072) < 2048:
+        return plan
+    steps = [dict(step, repair_thinking=512)
+             if "verify" in step and not step.keys() & {"repeat_thinking", "repair_thinking"}
+             else step for step in plan["steps"]]
+    resolved = dict(plan, steps=steps)
+    require(len(recovery._json(resolved).encode()) <= 2 * recovery.MAX_FILE, "Oversized plan")
+    return resolved
 
 
 def _workspace(root, journal, paths, plan):
@@ -178,6 +195,7 @@ class Queue:
         root = recovery._absolute(workspace)
         require(root != self.root and self.root not in root.parents and root not in self.root.parents)
         paths = validate(plan)
+        plan = _new_plan(plan)
         ledger = retry.new_state(plan.get("max_retries", 2), plan.get("max_attempts", 64))
         with self.locked() as fd, recovery._directory(root) as project:
             root_id = recovery._identity(project)

@@ -285,3 +285,84 @@ class FunctionalChecks(unittest.TestCase):
         self.assertEqual(self.once(Model())["stops"], {"add": "repeated_check"})
         self.assertEqual(self.control()["attempts"], 3)
         self.assertEqual(self.target.read_text(), "0\n")
+
+    def test_first_repair_default_bound_before_restart(self):
+        self.plan.update(thinking=0, max_tokens=2048)
+        self.submit(automatic=False)
+        self.assertNotIn("repair_thinking", self.step)
+        with self.queue.locked() as fd:
+            record = self.queue.load(fd, self.key)
+            self.assertEqual(record["plan"]["steps"][0]["repair_thinking"], 512)
+            record["plan"]["steps"][0]["repair_thinking"] = 0
+            with self.assertRaises(ValueError):
+                self.queue.workspace(record)
+        model = Model("2", "5")
+        with patch.object(model, "prepare", wraps=model.prepare) as prepare:
+            self.once(model)
+            result = self.once(model)
+        self.assertEqual([c.kwargs["thinking"] for c in prepare.call_args_list], [0, 512])
+        self.assertEqual(result["status"], "waiting_approval")
+        self.assertEqual(result["usage"][-1]["repair_thinking"], 512)
+        self.assertEqual(self.target.read_text(), "0\n")
+        self.control("approve", result["digest"])
+        self.assertEqual(self.once(Model())["status"], "complete")
+
+    def test_first_repair_scope_and_override(self):
+        self.plan.update(thinking=0, max_tokens=2048)
+        size = len(recovery._json(self.plan).encode())
+        with patch.object(recovery, "MAX_FILE", (size + 1) // 2):
+            jobs.validate(self.plan)
+            with self.assertRaisesRegex(ValueError, "Oversized plan"):
+                jobs._new_plan(self.plan)
+        for invalid in (None, False, -2, 2048, 512.0, "512"):
+            self.step["repair_thinking"] = invalid
+            with self.assertRaises(ValueError):
+                jobs.validate(self.plan)
+        self.step.update(repair_thinking=256, repeat_thinking=512)
+        with self.assertRaises(ValueError):
+            jobs.validate(self.plan)
+        del self.step["repeat_thinking"]
+        del self.step["verify"]
+        with self.assertRaises(ValueError):
+            jobs.validate(self.plan)
+        del self.step["repair_thinking"]
+        self.assertNotIn("repair_thinking", jobs._new_plan(self.plan)["steps"][0])
+        self.step["verify"] = "private_v1"
+        for initial, cap, explicit, expected in [
+                (0, 2047, None, 0), (512, 3072, None, 512), (0, 3072, 0, 0),
+                (0, 3072, 768, 768), (0, 3072, None, 512)]:
+            self.step.pop("repair_thinking", None)
+            if explicit is not None:
+                self.step["repair_thinking"] = explicit
+            self.plan.update(thinking=initial, max_tokens=cap)
+            self.submit()
+            model = Model("3", "4")
+            with patch.object(model, "prepare", wraps=model.prepare) as prepare:
+                engine.serve(self.queue, model, drain=True, verifier=totals)
+            self.assertEqual([c.kwargs["thinking"] for c in prepare.call_args_list], [initial, expected])
+            self.assertEqual(self.control()["stops"], {"add":"repeated_check"})
+            self.assertEqual(self.target.read_text(), "0\n")
+            self.control("cancel")
+
+    def test_first_repair_requires_last_host_failure(self):
+        self.step.update(source_only=True)
+        self.plan.update(thinking=0, max_retries=4)
+        self.submit()
+        model = Model("sum\n2", "3", "```\n5\n```", "5")
+        with patch.object(model, "prepare", wraps=model.prepare) as prepare:
+            engine.serve(self.queue, model, drain=True, verifier=totals)
+        self.assertEqual([c.kwargs["thinking"] for c in prepare.call_args_list], [0,0,512,0])
+        self.assertEqual(self.control()["status"], "complete")
+
+    def test_first_repair_preserves_old_queues_and_caps(self):
+        self.plan.update(thinking=0)
+        with patch.object(jobs, "_new_plan", side_effect=lambda p:p):
+            self.submit()
+        model = Model("2","5")
+        with patch.object(model, "prepare", wraps=model.prepare) as prepare:
+            engine.serve(self.queue, model, drain=True, verifier=totals)
+        self.assertEqual([c.kwargs["thinking"] for c in prepare.call_args_list], [0,0])
+        self.plan.update(max_attempts=1)
+        self.submit()
+        engine.serve(self.queue, Model("2"), drain=True, verifier=totals)
+        self.assertEqual(self.control()["stops"], {"add":"job_limit"})

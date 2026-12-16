@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 16 December 2026 · Orin NX 16 GB · single user · through round 81 · round 47 paused
+Updated 16 December 2026 · Orin NX 16 GB · single user · through round 82 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -74,6 +74,7 @@ Our largest opportunity is to help Qwen4 recognise **when to use specialised com
 - [x] **Round 79 · 16 December.** [Arcfall](quality/arena79/README.md) ran nine headless steps at 47.57 generation tokens/s. Review identified four faulty files. Qwen4 fixed them in four calls. File suggestions matched 5/8 sets including 2/4 pairs. Group verified dependencies directly and keep suggestions advisory. Next compare alternative dependency choices against functional results.
 - [x] **Round 80 · 16 December.** [Functional verification](quality/freight80/README.md) checked proposals and final files in a trusted host. The fourth Lunar Freight job finished 6/6 in seven calls with one delivery retry. Earlier jobs stopped on two verifier faults and a copied file. Qwen4 repaired 2/3 injected movement faults with either diagnostic. Keep checks opt-in and measure false rejections and repairs on unseen projects before generalising.
 - [x] **Round 81 · 16 December.** [Repeated verifier failures](quality/repeat81/README.md) recovered 2/2 with a single higher thinking budget and 0/2 with another Off call on matched inputs. First repairs scored 6/9 Off and 9/9 at 512. Keep the escalation optional within approved limits. Test new programs and compare with thinking from the first repair before changing defaults.
+- [x] **Round 82 · 16 December.** [First verified repairs](quality/repairs82/README.md) passed 9/12 at 512 versus 6/12 Off and 8/12 with a later escalation. One forced stall exposed a regression even with thinking. Enable 512 on eligible Off repairs with all checks intact. Keep 1,024 optional after a 3/3 tie on selected misses. Recheck on unseen multi-file repairs before extending the default.
 - [ ] **Test the decision to use a tool.** Freeze a mix of unseen supported problems, unsupported operations, ambiguous requests and tasks best answered directly. Compare direct, suggested, automatically selected and forced-tool arms at matched budgets. Measure missed opportunities, unnecessary calls, rejected or incorrect arguments, wrong answers from valid calls, corrected answers and damaged correct answers. Keep the direct answer available. Require an independent net gain before enabling automatic calls.
 - [ ] **Retest after every model upgrade.** A stronger model may choose the right tool more often, prepare better inputs and catch wrong results. Keep deterministic operations and verification separate from the model adapter. Extend the [upgrade comparison](portability/HARNESSES.md) to measure those effects alongside planning and self-correction. Use each model's own direct baseline and keep tool-assisted scores distinct.
 

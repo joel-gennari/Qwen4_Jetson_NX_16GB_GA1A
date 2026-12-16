@@ -1,0 +1,651 @@
+{
+  "confirmed": {
+    "status": "complete",
+    "attempts": 2,
+    "budget": 512,
+    "enabled": true,
+    "reasoning": true
+  },
+  "peak_C": 51.593,
+  "minimum_MiB": 2260,
+  "results": {
+    "first": {
+      "0": {
+        "verified": 6,
+        "seconds": 46.116,
+        "regressions": 2,
+        "delivery_errors": 2
+      },
+      "512": {
+        "verified": 9,
+        "seconds": 175.685,
+        "regressions": 0,
+        "delivery_errors": 0
+      }
+    },
+    "retry": {
+      "0": {
+        "verified": 0,
+        "seconds": 11.403,
+        "regressions": 2,
+        "delivery_errors": 0
+      },
+      "512": {
+        "verified": 2,
+        "seconds": 49.127,
+        "regressions": 0,
+        "delivery_errors": 0
+      }
+    },
+    "forced": {
+      "0": {
+        "verified": 5,
+        "seconds": 26.925,
+        "regressions": 1,
+        "delivery_errors": 0
+      },
+      "512": {
+        "verified": 7,
+        "seconds": 80.682,
+        "regressions": 1,
+        "delivery_errors": 0
+      }
+    },
+    "higher": {
+      "512": {
+        "verified": 3,
+        "seconds": 46.885,
+        "regressions": 0,
+        "delivery_errors": 0
+      },
+      "1024": {
+        "verified": 3,
+        "seconds": 56.405,
+        "regressions": 0,
+        "delivery_errors": 0
+      }
+    }
+  },
+  "studies": {
+    "first": {
+      "coverage": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 3.856
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 15.848
+        }
+      },
+      "streak": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 4.252
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 12.347
+        }
+      },
+      "clean": {
+        "0": {
+          "verified": false,
+          "public_pass": true,
+          "lost": 1,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 1,
+          "seconds": 3.474
+        },
+        "512": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 16.271
+        }
+      },
+      "offsets": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 3.222
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 14.785
+        }
+      },
+      "compact": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": true,
+          "repeat": false,
+          "failures": 5,
+          "seconds": 3.472
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 16.863
+        }
+      },
+      "windows": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": true,
+          "repeat": false,
+          "failures": 6,
+          "seconds": 3.847
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 10.841
+        }
+      },
+      "shares": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 4.367
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 16.177
+        }
+      },
+      "misses": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 1,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 3,
+          "seconds": 5.16
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 13.592
+        }
+      },
+      "peak": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 3.284
+        },
+        "512": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 15.379
+        }
+      },
+      "reachable": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 4.448
+        },
+        "512": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 20.271
+        }
+      },
+      "lone": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 2.409
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 7.303
+        }
+      },
+      "change": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 4.325
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 16.008
+        }
+      }
+    },
+    "retry": {
+      "misses": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 3.896
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 16.045
+        }
+      },
+      "peak": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 2,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 4,
+          "seconds": 3.072
+        },
+        "512": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": true,
+          "delivery": false,
+          "repeat": false,
+          "failures": 2,
+          "seconds": 15.966
+        }
+      },
+      "reachable": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": true,
+          "delivery": false,
+          "repeat": false,
+          "failures": 2,
+          "seconds": 4.435
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 17.116
+        }
+      }
+    },
+    "forced": {
+      "schedule": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 5.427
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 13.403
+        }
+      },
+      "block": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 3.486
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 4.619
+        }
+      },
+      "drops": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": true,
+          "delivery": false,
+          "repeat": false,
+          "failures": 2,
+          "seconds": 2.587
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 16.169
+        }
+      },
+      "expand": {
+        "0": {
+          "verified": false,
+          "public_pass": false,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": true,
+          "failures": 2,
+          "seconds": 3.761
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 13.056
+        }
+      },
+      "balances": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 2.515
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 9.015
+        }
+      },
+      "middle": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 2.842
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 12.163
+        }
+      },
+      "balanced": {
+        "0": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 3.017
+        },
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 5.114
+        }
+      },
+      "recent": {
+        "0": {
+          "verified": false,
+          "public_pass": true,
+          "lost": 1,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 1,
+          "seconds": 3.29
+        },
+        "512": {
+          "verified": false,
+          "public_pass": true,
+          "lost": 1,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 1,
+          "seconds": 7.143
+        }
+      }
+    },
+    "higher": {
+      "clean": {
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 15.167
+        },
+        "1024": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 14.8
+        }
+      },
+      "peak": {
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 13.768
+        },
+        "1024": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 19.122
+        }
+      },
+      "reachable": {
+        "512": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 17.95
+        },
+        "1024": {
+          "verified": true,
+          "public_pass": true,
+          "lost": 0,
+          "duplicate": false,
+          "delivery": false,
+          "repeat": false,
+          "failures": 0,
+          "seconds": 22.483
+        }
+      }
+    }
+  }
+}

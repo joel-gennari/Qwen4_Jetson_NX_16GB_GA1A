@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 82 · 16 December 2026.** [Thinking after verified failure](quality/repairs82/README.md) improved first repairs from 6/12 to 9/12 on synthetic Python functions. Waiting for the same failure twice gave 8/12 including retries. Eight separately seeded stalls yielded 5/8 with an extra Off call and 7/8 with 512. In three selected misses another 512 matched 1,024. [Enable 512](ga1a_worker/README.md#thinking-after-a-verified-failure) after a host rejection on new Off plans with at least 2,048 tokens unless explicitly overridden. Keep larger increases opt-in.
+
 **Round 81 · 16 December 2026.** [Repeated failures](quality/repeat81/README.md) reproduced the double-crate miss with thinking Off. First repairs passed 6/9 with Off and 9/9 with 512 thinking tokens on one game. Two first attempts repeated a host check. On matched inputs another Off call recovered neither, while [one bounded escalation](ga1a_worker/README.md#one-higher-thinking-budget-on-a-repeated-failure) recovered both. Keep this opt-in.
 
 **Round 80 · 16 December 2026.** [Lunar Freight](quality/freight80/README.md) passed 41,240 movement checks and four desktop and touch playthroughs across the source and standalone builds. The fourth headless job wrote six files in 277.299 s, with one automatic delivery retry. The first three jobs stopped. [Separate repair tests](results/2026-12-16/lab-80/faults.json) found 2/3 injected faults repaired with either feedback format. Keep functional verification opt-in.

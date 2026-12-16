@@ -49,7 +49,7 @@ python3 -B -m quality.repeat81.trial NEW_DIRECTORY 0 check
 node quality/repeat81/edges.cjs examples/lunar-freight/rules.js
 ```
 
-Live runs require the [device procedure](../../AGENTS.md#run-jetson-experiments-safely) and [guarded relay](../freight80/README.md#live-protocol). Use the previous worker at `722aa70` for the original first-repair comparison. The new policy is disabled without the option. Keep the private directories, rejected proposals, logs and verifier state outside Git. Use a fresh parent with separate paths for each command.
+Live runs require the [device procedure](../../AGENTS.md#run-jetson-experiments-safely) and [guarded relay](../freight80/README.md#live-protocol). The original first-repair comparison used the worker at `722aa70`. Commit `42dd291` contains the [original inputs](original.sha256) and the repeat policy. Since [Round 82](../repairs82/README.md), this trial explicitly disables first-repair thinking for its Off control. The [current manifest](frozen.sha256) reflects that change. Keep the private directories, rejected proposals, logs and verifier state outside Git. Use a fresh parent with separate paths for each command.
 
 ```sh
 python3 -B -m quality.repeat81.trial "$D/pairs" "$PORT" pairs > "$D/pairs.jsonl"

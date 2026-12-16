@@ -71,7 +71,8 @@ def _settle(job, outcome, failures=(), diagnostics=(), rejected=None, *, verifie
     retry.finish(job["ledger"], p["attempt"], outcome=outcome,
                  change=p["change"] if outcome != "interrupted" else "",
                  check=",".join(sorted(failures)))
-    if verified_failure and any(s["id"] == step and "repeat_thinking" in s for s in job["plan"]["steps"]):
+    if verified_failure and any(s["id"] == step and (s.get("repair_thinking") or s.get("repeat_thinking"))
+                                for s in job["plan"]["steps"]):
         # Keep trusted origin separate from check names, which can collide
         # with delivery, syntax and other local failures.
         job.setdefault("verified_failures", []).append(p["attempt"])
@@ -90,6 +91,21 @@ def _settle(job, outcome, failures=(), diagnostics=(), rejected=None, *, verifie
         job["failed"][step] = list(failures)
     job["pending"] = None
     _status(job, "queued")
+
+
+def _thinking_override(job, step, escalate):
+    if escalate:
+        return "repeat_thinking"
+    if not step.get("repair_thinking"):
+        return None
+    # Only the most recent reservation for this step can trigger a repair.
+    rows = job["ledger"]["attempts"]
+    for idx in range(len(rows) - 1, -1, -1):
+        if rows[idx]["step"] == step["id"]:
+            if rows[idx]["outcome"] == "failed" and idx + 1 in job.get("verified_failures", ()):
+                return "repair_thinking"
+            break
+    return None
 
 
 def _ready(job):
@@ -315,7 +331,8 @@ def _dispatch(queue, key, model, ruff, verifier):
             return False
 
     # Preflight outside the queue lock. Busy time never consumes a reservation.
-    thinking = step["repeat_thinking"] if escalate else plan.get("thinking", 512)
+    override = _thinking_override(j, step, escalate)
+    thinking = step[override] if override else plan.get("thinking", 512)
     try:
         prepared = model.prepare(_messages(j, step, texts), max_tokens=plan.get("max_tokens", 3072),
                                  thinking=thinking)
@@ -337,8 +354,8 @@ def _dispatch(queue, key, model, ruff, verifier):
                                 verified_failures=j.get("verified_failures", ()) if escalate else ())
         j["pending"] = dict(step=step["id"], attempt=attempt, prior=observed["digest"],
                             digest=None, change="", approved=False)
-        if escalate:
-            j["usage"].append(dict(step=step["id"], attempt=attempt, repeat_thinking=thinking))
+        if override:
+            j["usage"].append({"step": step["id"], "attempt": attempt, override: thinking})
         _status(j, "running")
         queue.save(fd, j)
 
@@ -396,7 +413,7 @@ def _dispatch(queue, key, model, ruff, verifier):
             else:
                 _settle(j, "interrupted")
         else:
-            if escalate:
+            if override:
                 j["usage"][-1].update(stats)
             else:
                 j["usage"].append(dict(step=step["id"], attempt=attempt, **stats))

@@ -55,6 +55,8 @@ def setup(folder, thinking, repeat=None):
     step, = [s for s in spec["steps"] if s["id"] == "rules"]
     if repeat is not None:
         step["repeat_thinking"] = repeat
+    elif thinking == 0:
+        step["repair_thinking"] = 0  # Preserve the original Off control.
     spec.update(steps=[step], integration=step["checks"], max_attempts=4,
                 max_retries=3, thinking=thinking)
     folder.mkdir(mode=0o700)

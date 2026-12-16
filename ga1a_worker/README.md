@@ -135,9 +135,17 @@ The worker checks a candidate before proposing it. It also requires a pass befor
 
 The journal binds the plan and contract IDs to approvals. The host is responsible for keeping the implementation fixed across restarts. Use an explicit allowlist and version the IDs when checks change. Keep callbacks fast, bounded and independent of queue operations because recovery and final checks hold the metadata lock. Treat candidate text as untrusted data. Never run candidate code inside the worker or use a contract ID as a command, path or dynamic import. The [offline puzzle trial](../quality/freight80/README.md) uses an isolated browser probe on the testing host for a fixed synthetic game. The [disposable tests](test_verifier.py) exercise the interface using text files.
 
+### Thinking after a verified failure
+
+The worker normally starts with 512 thinking tokens. If you start with `"thinking": 0` and allow at least 2,048 total tokens per call, a step with `verify` now uses 512 thinking tokens for its next permitted attempt after the host rejects a proposal. Only a functional rejection on the most recent attempt for that step triggers this. Task wording, delivery errors and an unavailable verifier cannot trigger it.
+
+This [improved first repairs from 6/12 to 9/12](../quality/repairs82/README.md) in a small Python study. Thinking shares the total token limit and can take longer. The worker records the choice when you submit the plan. Existing jobs keep their settings. The attempt's `usage` records any increase, including after interruption. Duplicate, repeated failure, review and attempt limits still apply.
+
+Set `"repair_thinking": 0` on a verified step to keep its original budget throughout. To specify a different repair budget, use an integer greater than the plan's `thinking` and below `max_tokens`. Choose only one of `repair_thinking` and `repeat_thinking`.
+
 ### One higher thinking budget on a repeated failure
 
-For a step with `verify`, add `"repeat_thinking": 512` to try a higher reasoning budget once after a repeated functional failure. In this example set the plan's `thinking` to 0 and leave `max_tokens` above 512. Choose a strictly larger integer than the normal thinking budget and keep it below the total token limit. The plan must have a step retry and a job attempt left. Omit the field to keep the normal stop.
+For a step with `verify`, add `"repeat_thinking": 512` to try a higher reasoning budget once after a repeated functional failure. In this example set the plan's `thinking` to 0 and leave `max_tokens` above 512. Choose a strictly larger integer than the normal thinking budget and keep it below the total token limit. The plan must have a step retry and a job attempt left. Choosing this policy disables the automatic increase after the first failure.
 
 Two different file proposals must fail the same set of host verifier rule IDs. A new diagnostic message alone cannot reset a limit. Identical file proposals, repeated delivery errors, other local checks and repeated interruptions retain their stops. The worker uses the previous rejected proposal and diagnostics with the original task and approved files. It increases only the thinking budget. Normal review, verification and cancellation still apply.
 
