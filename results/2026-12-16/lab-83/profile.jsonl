@@ -1,0 +1,1 @@
+{"case": "stock", "sha256": "925397ebd8cfff271149e2949a275a96f0c8e5a5cca682cc58957c375b1d5983", "first_s": 1.0192, "wall_s": 15.9303, "route": "coding", "minor_faults": 53710, "major_faults": 16526, "gpu_hz": [918000000, 918000000], "prompt_n": 116, "prompt_ms": 1013.38, "predicted_n": 821, "predicted_ms": 14911.313, "draft_n": 792, "draft_n_accepted": 622}

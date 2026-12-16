@@ -1,0 +1,32 @@
+{
+  "control": {
+    "samples": 53,
+    "peak_C": 46.812,
+    "min_MiB": 2262,
+    "completed": true
+  },
+  "profile": {
+    "samples": 60,
+    "peak_C": 46.875,
+    "min_MiB": 2004,
+    "completed": true
+  },
+  "positions_aborted": {
+    "samples": 149,
+    "peak_C": 48.718,
+    "min_MiB": 2120,
+    "completed": false
+  },
+  "positions": {
+    "samples": 154,
+    "peak_C": 48.75,
+    "min_MiB": 2094,
+    "completed": true
+  },
+  "context": {
+    "samples": 163,
+    "peak_C": 49.781,
+    "min_MiB": 1685,
+    "completed": true
+  }
+}

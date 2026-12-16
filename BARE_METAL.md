@@ -54,7 +54,7 @@ Multiply 4,096 × (16 × 56 + 72 × 66 + 24 × 74 + 8 × 82) bytes by the assume
 
 ## What could move the rate
 
-Each row starts at 52.57 tokens/s and changes one assumption unless explicitly combined. The calculator uses the same 1,464 passes and six initial tokens. Use these scenarios to size tests. The effects overlap, so keep the rows separate.
+For the new four-proposal trace use [Round 83 scenarios](ga1a_os/PROFILE.md#what-could-move-5257-tokenss). The original estimates below retain the historical assumptions used by the calculator. Each row starts at 52.57 tokens/s and changes one assumption unless explicitly combined. The calculator uses the same 1,464 passes and six initial tokens. Use these scenarios to size tests. The effects overlap, so keep the rows separate.
 
 | Change | Assumption | Generation tokens/s |
 | --- | --- | ---: |
@@ -69,13 +69,13 @@ Each row starts at 52.57 tokens/s and changes one assumption unless explicitly c
 | Remove all GPU idle gaps | Older 5.99% share holds, including the smaller gap rows | 55.92 |
 | Minimal Linux or bare metal | No controlled OS comparison. Neither change can claim the idle gaps. | Unknown |
 
-**What we actually saved.** The last [GPU change](jetson/speed71/README.md) took generation from 113.707 to 107.506 seconds at identical output, saving **4.24 ms per pass** (49.66 → 52.53 tokens/s). The separate [synthetic kernel probe](dot-experiment/down72/README.md) gives 8.86 ms by summing the selected 24-distinct median times across 24 XS, 8 XXS and 8 S layers and averaging both seeds. That estimate is useful for sizing a test. Only a new in-model trace can measure the current share.
+**What we actually saved.** The last [GPU change](jetson/speed71/README.md) took generation from 113.707 to 107.506 seconds at identical output, saving **4.24 ms per pass** (49.66 → 52.53 tokens/s). The separate [synthetic kernel probe](dot-experiment/down72/README.md) gives 8.86 ms by summing the selected 24-distinct median times across 24 XS, 8 XXS and 8 S layers and averaging both seeds. That estimate is useful for sizing a test. The [Round 83 in-model trace](ga1a_os/PROFILE.md) subsequently measured 9.142 ms for these kernels in a 77.134 ms pass.
 
 The [old three-proposal timeline](jetson/round11/README.md) sampled one request for three seconds. Its phase labels were inferred. CPU waits mostly overlapped GPU work. Even the all-gaps example leaves the kernels unchanged, so it cannot bound a redesigned engine. Super needs a [different flash configuration](POWER.md) and the same nominal memory clock applies.
 
 ## What to measure next
 
-1. Keep the current installation as control. Follow the [device procedure](AGENTS.md#run-jetson-experiments-safely) for a future trace. Measure the four-proposal path by accepted position, draft time, target operations by format, sampling, host waits without overlap, memory traffic, cache misses, page faults and sustained clocks. Separate prefill from decode. Record only aggregate counters. Compare against unprofiled runs.
+1. Keep the current installation as control. Follow the [device procedure](AGENTS.md#run-jetson-experiments-safely) for any repeat. The [four-proposal profile](ga1a_os/PROFILE.md) leaves sampling, host work, memory traffic, cache misses, mapped faults and sustained clocks unresolved. Separate prefill from decode. Record only aggregate counters. Compare against unprofiled runs.
 2. Test one change at a time on identical inputs, alternating at least three pairs. Require faster generation and request throughput with output parity for kernel changes, independent coding checks, no edit regression and safe memory and temperature. Restore the previous build after each test.
 3. For distribution, build a removable package for a qualified JetPack installation. Separate the model manifest, board-specific binaries and service configuration from the portable API and worker. Verify install, restart, upgrade and uninstall on a second clean system before claiming a reproducible appliance.
 4. [NVIDIA minimal Linux](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/RootFileSystem.html) is a separate image option for a later deployment test. Compare boot-to-ready time, idle RAM, loaded headroom, sustained speed and recovery against the existing headless setup. Preserve SSH, serial login, cooling and storage. Require explicit approval and tested off-device recovery before any flash. No boot or service changes are needed to study the engine.

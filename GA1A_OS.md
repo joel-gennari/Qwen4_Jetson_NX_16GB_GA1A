@@ -1,6 +1,6 @@
 # GA1A OS
 
-16 December 2026 · Design and offline preparation · [Active checklist](ROADMAP.md#ga1a-os)
+16 December 2026 · First live profile complete · [Active checklist](ROADMAP.md#ga1a-os)
 
 **Goal** · Give one owner a headless Linux computer that runs GA1A locally and still accepts their own software. Start with the Orin NX 16 GB. Build one GA1A package for two routes.
 
@@ -9,7 +9,7 @@
 
 The intended first run is power on, connect to a trusted LAN, pair the owner and open a private browser link or connect an editor. Keep inference on loopback and use the [authenticated gateway](chat/LAN.md) for optional LAN access. No Mac dependency. Aim for one download with a clear preview of additional model downloads, storage needs and permissions.
 
-**What exists today** · A [working reference installation](SETUP.md), a [headless worker](ga1a_worker/README.md) and offline preparation tools. Neither distribution is ready to install. The first release needs one way to add a module. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
+**What exists today** · A [working reference installation](SETUP.md), a [headless worker](ga1a_worker/README.md) and a [live boost72 timing breakdown](ga1a_os/PROFILE.md). Neither distribution is ready to install. The first release needs one way to add a module. Leave app catalogues, custom desktop environments, automatic app discovery and a bare-metal port out of scope.
 
 ## Five components
 
@@ -25,7 +25,9 @@ Keep the API, Core, Manager and module interface stable across upgrades. Change 
 
 ## 1. Account for a pass
 
-**Resume here when home.** First reproduce the saved budget locally. Then follow [device preflight](AGENTS.md#run-jetson-experiments-safely). Check SSH, other jobs, profile, loaded libraries, model hashes, disk, temperature and memory. Preserve the initial running state. If the slot is busy, leave it alone. No flash, service change or power switch is part of this step.
+**Measured on 16 December.** The [Round 83 trace](ga1a_os/PROFILE.md) puts 64.764 of 77.134 traced ms into verification, including 11.305 ms for grouped15. The unprofiled control took 73.579 ms/pass. Gaps totalled 5.253 traced ms and their causes remain unresolved. Hardware memory counters were unavailable. Keep boost72 as the reference and [resume at step 2](#2-test-one-improvement).
+
+**To repeat**, first reproduce the saved budget locally. Then follow [device preflight](AGENTS.md#run-jetson-experiments-safely). Check SSH, other jobs, profile, loaded libraries, model hashes, disk, temperature and memory. Preserve the initial running state. If the slot is busy, leave it alone. The isolated runner temporarily stops idle chat and restores it. Leave system configuration, boot and power unchanged.
 
 From the source root, these commands use only recorded evidence and a fresh temporary directory.
 
@@ -53,6 +55,8 @@ tar -tf "$work/ga1a-preflight.tar"
 
 ## 2. Test one improvement
 
+Start with the [grouped15 probe](ga1a_os/PROFILE.md#what-could-move-5257-tokenss). Compare four output rows per warp with the qualified two. A 10% shorter kernel would save about 1.08 ms per ordinary pass if the trace shares hold. Test it in isolation first. Keep the working library untouched.
+
 Use the [profiling backlog](ROADMAP.md#reversible-profiling-and-implementation) to pick one measured cost. Declare the expected saving, control, threshold and rollback before testing. Alternate at least three matched pairs with identical prompts, sampling, limits and cache conditions. Keep profiled runs outside speed claims. Compare pooled generation and wall throughput, first text, temperature, RAM, edit quality and verified fixes per hour.
 
 Follow [the paired checks](jetson/speed71/PLAN.md) with boost72 as the control. Require bitwise parity and identical replies for a transparent kernel change. For altered draft behaviour, verify the target decisions and score fresh independent tasks. Never execute timing answers. Preserve a direct control, check the two known short cutoffs and validate unseen multi-file work separately. Record a rejection as a result. Restore the starting profile and service, then verify SSH and health. Move on after one decision. **Aim for 60 tokens/s while keeping release readiness independent of that target.**
@@ -72,7 +76,7 @@ Start with a small application manager that lists modules, shows their resource 
 - **Add a module.** The owner can install compatible software normally. Their assistant may prepare a reviewable recipe. A versioned description names the operation, supported versions, inputs, output check, memory estimate and required file or device access. Bind it to a reviewed adapter. Treat model responses and module descriptions as data. Keep installation, permission and execution separate.
 - **Control access.** Default to disabled. Allow one approved operation on specific inputs and destinations. Recheck scope on dispatch, stop on changed permissions and let the owner revoke access. Avoid a general command runner. Keep [automatic tool selection](quality/loading78/README.md) experimental. Remove a module without deleting the owner's application or files.
 - **Manage resources.** Start with one job at a time. Check the active slot, available shared RAM, temperature, disk and expected peak demand. Queue or decline work when busy, unknown or too large. Keep foreground access and SSH responsive. Show the reason. Defer automatic unloading until explicit save, idle release, reload cost and recovery have been tested. Never interrupt another job.
-- **Prove it.** Test denial, unavailable software, low memory, cancellation, failed output checks and restart without duplicate actions. The [Round 73 low point](results/2026-12-16/lab-73/guards.json) was 2,131 MiB available. That is one observation. The [experiment guard](jetson/tune/monitor.py) stops isolated trials at or above 75 °C or below 1,200 MiB available. Establish a separate operating reserve from measurements before admitting concurrent work.
+- **Prove it.** Test denial, unavailable software, low memory, cancellation, failed output checks and restart without duplicate actions. The [Round 73 low point](results/2026-12-16/lab-73/guards.json) was 2,131 MiB available. The [Round 83 long-input check](results/2026-12-16/lab-83/guards.json) reached 1,685 MiB. Neither value guarantees space for another application. The [experiment guard](jetson/tune/monitor.py) stops isolated trials at or above 75 °C or below 1,200 MiB available. Establish a separate operating reserve from measurements before admitting concurrent work.
 
 ## 5. Qualify the image
 

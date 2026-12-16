@@ -827,3 +827,15 @@ Enable 512 on the next permitted repair after a trusted host rejection for new O
 Added [GA1A OS](GA1A_OS.md) as the [next phase](ROADMAP.md#ga1a-os). Keep one package for minimal Jetson Linux and supported existing JetPack installations. Limit the first application manager to explicit modules and resource checks. [Round 78](quality/loading78/README.md) tested operator selection. Automatic tool choice remains open.
 
 The [local baseline](ga1a_os/baseline.py) reproduced 52.5685 generation tokens/s and 49.2783 including request time from six Round 73 coding records. Round 72 supplied 4,177 accepted proposals after matching the outputs and counts. At depth four this implies 1,464 passes averaging 73.376 ms. The [preflight builder](ga1a_os/stage.py) assembled a private archive with the two engine profiles and 18 external file digests. Verified all 13 included file checksums after extraction. A fresh checkout still selects boost. The operating system, gateway, runtime binaries and weights remain separate. No device access, installation or new benchmark. Next check the idle reference board and measure the current four-proposal path.
+
+## 16 December 2026 · Round 83 · First GA1A OS profile
+
+On the Orin NX 16 GB, MAXN, checked all 18 preflight hashes and the active boost72 profile. The first idle slot read timed out while waking. Rechecked before stopping chat. Used the existing pinned build, IQ1_M target, Q8 DFlash2 depth four, 32K slot, seed 1, greedy, thinking off. No installed files, clocks, power or boot settings changed.
+
+The [stock pair](ga1a_os/PROFILE.md) returned the same 821-token answer in 198 passes. Unprofiled 73.579 ms/pass. Generation took 2.35% longer with delayed tracing. Of 77.134 ms per complete traced interval, 64.764 ms went to verification, 6.141 to drafting, 0.514 to injection, 0.462 to copies and 5.253 to unresolved gaps. Included the one direct-launch pass after the first graph-only analysis rejected it. Memory-controller counters unavailable. Keep actual DRAM traffic and host attribution open.
+
+Both early arms passed. The first positions run stopped on a checkpoint replay count mismatch during cart and restored chat. Fixed the counter to validate each replay before excluding it. Fresh retry matched all six coding and three edit references. The [accepted prefixes](results/2026-12-16/lab-83/positions.jsonl) confirm 4,177/5,856 on code, with 846 fully accepted sequences. Keep the 516/690 edit result separate.
+
+[Long inputs](results/2026-12-16/lab-83/context.jsonl) took 55.626 and 77.715 seconds to first text for 20K and 28K. Correct follow-ups reused each full prefix and showed text in 0.669 and 0.646 seconds. [Guards](results/2026-12-16/lab-83/guards.json) peaked at 49.781 °C and bottomed at 1,685 MiB available. Both jobs restored normal chat. Rechecked profile, manifest, loaded libraries, SSH, health, idle 32K slot, experiment lock and trial port.
+
+Keep boost72. No speed change claimed. Next probe four rows per warp against the two-row grouped15 mode 5 in isolation. This kernel took 11.305 ms per traced pass. Retain minimal Linux as a distribution goal.
