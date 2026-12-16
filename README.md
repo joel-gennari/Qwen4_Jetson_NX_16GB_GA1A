@@ -1,8 +1,10 @@
-# GA1A OS 1.8 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.9 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
 **GA1A is running headlessly on a Jetson Orin NX.** Type a question and Qwen4 starts answering in the blue panel during pauses. Edit your question and the old reply clears. Press Enter to use a matching reply, even while it is still streaming. The [terminal capture](ga1a_os/LIVE.md) shows a real answer before submission.
+
+**Change your mind mid-reply.** In a [live typing test](jetson/typing89/README.md), GA1A started a drawing of a boy holding a light. Adding “blue balloon” changed the scene. With a 750 ms pause before Enter, the revised reply started 7 ms after Enter and finished in 9.76 s on the Jetson. The terminal reuses prompt work and discards obsolete replies. Actual timing depends on the prompt and how long you pause.
 
 **Edit the last word.** In a [matched Jetson test](jetson/prefix88/README.md), a 630-token draft reused 606 tokens and the revised answer was ready in 0.52 s, down from 2.21 s. The first marked draft cost 0.24 s more. In fast mode, try typing `1+1+1*2`. The blue panel shows **4** before Enter, calculated locally with multiplication first.
 

@@ -1,10 +1,10 @@
 # A reply before Return
 
-GA1A 1.8.0 · 16 December 2026 · Jetson owner terminal
+GA1A 1.9.0 · 16 December 2026 · Jetson owner terminal
 
 Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the reference account this is already enabled. Restart older terminals to pick up the client code. Try typing “Repeat the word cobalt exactly once. Reply with just that lowercase word.” Pause without pressing Return.
 
-- **Fast** starts a direct reply after about 75 ms at a word or sentence boundary or 180 ms mid-word. This skips the separate planner even if you press Return immediately. The model may make an assumption where the planner would have asked you. You can switch modes at any prompt.
+- **Fast** starts a direct reply after about 12 ms at a sentence ending (`.`, `?` or `!`) or 180 ms of quiet otherwise. Spaces between words reset the quiet period. This skips the separate planner even if you press Return immediately. The model may make an assumption where the planner would have asked you. You can switch modes at any prompt.
 - **Checked** starts a task check after 320 ms of quiet. Use `/live checked` when a clarification matters. The first hint comes from the client. The panel can show the model’s interpretation, then the answer as it streams. Both modes show only visible output.
 - **Reply ready** means the answer is prepared. Press Return to submit the unchanged turn. If a question needs answering, **Question ready** shows the clarification first. Only submission can create a pending decision. No tools run in the preview.
 - Use Page Up and Page Down to read a longer reply. Edit the request to discard the old preview. Ctrl-U clears the input. Escape cancels preview work and leaves your input intact. Return still sends normally.
@@ -29,6 +29,10 @@ With preview on, unsent text and completed turns can reach the local model. Use 
 The [client](typing_preview.py) limits speculative work to ordinary messages of 2–4,096 characters and 64 KiB including encoded history. Commands and replies to pending decisions use the submitted path. The [gateway](live.py) checks the same request and answer settings as the [editor](../chat/editor.py). A single-use ticket binds the work to the request including history. It requires a connected client and expires within three minutes of planning. A matching submission can take over an answer in progress. Changed input discards the old work. Unsent turns stay out of chat history and request accounting. The model cache, server logs and terminal scrollback can still retain data. Editing frequently can waste GPU work and displace useful cached context on the single slot.
 
 ## Prefix reuse while typing
+
+[Round 89](../jetson/typing89/README.md) puts long automatic guidance before the editable text for fast replies. In the private Jetson replay, changing a light to a light blue balloon kept 375/402 input tokens. After a 750 ms pause, first text arrived 7 ms after Enter and the complete answer took 9.76 seconds. With a 100 ms pause on a night scene first text took 347 ms. These are warm client timings on the device, before SSH and terminal drawing. An incomplete draft or an edit near the beginning can take longer.
+
+Changing the prompt still discards the old answer. The separate [snapshot test](../jetson/typing89/README.md#editing-completed-code-in-memory) asked the model to edit completed SVG code in memory. The terminal does not automatically submit discarded drafts as context.
 
 [Round 88](../jetson/prefix88/README.md) keeps the original checkpoint for exact repeats and adds an earlier one for long, changing fast drafts on the reference Jetson. A first marked draft can be slower. The first single paste, checked replies and ordinary submitted requests skip the hint. Other installations with the original r6 router retain the same preview controls without the extra checkpoint.
 
@@ -75,9 +79,9 @@ These are individual functional checks on boost72 at 32K. The generation engine 
 
 ## Build record
 
-From this checkout use the [package builder](PACKAGE.md) with version `1.8.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+From this checkout use the [package builder](PACKAGE.md) with version `1.9.0` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
 
 | Private artifact | SHA-256 on the build host |
 | --- | --- |
-| ga1a-1.8.0.pyz | `673e6f24ccc19f737c1ef76c154c28cff6046e29077575e5587f138d371a4c26` |
-| ga1a-1.8.0-overlay.tar | `247f25c3d65a6026f6e8f9e3527dc3adae58278b7140a0a3f8e4ae5f4e5dc038` |
+| ga1a-1.9.0.pyz | `1e9a78e55bea430b14655dc5bd81fcf97cdcbf95b856e472f1108115a1147893` |
+| ga1a-1.9.0-overlay.tar | `8f3fc8b8633205a3b2341fb33115f8af239dc06f36e85c8bc3cfe7bdec18a87e` |

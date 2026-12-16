@@ -123,7 +123,7 @@ class Live:
             draft = Draft(key, job, result, step, peer)
             job.deadline = draft.expiry
             if direct or not plan['ask']:
-                answer = self.editor.guided(request, False)
+                answer = self.editor.guided(request, False, direct=direct)
                 draft.answer_key = self.editor.fingerprint(answer)
             with self.lock:
                 self.ready = draft

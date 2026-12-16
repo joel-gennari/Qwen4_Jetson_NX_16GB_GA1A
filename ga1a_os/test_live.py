@@ -209,6 +209,48 @@ class LiveTests(unittest.TestCase):
         self.direct(self.text)
         self.assertEqual(self.model.hints, [None, True, None])
 
+    def test_automatic_guidance_precedes_edit_only_in_fast_mode(self):
+        for question in ('Create an HTML image of a town at dusk.',
+                         'Build a landing page for the village coffee shop.'):
+            messages = [dict(role='user', content='Use a soft palette.'),
+                        dict(role='assistant', content='OK'), dict(role='user', content=question)]
+            request = self.editor.payload(dict(model='qwen4-off', messages=messages))
+            normal = self.editor.guided(request, False)['messages']
+            fast = self.editor.guided(request, False, direct=True)['messages']
+            self.assertEqual(request['messages'], messages)
+            self.assertEqual(fast[:-1], messages[:-1])
+            self.assertTrue(normal[-1]['content'].startswith(question+'\n\n'))
+            guidance = normal[-1]['content'][len(question)+2:]
+            self.assertEqual(fast[-1], dict(role='user', content=guidance+'\n\nUser request (respect all constraints):\n'+question))
+        self.preview.direct = True
+        self.text = question
+        self.direct(question, self.ready())
+        self.assertEqual(self.model.calls, ['answer'])
+        self.assertTrue(self.engine.usage.recent()[0]['steps'][0]['reused'])
+
+    def test_short_or_explicit_guidance_stays_in_place(self):
+        for question in ('/frontend Create a page with a table.', 'Count apples.', 'Reply only with OK.'):
+            data = dict(messages=[dict(role='user', content=question)])
+            self.assertEqual(self.editor.guided(data, False, direct=True), self.editor.guided(data, False))
+
+    def test_space_resets_delay_and_sentence_finishes_fast(self):
+        from unittest.mock import patch
+        preview = self.preview
+        preview.direct, preview.delay = True, .32
+        with preview.lock, patch('ga1a_os.typing_preview.time.monotonic', return_value=10):
+            preview.update('Create an image')
+            self.assertAlmostEqual(preview.due, 10.18)
+            preview.update('Create an image ')
+            self.assertAlmostEqual(preview.due, 10.18)
+            preview.update('Create an image.')
+            self.assertAlmostEqual(preview.due, 10.012)
+            preview.update('Create an image. ')
+            self.assertAlmostEqual(preview.due, 10.012)
+            preview.update('Create an image. With')
+            self.assertAlmostEqual(preview.due, 10.18)
+            preview.cancel()
+            self.assertIsNone(preview.due)
+
     def test_fast_preview_cannot_bypass_checked_chat(self):
         self.preview.direct = True
         ticket = self.ready()

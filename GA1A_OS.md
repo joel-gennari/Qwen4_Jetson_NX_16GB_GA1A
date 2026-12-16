@@ -2,7 +2,7 @@
 
 16 December 2026 · Private installer and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
-**Running on the reference board** · The [1.8 terminal](ga1a_os/LIVE.md) streams answers during typing pauses, [reuses longer prefixes](jetson/prefix88/README.md) on edits and evaluates simple arithmetic locally. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
+**Running on the reference board** · The [1.9 terminal](ga1a_os/LIVE.md) streams answers during typing pauses, [reuses longer prefixes](jetson/prefix88/README.md) on edits and evaluates simple arithmetic locally. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
 
 **Goal** · Give one owner a headless Linux computer that runs GA1A locally and still accepts their own software. Start with the Orin NX 16 GB. Build one GA1A package for two routes.
 

@@ -192,7 +192,7 @@ def task_specialist(messages, question, choose=None):
     return specialists.select(question, format_hint=True)
 
 
-def guided(request, cline, choose=None):
+def guided(request, cline, choose=None, *, direct=False):
     """Add guidance to the original task on a copy, preserving tool results and decision keys."""
     messages = request['messages']
     index = len(messages)-1
@@ -219,6 +219,12 @@ def guided(request, cline, choose=None):
     content = messages[index]['content']
     if isinstance(content, list):
         content = [*content, dict(type='text', text=extra)]
+    elif (direct and not cline and specialist.get('source') == 'Automatic'
+          and len(specialist['guidance']) >= 960):
+        # Keep long, stable guidance ahead of the editable suffix. Roughly
+        # five English characters per token at the router's 192-token floor.
+        # Keep the same role, history and complete, unmodified user request.
+        content = specialist['guidance'] + '\n\nUser request (respect all constraints):\n' + content
     else:
         content += extra
     updated = messages.copy()
@@ -226,7 +232,7 @@ def guided(request, cline, choose=None):
     return dict(request, messages=updated)
 
 
-def context_budget(body, client, gate=None):
+def context_budget(body, client, gate=None, *, live=None):
     """Measure the candidate answer request without running a task check or generation."""
     request = payload(body)
     messages = request['messages']
@@ -237,7 +243,7 @@ def context_budget(body, client, gate=None):
         raise ValueError('Select a fixed specialist before counting.')
 
     cline = any(m['role']=='user' and text(m).lstrip().startswith('<task>') for m in messages)
-    measured = guided(request, cline, dynamic)
+    measured = guided(request, cline, dynamic, direct=bool(live and live.direct(body)))
     if gate:
         gate.interrupt()
     return measure_answer(measured, client, measured is not request)
@@ -633,11 +639,12 @@ class Editor:
             planning = [dict(role=m['role'], content=text(m)) for m in messages]
         prompt = planning[-1]['content']
         self.design_choice = None
-        answer_request = guided(request, cline, lambda task: self.choose_design(task, turn))
+        direct = bool(self.live and self.live.direct(body))
+        answer_request = guided(request, cline, lambda task: self.choose_design(task, turn), direct=direct)
         checked = turn.check('answer', answer_request) if turn else None
         inventory = last[task.end():] if task else ''
         post = turn.post('planner', self.post) if turn else self.post
-        if self.live and body.get('ga1a_direct') is True and self.live.direct(body):
+        if direct:
             if prepared and prepared.answer_key == fingerprint(answer_request):
                 return prepared.stream(turn)
             return self.generate(answer_request, turn=turn, checked=checked)
@@ -758,7 +765,8 @@ class Handler(BaseHTTPRequestHandler):
             self.server.gate.enter()
             entered = True
             if measure:
-                result = context_budget(body, computation.Request(self.server.gate.port), self.server.gate)
+                result = context_budget(body, computation.Request(self.server.gate.port), self.server.gate,
+                                        live=engine.live)
                 self.headers_for(200)
                 self.wfile.write(json.dumps(result).encode())
                 return

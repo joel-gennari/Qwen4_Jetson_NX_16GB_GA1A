@@ -71,8 +71,11 @@ class Preview:
         boundary = text.endswith((' ', '\n'))
         text = text.strip()
         with self.lock:
-            if self.direct and boundary and self.text == text and self.due is not None:
-                self.due = min(self.due, time.monotonic() + .075)
+            if (self.direct and boundary and self.text == text and self.due is not None
+                    and not text.endswith(('.', '?', '!'))):
+                # A space is still typing. Avoid launching a request for each
+                # word and blocking the final sentence on a cancelled prefill.
+                self.due = time.monotonic() + min(self.delay, .18)
                 self.lock.notify_all()
             if self.closed or self.text == text:
                 return
@@ -96,9 +99,9 @@ class Preview:
             elif len(text) >= 2:
                 delay = self.delay
                 if self.direct:
-                    # Start quickly at word and sentence boundaries. Coalesce
-                    # mid-word edits and pasted bursts on the one model slot.
-                    delay = min(delay, .075 if boundary or text[-1] in '.?!' else .18)
+                    # Start on sentence endings, leaving a short window for
+                    # bursts of buffered input. Other edits wait for a pause.
+                    delay = min(delay, .012 if text[-1] in '.?!' else .18)
                 self.due = time.monotonic() + delay
 
     def cancel(self):
