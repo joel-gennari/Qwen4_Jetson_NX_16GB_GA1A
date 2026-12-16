@@ -8,10 +8,10 @@ from jetson.speed71.report import report, ORDER, GROUPS
 from jetson.speed84.bundle import groups, FRESH
 
 
-def evaluate(root):
+def evaluate(root, *, fresh=FRESH):
     if (root/'exit').read_text().strip() != '0':
         raise ValueError('Unfinished experiment or failed restoration')
-    result = report(root, jobs=groups(), fresh=FRESH)
+    result = report(root, jobs=groups(fresh), fresh=fresh)
     calls = {'A': [], 'B': []}
     first = {'A': [], 'B': []}
     for i, arm in enumerate(ORDER):

@@ -33,11 +33,13 @@ The conversation lives in the helper's memory. **New chat** clears it. Control-C
 ## Edit one document
 
 1. Click the paperclip beside the question or drop one file into Project Chat. Check the name, size and contents. You can close the window now without sending anything.
-2. Ask for an edit such as “Change Friday to Saturday and leave the times alone.” Choose **Send** or press Enter. Shift+Enter adds a line.
-3. **Changes** marks removals in red and additions in green. Compare **Original** and **Edited** before saving. For another pass, enter a request and select **Revise**. Each pass starts with the latest revision. The comparison always uses your original.
-4. Choose **Save a copy**. Look in browser downloads for a name like `agenda - edited.md`. Your browser controls the final folder and any filename conflicts. Close the document when done. Save before leaving the tab.
+2. In the development build, highlight a passage in text or Markdown and click **Edit selection** to leave surrounding text on your computer. The green highlight shows what will be sent. Choose **Use whole file** to return to the entire document. HTML always uses the full page.
+3. Ask for an edit such as “Change Friday to Saturday and leave the times alone.” Choose **Send** or press Enter. Shift+Enter adds a line.
+4. **Changes** marks removals in red and additions in green. Compare **Original** and **Edited** before saving. For another pass, enter a request and select **Revise**. Each pass starts with the latest revision. The comparison always uses your original.
+   A selection stays active for follow-up edits. Open **Edited** to see it. To switch passages, choose **Use whole file** and highlight the new passage in the latest text. Choose the whole file if the model needs context from other sections.
+5. Choose **Save a copy**. This downloads the full file even after a selection edit. Look in browser downloads for a name like `agenda - edited.md`. Your browser controls the final folder and any filename conflicts. Close the document when done. Save before leaving the tab.
 
-Use UTF-8 plain text, Markdown or a complete HTML page up to 48 KiB. Word and PDF files need conversion first. Each edit sends the current text and request to the helper and model without your filename, project context or conversation. It stays out of chat history. Cancellation discards the pending result. A busy model may finish processing the prompt before it stops.
+Use UTF-8 plain text, Markdown or a complete HTML page up to 48 KiB. Word and PDF files need conversion first. Each edit sends the selected passage or current file text and request to the helper and model without your filename, project context or conversation. It stays out of chat history. Cancellation discards the pending result. A busy model may finish processing the prompt before it stops.
 
 The model must return the full document within its context and output limits. Try a shorter file if the reply cuts off. An edit can omit details even if generation completed. Review carefully. HTML appears as text. Treat the downloaded code as untrusted.
 

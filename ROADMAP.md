@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 93 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 94 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -446,6 +446,9 @@ Compare direct, general review and the requested skill on each task. Preserve th
 3. Score first attempts before any review or repair. Report each group separately, including unnecessary questions, unsupported guesses, missed constraints, format failures and cutoffs. Count checking, user replies and grading in verified fixes per hour. Keep the current workflow unless the revision improves that rate, preserves clear-task solves and avoids guessing user decisions.
 
 ### Reversible profiling and implementation
+
+- [x] **Round 94 · 17 December.** [Four-row retest](jetson/speed94/README.md) gained 1.23% on long generation with 32 matching replies. Both builds failed two of three caller checks. Leave the candidate isolated. [Updated physics budget](BARE_METAL.md#what-remains-after-the-signed-release) identifies the next verification and host measurements.
+- [x] **Document latency · 17 December.** [Passage check](results/2026-12-17/lab-94/document.jsonl) reduced handler time on three exact edits. Added explicit text and Markdown selection in 1.13.1 source. Two consecutive edits passed through a private Jetson session. Keep whole-file editing by default. Check larger, context-dependent changes separately.
 
 - [x] **Round 86 · 16 December.** [GPU activity replay](jetson/load86/README.md) measured 15.71 vs 52.63 generation tokens/s on stock and boost72 at 93.71% vs 95.27% GPU activity. All three pairs gained per estimated active second. Keep boost72. EMC counters were unavailable. Isolate individual runtime changes before attributing the gain.
 

@@ -19,7 +19,7 @@ def measure(log, jobs):
         raise ValueError('Unexpected dispatch')
     task, expected = spec['callers'][index//2]
     prompt = 'Review this Python edit. ' + task + ' Which change preserves the specified behaviour? Reply only A or B.'
-    result = generate(18094, ('caller', prompt, 16, expected), 0)
+    result = generate(18094, ('caller', prompt, spec.get("caller_limit", 16), expected), 0)
     if result['timings']['cache_n']:
         raise ValueError('Unexpected cache reuse')
     result['sha256'] = sha256(result.pop('answer').encode()).hexdigest()

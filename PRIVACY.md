@@ -4,7 +4,7 @@ Treat every tracked file and commit as public. Publishing the source does not gr
 
 | Material | Location and boundary |
 | --- | --- |
-| [Single document](chat/README.md#edit-one-document) | The browser reads the selected file locally. Send or Revise shares its current text, format and request with the helper and model. No filename or chat history is included. Model caches may retain input. Comparisons stay in the tab. Save a copy uses browser downloads. |
+| [Single document](chat/README.md#edit-one-document) | The browser reads the selected file locally. Send or Revise shares the chosen passage or full current text, format and request with the helper and model. No filename or chat history is included. Model caches may retain input. Comparisons stay in the tab. Save a copy uses browser downloads. |
 | Project registration and optional SSH socket setting | Private files under ~/.config/qwen4, outside Git |
 | Search indexes, vocabulary and approved notes | `~/.local/share/qwen4` on the helper host (the Jetson or a separate workstation). Paths, word postings and notes can be sensitive. The application does not encrypt them. |
 | Original diagnostic logs and software archives | Outside this repository. Do not publish these backups. |

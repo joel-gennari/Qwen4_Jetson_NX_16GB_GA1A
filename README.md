@@ -1,4 +1,4 @@
-# GA1A OS 1.13.0 · Real-time inference on a 16 GB Jetson
+# GA1A OS · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
@@ -6,7 +6,7 @@
 
 **Try it now.** Run `ga1a`. Press **Ctrl-G** (**Fn+Ctrl-G** on Mac) in an empty fast prompt for an editable idea. Press again to cycle ideas. Try changing the boat in the sunset to a spaceship. Type `/help` for controls and `/about` for examples.
 
-**Edit a document without copying and pasting.** Open [Jetson Chat](Jetson%20Chat.command), click **Attach** or drop in a text, Markdown or HTML file. Ask for a change and press **Send**. Compare the edits and choose **Save a copy** to download a separate file. [How document editing works](chat/README.md#edit-one-document)
+**Edit a document without copying and pasting.** Open [Jetson Chat](Jetson%20Chat.command), click **Attach** or drop in a text, Markdown or HTML file. Ask for a change and press **Send**. In the 1.13.1 development version on main, highlight a passage in text or Markdown and choose **Edit selection** to send just that passage. Compare the edits and choose **Save a copy** to download a separate file. [How document editing works](chat/README.md#edit-one-document)
 
 **Save a page straight to your Desktop.** In the [Mac launcher](GA1A.command), type [`/save`](ga1a_os/LIVE.md#save-an-html-page) after GA1A finishes one HTML page. The chat shows the full path. Each save creates a new file. A [Windows launcher](GA1A.cmd) is also included, pending a Windows hardware test.
 

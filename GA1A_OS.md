@@ -59,6 +59,8 @@ tar -tf "$work/ga1a-preflight.tar"
 
 ## 2. Test one improvement
 
+**Recheck · 17 December.** [Round 94](jetson/speed94/README.md) repeated the speed gain but failed two strict caller checks on both builds. Keep boost72. For local changes the updated [Project Chat](chat/README.md#edit-one-document) lets the user choose a passage. All three bounded edits were quicker with identical whole-file results.
+
 **Decision · 16 December.** [Round 84](jetson/speed84/PLAN.md) improved all six long generation times with matching replies. 53.24 tokens/s is an isolated result. The caller acceptance gate failed in both arms. Keep boost72 selected.
 
 The initial plan started with the [grouped15 probe](ga1a_os/PROFILE.md#what-could-move-5257-tokenss). Compare four output rows per warp with the qualified two. A 10% shorter kernel would save about 1.08 ms per ordinary pass if the trace shares hold. Test it in isolation first. Keep the working library untouched.

@@ -1,0 +1,6 @@
+{"case": 0, "passage": false, "exact": true, "wall_ms": 3560.016, "capacity_ms": 3.312, "count_ms": 1.478, "prompt_n": 208, "prompt_ms": 1870.125, "predicted_n": 116, "predicted_ms": 1678.983, "cache_n": 0}
+{"case": 0, "passage": true, "exact": true, "wall_ms": 1196.921, "capacity_ms": 1.492, "count_ms": 0.803, "prompt_n": 104, "prompt_ms": 953.004, "predicted_n": 12, "predicted_ms": 238.683, "cache_n": 0}
+{"case": 1, "passage": true, "exact": true, "wall_ms": 1211.305, "capacity_ms": 1.648, "count_ms": 0.89, "prompt_n": 109, "prompt_ms": 968.465, "predicted_n": 16, "predicted_ms": 237.536, "cache_n": 0}
+{"case": 1, "passage": false, "exact": true, "wall_ms": 3123.658, "capacity_ms": 1.331, "count_ms": 0.986, "prompt_n": 213, "prompt_ms": 1424.943, "predicted_n": 120, "predicted_ms": 1693.203, "cache_n": 0}
+{"case": 2, "passage": false, "exact": true, "wall_ms": 3582.278, "capacity_ms": 1.571, "count_ms": 1.222, "prompt_n": 212, "prompt_ms": 1432.887, "predicted_n": 119, "predicted_ms": 2141.278, "cache_n": 0}
+{"case": 2, "passage": true, "exact": true, "wall_ms": 1204.728, "capacity_ms": 1.325, "count_ms": 0.808, "prompt_n": 108, "prompt_ms": 953.411, "predicted_n": 15, "predicted_ms": 246.101, "cache_n": 0}

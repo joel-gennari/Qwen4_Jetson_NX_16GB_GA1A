@@ -109,6 +109,49 @@ async function run(){
     assert.equal(await el('doc-page').textContent(),'');
     console.log(ext+' attach, edit, review, copy and original passed');
   }
+  stage='passage';
+  const line='The boat is orange.';
+  const contents='⚓ Harbour notes\r\n\r\n'+line+'\r\n\r\nKeep this orange line unchanged.';
+  const file=path.join(home,'log.md');
+  fs.writeFileSync(file,contents);
+  await el('document-input').setInputFiles(file);
+  await el('doc-ask').waitFor();
+  await el('doc-page').evaluate((page,line)=>{
+    const node=page.firstChild, start=node.data.indexOf(line);
+    window.getSelection().setBaseAndExtent(node,start+line.length+1,node,start-1);
+  },line);
+  await el('doc-selection').waitFor();
+  if(!live){
+    const before=requests.length;
+    await el('doc-ask').fill('Edit');
+    page.once('dialog',dialog=>dialog.dismiss());
+    await el('doc-send').click();
+    assert.ok(!requests.slice(before).some(r=>r.includes('boat')));
+  }
+  await el('doc-selection').click();
+  assert.equal(await page.locator('#doc-page mark').textContent(),line);
+  if(!live&&process.env.DOC_SHOTS)await page.screenshot({path:path.join(process.env.DOC_SHOTS,'selection.png')});
+  let latest=line;
+  for(const [old,next] of [['orange','blue'],['blue','green']]){
+    const before=requests.length;
+    await el('doc-ask').fill('Replace '+old+' with '+next+'. Leave the other words unchanged.');
+    await el('doc-send').click();
+    await el('doc-send').waitFor();
+    const edits=requests.slice(before).map(r=>JSON.parse(r)).filter(r=>r.op==='document');
+    assert.equal(edits.length,1);
+    assert.equal(edits[0].text,latest);
+    latest=latest.replace(old,next);
+    await page.click('[data-view=edited]');
+    assert.equal(await page.locator('#doc-page mark').textContent(),latest);
+  }
+  await el('doc-selection').click();
+  assert.equal(await page.locator('#doc-page mark').count(),0);
+  const saved=page.waitForEvent('download');
+  await el('doc-save').click();
+  assert.equal(fs.readFileSync(await (await saved).path(),'utf8'),contents.replace(line,latest));
+  assert.equal(fs.readFileSync(file,'utf8'),contents);
+  await el('doc-close').click();
+  console.log('Scoped revisions, unchanged surroundings and full-file download passed');
   if(!live){
     stage='cancel';
     await el('document-input').setInputFiles(path.join(home,'private-example.txt'));

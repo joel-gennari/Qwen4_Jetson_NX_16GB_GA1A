@@ -73,6 +73,18 @@ For the new four-proposal trace use [Round 83 scenarios](ga1a_os/PROFILE.md#what
 
 The [old three-proposal timeline](jetson/round11/README.md) sampled one request for three seconds. Its phase labels were inferred. CPU waits mostly overlapped GPU work. Even the all-gaps example leaves the kernels unchanged, so it cannot bound a redesigned engine. Super needs a [different flash configuration](POWER.md) and the same nominal memory clock applies.
 
+## What remains after the signed release
+
+The [17 December recheck](jetson/speed94/README.md) measured 52.51 generation tokens/s on the control. At the same yield, reaching 60 takes a saving of **9.16 ms per pass**. The faster four-row build recovered 0.89 ms, about a tenth of the gap. It missed the independent caller requirement and stays isolated. The [measured kernel shares](ga1a_os/PROFILE.md) came from a separate earlier trace.
+
+| Lever | Evidence so far | Remaining uncertainty or action |
+| --- | --- | --- |
+| Interface and input | Three whole-file document edits spent 9.9 ms total on counting and capacity. Explicit passages saved 6.65 seconds by reducing input and output. | Keep exact counts and full-file review. Test longer, context-dependent edits separately. |
+| Prompt cache | [Round 88](jetson/prefix88/README.md) kept 606 tokens on a 630-token typing edit. [Round 83](ga1a_os/PROFILE.md#long-inputs-and-first-text) measured 55.6 and 77.7 seconds for fresh 20K and 28K requests. | A cached repeat cannot establish a faster cold prefill. Measure cold processing separately. |
+| Target GPU work | Verification was 84% of a partial trace. [Down projections](jetson/speed71/README.md) and grouped gate/up have paired results. | Next profile the 30 single2048 calls and generic Q5_K path by shape. Together they took 10.67 traced ms. Even a 10% cut there saves only about 1.07 traced ms. |
+| Proposals | Both builds accepted 71.33%. At control cost the model needs about 85.08% to sustain 60. | Measure acceptance by position outside code and the draft cost of every change. Keep target decisions fixed. |
+| Host, memory and OS | All gaps in the partial trace totalled 5.25 ms. The [activity replay](jetson/load86/README.md) measured 95.27% GPU activity on boost72. | Attribute the two 40 KiB transfers before changing synchronization. Actual DRAM traffic and mapped page stalls remain unresolved. No hardware counters, Super flash or clean minimal-OS comparison in this trial. |
+
 ## What to measure next
 
 1. Keep the current installation as control. Follow the [device procedure](AGENTS.md#run-jetson-experiments-safely) for any repeat. The [four-proposal profile](ga1a_os/PROFILE.md) leaves sampling, host work, memory traffic, cache misses, mapped faults and sustained clocks unresolved. Separate prefill from decode. Record only aggregate counters. Compare against unprofiled runs.

@@ -217,7 +217,10 @@
   </div>
   <div id="doc-page" tabindex="0" dir="auto" aria-label="Document text"></div>
   <form id="doc-form" method="dialog">
-    <label for="doc-ask">What would you like to change?</label>
+    <div id="doc-target">
+      <label for="doc-ask">What would you like to change?</label>
+      <button type="button" id="doc-selection" hidden>Edit selection</button>
+    </div>
     <textarea id="doc-ask" rows="2" required autocomplete="off" placeholder="Make it friendlier and keep the dates unchanged." autofocus></textarea>
     <p id="doc-status" role="status"></p>
     <div id="doc-actions">

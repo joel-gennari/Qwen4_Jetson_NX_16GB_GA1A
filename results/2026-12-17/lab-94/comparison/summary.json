@@ -1,0 +1,135 @@
+{
+  "equal": 32,
+  "changed": [],
+  "faster": [
+    "stock",
+    "tiles",
+    "sphere",
+    "calendar",
+    "runsort",
+    "quota"
+  ],
+  "A": {
+    "original": {
+      "tokens": 3102,
+      "generation_s": 57.20334,
+      "wall_s": 60.945,
+      "generation_tps": 54.2276,
+      "wall_tps": 50.8984
+    },
+    "newer": {
+      "tokens": 2545,
+      "generation_s": 50.33003,
+      "wall_s": 53.4285,
+      "generation_tps": 50.5662,
+      "wall_tps": 47.6338
+    },
+    "combined": {
+      "tokens": 5647,
+      "generation_s": 107.53337,
+      "wall_s": 114.3735,
+      "generation_tps": 52.5139,
+      "wall_tps": 49.3733
+    },
+    "differences": {},
+    "max_C": 47.875,
+    "min_MiB": 2037,
+    "short": {
+      "tokens": 1907,
+      "generation_s": 37.35201,
+      "wall_s": 42.2446,
+      "generation_tps": 51.0548,
+      "wall_tps": 45.1419
+    },
+    "edits": {
+      "tokens": 560,
+      "generation_s": 9.59533,
+      "wall_s": 13.8077,
+      "generation_tps": 58.3617,
+      "wall_tps": 40.5571
+    },
+    "fresh": {
+      "tokens": 715,
+      "generation_s": 14.06976,
+      "wall_s": 16.5063,
+      "generation_tps": 50.8182,
+      "wall_tps": 43.3168
+    },
+    "median_first_s": 1.0938,
+    "callers_correct": 1,
+    "physics": {
+      "passes": 1464,
+      "accepted": 4177,
+      "acceptance_pct": 71.329,
+      "tokens_per_pass": 3.8572,
+      "ms_per_pass": 73.4518,
+      "ms_per_token": 19.0426,
+      "target_ms_per_pass": 64.2873,
+      "ms_to_save_at_same_yield": 9.1644,
+      "required_acceptance_pct_at_same_cost": 85.075
+    }
+  },
+  "B": {
+    "original": {
+      "tokens": 3102,
+      "generation_s": 56.52293,
+      "wall_s": 60.2392,
+      "generation_tps": 54.8804,
+      "wall_tps": 51.4947
+    },
+    "newer": {
+      "tokens": 2545,
+      "generation_s": 49.70402,
+      "wall_s": 52.8198,
+      "generation_tps": 51.2031,
+      "wall_tps": 48.1827
+    },
+    "combined": {
+      "tokens": 5647,
+      "generation_s": 106.22695,
+      "wall_s": 113.059,
+      "generation_tps": 53.1598,
+      "wall_tps": 49.9474
+    },
+    "differences": {},
+    "max_C": 48.0,
+    "min_MiB": 2055,
+    "short": {
+      "tokens": 1907,
+      "generation_s": 36.89161,
+      "wall_s": 41.8089,
+      "generation_tps": 51.692,
+      "wall_tps": 45.6123
+    },
+    "edits": {
+      "tokens": 560,
+      "generation_s": 9.44789,
+      "wall_s": 13.706,
+      "generation_tps": 59.2725,
+      "wall_tps": 40.858
+    },
+    "fresh": {
+      "tokens": 715,
+      "generation_s": 13.91011,
+      "wall_s": 16.3482,
+      "generation_tps": 51.4015,
+      "wall_tps": 43.7357
+    },
+    "median_first_s": 1.1002,
+    "callers_correct": 1,
+    "physics": {
+      "passes": 1464,
+      "accepted": 4177,
+      "acceptance_pct": 71.329,
+      "tokens_per_pass": 3.8572,
+      "ms_per_pass": 72.5594,
+      "ms_per_token": 18.8112,
+      "target_ms_per_pass": 64.2873,
+      "ms_to_save_at_same_yield": 8.2721,
+      "required_acceptance_pct_at_same_cost": 83.737
+    }
+  },
+  "gain_pct": 1.23,
+  "qualifies": false,
+  "matched_callers": 3
+}

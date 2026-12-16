@@ -6,6 +6,8 @@ window.setupDocuments=function({key,clearIdle,status,canOpen}){
   const panel=el('document'), picker=el('document-input'), page=el('doc-page');
   const attach=el('attach'), ask=el('doc-ask'), send=el('doc-send'), save=el('doc-save');
   const tabs=el('doc-tabs'), cancel=el('doc-cancel'), drop=el('document-drop');
+  const scope=el('doc-selection');
+  let passage=null, candidate=null, mode='original';
   const bytes=text=>new TextEncoder().encode(text).length;
   const limit=48*1024;
   let file=null, original='', revision=null, format='', controller=null, generation=0;
@@ -58,11 +60,48 @@ window.setupDocuments=function({key,clearIdle,status,canOpen}){
     page.append(a.slice(m).join(''));
   }
 
-  function view(mode){
+  // Offsets come only from the plain current text, never a diff or an older revision.
+  document.addEventListener('selectionchange',()=>{
+    if(!panel.open||passage||controller||format==='html')return;
+    const selection=window.getSelection();
+    const node=page.firstChild;
+    if(!selection?.rangeCount||!node||node.nodeType!==Node.TEXT_NODE||
+       mode!==(revision===null?'original':'edited'))return;
+    const range=selection.getRangeAt(0);
+    if(range.startContainer!==node||range.endContainer!==node)return;
+    const raw=range.toString(), text=raw.trim();
+    candidate=null;
+    scope.hidden=true;
+    if(!text||text===node.data||/[\uD800-\uDBFF]$|^[\uDC00-\uDFFF]/.test(text))return;
+    const start=range.startOffset+raw.indexOf(text);
+    candidate={start,end:start+text.length};
+    scope.hidden=false;
+  });
+
+  scope.onclick=()=>{
+    if(controller||(!passage&&!candidate))return;
+    passage=passage?null:candidate;
+    view(revision===null?'original':'edited');
+    if(passage)page.querySelector('mark').scrollIntoView({block:'nearest'});
+    note(passage?'Only the highlighted text and your request go to the Jetson.':
+                 'Send shares the full document and your request with the Jetson.');
+    ask.focus();
+  };
+
+  function view(next){
+    mode=next;
+    candidate=null;
+    scope.hidden=!passage;
+    scope.textContent=passage?'Selection only · Use whole file':'Edit selection';
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
     page.replaceChildren();
     if(mode==='changes')compare(original,revision);
-    else page.textContent=mode==='original'?original:revision;
+    else if(passage&&(revision===null||mode==='edited')){
+      const current=revision??original;
+      const mark=document.createElement('mark');
+      mark.textContent=current.slice(passage.start,passage.end);
+      page.append(current.slice(0,passage.start),mark,current.slice(passage.end));
+    }else page.textContent=mode==='original'?original:revision;
     page.scrollTop=0;
     if(mode==='changes')page.querySelector('del,ins')?.scrollIntoView({block:'nearest'});
   }
@@ -70,7 +109,7 @@ window.setupDocuments=function({key,clearIdle,status,canOpen}){
 
   function buttons(){
     const editing=controller!==null, ready=revision!==null;
-    ask.disabled=editing;
+    ask.disabled=scope.disabled=editing;
     send.hidden=editing;
     send.textContent=ready?'Revise':'Send';
     send.classList.toggle('primary',!ready);
@@ -84,6 +123,7 @@ window.setupDocuments=function({key,clearIdle,status,canOpen}){
     generation++;
     controller?.abort();
     controller=null;
+    passage=candidate=null;
     file=revision=null;
     original=ask.value=picker.value='';
     downloaded=false;
@@ -132,7 +172,8 @@ window.setupDocuments=function({key,clearIdle,status,canOpen}){
     el('doc-title').textContent=file.name;
     el('doc-details').textContent=file.size.toLocaleString()+' bytes · Original stays on this device';
     ask.value='';
-    note('Send shares only this document and your request with the Jetson.');
+    note(format==='html'?'Send shares this page and your request with the Jetson.':
+         'Send shares the full file and your request. Highlight text to edit just that part.');
     view('original');
     buttons();
     panel.showModal();
@@ -168,21 +209,26 @@ window.setupDocuments=function({key,clearIdle,status,canOpen}){
     const instruction=ask.value.trim();
     if(!file||controller||!instruction)return;
     if(bytes(instruction)>4096)return note('Shorten the request to 4 KiB or less.',true);
+    if(candidate&&!confirm('Send the whole file? Cancel to choose Edit selection instead.'))return;
     const current=revision??original;
+    const text=passage?current.slice(passage.start,passage.end):current;
     const request=controller=new AbortController();
     buttons();
     note('Editing on the Jetson…');
     try{
       const response=await fetch('/api',{method:'POST',signal:request.signal,
         headers:{'X-Session':key,'Content-Type':'application/json'},
-        body:JSON.stringify({op:'document',format,text:current,instruction})});
+        body:JSON.stringify({op:'document',format,text,instruction})});
       if(!response.ok)throw Error();
       const row=await response.json();
       if(controller!==request||request.signal.aborted)throw Error();
       if(row.error){note(row.error,true);return;}
       if(typeof row.document!=='string'||!row.document.trim()||bytes(row.document)>limit)throw Error();
-      if(current===row.document){note('No changes. Try a more specific request.');return;}
-      revision=row.document;
+      if(text===row.document){note('No changes. Try a more specific request.');return;}
+      const next=passage?current.slice(0,passage.start)+row.document+current.slice(passage.end):row.document;
+      if(bytes(next)>limit)return note('The edited file exceeds 48 KiB. Try a shorter edit.',true);
+      if(passage)passage.end=passage.start+row.document.length;
+      revision=next;
       downloaded=false;
       ask.value='';
       buttons();

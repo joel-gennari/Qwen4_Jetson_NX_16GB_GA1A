@@ -65,7 +65,7 @@ Prioritise the [headless API and Cline](chat/CLINE.md) for long coding sessions.
 
 Build GA1A as a reusable harness for current and future Qwen4 releases, including larger models. The reference system is Qwen4-35B-A3B IQ1_M on a Jetson Orin NX with 16 GB of shared RAM. Help one user understand a large repository, write and edit correct code and recall approved decisions across chats. Keep project data private and SSH reliable. Let work span many context windows within a fixed memory budget.
 
-Prioritise [stable releases and upgrade verification](ga1a_os/UPDATES.md) before image qualification. Check the first open [GA1A OS item](ROADMAP.md#ga1a-os) for outstanding publication and device checks.
+Keep [stable upgrades](ga1a_os/UPDATES.md) independent of image qualification. The owner gateway runs signed 1.13.0 on boost72. Check the first open [GA1A OS item](ROADMAP.md#ga1a-os) for outstanding publication and device checks.
 
 Follow the [roadmap](ROADMAP.md#harness-priorities) in order. Improve workflow selection and answer quality for coding, maths, logic and general questions. After [switching](quality/switch55/README.md) and [same-model refinement](quality/refine56/README.md), keep complete history and the original request in the API and Cline. Both selectors dropped earlier rules. Reserve new tasks for future trials and qualify answer limits before judging wording. The one-checkpoint setting and snapshot endpoints belong to the isolated trial only. Develop [long-running work](LONG_TASKS.md) across context windows and restarts. Keep [worker permissions](ga1a_worker/README.md) specific to the submitted job. Never treat a plan, saved conversation or model response as write or command authority.
 
@@ -189,6 +189,7 @@ do
 done
 ```
 
+- For [Round 94](jetson/speed94/README.md) performance changes, run both speed84 and speed94 suites. Keep the four-row kernel isolated. All fresh functions, choices and passage fixtures from this screen are used.
 - For [single document edits](chat/README.md#edit-one-document), run `node chat/check_documents.cjs` with Playwright. Use only disposable synthetic inputs for live tests. Keep HTML inert and preserve the original.
 - For UI changes, run `node chat/check_browser.cjs` with Playwright available. It uses a temporary project and mock model by default. Reserve `--live` for an idle, qualified server. The [lab argument](quality/norm23/README.md#browser-checks) runs a real one-turn switch and pauses normal access. For gateway changes put Caddy on PATH and also run `node chat/check_browser.cjs --lan --plain` and `node chat/check_browser.cjs --lan --trial`. Use loopback fixtures. For Cline checks run `python3 -B chat/check_cline.py` with Caddy and Cline CLI 2.14.0. Check the private panel with `node chat/check_cline_review.cjs`. Keep live LAN access opt-in.
 - For real workloads, use `python3 -B projects.py list` to discover private aliases and `python3 -B projects.py bench ALIAS` for local search and sizing. [Projects.command](Projects.command) opens registered projects. Preview locally. Keep checkout names, mappings, prompts, excerpts, indexes and notes outside Git. Use synthetic prompts for inference tests. Never submit private source to remote services for testing. Report only aggregate real-project measurements.

@@ -20,19 +20,19 @@ CALLERS = (
 )
 
 
-def groups():
+def groups(fresh=FRESH):
     jobs = original()
-    for group, (name, desc) in zip(jobs, FRESH, strict=True):
+    for group, (name, desc) in zip(jobs, fresh, strict=True):
         prompt = f'Create a Python function named {name}. {desc} Give one Python code block with type hints, a docstring and four unittest cases. No explanation.'
         group[-1]['task'] = [name, prompt, 768, None]
     return jobs
 
 
-def build(out, gpu, digest):
+def build(out, gpu, digest, *, fresh=FRESH, callers=CALLERS, caller_limit=16):
     if not re.fullmatch('group84_[a-z0-9]+', gpu) or not re.fullmatch('[a-f0-9]{64}', digest):
         raise ValueError('Unexpected candidate')
     out.mkdir(mode=0o700)
-    (out/'tasks.json').write_text(json.dumps(dict(jobs=groups(), callers=CALLERS, gpu=gpu)))
+    (out/'tasks.json').write_text(json.dumps(dict(jobs=groups(fresh), callers=callers, gpu=gpu, caller_limit=caller_limit)))
     for src in ('round11/compare.py','speed71/pair.py','speed84/trial.py','speed84/run'):
         shutil.copyfile(Path('jetson')/src, out/Path(src).name)
     (out/'runtime.sha256').write_text(''.join(
