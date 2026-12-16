@@ -2,13 +2,13 @@
 
 **GA1A generated code at 3.35× the speed of stock Qwen4 on the same 16 GB Jetson.** Across [six long Python requests](jetson/load86/README.md) with thinking off, generation rose from **15.71 to 52.63 tokens/s**. Total wait fell from **359 to 114 seconds**. That saved just over four minutes across six requests.
 
-**[Real-time inference](ga1a_os/LIVE.md) lets you see a reply before you press Enter.** In Fast mode, pause while typing and the Jetson starts streaming a draft into the terminal’s blue panel. Change the request and GA1A replaces the preview. Press Enter with the same request and GA1A can continue the reply already in progress.
+**[Real-time inference](ga1a_os/LIVE.md) lets you see a reply before you press Enter.** In Fast mode, pause while typing and the Jetson starts streaming a draft into the terminal’s blue panel. Change “ocean” to “moon” and a new poem takes shape. Press Enter without changing the prompt and GA1A can continue the reply already in progress.
+
+![GA1A OS on a Jetson Orin NX. A typist replaces “ocean” with “moon” in a haiku request. The ocean poem clears and a new poem about the moon streams into the blue panel before Enter.](ga1a_os/live-typing.gif)
 
 GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a headless **Jetson Orin NX 16 GB**. Open a terminal in a project on your computer and run `ga1a`. Ask a question, trace a bug through several files, review a change and save it back to your project. The Jetson does the inference. Your computer controls the files.
 
 [Get GA1A running](#get-ga1a-running) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
-
-![GA1A OS on a Jetson Orin NX. The blue panel shows a live reply before Enter.](ga1a_os/terminal.svg)
 
 ## Coding performance
 

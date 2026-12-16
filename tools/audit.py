@@ -26,6 +26,11 @@ IP=re.compile(r'(?<![\d.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\d.])')
 ABOUT_SHA256='6ffbab2ba72dd6788c89c3fd9ff4483077cd2aa7f125d5a36ecb1919255db3a1'
 
 
+# Only the reviewed README animation at its published path. Strict mode reports it.
+DEMO_PATH='ga1a_os/live-typing.gif'
+DEMO_SHA256='b93b7184324de9169c81b1b8d14f7415bd23d077097ba07b18ef9bf1120bfe11'
+
+
 def reviewed_credit(path,text):
     if path!='chat/index.html' or text.count('<dialog id="about-panel"')!=1:
         return text
@@ -40,6 +45,8 @@ def reviewed_credit(path,text):
 
 def findings(path,raw,*,strict=False):
     if BLOCKED.search(path): yield 'local-only path'
+    if not strict and path==DEMO_PATH and hashlib.sha256(raw).hexdigest()==DEMO_SHA256:
+        return
     try: text=raw.decode('utf8')
     except UnicodeDecodeError:
         yield 'binary'
@@ -106,7 +113,7 @@ def history():
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--history',action='store_true',help='Also inspect all ancestors of HEAD')
-    parser.add_argument('--strict',action='store_true',help='Also flag the exact reviewed public About attribution')
+    parser.add_argument('--strict',action='store_true',help='Also check the reviewed About attribution and report the README GIF as binary')
     args=parser.parse_args()
     files=staged()
     errors=[(p,kind) for p,raw in files.items() for kind in set(findings(p,raw,strict=args.strict))]
@@ -116,6 +123,8 @@ def main():
             count+=1
             errors.extend((p,kind) for kind in set(findings(p,raw,strict=args.strict)))
         print(f'Checked {count} historical file versions and commit records.')
+    if not args.strict and DEMO_PATH in files and hashlib.sha256(files[DEMO_PATH]).hexdigest()==DEMO_SHA256:
+        print('Reviewed README animation (use --strict to flag it as binary).')
     if not args.strict and 'chat/index.html' in files:
         about=files['chat/index.html']
         if 'local exclusion' in findings('chat/index.html',about,strict=True) and \

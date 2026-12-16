@@ -34,6 +34,14 @@ class LocalTests(unittest.TestCase):
             self.assertTrue(list(findings(path,data)))
         self.assertFalse(list(findings('score.csv',b'decode,45.03')))
 
+    def test_only_reviewed_demo_bytes_at_the_published_path(self):
+        name='ga1a_os/live-typing.gif'
+        data=(Path(__file__).resolve().parents[1]/name).read_bytes()
+        self.assertFalse(list(findings(name,data)))
+        self.assertIn('binary',findings(name,data,strict=True))
+        self.assertIn('binary',findings(name,data+b'x'))
+        self.assertIn('binary',findings('other.gif',data))
+
     def test_audit_checks_removed_files_and_authors(self):
         from tools import audit
         with tempfile.TemporaryDirectory() as tmp, patch.object(audit,'ROOT',Path(tmp)):
