@@ -1,0 +1,16 @@
+[Unit]
+Description=Start the existing GA1A boost72 runtime once
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/qwen4
+# Close the trial lock in the child so the server cannot inherit it.
+ExecStart=/usr/bin/flock -n -o runs/lock /bin/sh -ec 'cmp -s profile profile.boost72 && exec ./qwen4 start'
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=420
+TimeoutStopSec=60
+# The original launcher may print a server log excerpt on failure.
+StandardOutput=null
+StandardError=null

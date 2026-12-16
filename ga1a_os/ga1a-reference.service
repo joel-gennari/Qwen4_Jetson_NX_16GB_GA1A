@@ -1,0 +1,17 @@
+[Unit]
+Description=GA1A private gateway for the reference Jetson
+Requires=ga1a-reference-start.service
+After=ga1a-reference-start.service
+
+[Service]
+Type=exec
+WorkingDirectory=%h/.local/share/ga1a-os/current
+ExecStart=/usr/bin/python3 -EsB -m ga1a_os.headless serve --runtime %h/qwen4
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStopSec=60
+# An isolated experiment may deliberately take the model offline.
+Restart=no
+
+[Install]
+WantedBy=default.target

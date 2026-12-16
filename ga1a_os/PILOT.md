@@ -2,6 +2,8 @@
 
 16 December 2026 · Orin NX 16 GB · Jetson Linux R36.5.0 · CUDA 12.6 · boost72 · [Artifact hashes, guard samples and results](../results/2026-12-16/lab-85/pilot.json)
 
+**After the pilot.** See [reference startup](AUTOSTART.md) for the new user units, recovery checks and remaining boot test. The results below describe the original manual session.
+
 **Use over SSH.** The installed Python software lives under `~/.local/share/ga1a-os/current` on the reference Jetson. To retrieve the connection details, run this from a private terminal with the existing SSH alias.
 
 ```sh

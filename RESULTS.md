@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Reference startup · 16 December 2026.** [Boot activation](ga1a_os/AUTOSTART.md) configured for the existing boost72 installation. The user units and disposable launcher checks passed. Live startup, USB access and a supervised reboot remain open.
+
 **Round 85 · 16 December 2026.** [Private headless pilot](ga1a_os/PILOT.md) on the existing Jetson. Both the separately copied runtime and the restored boost72 service answered via the installed authenticated API. Verified one approved file export. The [OS overlay](ga1a_os/IMAGE.md) contains the same installer. It still needs a provisioned minimal Linux system and separate boot and recovery qualification.
 
 **Round 84 · 16 December 2026.** The [four-row CUDA kernel](dot-experiment/group84/README.md) passed 491,520 bitwise comparisons. On the [six paired coding jobs](jetson/speed84/PLAN.md) it reached 53.24 generation tokens/s against 52.51, a 1.38% gain. All 32 primary replies matched. Both engines cut off one new caller answer at 16 tokens. Keep boost72. No operating system comparison was performed.

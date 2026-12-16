@@ -150,6 +150,8 @@ Use boost72 as the [GA1A OS](GA1A_OS.md) performance baseline on the qualified r
 
 The upgraded Jetson runs [boost72](jetson/speed71/README.md) with its [own manifest](jetson/boost72.sha256) and 32K slot. The six-task comparison reached 52.53 generation tokens/s, 49.40 with request overhead. Keep the original boost manifest for the baseline and older trial scripts. Confirm the active profile before testing. Do not substitute a new library under an old checksum. For live headless checks on boost72 use [the dedicated bundle](jetson/speed71/worker.py). Preserve both profiles and restore the initial selection after a trial.
 
+The [reference startup units](ga1a_os/AUTOSTART.md) are enabled. Before isolated trials check the gateway as well as the model. Preserve active sessions. Record and restore any idle gateway stopped for a trial after the model and experiment lock are restored. Leave the separate engine copy dormant.
+
 ## Known working baseline · 2026-12-12
 
 - **Launching chat** · [Qwen4.command](Qwen4.command) starts the current Mac helper. Keep `--raw` for the built-in model page and `--no-browser` for tunnel setup. [Jetson Chat](chat/README.md#jetson-chat-over-ssh) rejoins only matching versions by default. Preserve older sessions and test launcher changes with [disposable packages](chat/test_jetson_chat.py).

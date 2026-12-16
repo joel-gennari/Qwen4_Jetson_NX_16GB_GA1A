@@ -84,6 +84,8 @@ The [module manager](ga1a_os/MODULES.md) implements a single versioned gzip adap
 
 ## 5. Qualify the image
 
+[Reference startup](ga1a_os/AUTOSTART.md) is configured. Confirm USB access and unattended startup separately before qualifying a new image.
+
 **Resume here.** Follow the [image assembly and recovery prerequisites](ga1a_os/IMAGE.md). Use the same package on a clean compatible JetPack installation and on a separate minimal Linux test image. Provide a provisioned owner login and independently tested serial access. Verify boot without a monitor, authenticated access after a restart, the sample module, safe handling of resource pressure, upgrade, uninstall and rollback. Compare cold boot to ready, loaded RAM, sustained generation, first text and verified work. Preserve user-installed software across GA1A updates.
 
 [Explicit approval](ROADMAP.md#discussion-required) precedes live service, boot, storage, firmware or power changes. Before flashing, verify off-device NVMe and QSPI backups, an independent USB recovery host and a tested restore. The [same-drive snapshot](snapshots/2026-12-12-boost/README.md) cannot recover the entire board. Keep Super separate. Follow the [release checklist](PRIVACY.md#before-sharing) before distribution.
