@@ -3,7 +3,6 @@ from contextlib import redirect_stdout
 from io import StringIO
 import os
 from pathlib import Path
-import runpy
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -141,8 +140,9 @@ class Portal(unittest.TestCase):
         install(dest,windows=True)
         with zipfile.ZipFile(dest/'ga1a') as z:
             self.assertEqual(set(z.namelist()),{'__main__.py','ga1a_os/__init__.py',
+                                                'chat/__init__.py','chat/specialists.py','ga1a_os/harness.py',
                                                 'ga1a_os/project.py','ga1a_os/workspace.py',
-                                                'ga1a_os/desktop.py','ga1a_os/desktop_peer.py',
+                                                'ga1a_os/folder_trust.py','ga1a_os/desktop.py','ga1a_os/desktop_peer.py',
                                                 'ga1a_os/terminal.py','ga1a_os/composer.py',
                                                 'ga1a_os/typing_preview.py','ga1a_os/running_sum.py'})
         self.assertIn('%*',(dest/'ga1a.cmd').read_text())
@@ -150,6 +150,3 @@ class Portal(unittest.TestCase):
         with self.assertRaises(ValueError):
             install(dest)
         self.assertEqual((dest/'ga1a').read_bytes(),b'other')
-        launcher = runpy.run_path(str(Path(__file__).resolve().parents[1]/'GA1A.command'))
-        self.assertTrue(launcher['project_folder'](self.root))
-        self.assertFalse(launcher['project_folder'](self.root.parent))

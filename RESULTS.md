@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**[Folder trust and prompts](ga1a_os/PROJECT.md) · 17 December 2026.** Five Mac sessions against the Jetson covered home protection, temporary access, remembered access, revocation and the default chat-only choice. A reviewed edit preserved a byte-identical backup. The next edit was declined. Both `/math` and `/code` produced replies before Enter. [Checks](JOURNAL.md#17-december-2026--folder-trust-and-specialist-prompts)
+
 **[Round 95 · 17 December 2026](jetson/speed95/README.md).** Combined chat and folder work reached median first text in 349 ms on immediate submission and 29 ms after a 750 ms pause. Chat alone took 338 and 47 ms. An approved CSS edit changed one property behind two linked stylesheets. The [four-row screen](results/2026-12-17/lab-95/comparison/summary.json) measured 51.86 vs 52.45 tokens/s on three long jobs. Both builds missed two fresh caller choices. Keep boost72.
 
 **[Workstation project mode](ga1a_os/PROJECT.md) · 17 December 2026.** On a synthetic project the Jetson proposed both requested edits correctly. The Mac saved both after approval and preserved the original bytes in backups. A trace found the CSS rule. A later stale edit and a declined change left the files intact. A separate read returned the correct value with an extra citation. [Trial record](JOURNAL.md#17-december-2026--workstation-project-mode)

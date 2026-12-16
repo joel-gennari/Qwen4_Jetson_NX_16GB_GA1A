@@ -2,7 +2,7 @@
 
 GA1A 1.12.3 · 17 December 2026 · Jetson owner terminal
 
-On a Mac or Linux workstation, run `ga1a` in a folder for live replies and [reviewed project reads and edits](PROJECT.md) in one prompt. Use `ga1a chat` for the Jetson terminal without folder access.
+On a Mac or Linux workstation, run `ga1a` in a folder for live replies and [reviewed project reads and edits](PROJECT.md) in one prompt. Use `ga1a chat` to start in chat only. Type `/` in the workstation prompt to browse [one-message prompts](PROJECT.md#one-message-prompts). A recognised name turns yellow in the colour editor.
 
 **Find your way around.** Type `/help` for controls or `/about` for capabilities and limits. In an empty fast prompt, **Ctrl-G** (**Fn+Ctrl-G** on Mac) loads a starter such as a six-word mystery on Mars. Press it again to cycle suggestions. The preview can start on the Jetson, but only Return submits a turn. Once you edit, Ctrl-G leaves your words alone. It is inactive during clarification.
 

@@ -61,6 +61,8 @@ The starting point is familiar if you use [Claude Code](https://code.claude.com/
 ga1a
 ```
 
+**Check the mode above your reply.** Starting from home gives you **Chat only**. Inside a project, choose **1** to trust that folder on this computer, **2** for this session or **3** for chat only. Enter defaults to chat only. **Project** shows the folder at startup. File sharing and each save still need approval. No special file is required. [How folder trust works](ga1a_os/PROJECT.md#folder-trust)
+
 **One prompt handles conversation and files.** Ask “How are you?” or “Write me a poem” and the live reply can start during a pause. Ordinary chat skips project search. On the [reference Mac and Jetson](ga1a_os/PROJECT.md#verification), median time to the first word after Enter was **29 ms** with a 750 ms typing pause, or **349 ms** when sent immediately. Ask “Can you edit the files in this folder?” or use `/files` to list eligible files locally.
 
 Here’s what happened in a [Mac and Jetson test](ga1a_os/PROJECT.md#verification) on a small website.
@@ -81,6 +83,8 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 
 | At the prompt | What it does |
 | --- | --- |
+| `/` or `/prompts` | See [one-message prompts](ga1a_os/PROJECT.md#one-message-prompts). Try `/code Write a Python palindrome test` or `/math What is 15% of 240?` |
+| `/status`, `/untrust` | Check the mode or forget the active project and switch to chat only |
 | `/files`, `/find reset`, `/open AGENTS.md` | List, search or inspect locally |
 | `/project` followed by a question | Explicitly ask about this folder |
 | `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first or wait for Enter |
@@ -95,7 +99,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 
 | Interface | Where to start |
 | --- | --- |
-| Terminal | `ga1a` for the current folder, `ga1a .` to select it explicitly or `ga1a chat` for chat alone |
+| Terminal | `ga1a` for the current folder, `ga1a .` for the same trust check or `ga1a chat` for chat alone |
 | Browser | [Connect over SSH](ga1a_os/HEADLESS.md#connect) to chat, [edit a document](chat/README.md#edit-one-document) or review a project |
 | Headless API | Use the authenticated [GA1A endpoint](chat/CLINE.md#connect-from-vs-code) at `/ga1a/v1` or the [raw model](SETUP.md#one-computer-over-ssh) at `/v1` |
 | Cline | [Connect the CLI or VS Code](chat/CLINE.md) for editor tools and persistent client tasks. Cline is optional. |

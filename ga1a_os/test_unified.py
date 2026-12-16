@@ -8,8 +8,10 @@ import tempfile
 import unittest
 from unittest.mock import patch, Mock
 
-from ga1a_os import desktop, desktop_peer, terminal
+from ga1a_os import desktop, desktop_peer, terminal, harness
+from chat import specialists
 from ga1a_os.test_project import edit
+from ga1a_os.workspace import Workspace
 
 
 class Unified(unittest.TestCase):
@@ -24,7 +26,7 @@ class Unified(unittest.TestCase):
         self.root.mkdir()
         (self.root/'AGENTS.md').write_text('LOCAL ONLY')
         (self.root/'index.html').write_text('<p>Harbor</p>')
-        self.ws = desktop.Workspace(self.root)
+        self.ws = Workspace(self.root)
         self.link = Mock(live=True, pending=None, page=None)
         self.link.read.return_value = (None, None)
         self.app = desktop.Session(self.ws, self.link, Mock(), True)
@@ -53,6 +55,72 @@ class Unified(unittest.TestCase):
         self.assertIn('AGENTS.md',self.output.getvalue())
         self.assertFalse(self.link.mock_calls)
 
+    def test_explicit_prompts(self):
+        for name, profile in {**specialists.COMMANDS, **harness.ALIASES}.items():
+            question = 'Describe a pair of ducks.'
+            text = '/'+name+' '+question
+            draft = desktop.Draft(self.app)
+            draft.update(text)
+            op, payload = self.link.send.call_args.args
+            self.assertEqual(op, 'draft')
+            self.assertTrue(payload[1].endswith(question))
+            self.assertIsNone(specialists.select(payload[1], format_hint=True))
+            if profile:
+                self.assertIn(specialists.PROFILES[profile][0], payload[1])
+            else:
+                self.assertNotIn('specialist guidance', payload[1])
+            self.app.turn(text, draft)
+            self.link.request.assert_called_with('chat', [*payload[1:], question])
+        self.app.turn('Hello')
+        self.link.request.assert_called_with('chat', ['Hello',True,'off'])
+
+    def test_prompt_menu_and_live_off(self):
+        draft = desktop.Draft(self.app)
+        for text in ['/', '/prompts', '/code ', '/math /save']:
+            draft.update(text)
+            self.app.turn(text,draft)
+        self.assertIn('/frontend',self.output.getvalue())
+        self.app.save.assert_not_called()
+        self.app.turn('/live off')
+        draft = desktop.Draft(self.app)
+        draft.update('/math 15% of 240')
+        self.link.send.assert_not_called()
+        self.link.request.assert_not_called()
+        self.app.turn(draft.text, draft)
+        self.assertIn('Mathematical reasoning',self.link.request.call_args.args[1][0])
+
+    def test_prompt_change_and_folder_review(self):
+        draft = desktop.Draft(self.app)
+        draft.update('/math Count to ten')
+        draft.update('/code Write a Python function')
+        self.assertIn('Algorithmic reasoning',self.link.send.call_args.args[1][1])
+        self.link.read.side_effect = [('frame',[1,'Reply ready',['stale']]),(None,None)]
+        self.assertNotIn('stale',str(draft.snapshot()))
+        draft.update('/code Update index.html')
+        self.link.send.assert_called_with('cancel')
+        with patch('builtins.input',return_value='n'):
+            self.app.turn(draft.text,draft)
+        self.link.request.assert_not_called()
+        self.link.request.return_value = edit('index.html','Harbor','Dock')
+        with patch('builtins.input',side_effect=['y','n']):
+            self.app.turn(draft.text)
+        self.assertIn('Algorithmic reasoning',self.link.request.call_args.args[1][0])
+        self.assertEqual((self.root/'index.html').read_text(),'<p>Harbor</p>')
+
+    def test_prompt_history_keeps_only_the_question(self):
+        runtime, term = Mock(), Mock()
+        term.Unavailable = terminal.Unavailable
+        turns = []
+        def answer(info, history, text, **kwargs):
+            turns.append(list(history))
+            history.extend([dict(role='user',content=text),dict(role='assistant',content='36')])
+        term.answer.side_effect = answer
+        events = [('chat',[harness.message('/math 15% of 240'),True,'off','15% of 240']),
+                  ('chat',['Hi',True,'off'])]
+        with patch.object(desktop_peer,'send'):
+            desktop_peer.run(events,runtime,term,Mock(),Mock())
+        self.assertEqual(turns[1][0],dict(role='user',content='15% of 240'))
+
     def test_route_and_back(self):
         d = desktop.Draft(self.app)
         d.update('I would like')
@@ -80,7 +148,7 @@ class Unified(unittest.TestCase):
         d.update('Hello')
         d.cycle_thinking()
         self.link.read.side_effect = [('frame',[1,'first',[]]),('frame',[2,'second',['new']]),(None,None)]
-        self.assertEqual(d.snapshot(),('second',['new']))
+        self.assertEqual(d.snapshot(),('Project · second',['new']))
         self.app.turn('Hello',d)
         self.link.request.assert_called_with('chat',['Hello',True,'short'])
         self.app.turn('Hello')

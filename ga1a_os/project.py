@@ -237,7 +237,7 @@ class Project:
         self.focus = None
         self.related = ()
 
-    def turn(self, question, *, choice=False):
+    def turn(self, question, *, choice=False, guidance=''):
         if len(question.encode()) > 4096:
             raise ValueError('Use a shorter question.')
         names = self.ws.files()
@@ -254,7 +254,7 @@ class Project:
             for p in parts:
                 self.ws.check(p.file)
             print(blue('  GA1A · '+('Preparing an edit…' if editing else 'Reading…')),flush=True)
-            reply = self.infer(prompt_for(question, parts, self.history, editing))
+            reply = self.infer(guidance + prompt_for(question, parts, self.history, editing))
             for p in parts:
                 self.ws.check(p.file)
             pull = re.fullmatch(r'(READ|SEARCH) ([^\r\n]{1,256})',reply)

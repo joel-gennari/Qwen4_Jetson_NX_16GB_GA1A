@@ -6,9 +6,36 @@ Open a terminal **on your computer** in a project you trust. With the [workstati
 ga1a
 ```
 
-Check the **Folder** line. You can ask for a poem, inspect files, approve a change and go back to chatting at the same prompt. Ordinary chat skips project search. Starting in an empty folder works too. The launcher keeps your home folder, its parents, drive roots and the top level of Desktop, Documents and Downloads in chat only. Use `ga1a .` to choose a specific project folder explicitly. A project cannot be a drive root, your home or an ancestor of your home.
+## Folder trust
 
-The client stays inside the directory where you launched it. It never climbs to a parent repository. Start in a smaller subfolder to narrow the search.
+The terminal shows **Chat only** or **Project** at startup and in the prompt. Check the **Folder** line before working with files. Use `/status` to see your access again. The first time you open a project, GA1A shows its full path and asks for a choice.
+
+| Choice | What happens |
+| --- | --- |
+| **1** Trust this folder on this computer | Allow local search and remember this launch folder for next time. |
+| **2** Allow for this session | Allow local search until you exit or type `/untrust`. |
+| **3** Chat only, or press Enter | Keep project access off. Start again to choose differently. |
+
+An empty folder works. No Git repository, `index.md` or `AGENTS.md` is required. The launcher never climbs to a parent repository. Project search includes eligible subfolders, but launching from a subfolder asks separately. Home, its parents, drive roots, dot folders and the top level of Desktop, Documents and Downloads stay in chat only, even with `ga1a .` or `ga1a project`. Open a specific project beneath Desktop instead.
+
+Use `ga1a chat` to skip project access even in a remembered folder. From **Project**, `/untrust` forgets that launch folder and switches to **Chat only**. Other sessions using the same saved permission check it again on their next file action. A separate session-only grant expires independently. This does not undo saves, erase backups or retract text already shared. Explicit `/save` can still export an HTML page to your Desktop in either mode.
+
+## One-message prompts
+
+Type `/` to browse, or `/prompts` to print the list. Start the message with a name and a space. In the colour terminal editor the name turns yellow and your question keeps its usual colour. The choice lasts one turn. Thinking is independent.
+
+| Example | Guidance |
+| --- | --- |
+| `/code Write a Python function that doubles n.` | Coding and algorithms. `/code` and `/coding` use `/algorithm`. |
+| `/math What is 15% of 240?` | Equations, units and checks. `/maths` also works. |
+| `/exact-text Extract every third letter of ABCDEF.` | Literal text and indexing |
+| `/constraints Write a six-word mystery.` | Output requirements |
+| `/frontend Build a booking form.` | Frontend design |
+| `/design-critique Review this layout.` | Usability and accessibility |
+| `/ux-writing Shorten the label “Send a new request”.` | Interface copy |
+| `/plain Describe the moon.` | Skip specialist guidance |
+
+The workstation uses the [existing specialist profiles](../chat/specialists.py). Guidance costs context and adds no separate routing call. Live preview and Enter use the same instructions. A request such as `/code Update index.html` follows the usual file review process. A prefix grants no permission to share, save or run anything. These shortcuts require the current workstation launcher. The signed 1.13.0 Jetson owner terminal is unchanged.
 
 ## Ask in plain language
 
@@ -51,7 +78,7 @@ Add the printed directory to your user PATH if needed and reopen your terminal. 
 
 ## Verification
 
-From a source checkout run `python3 -B -m unittest ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
+From a source checkout run `python3 -B -m unittest ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
 
 Six requests in each cell below used the same three prompts in both orders. Times start at Enter, after connection. The longer poem could keep streaming after the first word.
 

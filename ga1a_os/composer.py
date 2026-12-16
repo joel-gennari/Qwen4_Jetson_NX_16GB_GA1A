@@ -21,6 +21,14 @@ def colour(text, shade):
     return f'{CSI}38;5;{shade}m{text}{CSI}0m'
 
 
+def highlight_prompt(row, token, offset=0):
+    """Colour only the visible part of a leading prompt, after wrapping."""
+    start, end = max(0, -offset), min(len(row), len(token) - offset)
+    if start >= end:
+        return row
+    return row[:start] + colour(row[start:end], 220) + row[end:]
+
+
 def clean(text):
     # Only our renderer can produce terminal control sequences.
     return ''.join(c for c in text if c in '\n\t\u200d' or ud.category(c) not in ('Cc', 'Cf', 'Cs'))
@@ -211,17 +219,26 @@ class Editor:
         x = sum(map(width, self.parts[starts[y]:self.cursor]))
         return prefix, rows, starts, y, x
 
-    def frame(self, size, snapshot):
-        prefix, rows, _, y, x = self.layout(size.columns)
+    def frame(self, size, snapshot, highlight=None):
+        prefix, rows, starts, y, x = self.layout(size.columns)
         indent = ' ' * min(2, len(prefix))
         panel = self.panel.rows(*snapshot, size.columns - len(indent) - 1, size.lines - 1)
         room = max(1, size.lines - len(panel))
         start = max(0, y - room + 1)
         view = rows[start:start + room]
+        text = self.layout_cache[1]
+        token = highlight(text) if highlight else ''
+        first = len(text) - len(text.lstrip()) if token else 0
         for i, row in enumerate(view):
             lead = prefix if i == 0 else ' ' * len(prefix)
             if i == 0 and start and prefix:
                 lead = '… '.rjust(len(prefix))
+            if token:
+                offset = starts[i + start] - first
+                # Wrapped rows expand tabs to spaces.
+                if offset < 0:
+                    offset = -cells(''.join(self.parts[starts[i + start]:first]))
+                row = highlight_prompt(row, token, offset)
             view[i] = colour(lead, 117) + row
         return view + [indent + row for row in panel], y - start, len(prefix) + x
 
@@ -394,15 +411,18 @@ class Screen:
         sys.stdout.write(''.join(output))
         sys.stdout.flush()
 
-    def finish(self, submitted):
+    def finish(self, submitted, highlight=None):
         output = move_up(self.frame[1] if self.frame else 0) + CSI + 'J'
         if submitted is not None:
+            if highlight:
+                submitted = highlight_prompt(submitted, highlight(submitted),
+                                             len(submitted.lstrip()) - len(submitted))
             output += colour('  You > ', 117) + submitted.replace('\n', '\r\n') + '\r\n'
         sys.stdout.write(CSI + '?7h' + output + CSI + '0m' + CSI + '?2004l' + CSI + '?25h')
         sys.stdout.flush()
 
 
-def read_prompt(preview):
+def read_prompt(preview, *, highlight=None):
     """Return an edited prompt. The caller owns the preview after submission."""
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
@@ -421,7 +441,7 @@ def read_prompt(preview):
             status, lines = preview.snapshot()
             snapshot = (status, tuple(lines))
             if changed or size != screen.size or snapshot != last:
-                screen.draw(editor.frame(size, snapshot), size)
+                screen.draw(editor.frame(size, snapshot, highlight), size)
                 changed, last = False, snapshot
             if pending or select.select([fd], [], [], 0.032)[0]:
                 key = read_key(fd, pending)
@@ -436,6 +456,6 @@ def read_prompt(preview):
                 preview.cancel()
         finally:
             try:
-                screen.finish(submitted)
+                screen.finish(submitted, highlight)
             finally:
                 termios.tcsetattr(fd, termios.TCSANOW, saved)

@@ -164,9 +164,12 @@ class Workspace:
                  'Open a project folder below your home directory or on another drive.')
         self._identity = _stamp(self.root.stat())[:2]
         self.truncated = False
+        self.check_permission = None
 
     @contextmanager
     def _directory(self, parts=()):
+        if self.check_permission:
+            self.check_permission()
         _require(self.root.resolve(strict=True) == self.root, 'Project folder changed.')
         with ExitStack() as stack:
             folder = stack.enter_context(_open(self.root))

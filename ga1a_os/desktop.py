@@ -12,8 +12,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from ga1a_os import terminal
-from ga1a_os.workspace import Workspace
+from ga1a_os import terminal, folder_trust, harness
 from ga1a_os.project import Project, HELP, blue, clean, wants_edit
 from ga1a_os.typing_preview import IDEAS, THINKING
 
@@ -153,6 +152,8 @@ class Draft:
         self.frame = ('Live on Jetson', [terminal.IDEA_KEYS+'   Load or cycle ideas'])
         if self.link.pending:
             self.frame = ('Decision pending', ['Confirm, correct or cancel before continuing.'])
+        elif not app.live:
+            self.frame = ('Live off', ['Send on Enter.'])
         elif not app.direct:
             self.frame = ('Checked', ['A pause starts a task check on the Jetson.'])
 
@@ -178,43 +179,92 @@ class Draft:
     def update(self, text):
         self.text = text
         kind = self.app.intent(text)
-        if kind != 'chat' or not text.strip() or self.link.pending or len(text) > 4096:
+        if not self.app.live or kind != 'chat' or not text.strip() or self.link.pending or len(text) > 4096:
             self.cancel()
-            if kind == 'project':
+            if kind == 'harness':
+                self.frame = ('Prompt', ['Add a question after the space. One turn only.'])
+            elif text.strip() == '/':
+                self.frame = ('Prompts', harness.HELP.splitlines())
+            elif kind == 'blocked':
+                self.frame = ('Chat only', self.app.explanation())
+            elif kind == 'project':
                 self.frame = ('Project', ['Enter to find relevant files. Review before sending.'])
             elif kind in ('command', 'list', 'capability'):
                 self.frame = ('Command' if kind == 'command' else 'This folder', ['Press Enter to continue.'])
             elif self.link.pending:
                 self.frame = ('Decision pending', ['Confirm, correct or cancel before continuing.'])
+            elif not self.app.live:
+                self.frame = ('Live off', ['Send on Enter.'])
+            elif len(text) > 4096:
+                self.frame = ('Long message', ['Send on Enter.'])
             else:
                 self.frame = ('Live on Jetson', [terminal.IDEA_KEYS if not text else 'Send on Enter.'])
             if self.thinking != 'off':
                 self.frame = (self.thinking.title()+' · '+self.frame[0], self.frame[1])
             return
+        message = harness.message(text)
+        if len(message.strip()) > 4096:
+            self.cancel()
+            self.frame = ('Long message', ['Send on Enter.'])
+            return
         self.app.revision += 1
         self.sent = True
         self.frame = ('Live on Jetson', [''])
-        self.link.send('draft', [self.app.revision, text, self.app.direct, self.thinking])
+        self.link.send('draft', [self.app.revision, message, self.app.direct, self.thinking])
 
     def snapshot(self):
         while True:
             kind, data = self.link.read(0)
             if not kind:
-                return self.frame
+                status, lines = self.frame
+                mode = 'Project' if self.app.project else 'Chat only'
+                return (status if status == mode else mode+' · '+status), lines
             if kind == 'frame' and self.sent and data[0] == self.app.revision:
                 self.frame = data[1], [terminal.visible(line) for line in data[2]]
 
 
 class Session:
-    def __init__(self, workspace, link, save, capable):
+    def __init__(self, workspace, link, save, capable, *, grant=None, reason=''):
         self.link, self.save, self.capable = link, save, capable
         self.live = self.direct = capable and link.live
         self.thinking = self.mode = 'off'
         self.idea = self.revision = 0
         self.focused = False
-        self.project = Project(workspace, self.infer)
+        self.project = Project(workspace, self.infer) if workspace is not None else None
+        self.grant, self.reason = grant, reason
+        if grant is not None:
+            workspace.check_permission = self.check_permission
+
+    def disable(self, reason):
+        self.project = self.grant = None
+        self.focused = False
+        self.reason = reason
+
+    def check_permission(self):
+        if self.project is None:
+            raise ValueError('Chat only · Local project access off.')
+        if self.grant is not None:
+            try:
+                if self.grant.saved():
+                    return
+            except (OSError, ValueError):
+                pass
+            self.disable('Saved access ended or the folder changed.')
+            raise ValueError('Chat only · '+self.reason)
+
+    def untrust(self):
+        grant = self.grant
+        self.disable('Project access is off for this session.')
+        if grant is not None:
+            try:
+                grant.forget()
+            except (OSError, ValueError):
+                raise ValueError('Chat only · Access stopped, but could not remove saved trust.') from None
+            self.reason = 'Saved folder trust removed.'
+        self.permissions()
 
     def infer(self, prompt):
+        self.check_permission()
         if len(prompt.encode()) > 65536:
             raise ValueError('Too much context. Try /new and name a specific file.')
         result = self.link.request('project', [prompt, self.mode])
@@ -223,13 +273,40 @@ class Session:
         return result
 
     def intent(self, text):
-        return route(text, self.focused)
+        prefix, text = harness.split(text)
+        if prefix and (not text or text.startswith('/')):
+            return 'harness'
+        kind = route(text, self.focused)
+        q = text.strip().lower()
+        if self.project is None:
+            if kind in ('capability', 'list') or q.partition(' ')[0] in ('/files','/open','/find','/project'):
+                return 'blocked'
+            if kind == 'project':
+                # General coding questions still work without a workspace.
+                local = (FILE.search(q) or re.search(
+                    r'\b(?:this|current|my|these|our|local|here|your|access|open|read|list|scan|search)\b', q))
+                return 'blocked' if local else 'chat'
+        return kind
+
+    def explanation(self):
+        return ['I can’t read or edit local project files. '+self.reason,
+                'Run ga1a inside a project folder and allow access.']
+
+    def permissions(self):
+        if self.project is None:
+            print(blue('  Chat only')+'  ·  Local project access off')
+            print('  '+self.reason)
+        else:
+            mode = 'Trusted' if self.grant else 'This session only'
+            print(blue('  Project')+'  ·  '+mode)
+            print('  Folder   '+folder_trust.display_path(self.project.ws.root))
+            print('  Local search on  ·  Ask before sharing or saving  ·  /untrust')
 
     def status(self):
         self.link.request('status', self.thinking)
-        print(blue('  Folder   ')+clean(str(self.project.ws.root)))
-        print('  Chat normally or ask about a file. Review before sending or saving.')
-        print(blue('  /help    /files    /find words    /new    /exit'))
+        self.permissions()
+        controls = '/files    /find words    ' if self.project else ''
+        print(blue('  /help    /prompts    '+controls+'/status    /new    /exit'))
         self.show_mode()
 
     def show_mode(self):
@@ -251,11 +328,26 @@ class Session:
             raise ValueError('Use a shorter question.')
         self.mode = draft.thinking if draft else self.thinking
         cmd, _, arg = q.partition(' ')
-        ws = self.project.ws
+        prefix, task = harness.split(q)
+        if q in ('/', '/prompts') or kind == 'harness':
+            print(harness.HELP)
+            return
+        if prefix and self.link.pending:
+            raise ValueError('Resolve the pending question before choosing a prompt.')
+        if q == '/untrust':
+            self.untrust()
+            return
+        if kind == 'blocked':
+            print(blue('  Chat only  ')+ ' '.join(self.explanation()))
+            return
+        if self.project is not None and kind != 'chat':
+            self.check_permission()
+        ws = self.project.ws if self.project else None
         if q == '/new':
             self.link.request('new')
             self.link.page = None
-            self.project.reset()
+            if self.project:
+                self.project.reset()
             self.focused = False
             self.idea = 0
             print('  Conversation and file context cleared.')
@@ -304,7 +396,7 @@ class Session:
         elif kind == 'project' or cmd == '/project':
             if self.link.pending:
                 raise ValueError('Answer the pending clarification before sharing project files.')
-            question = arg if cmd == '/project' else q
+            question = arg if cmd == '/project' else task
             if not question:
                 raise ValueError('Try /project followed by your question.')
             self.link.page = None
@@ -314,26 +406,34 @@ class Session:
                             r"(?i)^(?:do not|don['’]t|no|never|why|where|how|can|explain|show|read|what|which)\b",question)
                         and not re.search(r'(?i)\b(?:without|read.only|never|unchanged only)\b',question)
                         and (re.search(r'#[0-9a-fA-F]{3,8}\b', question) or CODE.search(question)))
-            self.project.turn(question, choice=bool(replying))
+            self.project.turn(question, choice=bool(replying), guidance=harness.guidance(prefix, question))
             self.focused = self.project.focus is not None
         elif kind == 'command':
             self.link.request('guide',q)
             if q in ('/help','/about'):
-                print(blue('  Project   /files   /project question'))
-                print(HELP)
+                print(harness.HELP)
+                self.permissions()
+                if self.project:
+                    print(blue('  /files   /project question   /untrust to switch to chat only'))
+                    print(HELP)
+                else:
+                    print('  '+self.explanation()[1])
         else:
             self.link.page = None
-            self.link.request('chat',[q, self.direct, self.mode])
+            data = [harness.message(q), self.direct, self.mode]
+            if prefix:
+                data.append(task)
+            self.link.request('chat',data)
             self.focused = False
-            self.project.focus = None
-            self.project.related = ()
+            if self.project:
+                self.project.focus = None
+                self.project.related = ()
             self.idea += 1
             if self.link.page:
                 print(blue('  Type /save to save this page to your Desktop.'))
 
 
-def main(save):
-    ws = Workspace(Path.cwd())
+def main(save, *, chat_only=False):
     terminal.welcome()
     capable = (os.name == 'posix' and os.getenv('TERM', 'dumb') != 'dumb'
                and sys.stdout.encoding.lower() == 'utf-8')
@@ -344,13 +444,15 @@ def main(save):
         readline.set_auto_history(False)
     except ImportError:
         pass
+    ws, grant, reason = folder_trust.choose(Path.cwd(), chat_only=chat_only)
     with connection() as link:
-        app = Session(ws, link, save, capable)
+        app = Session(ws, link, save, capable, grant=grant, reason=reason)
         app.status()
         while True:
             try:
-                draft = Draft(app) if app.live else None
-                line = composer.read_prompt(draft) if draft else input(blue('  You > '))
+                draft = Draft(app) if capable else None
+                line = (composer.read_prompt(draft, highlight=harness.command) if draft else
+                        input(blue('  Project > ' if app.project else '  Chat only > ')))
                 if line.strip() == '/exit':
                     return 0
                 app.turn(line, draft)

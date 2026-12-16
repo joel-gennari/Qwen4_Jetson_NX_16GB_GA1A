@@ -102,29 +102,26 @@ def relay(source, output, tag):
         output.flush()
 
 
-def project_folder(root):
-    """Use the same prompt in empty folders without scanning for markers."""
-    home = Path.home().resolve()
-    root = root.resolve()
-    return not (root == root.parent or home.is_relative_to(root)
-                or root in (home/'Documents', home/'Desktop', home/'Downloads'))
-
-
 def main(args):
-    if args in (['.'], ['project']) or (not args and project_folder(Path.cwd())):
+    if args in ([], ['.'], ['project'], ['chat']):
         if not sys.stdin.isatty() or not sys.stdout.isatty():
-            raise SystemExit('Open a terminal in the project folder and run ga1a .')
-        # Trust only modules next to this launcher or inside the installed zipapp.
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from ga1a_os import desktop as workstation
-        return workstation.main(save)
-    if args == ['chat']:
+            raise SystemExit('Open GA1A in an interactive terminal.')
+        base = Path(__file__).resolve().parent
+        if base.is_file() or (base / 'ga1a_os/desktop.py').is_file():
+            sys.path.insert(0, str(base))
+            from ga1a_os import desktop as workstation
+            return workstation.main(save, chat_only=args == ['chat'])
+        # Older standalone copies have no local project modules.
+        if args in (['.'], ['project']):
+            raise SystemExit('Install the workstation launcher to enable folder access.')
+        print('  Chat only  ·  No project access. Install the workstation launcher for files.', flush=True)
         args = []
     if args in (['--help'], ['help']):
         print('  ga1a         Chat or work on files from the same prompt')
-        print('  ga1a .       Explicitly use the current folder')
+        print('  ga1a .       Review access to the current folder')
         print('  /files       List eligible files locally    /project   Ask about this folder')
         print('  ga1a chat    Open quick chat without project access', flush=True)
+        print('  /untrust     Forget this folder and switch to chat only', flush=True)
     if args:
         if len(args) != 1 or args[0] not in ('ask', 'help', '--help', 'about'):
             raise SystemExit('Use ga1a [.|project|chat|ask|help|about]')
@@ -149,5 +146,7 @@ def main(args):
 if __name__ == '__main__':
     try:
         sys.exit(main(sys.argv[1:]))
+    except (EOFError, KeyboardInterrupt):
+        print()
     except (OSError, ValueError) as exc:
         sys.exit('GA1A could not start. '+ascii(str(exc)))

@@ -77,7 +77,7 @@ def run(events, runtime, terminal, typing_preview, notices):
             try:
                 with redirect_stdout(Stream()):
                     if op == 'chat':
-                        text, direct, thinking = data
+                        text, direct, thinking = data[:3]
                         mode = pending or thinking
                         local = preview.local_answer(text) if preview else None
                         if local is not None:
@@ -89,6 +89,10 @@ def run(events, runtime, terminal, typing_preview, notices):
                                             ticket=ticket, direct=direct, thinking=mode)
                         answer = history[-1]['content']
                         pending = mode if answer.startswith('GA1A decision ') else None
+                        if len(data) == 4 and pending is None:
+                            # Keep the actual question, without repeating one-turn
+                            # instructions. A pending decision needs the exact input.
+                            history[-2] = dict(role='user', content=data[3])
                         send('page', terminal.html_page(answer) if pending is None else None)
                     elif op == 'project' and pending is None:
                         # Never mix approved excerpts into subsequent live drafts.

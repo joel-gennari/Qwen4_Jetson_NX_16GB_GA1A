@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from ga1a_os import composer as c
+from ga1a_os import harness
 
 
 class Editing(unittest.TestCase):
@@ -25,6 +26,25 @@ class Editing(unittest.TestCase):
     def type(self, *keys):
         for key in keys:
             self.editor.key(key, self.preview, 24)
+
+    def test_one_yellow_prompt_without_cursor_drift(self):
+        with patch.dict(os.environ):
+            os.environ.pop('NO_COLOR',None)
+            self.type(c.PASTE + '/math 2+2 /code')
+            render = self.editor.frame
+            size = os.terminal_size((80,24))
+            line = render(size, ('Live', []), harness.command)[0][0]
+            self.assertIn('\x1b[38;5;220m/math\x1b[0m 2+2 /code', line)
+            for cols in (7, 17, 80):
+                size = os.terminal_size((cols,24))
+                plain = render(size, ('Live', []))
+                marked = render(size, ('Live', []), harness.command)
+                self.assertEqual(plain[1:],marked[1:])
+                os.environ['NO_COLOR'] = '1'
+                self.assertEqual(render(size, ('Live', []), harness.command),render(size, ('Live', [])))
+                del os.environ['NO_COLOR']
+            for text in ('/mathx question', '/save', 'try /math 1', '/unknown', '/live fast'):
+                self.assertFalse(harness.command(text))
 
     def test_examples_never_replace_edits_or_run_from_paste(self):
         self.preview.next_idea.side_effect = ['one', 'two', 'three']
