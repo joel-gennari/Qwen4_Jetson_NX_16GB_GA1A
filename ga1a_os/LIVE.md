@@ -1,6 +1,6 @@
 # A reply before Return
 
-GA1A 1.12.2 · 17 December 2026 · Jetson owner terminal
+GA1A 1.12.3 · 17 December 2026 · Jetson owner terminal
 
 **Find your way around.** Type `/help` for controls or `/about` for capabilities and limits. In an empty fast prompt, **Ctrl-G** (**Fn+Ctrl-G** on Mac) loads a starter such as a six-word mystery on Mars. Press it again to cycle suggestions. The preview can start on the Jetson, but only Return submits a turn. Once you edit, Ctrl-G leaves your words alone. It is inactive during clarification.
 
@@ -16,11 +16,17 @@ Run `ga1a` and type `/live on` or `/live fast`. Both select fast mode. On the re
 
 ## Save an HTML page
 
-1. Ask for one complete HTML document in a single code block. Press Return to submit the request and wait for the reply to finish.
-2. At the Jetson chat prompt type `/save`. GA1A saves the page without the Markdown fences. It shows the file location and a short `scp` command.
-3. On your Mac press **Command-T** to open a new Terminal tab. Run the printed command there. It uses the `jetson` SSH alias and copies the page to **Downloads**. Review the file before opening it in your browser. It may contain scripts or load external resources.
+1. Start a new chat with the [desktop launcher](../GA1A.command) and a compatible Jetson terminal, both version 1.12.3 or later. Ask for one complete HTML document in a single code block.
+2. Press Return and wait for **Type /save to save this page to your Desktop.**
+3. Type `/save` and press Return. Look for **Saved to** and the full path. Review the file before opening it. Pages may contain scripts or load external resources.
 
-Only the latest submitted reply is eligible. Drafts, interrupted answers, multiple code blocks and pages missing their closing `</html>` tag are excluded. The check looks for document boundaries. It cannot establish correctness or safety. Each explicit save creates a separate owner-only file under `~/.local/state/ga1a-pages/` on the Jetson. Clearing chat does not remove your exports. Remove them when no longer needed.
+The page travels over the existing SSH connection. The desktop launcher chooses a new timestamped HTML filename on every save and reports success after closing the file. No second command or remote export is needed. If access fails, check Desktop permissions and retry before asking a new question. Only the latest submitted reply is eligible. A draft, an interrupted reply, multiple blocks, a missing closing `</html>` tag or a page larger than 2 MiB cannot be transferred. The document check cannot establish safety or correctness.
+
+**Mac.** Use Python 3.10+ with the verified `jetson` SSH alias. Start `./GA1A.command` from the checkout, or install this file as the owner's `ga1a` launcher. The destination is `~/Desktop`. macOS may ask Terminal for Desktop access.
+
+**Windows.** With the Python 3 launcher, [OpenSSH client](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview) and a verified `jetson` alias, keep `GA1A.cmd` beside `GA1A.command`. Run `.\GA1A.cmd` in Windows Terminal. The launcher asks Windows for the [Desktop known folder](https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid) so it can follow redirection. Tested with a simulated folder lookup only. Native Windows SSH and console behaviour still need verification.
+
+**Direct Jetson login.** Without the desktop launcher, `/save` creates a separate private file in `~/.local/state/ga1a-pages/` on the Jetson and prints a manual copy command. Clearing chat leaves saved files in place on either device.
 
 ## Give one reply more time
 
@@ -119,3 +125,5 @@ For the 1.12.1 build use commit `a38bc3b`. To reproduce the historical 1.10.1 ar
 | ga1a-1.12.1-overlay.tar | `e2e3ac19d4cec98157f5afcb5658c9a7692afb133eb29cd04d5e4b112dc3145c` |
 | ga1a-1.12.2.pyz | `a55b270f8ab5dd48be0a3111ea9c7da7432e9ead56550eacf3c4a6a4ec0fecca` |
 | ga1a-1.12.2-overlay.tar | `5306c79555a6c6c602aaf5373b60b253b2ef11438ccc44464412204b1f47c763` |
+| ga1a-1.12.3.pyz | `7aaec0967bfa68b01a81b73f582f4f7080589fda66f468dd4dac05b8a37349db` |
+| ga1a-1.12.3-overlay.tar | `c88fdf60b4f38766929698754b0249b1a99ceacffdc2e50119c0ff1c5a50dd2f` |

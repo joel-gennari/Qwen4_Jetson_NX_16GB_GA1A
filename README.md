@@ -1,4 +1,4 @@
-# GA1A OS 1.12.2 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.12.3 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
@@ -6,7 +6,7 @@
 
 **Try it now.** Run `ga1a`. Press **Ctrl-G** (**Fn+Ctrl-G** on Mac) in an empty fast prompt for an editable idea. Press again to cycle ideas. Try changing the boat in the sunset to a spaceship. Type `/help` for controls and `/about` for examples.
 
-**Take your page with you.** After GA1A finishes a single HTML document, type [`/save`](ga1a_os/LIVE.md#save-an-html-page) in Jetson chat. Run the printed command in a new Mac Terminal tab to copy the page to Downloads. Review it before opening.
+**Save a page straight to your Desktop.** In the [Mac launcher](GA1A.command), type [`/save`](ga1a_os/LIVE.md#save-an-html-page) after GA1A finishes one HTML page. The chat shows the full path. Each save creates a new file. A [Windows launcher](GA1A.cmd) is also included, pending a Windows hardware test.
 
 **Keep the work that still fits.** In a [220-line JavaScript test](quality/stream92/README.md) we interrupted generation after line 201 and changed the last 20 declarations. A [Python client with independent checks](chat/STREAM_SECTIONS.md) kept 200 verified lines. The revision took **5.51 s vs 44.63 s** for a full rewrite, measured from cancellation. This opt-in approach needs structured sections and a validator. Ordinary chat and Cline discard obsolete output.
 

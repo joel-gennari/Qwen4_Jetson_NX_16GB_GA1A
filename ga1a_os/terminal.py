@@ -1,5 +1,6 @@
 #!/usr/bin/python3 -IB
 """Optional Jetson console. Use the installed gateway only after OS login."""
+import base64
 from contextlib import closing
 from http.client import HTTPConnection, HTTPException
 import json
@@ -41,7 +42,7 @@ def welcome(subtitle='Jetson Orin NX   /   Qwen4'):
     print(blue('  GA1A OS') + '   /   ' + subtitle)
 
 
-def guide(command, *, local=False):
+def guide(command, *, local=False, desktop=False):
     """Offline help. Never turn a navigation command into a model request."""
     from ga1a_os import updates
     width = max(22, min(shutil.get_terminal_size().columns - 4, 74))
@@ -84,7 +85,8 @@ def guide(command, *, local=False):
                 IDEA_KEYS + '   Load an idea. Press again to cycle.',
                 'Ctrl-T   Cycle thinking for one draft     Esc   Cancel preview',
                 'PgUp/PgDn   Scroll reply     Ctrl-U   Clear before cursor')
-        section('HTML pages', '/save   Save the last HTML page on the Jetson and show how to copy it.')
+        section('HTML pages', '/save   Save the last HTML page to your Desktop.' if desktop else
+                '/save   Save the last HTML page on the Jetson and show how to copy it.')
         section('Thinking', '/think off   Fast     /think short   512 tokens     /think full   1,536',
                 'These settings last for the session. Thinking can delay the first word.')
         section('One question from the shell', "printf '%s\\n' 'What is a mutex?' | ga1a ask")
@@ -199,9 +201,17 @@ def html_page(reply):
     return None
 
 
-def save_page(page):
+def save_page(page, desktop=None):
     if not page:
         print('  Ask for one complete HTML page, then use /save.')
+        return
+    if desktop:
+        data = page.encode('utf-8')
+        if len(data) > 2 * 1024 * 1024:
+            print('  Cannot save a page larger than 2 MiB.')
+            return
+        # The launcher chooses the filename and reports success after closing it.
+        print('\x1eGA1A-' + desktop + ' ' + base64.b64encode(data).decode('ascii'), flush=True)
         return
     directory = Path.home() / '.local/state/ga1a-pages'
     try:
@@ -242,7 +252,7 @@ def ask(runtime):
         raise SystemExit('GA1A request failed. Check the headless service.') from None
 
 
-def main(runtime):
+def main(runtime, *, desktop=None):
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         raise SystemExit('Open GA1A in an interactive terminal.')
     try:
@@ -272,11 +282,11 @@ def main(runtime):
                 pending_mode = None
                 print('  Started a new conversation.')
             elif command == '/save':
-                save_page(page)
+                save_page(page, desktop)
             elif command == '/exit':
                 return
             elif command in ('/help', '/about'):
-                guide(command)
+                guide(command, desktop=bool(desktop))
             elif command in ('/live on', '/live fast', '/live checked', '/live off'):
                 live = capable and command != '/live off'
                 direct = live and command != '/live checked'
@@ -315,7 +325,8 @@ def main(runtime):
                     if pending_mode is None:
                         page = html_page(history[-1]['content'])
                         if page:
-                            print(blue('  /save   Save this page and get the Mac copy command'))
+                            print(blue('  Type /save to save this page to your Desktop.' if desktop else
+                                       '  /save   Save this page and get the Mac copy command'))
         except Unavailable as exc:
             print('\n  ' + str(exc))
         except KeyboardInterrupt:
@@ -352,8 +363,11 @@ def main(runtime):
 
 if __name__ == '__main__':
     sys.path.insert(0, str(Path.home()/'.local/share/ga1a-os/current'))
-    if sys.argv[1:] in (['--help'], ['help'], ['about']):
-        guide('/about' if sys.argv[1] == 'about' else '/help')
+    if sys.argv[1:] in (['--help'], ['help'], ['about'], ['--desktop-help']):
+        guide('/about' if sys.argv[1] == 'about' else '/help', desktop=sys.argv[1] == '--desktop-help')
+    elif len(sys.argv) == 3 and sys.argv[1] == '--desktop' and re.fullmatch('[0-9a-f]{32}', sys.argv[2]):
+        from ga1a_os import headless
+        main(headless, desktop=sys.argv[2])
     elif sys.argv[1:] == ['ask']:
         from ga1a_os import headless
         ask(headless)

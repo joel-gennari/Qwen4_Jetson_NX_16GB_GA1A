@@ -1,17 +1,131 @@
-#!/bin/sh
-# Open the owner's terminal client over the existing, verified SSH connection.
-if [ "$#" -eq 1 ]; then
-    if [ "$1" = ask ] && [ -t 0 ]; then
-        echo "Pipe one question into ga1a ask." >&2
-        exit 2
-    fi
-    case "$1" in
-        ask|help|--help|about)
-            exec ssh -T -o StrictHostKeyChecking=yes jetson 'exec "$HOME/.local/bin/ga1a"' "$1" ;;
-    esac
-fi
-if [ "$#" -ne 0 ]; then
-    echo "Use ga1a [ask|help|about]" >&2
-    exit 2
-fi
-exec ssh -t -o StrictHostKeyChecking=yes jetson 'exec "$HOME/.local/bin/ga1a"'
+#!/usr/bin/env -S python3 -I
+"""Interactive SSH launcher. Only a framed /save from this session creates a file."""
+import base64
+from datetime import datetime
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import unicodedata
+
+SSH = ['ssh', '-o', 'StrictHostKeyChecking=yes']
+# Allow a separately staged terminal while an earlier gateway stays in service.
+# Prefer the normal installation as soon as it supports desktop transfers.
+COMMAND = ('if [ -d "$HOME/.local/share/ga1a-terminal/current" ] && '
+           '! grep -q -- --desktop-help "$HOME/.local/share/ga1a-os/current/ga1a_os/terminal.py"; then '
+           'cd "$HOME/.local/share/ga1a-terminal/current" || exit 1; '
+           'set -- /usr/bin/python3 -EsB -m ga1a_os.terminal; '
+           'else set -- "$HOME/.local/bin/ga1a"; fi; exec "$@"')
+LIMIT = 2 * 1024 * 1024
+
+
+def desktop():
+    if sys.platform != 'win32':
+        return Path.home() / 'Desktop'
+
+    # The Windows Desktop can be redirected, including to OneDrive.
+    import ctypes
+    import uuid
+    folder = uuid.UUID('B4BFCC3A-DB2C-424C-B029-7FE99A87C641').bytes_le
+    guid = (ctypes.c_ubyte * 16).from_buffer_copy(folder)
+    path = ctypes.c_wchar_p()
+    try:
+        result = ctypes.windll.shell32.SHGetKnownFolderPath(
+            ctypes.byref(guid), 0, None, ctypes.byref(path))
+        if result or not path.value:
+            raise OSError('Desktop unavailable')
+        return Path(path.value)
+    finally:
+        if path:
+            ctypes.windll.ole32.CoTaskMemFree(path)
+
+
+def save(payload):
+    data = base64.b64decode(payload, validate=True)
+    if not data or len(data) > LIMIT or b'\x00' in data:
+        raise ValueError('Invalid page')
+    data.decode('utf-8')
+    folder = desktop()
+    stem = datetime.now().strftime('GA1A Page %Y-%m-%d %H.%M.%S')
+    for i in range(100):
+        name = stem + (f' ({i + 1})' if i else '') + '.html'
+        path = folder / name
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0), 0o600)
+        except FileExistsError:
+            continue
+        try:
+            with os.fdopen(fd, 'wb') as output:
+                output.write(data)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+        return path
+    raise FileExistsError('Too many copies')
+
+
+def relay(source, output, tag):
+    # Model text and keyboard echoes are stripped of the record separator.
+    # Stream ordinary terminal output immediately, even without a newline.
+    prefix = b'\x1eGA1A-' + tag.encode('ascii') + b' '
+    frame = None
+    failure = b'  Save failed. Check Desktop permissions and try /save again.\r\n'
+    while True:
+        chunk = source.read1(32768)
+        if not chunk:
+            if frame is not None:
+                output.write(b'  Transfer interrupted. No file saved.\r\n')
+            output.flush()
+            return
+        while chunk:
+            if frame is None:
+                text, marker, chunk = chunk.partition(b'\x1e')
+                output.write(text)
+                if marker:
+                    frame = bytearray(marker)
+            else:
+                part, end, chunk = chunk.partition(b'\n')
+                frame.extend(part)
+                if len(frame) > 3 * 1024 * 1024:
+                    raise ValueError('Oversized transfer')
+                if end:
+                    try:
+                        if not frame.startswith(prefix):
+                            raise ValueError('Unknown transfer')
+                        path = save(bytes(frame[len(prefix):]).rstrip(b'\r'))
+                        location = ''.join(c for c in str(path) if unicodedata.category(c)[0] != 'C')
+                        output.write(f'  Saved to {location}\r\n'.encode('utf-8'))
+                    except (OSError, ValueError):
+                        output.write(failure)
+                    frame = None
+        output.flush()
+
+
+def main(args):
+    if args:
+        if len(args) != 1 or args[0] not in ('ask', 'help', '--help', 'about'):
+            raise SystemExit('Use ga1a [ask|help|about]')
+        if args == ['ask'] and sys.stdin.isatty():
+            raise SystemExit('Pipe one question into ga1a ask.')
+        option = '--desktop-help' if args[0] in ('help', '--help') else args[0]
+        return subprocess.call([*SSH, '-T', 'jetson', COMMAND, option])
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        raise SystemExit('Open GA1A in an interactive terminal.')
+    tag = secrets.token_hex(16)
+    # Leave keyboard input, resizing and raw terminal mode to OpenSSH.
+    with subprocess.Popen([*SSH, '-t', 'jetson', COMMAND, '--desktop', tag],
+                          stdout=subprocess.PIPE) as session:
+        try:
+            relay(session.stdout, sys.stdout.buffer, tag)
+            return session.wait()
+        finally:
+            if session.poll() is None:
+                session.terminate()
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError):
+        sys.exit('GA1A session interrupted. Check SSH and try again.')

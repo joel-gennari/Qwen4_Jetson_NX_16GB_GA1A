@@ -57,9 +57,9 @@ class InstallTests(unittest.TestCase):
         self.owner.assert_called_once()
         self.target.assert_called_once()
         self.verify.assert_called_once_with(self.runtime, weights=True)
-        archive = self.root / 'ga1a-1.12.2.pyz'
+        archive = self.root / 'ga1a-1.12.3.pyz'
         self.assertEqual(digest, sha256(archive.read_bytes()).hexdigest())
-        self.assertEqual(package.manage(archive, 'verify', self.root), '1.12.2')
+        self.assertEqual(package.manage(archive, 'verify', self.root), '1.12.3')
         self.assertEqual(self.launcher.stat().st_mode & 0o777, 0o700)
         self.assertIn('exec /usr/bin/python3 -EsB -m ga1a_os.terminal', self.launcher.read_text())
         self.assertEqual(set(p.name for p in self.units.iterdir()), set(cli.UNITS))
@@ -69,7 +69,7 @@ class InstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Fresh installs'):
             cli.install(self.home, keep_loaded=True)
         self.assertFalse(self.marker.exists())
-        self.assertEqual(package.manage(archive, 'verify', self.root), '1.12.2')
+        self.assertEqual(package.manage(archive, 'verify', self.root), '1.12.3')
 
     def test_never_root_or_linked_lock(self):
         with patch('os.geteuid', return_value=0), self.assertRaisesRegex(ValueError, 'without sudo'):

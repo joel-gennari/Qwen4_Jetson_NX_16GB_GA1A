@@ -2,7 +2,7 @@
 
 17 December 2026 · Private installer and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
-**Running on the reference board** · The [1.12.1 terminal](ga1a_os/LIVE.md) lets you switch thinking for one message with Ctrl-T, streams answers during typing pauses, [reuses longer prefixes](jetson/prefix88/README.md) on edits and evaluates simple arithmetic locally. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
+**Running on the reference board** · The [1.12.3 desktop terminal](ga1a_os/LIVE.md) connects to the running 1.12.1 gateway. The terminal supports a one-message thinking override with Ctrl-T, [longer prefix reuse](jetson/prefix88/README.md) during live typing, local arithmetic and direct Desktop saves over SSH. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
 
 **Coding without an editor** · Use `ga1a` for conversation and `ga1a ask` for a single question. The installed [worker](ga1a_worker/README.md) accepts a separate, reviewed plan for a dedicated working copy. It can resume across restarts, request approval for each diff and check dependencies. A single conversational workflow for selecting files, reviewing a plan and managing the job remains to be built. Cline is optional.
 
