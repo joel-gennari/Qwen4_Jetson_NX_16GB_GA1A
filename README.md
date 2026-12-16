@@ -46,6 +46,8 @@ With identical information GA1A matched stock’s score in **48% less time**. [C
 
 **Play [Lunar Freight](examples/lunar-freight/README.md), a four-sector offline puzzle.** Qwen4 on the Jetson wrote all six files from empty targets. The successful run took 4 minutes 37 seconds with one automatic retry. The [experiment](quality/freight80/README.md) includes three earlier stopped runs, two verifier bugs and independent checks of 41,240 movement decisions. The supervisor provided the task breakdown and tests. GA1A repaired two of three [injected movement bugs](quality/freight80/README.md#separate-repair-tests) on disposable copies.
 
+**Can GA1A recover from a repeated failure?** In [nine movement repairs](quality/repeat81/README.md), Qwen4 fixed six with thinking off and all nine with 512 thinking tokens. Two Off attempts repeated the same failing check, including the double-crate bug. Another Off call repeated both bad files. The new [optional retry](ga1a_worker/README.md#one-higher-thinking-budget-on-a-repeated-failure) increased thinking once and fixed both under the existing attempt limits.
+
 **Try [Arcfall](examples/arcfall/README.md), an offline browser arena.** The headless worker wrote nine files and fixed four after review. The [project report](quality/arena79/README.md) separates Qwen4's code from the renderer, game integration and browser tests written by the supervising assistant.
 
 **Group known dependencies automatically.** With [`"reads": "dependencies"`](ga1a_worker/README.md#group-dependency-reads), the worker includes the verified outputs named in a step’s `needs` together in one request. Qwen4 independently identified the expected pair in only 2/4 game steps. Review its suggestions when the relevant files are uncertain.

@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Round 81 · 16 December 2026.** [Repeated failures](quality/repeat81/README.md) reproduced the double-crate miss with thinking Off. First repairs passed 6/9 with Off and 9/9 with 512 thinking tokens on one game. Two first attempts repeated a host check. On matched inputs another Off call recovered neither, while [one bounded escalation](ga1a_worker/README.md#one-higher-thinking-budget-on-a-repeated-failure) recovered both. Keep this opt-in.
+
 **Round 80 · 16 December 2026.** [Lunar Freight](quality/freight80/README.md) passed 41,240 movement checks and four desktop and touch playthroughs across the source and standalone builds. The fourth headless job wrote six files in 277.299 s, with one automatic delivery retry. The first three jobs stopped. [Separate repair tests](results/2026-12-16/lab-80/faults.json) found 2/3 injected faults repaired with either feedback format. Keep functional verification opt-in.
 
 **Round 79 · 16 December 2026.** [Arcfall](quality/arena79/README.md) ran nine headless steps at 47.57 generation tokens/s. Review identified four faulty files. Qwen4 fixed them in four calls. File suggestions matched 5/8 sets including 2/4 pairs. Group verified dependencies directly and keep suggestions advisory.

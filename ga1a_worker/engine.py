@@ -65,12 +65,16 @@ def _messages(job, step, texts):
             dict(role="user", content=json.dumps(task, ensure_ascii=False))]
 
 
-def _settle(job, outcome, failures=(), diagnostics=(), rejected=None):
+def _settle(job, outcome, failures=(), diagnostics=(), rejected=None, *, verified_failure=False):
     p = job["pending"]
     step = p["step"]
     retry.finish(job["ledger"], p["attempt"], outcome=outcome,
                  change=p["change"] if outcome != "interrupted" else "",
                  check=",".join(sorted(failures)))
+    if verified_failure and any(s["id"] == step and "repeat_thinking" in s for s in job["plan"]["steps"]):
+        # Keep trusted origin separate from check names, which can collide
+        # with delivery, syntax and other local failures.
+        job.setdefault("verified_failures", []).append(p["attempt"])
     if diagnostics:
         job.setdefault("diagnostics", {})[step] = diagnostics
     elif outcome != "interrupted":
@@ -97,11 +101,12 @@ def _ready(job):
         if not set(step["needs"]).issubset(job["done"]):
             job["stops"][key] = "dependency"
             continue
-        decision = retry.decide(job["ledger"], key, evidence=job["scope"])
+        verified = job.get("verified_failures", ()) if "repeat_thinking" in step else ()
+        decision = retry.decide(job["ledger"], key, evidence=job["scope"], verified_failures=verified)
         if decision["allowed"]:
-            return step
+            return step, decision["reason"] == "repeat_thinking"
         job["stops"][key] = decision["reason"]
-    return None
+    return None, False
 
 
 def _final(job, ws, verifier):
@@ -159,7 +164,8 @@ def _advance(queue, fd, job, ws, verifier, *, resumed=False):
         diagnostics = _verify(verifier, job, step, ws.read(), candidate)
         if diagnostics:
             require(ws.rollback(digest)["phase"] == "rolled_back")
-            _settle(job, "failed", sorted({d["rule"] for d in diagnostics}), diagnostics, candidate)
+            _settle(job, "failed", sorted({d["rule"] for d in diagnostics}), diagnostics, candidate,
+                    verified_failure=True)
             return
     if phase == "proposed":
         observed = ws.apply(digest)
@@ -274,7 +280,7 @@ def _dispatch(queue, key, model, ruff, verifier):
             return True
         observed = ws.reconcile()
         require(observed["phase"] in SETTLED)
-        step = _ready(j)
+        step, escalate = _ready(j)
         if not step:
             _final(j, ws, verifier)
             queue.save(fd, j)
@@ -309,9 +315,10 @@ def _dispatch(queue, key, model, ruff, verifier):
             return False
 
     # Preflight outside the queue lock. Busy time never consumes a reservation.
+    thinking = step["repeat_thinking"] if escalate else plan.get("thinking", 512)
     try:
         prepared = model.prepare(_messages(j, step, texts), max_tokens=plan.get("max_tokens", 3072),
-                                 thinking=plan.get("thinking", 512))
+                                 thinking=thinking)
     except provider.Unavailable as exc:
         reason = "busy" if isinstance(exc, provider.Busy) else "unavailable"
         with queue.locked() as fd:
@@ -326,9 +333,12 @@ def _dispatch(queue, key, model, ruff, verifier):
         if j["epoch"] != epoch:
             return False
         require(ws.reconcile() == observed)
-        attempt = retry.reserve(j["ledger"], step["id"], evidence=j["scope"])
+        attempt = retry.reserve(j["ledger"], step["id"], evidence=j["scope"],
+                                verified_failures=j.get("verified_failures", ()) if escalate else ())
         j["pending"] = dict(step=step["id"], attempt=attempt, prior=observed["digest"],
                             digest=None, change="", approved=False)
+        if escalate:
+            j["usage"].append(dict(step=step["id"], attempt=attempt, repeat_thinking=thinking))
         _status(j, "running")
         queue.save(fd, j)
 
@@ -338,6 +348,7 @@ def _dispatch(queue, key, model, ruff, verifier):
 
     text, stats = _model_reply(model, prepared, cancelled)
     diagnostics = []
+    verified_failure = False
     unavailable = None
     if text is not None:
         candidate = text.rstrip("\r\n")
@@ -368,6 +379,7 @@ def _dispatch(queue, key, model, ruff, verifier):
             if not diagnostics and "verify" in step and not cancelled():
                 try:
                     diagnostics = _verify(verifier, j, step, texts, candidate)
+                    verified_failure = bool(diagnostics)
                 except _Unavailable:
                     unavailable = "verifier_unavailable"
     with queue.locked() as fd:
@@ -384,7 +396,10 @@ def _dispatch(queue, key, model, ruff, verifier):
             else:
                 _settle(j, "interrupted")
         else:
-            j["usage"].append(dict(step=step["id"], attempt=attempt, **stats))
+            if escalate:
+                j["usage"][-1].update(stats)
+            else:
+                j["usage"].append(dict(step=step["id"], attempt=attempt, **stats))
             if unavailable:
                 _settle(j, "interrupted")
                 _status(j, "paused", unavailable)
@@ -399,7 +414,8 @@ def _dispatch(queue, key, model, ruff, verifier):
                 _settle(j, "failed", ["no_change"])
             elif diagnostics:
                 rules = sorted({item["rule"] for item in diagnostics})
-                _settle(j, "failed", rules, diagnostics, candidate if "verify" in step else None)
+                _settle(j, "failed", rules, diagnostics, candidate if "verify" in step else None,
+                        verified_failure=verified_failure)
             else:
                 queue.save(fd, j)
                 ws.propose(step["target"], candidate, expected=snapshot, checks=step["checks"])

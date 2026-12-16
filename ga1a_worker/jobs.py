@@ -43,7 +43,7 @@ def validate(plan):
     names, files, targets = set(), set(), set()
     for step in plan["steps"]:
         fields = {"id", "target", "reads", "needs", "work", "checks"}
-        options = {"ruff_names", "source_only", "verify"}
+        options = {"ruff_names", "source_only", "verify", "repeat_thinking"}
         require(isinstance(step, dict) and fields <= step.keys() <= fields | options)
         require(_ident(step["id"]) and step["id"] not in names and _text(step["work"]))
         require(_text(step["target"]) and step["target"] not in targets)
@@ -53,6 +53,10 @@ def validate(plan):
             require(step["source_only"] is True)
         if "verify" in step:
             require(_ident(step["verify"]), "Invalid verification contract ID")
+        if "repeat_thinking" in step:
+            budget = step["repeat_thinking"]
+            require("verify" in step and type(budget) is int and thinking < budget < tokens,
+                    "Expected a larger thinking budget within the verified step's token limit")
         for key in ("needs", "reads"):
             if key == "reads" and step[key] == "dependencies":
                 continue

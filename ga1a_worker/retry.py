@@ -64,7 +64,23 @@ def _decision(state, history, allowed, reason, action):
                 remaining_job=state["max_attempts"] - len(state["attempts"]))
 
 
-def decide(state, step, *, evidence="", cancelled=False):
+def _first_verified_repeat(rows, prior, failures, verified_failures):
+    """Both matching failures must come from the host. Never revive an old stall."""
+    if not verified_failures or prior[-1] is not failures[-1]:
+        return False
+    earlier = {r["check"] for r in failures[:-1]}
+    if len(earlier) != len(failures) - 1 or failures[-1]["check"] not in earlier:
+        return False
+    # A spent reservation (including interruption) stays in the ledger, so the
+    # repeated check can only be the newest failure once, even after restart.
+    latest = failures[-1]
+    matches = [i for i, r in enumerate(rows, 1) if r["step"] == latest["step"]
+               and r["evidence"] == latest["evidence"] and r["check"] == latest["check"]
+               and r["outcome"] == "failed" and r["change"]]
+    return len(matches) == 2 and all(i in verified_failures for i in matches)
+
+
+def decide(state, step, *, evidence="", cancelled=False, verified_failures=()):
     """Check a dependency-ready step. Evidence is a trusted input fingerprint."""
     validate(state)
     _step(step)
@@ -92,11 +108,15 @@ def decide(state, step, *, evidence="", cancelled=False):
     if history and history[-1]["evidence"] != facts and (not facts or prior):
         return stop("stale_evidence", "request_evidence")
     failures = [r for r in prior if r["outcome"] == "failed"]
+    interruptions = sum(r["outcome"] == "interrupted" for r in prior)
     for key in ("change", "check"):
         values = [r[key] for r in failures if r[key]]
         if len(set(values)) < len(values):
+            if key == "check" and interruptions < 2 and _first_verified_repeat(
+                    rows, prior, failures, verified_failures):
+                return _decision(state, history, True, "repeat_thinking", "increase_thinking")
             return stop("repeated_" + key, "request_evidence")
-    if sum(r["outcome"] == "interrupted" for r in prior) >= 2:
+    if interruptions >= 2:
         return stop("repeated_interruption", "pause")
     if not history:
         return _decision(state, history, True, "first", "start")
@@ -105,9 +125,10 @@ def decide(state, step, *, evidence="", cancelled=False):
     return _decision(state, history, True, "retry", "change_approach")
 
 
-def reserve(state, step, *, evidence="", cancelled=False):
+def reserve(state, step, *, evidence="", cancelled=False, verified_failures=()):
     """Mutate in place. Persist the ledger atomically before making the call."""
-    decision = decide(state, step, evidence=evidence, cancelled=cancelled)
+    decision = decide(state, step, evidence=evidence, cancelled=cancelled,
+                      verified_failures=verified_failures)
     if not decision["allowed"]:
         raise ValueError(decision["reason"])
     state["attempts"].append(dict(step=step, evidence=_digest(evidence), outcome="pending",

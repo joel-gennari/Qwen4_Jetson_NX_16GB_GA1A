@@ -1,0 +1,7 @@
+# Round 81 · Repeated movement failures
+
+Hypothesis — allowing Qwen4 to think for 512 tokens may restore the missing collision guard. Compare Off and 512 on identical inputs at a 5,120-token total cap, alternating order. Use the worker at 722aa70 for first repairs and a separate disposable queue per case and arm. The first three Round 80 problems are development replays. Six new mutations cover the same program. Treat them as related checks. Count one live generation per first repair. Keep non-working replies and formatting failures in the denominator.
+
+For every Off attempt that repeats the same verifier rule on changed source, replay the rejected file as the input to one more Off call and compare one 512 call with the same input via the opt-in worker policy. If chain pushing still fails at 512, test 1,536 on that same failed source. Do not silently extend any job. Recheck accepted rules against all reachable movement states and a browser playthrough after review. An accepted repair must pass both. Count regressions separately. Require at least one additional verified recovery over the existing stop with no unsafe write to retain the opt-in experiment. Require fresh confirmation before changing defaults.
+
+Use the existing guarded single boost72 slot and synthetic inputs only. Close the SSH forward and stop the guarded client to roll back. No runtime or game changes. Leave failed jobs stopped. Preserve each result. Omit repeat_thinking for the original worker behaviour.

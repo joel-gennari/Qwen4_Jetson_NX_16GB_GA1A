@@ -81,6 +81,8 @@ For a whole-application refactor, first map dependencies and establish baseline 
 
 **Round 66 · 15 December 2026.** [Stall detection](quality/stall66/README.md) stopped a repeated proposal after two attempts and one write, versus four writes under a cap alone. Independent work and a later evidence-based correction passed. Reconcile pending attempts before resuming.
 
+**Round 81 · 16 December 2026.** For steps with a trusted verifier, [one optional higher thinking budget](ga1a_worker/README.md#one-higher-thinking-budget-on-a-repeated-failure) can recover a repeated check on distinct proposals. In a [game repair test](quality/repeat81/README.md) the worker corrected a missed collision check automatically. Exact duplicates still stop. Keep recovery inside the agreed step and job limits.
+
 Compare the failing check, attempted change and new evidence across attempts. On repeated identical failure, stop retrying that approach. Gather missing evidence, split the step or ask for a decision. Honour user limits and cancellation. Report what remains blocked if no productive work is available.
 
 **Check** a scripted loop that repeats the same failed change with different wording. It must stop or change strategy within the declared retry budget.
