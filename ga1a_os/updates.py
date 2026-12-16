@@ -65,7 +65,10 @@ def changelog():
 
 
 def latest():
-    row = github(REPOSITORY + '/releases/latest')
+    return stable_version(github(REPOSITORY + '/releases/latest'))
+
+
+def stable_version(row):
     if row is None:
         return None
     if (not isinstance(row, dict) or row.get('draft') is not False
@@ -79,7 +82,8 @@ def latest():
 def report(version, *, quiet=False):
     installed = current()
     if version and numbers(version) > numbers(installed):
-        return f'GA1A {version} is available. You have {installed}. See /changelog.'
+        return (f'GA1A {version} is available. You have {installed}. See /changelog.'
+                '\n  Exit chat and run your launcher with update --install.')
     if quiet:
         return ''
     if not version:
@@ -198,10 +202,9 @@ class Notices:
 
 
 def command_line(args, *, installed=False):
-    if installed and (args[:1] == ['rollback'] or
-                      (args[:1] == ['update'] and any(arg.startswith('--') for arg in args))):
+    if args[:1] == ['rollback'] or (args[:1] == ['update'] and any(arg.startswith('--') for arg in args)):
         from ga1a_os.upgrade import main
-        return main(args)
+        return main(args, installed=installed)
     try:
         if args == ['update']:
             print('  ' + report(latest()))

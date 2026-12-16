@@ -51,3 +51,23 @@ class LocalTests(unittest.TestCase):
             self.assertEqual(audit.staged(),{})
             issues={k for name,raw in audit.history() for k in audit.findings(name,raw)}
             self.assertTrue({'personal path','email'}<=issues)
+
+    def test_review_is_limited_to_the_unchanged_public_about_credit(self):
+        import re
+        name='chat/index.html'
+        page=(Path(__file__).resolve().parents[1]/name).read_bytes()
+        panel=re.search(b'<dialog id="about-panel".*?</dialog>',page,re.S).group()
+        credit=re.search(b'<strong>([^<]+)</strong>',panel).group(1)
+        owner=re.search(b'github.com/([^/]+)/',panel).group(1)
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ,HOME=home):
+            terms=Path(home)/'.config/qwen4/exclude-terms'
+            terms.parent.mkdir(parents=True)
+            terms.write_bytes(credit+b'\n'+owner)
+            self.assertFalse(list(findings(name,page)))
+            self.assertIn('local exclusion',findings(name,page,strict=True))
+            for changed in (page+credit, page+owner, page+panel, page.replace(b'About GA1A',b'About GA1A!')):
+                self.assertIn('local exclusion',findings(name,changed))
+            self.assertIn('local exclusion',findings('copy.html',page))
+            self.assertIn('credential-like string',findings(name,page+b'ghp_'+b'X'*24))
+            terms.write_bytes(b'Designed and developed')
+            self.assertIn('local exclusion',findings(name,page))

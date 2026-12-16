@@ -97,7 +97,7 @@ These are individual functional checks on boost72 at 32K. The generation engine 
 
 ## Build record
 
-From this checkout use the [package builder](PACKAGE.md) with version `1.10.1` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
+To reproduce the historical 1.10.1 artifacts use commit `a5f2916`, the [package builder](PACKAGE.md) with version `1.10.1` and the [overlay builder](IMAGE.md) with its verified digest. These local artifacts exclude model weights and engine binaries. The overlay still requires a separately provisioned Linux target.
 
 | Private artifact | SHA-256 on the build host |
 | --- | --- |

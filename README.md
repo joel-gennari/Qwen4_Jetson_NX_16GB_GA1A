@@ -1,4 +1,4 @@
-# GA1A OS 1.10.1 · Real-time inference on a 16 GB Jetson
+# GA1A OS 1.11.0 · Real-time inference on a 16 GB Jetson
 
 ![GA1A running on a Jetson Orin NX. The terminal shows a three-line haiku in a blue reply panel before the user presses Enter.](ga1a_os/terminal.svg)
 
@@ -14,7 +14,9 @@
 
 The working system runs on existing JetPack. A [minimal Linux overlay](ga1a_os/IMAGE.md) is available for testing on a separate target. A bootable distribution still needs qualification.
 
-**Get release notices.** On GitHub choose **Watch → Custom → Releases**. In the GA1A terminal use `/update` to check once or `/update on` for optional daily checks. Older copies need one manual upgrade. [Updates and rollback](ga1a_os/UPDATES.md)
+**Get release notices.** On GitHub choose **Watch → Custom → Releases**. In the GA1A terminal use `/update` to check once or `/update on` for optional daily checks.
+
+**Signed updates in 1.11.0.** After a signed release is published, exit chat and run `ga1a update --install` on an idle, supported Jetson with the gateway stopped. From a Mac or Linux source folder use `python3 -B -m ga1a_os.local update --install` to install a separate local copy. Older versions need one manual upgrade. [Setup and offline rollback](ga1a_os/UPDATES.md)
 
 ## Try it on a Mac or Linux PC
 

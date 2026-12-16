@@ -36,10 +36,11 @@ def contents():
     names = [*FILES, 'ga1a_worker/README.md', 'chat/LAN.md',
              'chat/lan.py', 'chat/Caddyfile.template', 'chat/editor.py',
              'chat/cline_review.py', 'chat/cline_review.html', 'chat/request_usage.py',
-             'ga1a_os/PACKAGE.md', 'ga1a_os/MODULES.md', 'ga1a_os/HEADLESS.md',
+             'ga1a_os/PACKAGE.md', 'ga1a_os/UPDATES.md', 'ga1a_os/MODULES.md', 'ga1a_os/HEADLESS.md',
              'ga1a_os/ga1a.service', 'ga1a_os/smoke.py', 'ga1a_os/__init__.py',
              'ga1a_os/engine.py', 'ga1a_os/headless.py', 'ga1a_os/manager.py', 'ga1a_os/smoke_module.py',
              'ga1a_os/terminal.py', 'ga1a_os/composer.py', 'ga1a_os/typing_preview.py',
+             'ga1a', 'ga1a_os/local.py', 'ga1a_os/release.py', 'ga1a_os/release.pub',
              'ga1a_os/updates.py', 'ga1a_os/upgrade.py', 'ga1a_os/package.py',
              'ga1a_os/running_sum.py', 'ga1a_os/live.py']
     names.extend('ga1a_worker/' + name + '.py' for name in (
@@ -126,7 +127,7 @@ def stage_release(target, manifest, files):
         staged.rename(target)
 
 
-def manage(source, action, root, *, check_change=None):
+def manage(source, action, root, *, check_change=None, before_switch=None):
     root = root.expanduser().absolute()
     if sys.platform == 'darwin' and str(root).startswith(('/var/', '/tmp/')):
         root = Path('/private', *root.parts[1:])
@@ -163,6 +164,8 @@ def manage(source, action, root, *, check_change=None):
         elif action == 'verify':
             require(active == relative, 'Selected version is not current')
         elif action in ('install', 'rollback') and active != relative:
+            if before_switch:
+                before_switch()
             with tempfile.TemporaryDirectory(dir=root) as work:
                 link = Path(work) / 'current'
                 link.symlink_to(relative)

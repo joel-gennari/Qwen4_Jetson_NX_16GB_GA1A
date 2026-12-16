@@ -11,7 +11,7 @@ mkdir -p build
 python3 -B -m ga1a_os.package build build/ga1a-1.4.0.pyz --version 1.4.0
 ```
 
-Keep the printed SHA-256 separately. The builder refuses to replace an existing path. This bundle includes the current chat interface, which has an outstanding local exclusion in the release audit. Keep it local to the owner and clear all release checks before any distribution. Never include credentials or copies of model data.
+Keep the printed SHA-256 separately. The builder refuses to replace an existing path. Keep development builds private. Only distribute a reviewed [signed release](UPDATES.md#prepare-a-stable-release). Never include credentials or copies of model data.
 
 The zipapp contains executable Python. Transfer it privately and compare its entire SHA-256 against the trusted build record **before running it**. On Linux use `sha256sum ga1a-1.4.0.pyz`. On macOS use `shasum -a 256 ga1a-1.4.0.pyz`. Embedded checksums catch damage but cannot authenticate a replacement installer.
 

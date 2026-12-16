@@ -75,7 +75,7 @@ def choose(ids):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    if args and args[0] in ('update', 'changelog'):
+    if args and args[0] in ('update', 'rollback', 'changelog'):
         raise SystemExit(updates.command_line(args))
     parser = argparse.ArgumentParser(description=__doc__, epilog=updates.HELP)
     parser.add_argument('--port', type=int, default=10100, help='Loopback port (default 10100)')

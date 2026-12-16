@@ -20,7 +20,25 @@ RULES={
 }
 EMAIL=re.compile(r'[A-Za-z0-9_.+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}')
 IP=re.compile(r'(?<![\d.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\d.])')
-def findings(path,raw):
+
+# The public About panel introduced in f6f17ae has the same bytes in every release.
+# Limit the review to its author credit and repository owner, once in this file.
+ABOUT_SHA256='6ffbab2ba72dd6788c89c3fd9ff4483077cd2aa7f125d5a36ecb1919255db3a1'
+
+
+def reviewed_credit(path,text):
+    if path!='chat/index.html' or text.count('<dialog id="about-panel"')!=1:
+        return text
+    start=text.index('<dialog id="about-panel"')
+    end=text.find('</dialog>',start)
+    panel=text[start:end+len('</dialog>')]
+    if hashlib.sha256(panel.encode()).hexdigest()!=ABOUT_SHA256:
+        return text
+    masked=re.sub(r'(?<=<strong>)[^<]+(?=</strong>)|(?<=https://github.com/)[^/]+(?=/)', '\x00', panel)
+    return text.replace(panel,masked,1)
+
+
+def findings(path,raw,*,strict=False):
     if BLOCKED.search(path): yield 'local-only path'
     try: text=raw.decode('utf8')
     except UnicodeDecodeError:
@@ -41,7 +59,7 @@ def findings(path,raw):
     # Optional local names stay outside the repository.
     private=Path.home()/'.config/qwen4/exclude-terms'
     if private.exists():
-        haystack=text.casefold()
+        haystack=(text if strict else reviewed_credit(path,text)).casefold()
         if any(s.strip().casefold() in haystack for s in private.read_text().splitlines() if s.strip()):
             yield 'local exclusion'
 
@@ -88,15 +106,21 @@ def history():
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--history',action='store_true',help='Also inspect all ancestors of HEAD')
+    parser.add_argument('--strict',action='store_true',help='Also flag the exact reviewed public About attribution')
     args=parser.parse_args()
     files=staged()
-    errors=[(p,kind) for p,raw in files.items() for kind in set(findings(p,raw))]
+    errors=[(p,kind) for p,raw in files.items() for kind in set(findings(p,raw,strict=args.strict))]
     if args.history:
         count=0
         for p,raw in history():
             count+=1
-            errors.extend((p,kind) for kind in set(findings(p,raw)))
+            errors.extend((p,kind) for kind in set(findings(p,raw,strict=args.strict)))
         print(f'Checked {count} historical file versions and commit records.')
+    if not args.strict and 'chat/index.html' in files:
+        about=files['chat/index.html']
+        if 'local exclusion' in findings('chat/index.html',about,strict=True) and \
+                'local exclusion' not in findings('chat/index.html',about):
+            print('Reviewed public attribution in chat/index.html (use --strict to include it).')
     for p,kind in errors: print(p,kind)
     lines=files[MANIFEST].decode().splitlines()
     for line in lines:

@@ -1,5 +1,7 @@
 # Results guide · 2026-12-16
 
+**Signed updater · 16 December 2026.** [1.11.0](ga1a_os/UPDATES.md) passed [offline installation and rollback checks](ga1a_os/test_release.py) with temporary signing keys and simulated assets. A rebuilt 1.10.1 matched the [recorded digest](ga1a_os/LIVE.md#build-record) and completed a local archive upgrade and rollback. No stable release was available for a live download. The Jetson reference remains on 1.10.1.
+
 **Rounds 90–91 · 16 December 2026.** [Continuing interrupted drafts](jetson/partial90/README.md) kept 486/986 characters but needed a task-specific recovery. [Verifying proposals](jetson/reuse91/README.md) preserved all eight control replies in both comparisons. Allowing any matching span took 10.1% longer. Requiring an exact start saved 1.3% on the repeated set. Both controls and both candidates failed JSON and Python. Keep the original router. [GA1A 1.10.1](ga1a_os/LIVE.md#give-one-reply-more-time) adds optional thinking in the fast Jetson chat.
 
 **GA1A OS updates · 16 December 2026.** [Local tests](ga1a_os/test_updates.py) exercised release checks and switched disposable owner packages from 1.9.0 to 1.10.0 and back. The public repository had no stable release at the time of the check. [Publication and device verification](ROADMAP.md#ga1a-os) remain open. No inference or device baseline changed.
