@@ -84,7 +84,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | At the prompt | What it does |
 | --- | --- |
 | `/` or `/prompts` | See [one-message prompts](ga1a_os/PROJECT.md#one-message-prompts). Try `/code Write a Python palindrome test` or `/math What is 15% of 240?` |
-| `/play` | Play as a tiny astronaut against Qwen4 in [Moon Duel](ga1a_os/LIVE.md#moon-duel) in the Mac or Linux terminal. Score as many hits as you can in five lives. Press Space to start. A/D move, W jumps, Space slides in your last direction. Reverse at the edge. Both sides fire automatically and slide faster as the game progresses. Esc returns to chat. |
+| `/play` | Play as a tiny astronaut against Qwen4 in [Moon Duel](ga1a_os/LIVE.md#moon-duel) in the Mac or Linux terminal. Score as many hits as you can in five lives. Press Space to start. A/D move, W jumps, Space slides in your last direction. Double-tap to chain slides or jump out with W. Reverse at the edge. Both sides fire automatically. Shots at the same height cancel. Slide to fire low or jump to fire high. Esc returns to chat. |
 | `/status`, `/untrust` | Check the mode or forget the active project and switch to chat only |
 | `/undo` | Review and restore the last approved project save in this session. Stops if the file has changed. |
 | `/remember Check the mobile menu` | Review and save one local note for this folder |

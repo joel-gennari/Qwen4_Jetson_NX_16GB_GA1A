@@ -8,14 +8,22 @@ MOVES = 'BJSAR'
 
 def prompt(state):
     if (not isinstance(state, list) or len(state) != 5
-            or any(type(v) is not int or not -1 <= v <= 100 for v in state)):
+            or any(type(v) is not int or not -1 <= v <= 150 for v in state)):
         raise ValueError('Invalid arena state')
-    height, threat, low, high, last = state
-    danger = {-1:'none', 0:'ground', 1:'knee', 2:'chest', 3:'head'}.get(threat, 'overhead')
-    lane = 'low' if high and not low or height < 2 else 'high'
-    previous = MOVES[last] if 0 <= last < len(MOVES) else '-'
-    return ('Auto-fire duel. J jump, S slide forward, B slide back, A advance, R retreat. '
-            f'Incoming: {danger}. Aim {lane}. Last: {previous}. One letter only, no markdown.')
+    player, threat, edge, due, impact = state
+    slides = 'B slide back' if edge == 1 else 'S slide forward' if edge == -1 else 'S slide forward, B slide back'
+    if threat == 0 and 0 <= impact < 45:
+        goal = 'Jump over incoming ground shot.'
+    elif threat == 2 and 0 <= impact < 32:
+        goal = 'Slide under incoming chest shot.'
+    elif player == 2 and due < 28:
+        goal = 'Slide to fire low past standing rival.'
+    elif player == 0 and due < 28:
+        goal = 'Match low shot with slide to cancel it.'
+    else:
+        goal = 'Walk to reposition. Choose A or R.'
+    return (f'Arcade duel. {slides}, A advance, R retreat, J jump only over ground shots. '
+            f'{goal} One letter only, no markdown.')
 
 
 def decide(runtime, terminal, state):

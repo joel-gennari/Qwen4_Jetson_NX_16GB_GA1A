@@ -25,7 +25,7 @@ You're the blue astronaut. Press **Space** to launch. Both astronauts fire autom
 | Key | Action |
 | --- | --- |
 | A / D or ← / → | Move on your own ledge. The edge stops you. |
-| W or ↑ | Jump. Shots follow your height. |
+| W or ↑ | Jump and fire in the high lane. |
 | Space during play | Slide under high shots in the last direction you moved. The first slide defaults to forward. |
 | A or ←, then Space | Slide backwards |
 | D or →, then Space | Slide forward |
@@ -38,7 +38,7 @@ You're the blue astronaut. Press **Space** to launch. Both astronauts fire autom
 
 **Sound** plays on the workstation. Listen for a high pop from blue, a lower pop from red, a rising jump tone and a quiet sliding sound. Hits have a short explosion sound. The game creates five short local clips, plays them with macOS `afplay` or an available Linux player and removes them on normal exit. Playback is optional. A missing player or a native Jetson session over SSH leaves the game silent. Mute never changes system volume.
 
-**Watch the gap between the ledges.** Blue lines rise out of it. Each absorbs one shot from either side and scatters into stars and dust for up to a second. The next shot can pass through the dust. Another line can still block it farther along. Watch for your blue shots and GA1A’s red ones.
+**Three heights, one way through.** A slide fires low, standing or running fires through the middle and jumping fires high. Opposing shots at the same height cancel in a flash of blue and red sparks. Shots at different heights pass each other. If both astronauts stay upright, try sliding just before the next shot. Watch for the red shot coming back through the middle.
 
 A clear shot across the starting gap takes **2.5 seconds** throughout the game. Moving closer cuts that time. Both astronauts move up one AUTO level every 12 seconds of active play. Pauses and respawn breaks freeze the clock.
 
@@ -47,9 +47,11 @@ A clear shot across the starting gap takes **2.5 seconds** throughout the game. 
 | Seconds between shots | 1.30 | 1.05 | 0.85 | 0.70 | 0.60 |
 | Slide duration in seconds | 0.60 | 0.57 | 0.53 | 0.50 | 0.47 |
 
-A full slide covers half the distance from your starting position to the front edge. You have to stand up for 0.10 seconds between slides. At the fastest level you can slide under one shot and reverse for the next.
+**Double-tap Space to chain slides.** A full slide covers half the distance from the starting position to the front edge. Tap Space again during a slide and the next one starts without a gap. The footer shows **Slide queued**. Only one extra slide can wait, so repeated taps never leave you committed to a long sequence. The ledge stops the chain.
 
-Qwen4 picks the red astronaut's moves. Before asking, the game simulates up to **2.5 seconds** (150 ticks) in a private copy. It advances both players, automatic shots, rising lines and their replacements. It estimates the scene when a reply should arrive and checks for an impact through the end of the flight. Each request starts fresh. The forecast assumes no new keypresses and cannot change the live score, play sounds or consume the next random barrier. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses to slide either way, jump, advance or retreat. It can miss a late shot. The footer shows the latest successful request time. A brief busy response triggers a fresh check while play continues. Sustained contention still pauses play and repeated failures return you to chat. [Timing check](../JOURNAL.md#17-december-2026--moon-duel-timing) Playing uses the same inference slot as other requests. Press P or exit before starting another task.
+**Change your mind mid-slide.** W jumps immediately. Pressing the opposite direction breaks the slide and clears the queued move. A then W jumps backwards from the front edge, and A then Space slides back. Tap Space in the final 0.15 seconds of a jump to slide on landing. The arrow keys work too.
+
+Qwen4 picks the red astronaut's moves. Before asking, the game simulates up to **2.5 seconds** (150 ticks) in a private copy. It advances both players and checks which shots cancel. It estimates the scene when a reply should arrive and checks for an impact through the end of the flight. Each request starts fresh. The forecast assumes no new keypresses and cannot change the live score, play sounds or move either astronaut. A separate [Jetson helper](moon_pilot.py) turns the [arena state](moon.py) into a short direct question. The model chooses to slide either way, jump, advance or retreat. It gets a cue to slide before firing at a standing player and to jump when a low shot is about to arrive. It can miss a late shot. The footer shows the latest successful request time. A brief busy response triggers a fresh check while play continues. Sustained contention still pauses play and repeated failures return you to chat. [Timing check](../JOURNAL.md#17-december-2026--moon-duel-timing) Playing uses the same inference slot as other requests. Press P or exit before starting another task.
 
 ## Save an HTML page
 

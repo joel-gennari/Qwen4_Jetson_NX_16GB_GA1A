@@ -3,7 +3,6 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 import json
-import math
 import os
 from pathlib import Path
 import pkgutil
@@ -21,13 +20,14 @@ WIDTH, HEIGHT, LIVES = 80, 18, 5  # Two vertical lanes per terminal row.
 MIN_COLS, MIN_ROWS = 55, 15
 SPAWN, MAX_ADVANCE, MAX_RETREAT = 6, 10, 2
 STEP = 1 / 60
+LOW, MIDDLE, HIGH = 0, 2, 6
 FLIGHT = 2.5
 FLIGHT_TICKS = round(FLIGHT / STEP)
 SPEED = (WIDTH - 2*SPAWN - 3 - 2) / FLIGHT  # Muzzle to the edge of the opposite suit at spawn.
 FIRE_TICKS = (78, 63, 51, 42, 36)
 SLIDE_TICKS = (36, 34, 32, 30, 28)
 SLIDE_DISTANCE = MAX_ADVANCE / 2
-RECOVERY = 6  # Upright ticks between slides, even on key repeat.
+LANDING_BUFFER = 9 * STEP
 LEVEL_TICKS = round(12 / STEP)
 RESPAWN = 1.05
 CYAN, BLUE, SKY, INK, RED, PINK, GOLD = 87, 69, 117, 24, 203, 217, 221
@@ -42,7 +42,7 @@ class Suit:
     jump: float = 0
     slide: int = 0
     slide_duration: int = 0
-    recovery: int = 0
+    slide_queued: bool = False
     slide_dir: int = 1
     hit: bool = False
     flash: float = 0
@@ -68,6 +68,10 @@ class Suit:
         return 1 if self.slide else 4
 
     @property
+    def lane(self):
+        return LOW if self.slide else HIGH if self.jump else MIDDLE
+
+    @property
     def at_limit(self):
         if self.advance >= MAX_ADVANCE - 1e-9:
             return 1
@@ -76,14 +80,27 @@ class Suit:
         return 0
 
     def act(self, key, level=1):
-        if key == 'w' and not (self.jump or self.slide):
+        if key == 'w' and not self.jump:
+            if self.slide:
+                self.run = .26  # Carry the slide direction into takeoff.
+            self.slide = 0
+            self.slide_queued = False
             self.jump = 1
             return 'jump'
-        elif key in ('a','d') and not self.slide:
-            self.slide_dir = 1 if key == 'd' else -1
+        if key in ('a','d'):
+            direction = 1 if key == 'd' else -1
+            if self.slide and direction == self.slide_dir:
+                return  # Holding the movement key must not break the slide.
+            if direction != self.slide_dir:
+                self.slide = 0
+                self.slide_queued = False
+            self.slide_dir = direction
             self.run = .26
-        elif key == ' ' and not (self.jump or self.slide or self.recovery):
-            if self.at_limit == self.slide_dir:
+        elif key == ' ':
+            if self.at_limit == self.slide_dir or self.jump > LANDING_BUFFER:
+                return
+            if self.slide or self.jump:
+                self.slide_queued = True  # Coalesce terminal repeats into one tap.
                 return
             self.slide = self.slide_duration = SLIDE_TICKS[level-1]
             self.run = 0
@@ -96,10 +113,6 @@ class Suit:
             remaining = (self.slide - .5) / self.slide_duration
             travel = self.slide_dir * SLIDE_DISTANCE * (.5 + remaining) / self.slide_duration
             self.slide -= 1
-            if not self.slide:
-                self.recovery = RECOVERY
-        elif self.recovery:
-            self.recovery -= 1
         self.advance = max(-MAX_RETREAT, min(MAX_ADVANCE, self.advance + travel))
         for key in ('run','jump','flash'):
             setattr(self, key, max(0, getattr(self, key) - STEP))
@@ -112,17 +125,6 @@ class Bolt:
     side: int
 
 
-@dataclass
-class Lift:
-    x: int
-    y: float
-    speed: float
-    height: int
-
-    def covers(self, y, after=0):
-        return 0 <= y - math.floor(self.y + after * self.speed) < self.height
-
-
 class Match:
     def __init__(self, rng=None, sound=None):
         self.sound = sound
@@ -132,19 +134,10 @@ class Match:
         self.ticks = self.hold = 0
         self.reset()
 
-    def lift(self, lane, y=None):
-        height = self.rng.choice((4, 5, 6))
-        if y is None:
-            y = -height - self.rng.uniform(1, 1.5)
-        return Lift(25 + lane*10 + self.rng.randint(-2, 2), y,
-                    self.rng.uniform(1.8, 2.3), height)
-
     def reset(self, direction=1):
-        self.last = -1
         self.blue, self.red = Suit(1, slide_dir=direction), Suit(-1)
         self.bolts, self.sparks, self.shards = [], [], []
         self.shot_at = None
-        self.lifts = [self.lift(i, y) for i, y in enumerate((8, 1, 12, -6))]
         self.message = ''
 
     @property
@@ -155,11 +148,22 @@ class Match:
     def level(self):
         return min(len(FIRE_TICKS), 1 + self.ticks // LEVEL_TICKS)
 
+    @property
+    def shot_due(self):
+        if self.shot_at is None:
+            return 0
+        level = self.level
+        fire = self.shot_at + FIRE_TICKS[level-1]
+        # An upgrade can shorten the interval before the next pair.
+        if level < len(FIRE_TICKS) and fire >= level * LEVEL_TICKS:
+            fire = max(level * LEVEL_TICKS, self.shot_at + FIRE_TICKS[level])
+        return max(0, fire - self.ticks)
+
     def pulse(self, suit):
         if self.sound:
             self.sound('blue' if suit.side == 1 else 'red')
         suit.flash = .09
-        self.bolts.append(Bolt(suit.x + 3 * suit.side, suit.y + min(2, suit.height-1), suit.side))
+        self.bolts.append(Bolt(suit.x + 3 * suit.side, suit.lane, suit.side))
 
     def action(self, key):
         if self.hold or not self.lives:
@@ -171,27 +175,35 @@ class Match:
         if cue and self.sound:
             self.sound(cue)
 
-    def interceptions(self, bolts):
-        # Predict crossings in tick order. A line can stop only one pulse, even
-        # when shots approach from opposite sides.
-        crossings = []
-        for i, bolt in enumerate(bolts):
-            for j, line in enumerate(self.lifts):
-                distance = (line.x - bolt.x) * bolt.side
-                if distance > 0:
-                    ticks = math.ceil(distance / (STEP * SPEED))
-                    if line.covers(bolt.y, ticks * STEP):
-                        crossings.append((ticks, i, j))
-        stopped, broken = set(), set()
-        for _, i, j in sorted(crossings):
-            if i not in stopped and j not in broken:
-                stopped.add(i)
-                broken.add(j)
-        return stopped
+    def clashes(self):
+        # Sweep both paths across the tick. Resolve the closest pair first so
+        # a single shot cannot erase a whole volley or pass between frames.
+        pairs = []
+        for i, blue in enumerate(self.bolts):
+            if blue.side != 1:
+                continue
+            for j, red in enumerate(self.bolts):
+                if red.side == -1 and red.y == blue.y:
+                    gap = red.x - blue.x
+                    if 0 <= gap <= 2 * SPEED * STEP + 1e-9:
+                        pairs.append((gap, i, j))
+        if not pairs:
+            return
+        spent = set()
+        for gap, i, j in sorted(pairs):
+            if i in spent or j in spent:
+                continue
+            spent.update((i,j))
+            bolt = self.bolts[i]
+            x = bolt.x + gap / 2
+            for side, hue in ((-1,CYAN),(1,RED)):
+                for vx,vy in ((8,5),(4,10),(-4,2)):
+                    self.sparks.append((x,bolt.y,side*vx,vy,.32,hue))
+        self.bolts = [b for i,b in enumerate(self.bolts) if i not in spent]
 
     def forecast(self, delay):
         """Predict one full flight assuming neither player presses another key."""
-        # Advance the automatic firing clock and lift RNG only on the copy.
+        # Run the same shots, collisions and movement on the copy only.
         future = deepcopy(self, {id(self.sound): None})
         reply_tick = round(min(.9, delay) / STEP)
         state = future.state() if not reply_tick else None
@@ -204,25 +216,18 @@ class Match:
                     return self.state()
                 if impact is not None:
                     state[1] = impact
+                    state[4] = tick - reply_tick
                 return state
             if tick == reply_tick:
                 state = future.state()
-        # Account for shots that miss a moving suit or shatter on a new lift.
-        state[1] = -1
         return state
 
     def state(self):
-        stopped = self.interceptions(self.bolts)
-        incoming = max((b for i, b in enumerate(self.bolts)
-                        if b.side == 1 and b.x < self.red.x and i not in stopped),
-                       key=lambda b: b.x, default=None)
-        lanes = [int(len(self.bolts) in self.interceptions(self.bolts + [Bolt(self.red.x-3, y, -1)]))
-                 for y in (0, 2)]
-        return [self.blue.y+self.blue.height-1, incoming.y if incoming else -1, *lanes, self.last]
+        # Forecast fills in the lane of an actual impact, if one survives.
+        return [self.blue.lane, -1, self.red.at_limit, self.shot_due, -1]
 
     def combo(self, move):
         # Each move is a short sequence of the same keys the human uses.
-        self.last = MOVES.index(move)
         for key in {'S':'d ', 'B':'a ', 'J':'w', 'R':'a', 'A':'d'}[move]:
             self.move(self.red, key)
 
@@ -251,34 +256,24 @@ class Match:
             return
         if not self.lives:
             return
-        if self.shot_at is None or self.ticks - self.shot_at >= FIRE_TICKS[self.level-1]:
+        if not self.shot_due:
             self.shot_at = self.ticks
             self.pulse(self.blue)
             self.pulse(self.red)
         self.ticks += 1
-        self.blue.tick()
-        self.red.tick()
-        for i, block in enumerate(self.lifts):
-            block.y += block.speed * STEP
-            if block.y >= HEIGHT:
-                self.lifts[i] = self.lift(i)
+        for suit in (self.blue,self.red):
+            suit.tick()
+            if suit.slide_queued and not (suit.slide or suit.jump):
+                # Recheck the ledge and level before collision detection.
+                suit.slide_queued = False
+                self.move(suit,' ')
+        self.clashes()
         blue_hit = False
         red_impact = None
         for bolt in self.bolts[:]:
-            before = bolt.x
             bolt.x += bolt.side * STEP * SPEED
             target = self.red if bolt.side == 1 else self.blue
-            line = next((i for i, bar in enumerate(self.lifts)
-                         if 0 < (bar.x-before)*bolt.side <= STEP*SPEED and bar.covers(bolt.y)), None)
-            if line is not None:
-                bar = self.lifts[line]
-                for row in range(math.floor(bar.y), math.floor(bar.y) + bar.height):
-                    if 0 <= row < HEIGHT:
-                        for _ in range(3):
-                            self.sparks.append((bar.x, row + self.rng.uniform(-.4, .4), self.rng.uniform(-8, 8),
-                                                self.rng.uniform(2, 9), self.rng.uniform(.7, 1), SKY))
-                self.lifts[line] = self.lift(line)
-            elif abs(bolt.x-target.x) <= 2 + 1e-9 and target.y <= bolt.y < target.y+target.height:
+            if abs(bolt.x-target.x) <= 2 + 1e-9 and target.y <= bolt.y < target.y+target.height:
                 if bolt.side == 1:
                     red_impact = bolt.y
                 else:
@@ -400,20 +395,9 @@ def render(game, size, mode, entry='', pilot='', audio=''):
     phase = clock % 7
     if phase < .85 and mode == 'play':
         put(col(56-24*phase),8-int(3*phase),'✦⠊',31)
-    for block in game.lifts:
-        if mode == 'intro' and block.y > 3:
-            continue
-        bottom = math.floor(block.y)
-        top = bottom + block.height - 1
-        for row in range(max(-depth,bottom//2), top//2+1):
-            line = '╹' if row*2 < bottom else '╻' if row*2 == top else '┃'
-            put(col(block.x), row, line, SKY if row == top//2 else BLUE)
-    # Dust fades behind the players and shots and never obscures the floor.
+    # A two-colour flash splits into short trails behind the live shots.
     for x,y,_,_,life,hue in game.sparks:
-        if round(y) >= 0:
-            dust = hue == SKY
-            star = life > (.65 if dust else .18)
-            put(col(x),round(y)//2,'✦' if star else '·', 31 if dust and life < .38 else hue)
+        put(col(x),round(y)//2,'✦' if life > .23 else '·', GOLD if life > .28 else hue)
     age = RESPAWN - game.hold
     if age < .90:
         for origin, row, dx, vx, vy, glyph, shade in game.shards:
@@ -432,10 +416,10 @@ def render(game, size, mode, entry='', pilot='', audio=''):
         for i,row in enumerate(reversed(rows)):
             put(x-2, suit.y//2+i, row, base, True)
         if suit.flash:
-            put(x+suit.side*2, (suit.y+min(2,suit.height-1))//2,'✦',GOLD)
+            put(x+suit.side*2, suit.lane//2,'✦',GOLD)
     for bolt in game.bolts:
         x = col(bolt.x)
-        dash = '▁' if bolt.y == 0 else '▔' if bolt.y % 2 else '━'
+        dash = '▁' if bolt.y == LOW else '▔' if bolt.y == HIGH else '━'
         put(x-bolt.side, bolt.y//2, dash, 33 if bolt.side > 0 else 196)
         put(x, bolt.y//2, dash, 75 if bolt.side > 0 else RED)
 
@@ -444,7 +428,7 @@ def render(game, size, mode, entry='', pilot='', audio=''):
             banner(8-row,text,(159,75,69)[row])
         if game.lives:
             banner(4, 'FIVE LIVES   ·   SPACE TO LAUNCH', CYAN)
-            banner(2, 'Auto fire  ·  Space slides the way you moved', SKY)
+            banner(2, 'Same height cancels  ·  Slide low, jump high', SKY)
         else:
             banner(4, f'GAME OVER   ·   SCORE {game.score}', RED)
             banner(2, 'Space  Play again     Esc  Chat', SKY)
@@ -476,11 +460,15 @@ def render(game, size, mode, entry='', pilot='', audio=''):
         controls += '    '+audio
     lines.append(frame(colour(controls.center(width), SKY)))
     tip = ' P  pause '
-    if mode == 'play' and game.lives and not game.hold and not game.blue.slide:
+    if mode == 'play' and game.lives and not game.hold:
         if game.blue.at_limit == 1:
             tip = ' A + Space  ·  P pause '
         elif game.blue.at_limit == -1:
             tip = ' D + Space  ·  P pause '
+        elif game.blue.slide_queued:
+            tip = ' Slide queued · P pause '
+        elif game.blue.slide and width >= 62:
+            tip = ' Space again or W to jump · P pause '
         elif width >= 62:
             direction = '←' if game.blue.slide_dir < 0 else '→'
             tip = f' Space slides {direction}  ·  P pause '
