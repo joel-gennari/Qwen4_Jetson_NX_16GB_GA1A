@@ -5,10 +5,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 import json
 import secrets
+import sys
 import threading
 import time
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from ga1a_os import headless, live, terminal
 from ga1a_os.typing_preview import Preview
@@ -59,6 +61,12 @@ class LiveTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        # The legacy chat server imports chat/lab.py as "lab". Isolate
+        # that alias from the benchmark package used by installer tests.
+        imports = patch.dict(sys.modules)
+        imports.start()
+        cls.addClassCleanup(imports.stop)
+        sys.modules.pop('lab', None)
         _, cls.editor = headless.gateway_modules()
         cls.model = ThreadingHTTPServer(('127.0.0.1',0), Model)
         threading.Thread(target=cls.model.serve_forever,daemon=True).start()
