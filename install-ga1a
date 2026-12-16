@@ -13,8 +13,8 @@ import zipfile
 
 SOURCE = Path(__file__).resolve().parent
 sys.path.insert(0, str(SOURCE))
-from ga1a_os import engine, image, package
-from ga1a_os.package import require
+from ga1a_os import engine, image, package  # noqa: E402
+from ga1a_os.package import require  # noqa: E402
 
 
 VERSION = '1.13.1'
@@ -75,7 +75,7 @@ def require_owner():
             'Run as the Jetson owner with Python 3.10 or later, without sudo')
 
 
-def install(home, *, units=True, keep_loaded=False):
+def install(home, *, units=True, keep_loaded=False, check=False):
     require_owner()
     require(home.is_absolute() and home.resolve(strict=True) == home, 'Expected an unlinked home directory')
     root = home / '.local/share/ga1a-os'
@@ -91,6 +91,8 @@ def install(home, *, units=True, keep_loaded=False):
     require(not any(service.glob('ga1a*.service*')) and not any(service.glob('*/ga1a*.service')),
             'Existing GA1A user units detected. Use the documented upgrade procedure')
     check_target(runtime)
+    if check:
+        return None
 
     files = {launcher: (LAUNCHER, 0o700)}
     if units:
@@ -132,15 +134,19 @@ def install(home, *, units=True, keep_loaded=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--check', action='store_true', help='verify this fresh target without writing files')
     parser.add_argument('--no-units', action='store_true', help='omit the two inactive user service files')
     parser.add_argument('--keep-loaded', action='store_true',
                         help='keep boost72 in RAM after its next start instead of sleeping after 10 minutes')
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        digest = install(Path.home(), units=not args.no_units, keep_loaded=args.keep_loaded)
+        digest = install(Path.home(), units=not args.no_units, keep_loaded=args.keep_loaded, check=args.check)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
         parser.error(str(exc))
+    if args.check:
+        print('Owner, board and runtime checks passed. No files installed.')
+        return
     print(f'GA1A {VERSION} installed. No services started or enabled.')
     print(f'Installer SHA-256  {digest}  ~/.local/share/ga1a-os/ga1a-{VERSION}.pyz')
     print('When the Jetson is idle, start GA1A as the owner.')

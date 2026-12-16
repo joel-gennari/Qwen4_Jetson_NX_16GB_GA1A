@@ -31,23 +31,23 @@ The [original comparison](jetson/stock73/README.md) measured **3.34×**. The [re
 
 ## Get GA1A running
 
+**Use one setup command on both machines.** Select **Code → Download ZIP** on **main** and extract it, or clone the repository. Run this from its top folder with Python 3.10+ as your normal user.
+
+```sh
+python3 -IB setup_ga1a.py
+```
+
 ### Run on a dedicated Jetson
 
-**GA1A OS runs on JetPack Linux.** The reference system uses JetPack 6.2.2, an Orin NX with 16 GB of shared memory, NVMe storage and a 32,768-token context. The [five components](GA1A_OS.md#five-components) separate the assistant, inference engine, tools, resource manager and Linux services. A [minimal Linux image](ga1a_os/IMAGE.md) still needs clean-device qualification.
+**New board?** Start with the [engine and weights](SETUP.md#rebuilding-on-another-jetson). Setup requires a provisioned Orin NX 16 GB with the verified boost72 runtime under `~/qwen4`. The reference board runs JetPack 6.2.2 with NVMe storage. A [minimal Linux image](ga1a_os/IMAGE.md) still needs clean-device testing.
 
-1. **Starting with a new board?** Follow the [Jetson build guide](SETUP.md#rebuilding-on-another-jetson). Obtain the model and draft weights separately. The installer expects the verified boost72 runtime. It does not flash your board.
-2. **Already have the engine?** Use the [owner setup](SETUP.md#install-the-owner-tools) and [headless checks](ga1a_os/HEADLESS.md). The [signed 1.13.0 release](ga1a_os/UPDATES.md) is available under **Releases** on GitHub. For upgrades, follow the signature verification and rollback instructions.
-3. **Leave it ready.** [Automatic startup](ga1a_os/AUTOSTART.md) brings up the model and gateway after reboot without a graphical login. A dedicated board can use `--keep-loaded` to avoid reloading after idle periods. That ties up about 9.5 GiB of shared RAM. The standard policy unloads after ten quiet minutes.
+On a provisioned Jetson, setup asks before installing the owner tools and again before starting GA1A. The model stays loaded. If GA1A is already installed, setup checks its health and leaves it running. [Automatic startup](ga1a_os/AUTOSTART.md) and [signed upgrades](ga1a_os/UPDATES.md) are separate choices.
 
 ### Install on your computer
 
-The combined chat and project launcher is on **main** and works with the existing 1.13.0 Jetson gateway. Get the current source with **Code → Download ZIP** or Git. Use Python 3.10+ and confirm that `ssh jetson` reaches your device with a trusted key. From the extracted GA1A folder on **macOS or Linux**, run
+With [key-based SSH to `jetson`](SETUP.md#connect-your-computer) working, run the same command on **macOS or Linux**. On **Windows**, run `py -3 -IB setup_ga1a.py`. Setup installs the workstation launcher, checks the connection and prints any PATH step needed. It asks before updating an older launcher and keeps a backup. [Platform details](ga1a_os/PROJECT.md#install-the-workstation-launcher) include the untested native Windows path.
 
-```sh
-python3 -IB tools/install_desktop.py
-```
-
-On **Windows** with Python and OpenSSH installed, run `py -3 -IB tools\install_desktop.py`. Add the printed directory to your user PATH if needed. See [installation, updates and platform coverage](ga1a_os/PROJECT.md#install-the-workstation-launcher). Native Windows operation still needs testing.
+Use `python3 -IB setup_ga1a.py --check` for checks alone. Once installed, run `ga1a doctor` even if chat cannot connect. The workstation features are on **main** and work with the existing signed Jetson 1.13.0 release.
 
 ### Try it on a Mac or Linux PC
 
@@ -85,6 +85,10 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | --- | --- |
 | `/` or `/prompts` | See [one-message prompts](ga1a_os/PROJECT.md#one-message-prompts). Try `/code Write a Python palindrome test` or `/math What is 15% of 240?` |
 | `/status`, `/untrust` | Check the mode or forget the active project and switch to chat only |
+| `/undo` | Review and restore the last approved project save in this session. Stops if the file has changed. |
+| `/remember Check the mobile menu` | Review and save one local note for this folder |
+| `/resume`, `/forget` | Check current files against the note with your approval, or delete the note |
+| `/doctor` | Check the connection, gateway, model, versions, RAM, temperature and folder access |
 | `/files`, `/find reset`, `/open AGENTS.md` | List, search or inspect locally |
 | `/project` followed by a question | Explicitly ask about this folder |
 | `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first or wait for Enter |
@@ -92,6 +96,8 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | **Ctrl-G** or **Fn+Ctrl-G** on Mac | Load an editable starter or cycle ideas |
 | `/save` | Export a complete HTML page from chat to your Desktop |
 | `/new`, `/help`, `/exit` | Clear context, see controls or quit |
+
+**Coming back tomorrow?** Save a short reminder with `/remember`. The next time you open that project, GA1A shows the note. Use `/resume` to see what changed and what to do next. [How undo and reminders work](ga1a_os/PROJECT.md#undo-and-reminders)
 
 **Privacy.** Live typing sends unfinished messages to your Jetson. Choose `/live off` before entering sensitive text. File contents have a separate review step. Inspect the paths and line ranges, press `v` to view excerpts and approve only what you want to share. [File limits and backups](ga1a_os/PROJECT.md#boundaries) · [Privacy guide](PRIVACY.md)
 

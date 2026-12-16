@@ -52,6 +52,12 @@ class InstallTests(unittest.TestCase):
         self.addCleanup(context.stop)
         return context.start()
 
+    def test_check_verifies_without_installing(self):
+        self.assertIsNone(cli.install(self.home, check=True))
+        self.verify.assert_called_once_with(self.runtime, weights=True)
+        self.assertFalse((self.home/'.local').exists())
+        self.assertFalse((self.home/'.config').exists())
+
     def test_default_install_and_refusal_to_upgrade(self):
         digest = cli.install(self.home)
         self.owner.assert_called_once()

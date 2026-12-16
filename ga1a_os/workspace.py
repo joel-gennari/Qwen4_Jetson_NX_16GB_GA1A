@@ -64,6 +64,15 @@ class Snapshot:
 
 
 @dataclass(frozen=True)
+class _Save:
+    name: str
+    stamp: tuple
+    digest: str
+    backup: Path
+    original_digest: str
+
+
+@dataclass(frozen=True)
 class _Directory:
     path: Path
     fd: int | None
@@ -165,6 +174,7 @@ class Workspace:
         self._identity = _stamp(self.root.stat())[:2]
         self.truncated = False
         self.check_permission = None
+        self._last_save = None
 
     @contextmanager
     def _directory(self, parts=()):
@@ -296,13 +306,43 @@ class Workspace:
         newline = b'\r\n' if b'\r\n' in source else b'\r' if b'\r' in source else b'\n'
         data = (b'\xef\xbb\xbf' if source.startswith(b'\xef\xbb\xbf') else b'') + body.encode().replace(b'\n', newline)
         _require(len(data) <= MAX_FILE and data != source, 'No change or revision too large.')
+        return self._replace(snapshot, data, remember=True)
+
+    def undo_preview(self):
+        """Return the current file and verified original bytes for local review."""
+        save = self._last_save
+        if save is None:
+            return None
+        current = self.read(save.name)
+        _require(current._stamp == save.stamp and current.digest == save.digest,
+                 'File changed after saving. Undo stopped to protect your changes.')
+        try:
+            directory = self._backup_directory(create=False)
+            _require(directory == save.backup.parent)
+            with _open(directory) as folder:
+                info, data = folder.data(save.backup.name)
+                if _POSIX:
+                    _require(info.st_uid == os.getuid() and not info.st_mode & 0o077)
+            _require(sha256(data).hexdigest() == save.original_digest)
+        except (OSError, ValueError):
+            raise ValueError('Cannot verify the original backup. Nothing changed.') from None
+        return current, data
+
+    def undo(self, reviewed, *, approved):
+        _require(approved is True, 'Review and approve the undo first.')
+        pair = self.undo_preview()
+        _require(pair is not None and pair == reviewed, 'Review this change again.')
+        return self._replace(*pair, remember=False)
+
+    def _replace(self, snapshot, data, *, remember):
+        self.check(snapshot)
         parts = snapshot.name.split('/')
         with self._directory(parts) as (folder, _):
             info = folder.info(parts[-1])
             _require(info.st_mode & stat.S_IWUSR and not info.st_mode & 0o7000, 'Read-only or special file.')
             if _POSIX:
                 _require(info.st_uid == os.getuid(), 'Only edit files you own.')
-            backup = self._backup(source)
+            backup = self._backup(snapshot._data)
             temp = '.ga1a-' + secrets.token_hex(12)
             flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | (0 if _POSIX else os.O_BINARY)
             self.check(snapshot)
@@ -319,25 +359,37 @@ class Workspace:
                 _require(os.path.samestat(stamp, folder.info(temp)))
                 _require(_stamp(folder.info(parts[-1])) == snapshot._stamp, 'File changed before saving.')
                 os.replace(folder.at(temp), folder.at(parts[-1]), src_dir_fd=folder.fd, dst_dir_fd=folder.fd)
+                self._last_save = None
+                if remember:
+                    # Rename can change ctime. Only track the file we installed.
+                    with suppress(OSError):
+                        installed = folder.info(parts[-1])
+                        if os.path.samestat(stamp, installed):
+                            self._last_save = _Save(snapshot.name, _stamp(installed), sha256(data).hexdigest(),
+                                                    backup, snapshot.digest)
             finally:
                 with suppress(FileNotFoundError):
                     if _POSIX or folder.path.resolve() == folder.path:
                         os.unlink(folder.at(temp), dir_fd=folder.fd)
         return backup
 
-    def _backup(self, data):
+    def _backup_directory(self, *, create):
         directory = self.home / '.local/state/ga1a-project/backups'
         _require(not directory.is_relative_to(self.root), 'Backup must stay outside this project.')
         current = self.home
         for part in directory.relative_to(current).parts:
             current /= part
-            current.mkdir(mode=0o700, exist_ok=True)
+            if create:
+                current.mkdir(mode=0o700, exist_ok=True)
             info = current.lstat()
             _require(not _link(info) and stat.S_ISDIR(info.st_mode), 'Unsafe backup location.')
             if _POSIX:
                 _require(info.st_uid == os.getuid() and (current != directory or not info.st_mode & 0o077),
                          'Check backup directory permissions.')
-        path = directory / (secrets.token_hex(16) + '.bak')
+        return directory
+
+    def _backup(self, data):
+        path = self._backup_directory(create=True) / (secrets.token_hex(16) + '.bak')
         flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | (0 if _POSIX else os.O_BINARY)
         with os.fdopen(os.open(path, flags, 0o600), 'wb') as stream:
             stream.write(data)

@@ -2,6 +2,28 @@
 
 For a Mac or Linux PC running Magnitude use [local terminal chat](ga1a_os/LOCAL.md).
 
+## Guided setup
+
+From a trusted source checkout run `python3 -IB setup_ga1a.py` as your normal user. Use `--check` first for a read-only check. The [setup script](setup_ga1a.py) detects the machine.
+
+- **Provisioned Jetson**. The fresh path checks board compatibility, owner directories, runtime and weight hashes. After confirmation it runs the source installer below with `--keep-loaded`. A separate choice starts the two user units when idle. It never enables boot startup or changes the network. For the ten-minute idle policy use the manual steps below without `--keep-loaded`.
+- **Existing Jetson**. Setup runs local diagnostics only. If a fresh installation was interrupted after the files were installed, check the [manual start steps](#install-the-owner-tools). Use the [signed upgrade guide](ga1a_os/UPDATES.md) to change versions.
+- **Other computer**. Setup installs the workstation client, tests its connection and gives the next step. Repeating setup preserves a current launcher. A failed connection leaves the launcher available for `ga1a doctor`. No shell startup file is modified.
+
+The source installer builds locally. It does not flash Linux, install CUDA, fetch weights or build the inference runtime. See [rebuilding on another Jetson](#rebuilding-on-another-jetson) for a new device.
+
+## Connect your computer
+
+Use Python 3.10+ and OpenSSH. If `ssh jetson` already logs you into the correct owner account with a key, run the setup command above. Otherwise, in your personal SSH config (`~/.ssh/config` or `%USERPROFILE%\.ssh\config`), add a host entry with your board's address and Linux owner name.
+
+```text
+Host jetson
+    HostName YOUR_JETSON_ADDRESS
+    User YOUR_JETSON_USER
+```
+
+Verify the host key against the Jetson console before accepting it. Arrange public-key login for that account and keep the private key on your computer. Run `ssh -o BatchMode=yes jetson true` to check noninteractive login. The workstation requires a trusted host key and never asks for the board password.
+
 ## Install the owner tools
 
 **Requires an already provisioned Jetson.** The installer checks Orin NX 16 GB, L4T R36.5.0, the reference device tree, CUDA 12, Python 3.10+ and the verified boost72 runtime with matching launcher under `~/qwen4`. Obtain weights and build the engine separately. See [rebuilding on another Jetson](#rebuilding-on-another-jetson). A stock Jetson alone does not satisfy these checks. A fresh board has yet to pass end-to-end qualification.

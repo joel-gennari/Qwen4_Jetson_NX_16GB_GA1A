@@ -34,9 +34,11 @@ class Grant:
         key = os.fsencode(self.root) + b'\0' + repr(self.identity).encode()
         self.key = sha256(key).hexdigest()
 
-    def marker(self, create=False):
+    def marker(self, create=False, *, group='trust'):
+        if group not in ('trust', 'notes'):
+            raise ValueError('Invalid project storage group.')
         directory = self.home
-        for name in ('.local', 'state', 'ga1a-project', 'trust'):
+        for name in ('.local', 'state', 'ga1a-project', group):
             directory /= name
             if create:
                 directory.mkdir(mode=0o700, exist_ok=True)
@@ -44,7 +46,7 @@ class Grant:
             if _link(info) or not stat.S_ISDIR(info.st_mode):
                 raise ValueError('Invalid trust directory.')
             if os.name == 'posix' and (info.st_uid != os.getuid() or info.st_mode & 0o022
-                                       or (name == 'trust' and info.st_mode & 0o077)):
+                                       or (name == group and info.st_mode & 0o077)):
                 raise ValueError('Check trust directory permissions.')
         return directory / self.key
 

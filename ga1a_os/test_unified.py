@@ -238,3 +238,42 @@ class Unified(unittest.TestCase):
         app.turn('/save')
         app.save.assert_called_once()
         self.link.request.assert_called_once()
+
+    def test_local_commands_and_read_only_resume(self):
+        draft = desktop.Draft(self.app)
+        for text in ['/remembe note', '/remember\tLocal task', '/Remember Local task', '/resume secret']:
+            draft.update(text)
+            with patch('builtins.input',return_value=''):
+                self.app.turn(text,draft)
+        self.link.request.assert_not_called()
+        self.link.send.assert_not_called()
+        with patch.object(desktop.doctor,'run') as check:
+            self.app.turn('/doctor')
+            check.assert_called_once_with(project='This session only')
+        with patch('builtins.input',return_value='y'):
+            self.app.turn('/remember Update index.html')
+        app = desktop.Session(Workspace(self.root),self.link,Mock(),True)
+        app.reminder()
+        self.assertIn('Last time', self.output.getvalue())
+        with patch('builtins.input',side_effect=['y','n']):
+            app.turn('/resume')
+        self.link.request.assert_not_called()
+        self.link.request.return_value = edit('index.html','Harbor','Pier')
+        with patch('builtins.input',side_effect=['y','y']):
+            app.turn('/resume')
+        self.assertIn('read-only investigation', self.link.request.call_args.args[1][0])
+        self.assertEqual((self.root/'index.html').read_text(),'<p>Harbor</p>')
+        app.turn('/forget')
+        self.assertFalse(app.project.history)
+        self.link.request.reset_mock()
+        app.turn('/resume')
+        app.turn('/undo')
+        self.link.request.assert_not_called()
+
+    def test_protected_commands(self):
+        app = desktop.Session(None,self.link,Mock(),True)
+        with patch('builtins.input',side_effect=AssertionError):
+            for text in ('/undo','/forget','/resume','/remember note','/Remember\tprivate'):
+                app.turn(text)
+        self.link.request.assert_not_called()
+        self.assertIn('Chat only', self.output.getvalue())

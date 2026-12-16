@@ -103,6 +103,10 @@ def relay(source, output, tag):
 
 
 def main(args):
+    if args == ['doctor']:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from ga1a_os import doctor
+        return doctor.run()
     if args in ([], ['.'], ['project'], ['chat']):
         if not sys.stdin.isatty() or not sys.stdout.isatty():
             raise SystemExit('Open GA1A in an interactive terminal.')
@@ -122,9 +126,12 @@ def main(args):
         print('  /files       List eligible files locally    /project   Ask about this folder')
         print('  ga1a chat    Open quick chat without project access', flush=True)
         print('  /untrust     Forget this folder and switch to chat only', flush=True)
+        print('  ga1a doctor  Check your connection and Jetson health')
+        print('  /undo        Review the last project save')
+        print('  /remember    Save a local note    /resume    Review it    /forget    Delete it', flush=True)
     if args:
         if len(args) != 1 or args[0] not in ('ask', 'help', '--help', 'about'):
-            raise SystemExit('Use ga1a [.|project|chat|ask|help|about]')
+            raise SystemExit('Use ga1a [.|project|chat|doctor|ask|help|about]')
         if args == ['ask'] and sys.stdin.isatty():
             raise SystemExit('Pipe one question into ga1a ask.')
         option = '--desktop-help' if args[0] in ('help', '--help') else args[0]

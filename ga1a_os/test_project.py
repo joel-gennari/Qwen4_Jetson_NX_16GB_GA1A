@@ -141,6 +141,7 @@ class Portal(unittest.TestCase):
         with zipfile.ZipFile(dest/'ga1a') as z:
             self.assertEqual(set(z.namelist()),{'__main__.py','ga1a_os/__init__.py',
                                                 'chat/__init__.py','chat/specialists.py','ga1a_os/harness.py',
+                                                'ga1a_os/doctor.py','ga1a_os/project_memory.py',
                                                 'ga1a_os/project.py','ga1a_os/workspace.py',
                                                 'ga1a_os/folder_trust.py','ga1a_os/desktop.py','ga1a_os/desktop_peer.py',
                                                 'ga1a_os/terminal.py','ga1a_os/composer.py',

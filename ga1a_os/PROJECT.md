@@ -51,6 +51,16 @@ Use `/files` to list eligible files. The launcher uses the wording of your reque
 
 [Live typing and HTML export](LIVE.md) work in the same session. Live mode sends unfinished text over SSH, including partial messages that might later become project questions. Type `/live off` before sensitive input. The launcher never adds file contents to previews. Folder work waits for submission and returns complete replies. To leave file access out entirely, start `ga1a chat`.
 
+## Undo and reminders
+
+**Undo a save.** Use `/undo` after an approved project edit. Check the reverse diff and type `y` to restore the original bytes. Enter cancels. GA1A checks the backup and the saved file again after approval, keeps a backup of the replaced version and clears stale project context. A manual edit stops the restore. This covers one save in the current session, even after `/new`. Closing GA1A or using `/untrust` drops the undo shortcut. Older backups remain available manually. Desktop HTML exports are separate.
+
+**Leave yourself a note.** Type `/remember Check the heading in index.html`, or `/remember` alone to review your last project request. Confirm with `y`. A new note replaces the previous one. Keep it to one line of up to 512 UTF-8 bytes. Notes are plain text on your computer, outside the checkout. Leave out secrets.
+
+**Come back later.** Open the same folder and allow project access. Your note appears under **Last time**. Use `/resume` to approve sending it for a short, read-only progress check. Review any selected excerpts separately. GA1A uses current files and the note, so it can pick up changes made in another editor. It does not reload an old session or replay a previous edit. `/forget` deletes the note and clears local project conversation. `/new` and `/untrust` leave the saved note in place.
+
+**Check the connection.** Use `/doctor` in the workstation terminal, or run `ga1a doctor` from your shell if the connection has failed. This checks SSH, versions, authenticated gateway access, context size, sleep state, available RAM, temperature and project access. It generates no answer and sends no project contents. The shell check reports the launch folder's remembered access. The in-session check reports the actual choice.
+
 ## Install the workstation launcher
 
 Use a trusted checkout of the current main branch on your workstation. The 1.13.0 release predates this client. The [headless Jetson](../SETUP.md#install-the-owner-tools) can stay on 1.13.0. Check that `ssh jetson` reaches your verified device and that key-based login works without interaction. One SSH session runs a [temporary helper](desktop_peer.py) with the installed Jetson terminal and preview libraries. The workstation [renders the prompt](desktop.py), searches the folder and owns all local saves. The helper receives text over SSH and exits with the session. No Cline, mounted drive, inbound workstation service or extra port is necessary.
@@ -58,16 +68,16 @@ Use a trusted checkout of the current main branch on your workstation. The 1.13.
 With Python 3.10+ and OpenSSH installed, run the following from the trusted GA1A source checkout on macOS or Linux.
 
 ```sh
-python3 -IB tools/install_desktop.py
+python3 -IB setup_ga1a.py
 ```
 
 On Windows use Windows Terminal with the Python launcher and Windows OpenSSH client.
 
 ```powershell
-py -3 -IB tools\install_desktop.py
+py -3 -IB setup_ga1a.py
 ```
 
-Add the printed directory to your user PATH if needed and reopen your terminal. The [installer](../tools/install_desktop.py) writes a self-contained Python application in `~/.local/bin` plus a command wrapper on Windows. If an older desktop launcher exists, inspect it and keep a copy before adding `--replace`. Install only on the computer where you edit files. The Jetson has its own owner command at the same location. To uninstall, remove only the workstation files installed above and restore your previous launcher if applicable.
+Add the printed directory to your user PATH if needed and reopen your terminal. The [installer](../tools/install_desktop.py) writes a self-contained Python application in `~/.local/bin` plus a command wrapper on Windows. The guided setup asks before replacing a recognised workstation launcher and prints the backup path. For offline client installation use `python3 -IB tools/install_desktop.py` on the workstation only. The Jetson has its own owner command at the same location. To uninstall, remove only the workstation files installed above and restore your previous launcher if applicable.
 
 ## Boundaries
 
@@ -78,7 +88,7 @@ Add the printed directory to your user PATH if needed and reopen your terminal. 
 
 ## Verification
 
-From a source checkout run `python3 -B -m unittest ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
+From a source checkout run `python3 -B -m unittest ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
 
 Six requests in each cell below used the same three prompts in both orders. Times start at Enter, after connection. The longer poem could keep streaming after the first word.
 

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from ga1a_os import terminal, folder_trust, harness
+from ga1a_os import doctor, folder_trust, harness, project_memory, terminal
 from ga1a_os.project import Project, HELP, blue, clean, wants_edit
 from ga1a_os.typing_preview import IDEAS, THINKING
 
@@ -106,6 +106,9 @@ CODE = re.compile(r'\b(?:css|html|spa|component|button|page|route|stylesheet|sid
                   r'function|class|module|header|footer|app|site|website|webpage|homepage|reset|screen|menu|link)\b', re.I)
 
 
+PROJECT_COMMANDS = {'/files', '/open', '/find', '/project', '/undo', '/remember', '/resume', '/forget'}
+
+
 def route(text, focused=False):
     """Cheap intent check on the user's words only. No directory access here."""
     q = ' '.join(text.lower().strip().split())
@@ -183,6 +186,8 @@ class Draft:
             self.cancel()
             if kind == 'harness':
                 self.frame = ('Prompt', ['Add a question after the space. One turn only.'])
+            elif text.casefold().split(maxsplit=1)[:1] == ['/remember']:
+                self.frame = ('Local note', ['Review before saving. No note is sent while typing.'])
             elif text.strip() == '/':
                 self.frame = ('Prompts', harness.HELP.splitlines())
             elif kind == 'blocked':
@@ -279,7 +284,7 @@ class Session:
         kind = route(text, self.focused)
         q = text.strip().lower()
         if self.project is None:
-            if kind in ('capability', 'list') or q.partition(' ')[0] in ('/files','/open','/find','/project'):
+            if kind in ('capability', 'list') or (q and q.split(maxsplit=1)[0] in PROJECT_COMMANDS):
                 return 'blocked'
             if kind == 'project':
                 # General coding questions still work without a workspace.
@@ -300,13 +305,21 @@ class Session:
             mode = 'Trusted' if self.grant else 'This session only'
             print(blue('  Project')+'  ·  '+mode)
             print('  Folder   '+folder_trust.display_path(self.project.ws.root))
-            print('  Local search on  ·  Ask before sharing or saving  ·  /untrust')
+            print('  Ask before sharing or saving  ·  /remember  /undo  /untrust')
+
+    def reminder(self):
+        if self.project:
+            try:
+                self.check_permission()
+                project_memory.show(self.project)
+            except (OSError, ValueError):
+                print('  Could not open the local project note. Use /status to check access.')
 
     def status(self):
         self.link.request('status', self.thinking)
         self.permissions()
         controls = '/files    /find words    ' if self.project else ''
-        print(blue('  /help    /prompts    '+controls+'/status    /new    /exit'))
+        print(blue('  /help   /prompts   '+controls+'/status   /doctor   /new   /exit'))
         self.show_mode()
 
     def show_mode(self):
@@ -327,7 +340,8 @@ class Session:
                 draft.cancel()
             raise ValueError('Use a shorter question.')
         self.mode = draft.thinking if draft else self.thinking
-        cmd, _, arg = q.partition(' ')
+        parts = q.split(maxsplit=1)
+        cmd, arg = parts[0].casefold(), parts[1] if len(parts) > 1 else ''
         prefix, task = harness.split(q)
         if q in ('/', '/prompts') or kind == 'harness':
             print(harness.HELP)
@@ -343,7 +357,29 @@ class Session:
         if self.project is not None and kind != 'chat':
             self.check_permission()
         ws = self.project.ws if self.project else None
-        if q == '/new':
+        if q == '/doctor':
+            doctor.run(project='Trusted' if self.grant else 'This session only' if self.project else 'Chat only')
+        elif q == '/undo':
+            if self.project.undo():
+                self.focused = False
+        elif cmd == '/remember':
+            project_memory.remember(self.project, arg.strip())
+        elif q == '/forget':
+            project_memory.forget(self.project)
+            self.project.reset()
+            self.focused = False
+        elif q == '/resume':
+            if self.link.pending:
+                raise ValueError('Answer the pending clarification before resuming a project.')
+            question = project_memory.resume(self.project)
+            if question:
+                self.check_permission()
+                self.link.page = None
+                self.project.turn(question, read_only=True)
+                self.focused = self.project.focus is not None
+        elif cmd in ('/undo', '/forget', '/resume', '/doctor'):
+            print('  Use '+cmd+' on its own.')
+        elif q == '/new':
             self.link.request('new')
             self.link.page = None
             if self.project:
@@ -409,12 +445,17 @@ class Session:
             self.project.turn(question, choice=bool(replying), guidance=harness.guidance(prefix, question))
             self.focused = self.project.focus is not None
         elif kind == 'command':
+            if q not in ('/help', '/about', '/update', '/update on', '/update off', '/changelog'):
+                print('  Unknown command. Try /help or /prompts.')
+                return
             self.link.request('guide',q)
             if q in ('/help','/about'):
                 print(harness.HELP)
+                print('  /doctor   Check connection, model and device health')
                 self.permissions()
                 if self.project:
                     print(blue('  /files   /project question   /untrust to switch to chat only'))
+                    print('  /remember [note]   Save a local reminder   /resume   Review it   /forget   Delete it')
                     print(HELP)
                 else:
                     print('  '+self.explanation()[1])
@@ -448,6 +489,7 @@ def main(save, *, chat_only=False):
     with connection() as link:
         app = Session(ws, link, save, capable, grant=grant, reason=reason)
         app.status()
+        app.reminder()
         while True:
             try:
                 draft = Draft(app) if capable else None

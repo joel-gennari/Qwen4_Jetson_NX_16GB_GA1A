@@ -22,6 +22,7 @@ HELP = """Ask about a bug, name a file, or describe an edit. Try
   Change the heading in the main HTML file to Welcome.
 
   /open PATH   Read locally       /find WORDS   Search locally
+  /undo        Review and undo the last project save in this session
   /new         Clear context      /exit         Quit
 Only approved text goes to the Jetson. Review each diff before writing.
 No shell commands, background uploads or automatic changes."""
@@ -192,10 +193,13 @@ def parse_patch(reply, parts):
     return part.file, revised
 
 
-def prompt_for(question, parts, history, editing):
+def prompt_for(question, parts, history, editing, *, progress=False):
     rule = ('This is a read-only investigation. Cite paths and relevant lines, explain the cause '
             'and distinguish evidence from guesses. If the requested change is unclear, briefly identify the relevant code and ask one specific question about the desired result. Never claim to run tests.')
-    if editing:
+    if progress:
+        rule = ('This is a read-only investigation. Use the saved note to check progress against '
+                'current files. Name the relevant file and quote the supporting text without line numbers.')
+    elif editing:
         rule = ('Propose exactly one edit to an existing file. Copy a unique block of original text '
                 'literally, including indentation. Keep unrelated text unchanged. Return only this format, '
                 'without Markdown fences or explanation:\nEDIT relative/path\n<<<<<<< SEARCH\n'
@@ -227,6 +231,15 @@ def review(parts, previous):
             print(clean(p.text))
 
 
+def confirm_change(file, revised, *, undo=False):
+    print(blue('  Review before undoing' if undo else '  Review before saving'))
+    for line in unified_diff(file.text.split('\n'), revised.split('\n'), file.name, file.name, lineterm=''):
+        shade = {'+': 114, '-': 210, '@': 81}.get(line[:1])
+        print(colour(clean(line), shade) if shade else clean(line))
+    action = 'Undo the last change to ' if undo else 'Save this change to '
+    return input('  ' + action + clean(file.name) + '? [y/N] ').strip().lower() in ('y', 'yes')
+
+
 class Project:
     def __init__(self, workspace, infer):
         self.ws, self.infer = workspace, infer
@@ -237,12 +250,27 @@ class Project:
         self.focus = None
         self.related = ()
 
-    def turn(self, question, *, choice=False, guidance=''):
+    def undo(self):
+        preview = self.ws.undo_preview()
+        if preview is None:
+            print('  No project save to undo in this session.')
+            return False
+        current, data = preview
+        original = data.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
+        if not confirm_change(current, original, undo=True):
+            print('  Cancelled. File unchanged.')
+            return False
+        backup = self.ws.undo(preview, approved=True)
+        self.reset()
+        print(blue('  Restored ')+clean(current.name)+'\n  Replaced version backed up to '+clean(str(backup)))
+        return True
+
+    def turn(self, question, *, choice=False, guidance='', read_only=False):
         if len(question.encode()) > 4096:
             raise ValueError('Use a shorter question.')
         names = self.ws.files()
         parts = gather(self.ws, names, question, self.focus, related=self.related)
-        editing = wants_edit(question) or choice
+        editing = not read_only and (wants_edit(question) or choice)
         if self.ws.truncated:
             print('  Search limited. Name a file or try a smaller folder.')
         if not parts and editing:
@@ -254,7 +282,7 @@ class Project:
             for p in parts:
                 self.ws.check(p.file)
             print(blue('  GA1A · '+('Preparing an edit…' if editing else 'Reading…')),flush=True)
-            reply = self.infer(guidance + prompt_for(question, parts, self.history, editing))
+            reply = self.infer(guidance + prompt_for(question, parts, self.history, editing, progress=read_only))
             for p in parts:
                 self.ws.check(p.file)
             pull = re.fullmatch(r'(READ|SEARCH) ([^\r\n]{1,256})',reply)
@@ -287,17 +315,14 @@ class Project:
             revised = self.ws.normalized(file, revised)
             if revised == file.text:
                 raise ValueError('No change after preserving line endings.')
-            print(blue('  Review before saving'))
-            for line in unified_diff(file.text.split('\n'), revised.split('\n'), file.name, file.name, lineterm=''):
-                shade = {'+': 114, '-': 210, '@': 81}.get(line[:1])
-                print(colour(clean(line), shade) if shade else clean(line))
-            if input('  Save this change to ' + clean(file.name) + '? [y/N] ').strip().lower() not in ('y','yes'):
+            if not confirm_change(file, revised):
                 print('  Discarded. File unchanged.')
                 return
             for p in parts:
                 self.ws.check(p.file)
             backup = self.ws.apply(file, revised, approved=True)
             print(blue('  Saved ')+clean(file.name)+'\n  Original backed up to '+clean(str(backup)))
+            print(blue('  /undo   Review and restore the previous version.'))
             self.focus = file.name
             reply = 'User approved a change to '+file.name+'. Read the updated file for new work.'
         else:

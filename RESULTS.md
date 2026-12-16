@@ -1,5 +1,7 @@
 # Results guide · 2026-12-17
 
+**[Workstation setup and recovery](JOURNAL.md#17-december-2026--workstation-setup-and-recovery) · 17 December 2026.** A Mac installed and updated the launcher in disposable homes and checked a running Jetson. Undo restored an exact HTML file and refused a conflicting edit. The read-only reminder check identified a changed heading. Linux passed 94 targeted checks. First boot on a separate device remains open.
+
 **[Folder trust and prompts](ga1a_os/PROJECT.md) · 17 December 2026.** Five Mac sessions against the Jetson covered home protection, temporary access, remembered access, revocation and the default chat-only choice. A reviewed edit preserved a byte-identical backup. The next edit was declined. Both `/math` and `/code` produced replies before Enter. [Checks](JOURNAL.md#17-december-2026--folder-trust-and-specialist-prompts)
 
 **[Round 95 · 17 December 2026](jetson/speed95/README.md).** Combined chat and folder work reached median first text in 349 ms on immediate submission and 29 ms after a 750 ms pause. Chat alone took 338 and 47 ms. An approved CSS edit changed one property behind two linked stylesheets. The [four-row screen](results/2026-12-17/lab-95/comparison/summary.json) measured 51.86 vs 52.45 tokens/s on three long jobs. Both builds missed two fresh caller choices. Keep boost72.
