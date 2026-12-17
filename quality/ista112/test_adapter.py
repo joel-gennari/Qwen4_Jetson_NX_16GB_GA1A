@@ -9,7 +9,7 @@ class Adapter(unittest.TestCase):
     def test_payload_matches_trial(self):
         jobs=schedule(DEV[:1],CHALLENGE)
         for job in jobs[1:4]:
-            payload=repair_request(DEV[0].prompt,budget=job['budget'])
+            payload=repair_request(DEV[0].prompt,style='focused',budget=job['budget'])
             self.assertEqual(payload,request(job))
             self.assertEqual(payload.get('reasoning_budget_tokens',0),job['budget'])
             self.assertTrue(payload['messages'][0]['content'].startswith(DEV[0].prompt+'\n'))
@@ -43,3 +43,25 @@ class Adapter(unittest.TestCase):
             self.assertFalse((out/'repairs.py').exists())
             self.assertFalse((out/'test_repairs.py').exists())
             self.assertEqual(len(schedule(CASES,CHALLENGE)),30)
+
+    def test_total_rate_charges_failed_retries(self):
+        from ista.repairs import pooled
+        a=dict(solves=2,request_s=9,grading_s=1)
+        b=dict(solves=0,request_s=28,grading_s=1,public_s=1,retried=['a','b'])
+        self.assertEqual(pooled([a,b]),dict(solves=2,seconds=40,retries=2,verified_per_hour=180))
+
+    def test_recommended_profiles_match_unseen_jobs(self):
+        from quality.ista110.bundle import verified
+        from ista.repairs import comparison
+        for stage in ('confirm','challenge'):
+            cases,arms=verified(stage)
+            prompts={c.id:c.prompt for c in cases}
+            for job in schedule(cases,arms):
+                q=prompts[job['name']]
+                if job['arm']=='guided512':
+                    self.assertEqual(repair_request(q),request(job))
+                if job['arm']=='direct':
+                    self.assertEqual(repair_request(q,style='direct',budget=0),request(job))
+        matched=comparison()
+        self.assertEqual(matched['tasks'],14)
+        self.assertEqual([v['solves'] for v in matched['results']['guided512'].values()],[9,14])

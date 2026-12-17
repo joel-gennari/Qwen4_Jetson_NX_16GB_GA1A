@@ -1,0 +1,40 @@
+{
+  "gaia": {
+    "first": "direct",
+    "first_solves": 2,
+    "retried": [
+      "highlight"
+    ],
+    "solves": 2,
+    "gained": [],
+    "lost": [],
+    "example_missed": [
+      "led_strip",
+      "offer_fills",
+      "stock_batches"
+    ],
+    "request_s": 58.6074,
+    "grading_s": 0.3948,
+    "public_s": 0.14377,
+    "verified_per_hour": 121.73
+  },
+  "ista": {
+    "first": "direct",
+    "first_solves": 4,
+    "retried": [
+      "cache_misses"
+    ],
+    "solves": 5,
+    "gained": [
+      "cache_misses"
+    ],
+    "lost": [],
+    "example_missed": [
+      "offer_fills"
+    ],
+    "request_s": 45.7594,
+    "grading_s": 0.4554,
+    "public_s": 0.17447,
+    "verified_per_hour": 388.02
+  }
+}

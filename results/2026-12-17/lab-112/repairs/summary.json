@@ -1,0 +1,262 @@
+{
+  "stage": "challenge",
+  "verify": {
+    "min_MiB": 2686,
+    "max_C": 44.656
+  },
+  "gaia": {
+    "startup_s": 21.0587,
+    "guard": {
+      "min_MiB": 3425,
+      "max_C": 49.281
+    },
+    "arms": {
+      "direct": {
+        "passed": [
+          "cache_misses",
+          "migration_order"
+        ],
+        "solves": 2,
+        "delivery": {
+          "fenced": 5,
+          "format": 1
+        },
+        "delivery_failures": 1,
+        "unsupported": [],
+        "example_only": [
+          "stock_batches",
+          "led_strip",
+          "offer_fills"
+        ],
+        "signal_errors": [],
+        "generated": 1358,
+        "request_s": 38.29291,
+        "grading_s": 0.3282,
+        "verified_per_hour": 186.43
+      },
+      "focused0": {
+        "passed": [
+          "cache_misses",
+          "migration_order",
+          "offer_fills"
+        ],
+        "solves": 3,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "stock_batches",
+          "led_strip",
+          "highlight"
+        ],
+        "signal_errors": [],
+        "generated": 882,
+        "request_s": 29.62129,
+        "grading_s": 0.3923,
+        "verified_per_hour": 359.84
+      },
+      "focused256": {
+        "passed": [
+          "cache_misses",
+          "stock_batches",
+          "led_strip"
+        ],
+        "solves": 3,
+        "delivery": {
+          "fenced": 5,
+          "format": 1
+        },
+        "delivery_failures": 1,
+        "unsupported": [
+          "migration_order"
+        ],
+        "example_only": [
+          "highlight"
+        ],
+        "signal_errors": [],
+        "generated": 2596,
+        "request_s": 70.46728,
+        "grading_s": 0.3152,
+        "verified_per_hour": 152.58
+      },
+      "focused512": {
+        "passed": [
+          "cache_misses",
+          "stock_batches",
+          "led_strip",
+          "migration_order",
+          "offer_fills"
+        ],
+        "solves": 5,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "highlight"
+        ],
+        "signal_errors": [],
+        "generated": 3716,
+        "request_s": 101.46552,
+        "grading_s": 0.3872,
+        "verified_per_hour": 176.73
+      },
+      "guided512": {
+        "passed": [
+          "cache_misses",
+          "led_strip",
+          "migration_order"
+        ],
+        "solves": 3,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "stock_batches"
+        ],
+        "signal_errors": [],
+        "generated": 3581,
+        "request_s": 98.74489,
+        "grading_s": 0.3888,
+        "verified_per_hour": 108.94
+      }
+    },
+    "selected": "focused256"
+  },
+  "ista": {
+    "startup_s": 26.0685,
+    "guard": {
+      "min_MiB": 1567,
+      "max_C": 49.593
+    },
+    "arms": {
+      "direct": {
+        "passed": [
+          "stock_batches",
+          "led_strip",
+          "highlight",
+          "migration_order"
+        ],
+        "solves": 4,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [
+          "cache_misses"
+        ],
+        "example_only": [
+          "offer_fills"
+        ],
+        "signal_errors": [],
+        "generated": 886,
+        "request_s": 32.83293,
+        "grading_s": 0.3888,
+        "verified_per_hour": 433.45
+      },
+      "focused0": {
+        "passed": [
+          "cache_misses",
+          "stock_batches",
+          "led_strip",
+          "migration_order"
+        ],
+        "solves": 4,
+        "delivery": {
+          "fenced": 5,
+          "parse": 1
+        },
+        "delivery_failures": 1,
+        "unsupported": [],
+        "example_only": [
+          "highlight"
+        ],
+        "signal_errors": [],
+        "generated": 1103,
+        "request_s": 40.70065,
+        "grading_s": 0.3292,
+        "verified_per_hour": 350.96
+      },
+      "focused256": {
+        "passed": [
+          "cache_misses",
+          "led_strip"
+        ],
+        "solves": 2,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "stock_batches",
+          "highlight",
+          "migration_order",
+          "offer_fills"
+        ],
+        "signal_errors": [],
+        "generated": 2507,
+        "request_s": 85.87514,
+        "grading_s": 0.3973,
+        "verified_per_hour": 83.46
+      },
+      "focused512": {
+        "passed": [
+          "cache_misses",
+          "led_strip",
+          "migration_order",
+          "offer_fills"
+        ],
+        "solves": 4,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "stock_batches"
+        ],
+        "signal_errors": [],
+        "generated": 3490,
+        "request_s": 115.41184,
+        "grading_s": 0.4009,
+        "verified_per_hour": 124.34
+      },
+      "guided512": {
+        "passed": [
+          "cache_misses",
+          "stock_batches",
+          "led_strip",
+          "highlight",
+          "migration_order",
+          "offer_fills"
+        ],
+        "solves": 6,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [],
+        "signal_errors": [],
+        "generated": 3550,
+        "request_s": 117.6979,
+        "grading_s": 0.4002,
+        "verified_per_hour": 182.9
+      }
+    },
+    "selected": "focused256"
+  },
+  "comparison": {
+    "ista_only": [],
+    "gaia_only": [
+      "stock_batches"
+    ],
+    "ista_wins_both": false
+  }
+}

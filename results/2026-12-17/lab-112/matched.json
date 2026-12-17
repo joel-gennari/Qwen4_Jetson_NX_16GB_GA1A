@@ -1,0 +1,47 @@
+{
+  "tasks": 14,
+  "results": {
+    "direct": {
+      "gaia": {
+        "solves": 9,
+        "seconds": 70.613,
+        "retries": 0,
+        "verified_per_hour": 458.84
+      },
+      "ista": {
+        "solves": 11,
+        "seconds": 75.177,
+        "retries": 0,
+        "verified_per_hour": 526.75
+      }
+    },
+    "guided512": {
+      "gaia": {
+        "solves": 9,
+        "seconds": 225.478,
+        "retries": 0,
+        "verified_per_hour": 143.69
+      },
+      "ista": {
+        "solves": 14,
+        "seconds": 269.833,
+        "retries": 0,
+        "verified_per_hour": 186.78
+      }
+    },
+    "direct_retry": {
+      "gaia": {
+        "solves": 10,
+        "seconds": 109.612,
+        "retries": 2,
+        "verified_per_hour": 328.43
+      },
+      "ista": {
+        "solves": 13,
+        "seconds": 106.408,
+        "retries": 2,
+        "verified_per_hour": 439.82
+      }
+    }
+  }
+}
