@@ -43,3 +43,9 @@ Both models finished all requests with expected reasoning signals and no cutoffs
 [Selection](selection.py) · [Schedule](confirm.json) · [Selection procedure](lock.py)
 
 Test whether the development selections generalise on the eight reserved problems. Compare ISTA direct Off with GA1A counterexample Off and give each model the other setting too. Include specialist Off and specialist 512. Reverse the model load order and preserve the same grading, timing, decision and recovery rules. The confirmation digest matches the original reserve digest. Run the same bundle and report commands using confirm in place of dev. The one-time lock command `python3 -B -m quality.ista110.lock` generated the checked-in selections from the development summary. Do not regenerate them for a replay.
+
+### Secondary retry replay
+
+Specified after development and before reading any confirmation answers. Keep the primary first-pass comparison intact. For the selected Off attempt, check delivery and run only the visible example in a separate restricted process after private inspection. If either fails, substitute the already collected specialist 512 attempt on that task. Do this at most once. The second request was independent, cold and received no feedback. Never use hidden tests to select an answer. Charge the example-only check, both requests and both full grading times where a retry occurs. This is an offline replay, separate from live retries. No effect on deployment or worker permissions.
+
+Run `python3 -B -m quality.ista110.retry "$results" --reviewed-private "$private"` after inspection and grading. To repeat from public receipts only, omit the flag and private path.

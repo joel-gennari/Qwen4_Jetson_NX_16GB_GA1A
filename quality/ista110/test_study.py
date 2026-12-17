@@ -93,3 +93,13 @@ class Study(unittest.TestCase):
         self.assertEqual(arms,('repair0','guided256','guided512','guided0'))
         same = dict(selected='guided512')
         self.assertEqual(selection(dict(gaia=same,ista=same))[1],('guided512','guided0'))
+
+    def test_public_check_only(self):
+        from quality.ista110.retry import choose
+        row=dict(name='fixture',arm='direct',answer_sha256='a'*64)
+        public=dict(row,verdict='pass',seconds=.04)
+        self.assertEqual(choose(dict(row,solved=False),public),'direct')
+        for reason in ('delivery','example'):
+            self.assertEqual(choose(row,dict(public,verdict=reason)),'guided512')
+        with self.assertRaises(ValueError):
+            choose(row,dict(public,answer_sha256='b'*64))
