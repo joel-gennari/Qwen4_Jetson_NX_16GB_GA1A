@@ -27,7 +27,7 @@ def parity(a, b):
                     ('cache_n','prompt_n','predicted_n','draft_n','draft_n_accepted')))
 
 
-def arm(root, i, mode, *, control=None, gates=None, dense=None, downs=None):
+def arm(root, i, mode, *, control=None, gates=None, dense=None, downs=None, engine=False):
     require((root/f'{i}.exit').read_text().strip() == '0', 'Incomplete arm')
     cfg = json.loads((root/f'{i}.json').read_text())
     original = LAB/'pairs'/str((1,2,5)[i//2])
@@ -38,8 +38,10 @@ def arm(root, i, mode, *, control=None, gates=None, dense=None, downs=None):
         expected['loaded'][0] = root.parent.name+'/full/candidate.so'
     if control is not None:
         expected.update(extra=['iq3s mode=7'], gates=gates[mode == 'new'])
-        if mode == 'tuned':
+        if mode == 'tuned' or engine:
             expected['loaded'][0] = control+'/full/candidate.so'
+    if engine and mode == 'new':
+        expected['loaded'][1] = root.parent.name+'/full/libllama.so.1'
     if downs is not None:
         expected['extra'] = downs[mode == 'new']
     if dense is not None:
@@ -75,14 +77,15 @@ def aggregate(rows, edits):
     return dict(long=speed, edit=dict(stats(short),passed=passed))
 
 
-def report(root, *, control=None, gates=None, dense=None, downs=None):
+def report(root, *, control=None, gates=None, dense=None, downs=None, engine=False):
     require((root/'exit').read_text().strip() == '0', 'Restoration incomplete')
+    cuda = 'cuda.txt' if engine else 'qualification.txt'
     require('1310d9fe9e24fad639333b6314cef5fee4678a7da1f8aa89049b6544fcf91f46  iq3.cuh'
-            in (root/'qualification.txt').read_text().splitlines(), 'Unqualified IQ3_S header')
+            in (root/cuda).read_text().splitlines(), 'Unqualified IQ3_S header')
     edits = {t[0]:edit_hash(ref) for t,ref in requests(1,False,True) if ref}
     samples, configs, changed = {'tuned': [],'new': []}, [], []
     for i, mode in enumerate(MODES):
-        rows, diff, cfg = arm(root,i,mode,control=control,gates=gates,dense=dense,downs=downs)
+        rows, diff, cfg = arm(root,i,mode,control=control,gates=gates,dense=dense,downs=downs,engine=engine)
         configs.append(cfg)
         changed.append(diff)
         samples[mode].extend(rows)

@@ -1,0 +1,184 @@
+{
+  "tuned": {
+    "long": {
+      "tokens": 5685,
+      "generation_s": 125.26159,
+      "wall_s": 131.5429,
+      "generation_tps": 45.385,
+      "wall_tps": 43.2178,
+      "cutoffs": [],
+      "proposed": 6040,
+      "accepted": 4169,
+      "pairs_tps": [
+        45.8415,
+        45.0103,
+        45.2175
+      ],
+      "passes": 1510,
+      "ms_per_pass": 82.955,
+      "median_first_s": 1.0019
+    },
+    "edit": {
+      "tokens": 560,
+      "generation_s": 9.83624,
+      "wall_s": 15.2987,
+      "generation_tps": 56.9323,
+      "wall_tps": 36.6044,
+      "cutoffs": [],
+      "proposed": 698,
+      "accepted": 512,
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    },
+    "thinking": {
+      "proposed": 4344,
+      "accepted": 2621,
+      "accept_pct": 60.336,
+      "tokens": 3713,
+      "tokens_per_pass": 3.4134,
+      "generation_s": 92.28167,
+      "wall_s": 107.85718,
+      "generation_tps": 40.2355,
+      "wall_tps": 34.4252,
+      "ms_per_pass": 84.974,
+      "cutoffs": []
+    }
+  },
+  "new": {
+    "long": {
+      "tokens": 5685,
+      "generation_s": 123.75889,
+      "wall_s": 130.0367,
+      "generation_tps": 45.9361,
+      "wall_tps": 43.7184,
+      "cutoffs": [],
+      "proposed": 6040,
+      "accepted": 4169,
+      "pairs_tps": [
+        46.2645,
+        45.7732,
+        45.7001
+      ],
+      "passes": 1510,
+      "ms_per_pass": 81.96,
+      "median_first_s": 0.9998
+    },
+    "edit": {
+      "tokens": 560,
+      "generation_s": 9.7424,
+      "wall_s": 15.1803,
+      "generation_tps": 57.4807,
+      "wall_tps": 36.8899,
+      "cutoffs": [],
+      "proposed": 698,
+      "accepted": 512,
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    },
+    "thinking": {
+      "proposed": 4344,
+      "accepted": 2621,
+      "accept_pct": 60.336,
+      "tokens": 3713,
+      "tokens_per_pass": 3.4134,
+      "generation_s": 91.14314,
+      "wall_s": 106.67742,
+      "generation_tps": 40.7381,
+      "wall_tps": 34.8059,
+      "ms_per_pass": 83.926,
+      "cutoffs": []
+    }
+  },
+  "wins": 3,
+  "gain_percent": {
+    "generation_tps": 1.214,
+    "wall_tps": 1.158
+  },
+  "mismatches": [],
+  "changed_vs_96": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "retain_isolated": true,
+  "arms": [
+    {
+      "mode": "tuned",
+      "startup_s": 25.0619,
+      "min_MiB": 1525,
+      "max_C": 47.468,
+      "scheduler": {
+        "hits": 0,
+        "tries": 0
+      }
+    },
+    {
+      "mode": "new",
+      "startup_s": 25.0788,
+      "min_MiB": 1532,
+      "max_C": 47.937,
+      "scheduler": {
+        "hits": 926,
+        "tries": 945
+      }
+    },
+    {
+      "mode": "new",
+      "startup_s": 25.0696,
+      "min_MiB": 1521,
+      "max_C": 47.843,
+      "scheduler": {
+        "hits": 839,
+        "tries": 857
+      }
+    },
+    {
+      "mode": "tuned",
+      "startup_s": 25.0783,
+      "min_MiB": 1530,
+      "max_C": 47.875,
+      "scheduler": {
+        "hits": 0,
+        "tries": 0
+      }
+    },
+    {
+      "mode": "tuned",
+      "startup_s": 26.1089,
+      "min_MiB": 1446,
+      "max_C": 47.812,
+      "scheduler": {
+        "hits": 0,
+        "tries": 0
+      }
+    },
+    {
+      "mode": "new",
+      "startup_s": 25.0674,
+      "min_MiB": 1571,
+      "max_C": 48.031,
+      "scheduler": {
+        "hits": 805,
+        "tries": 822
+      }
+    }
+  ],
+  "verify": {
+    "min_MiB": 2640,
+    "max_C": 43.625
+  },
+  "link": {
+    "min_MiB": 12502,
+    "max_C": 43.281
+  },
+  "cuda": "ista129"
+}

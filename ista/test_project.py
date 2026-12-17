@@ -33,11 +33,22 @@ class Project(unittest.TestCase):
         from ista.progress import progress, verify
         result = progress()
         self.assertEqual([r['candidate_tps'] for r in result['steps']],
-                         [36.8529, 38.5414, 39.7014, 40.1974, 43.0254, 44.1457, 44.7439, 45.1405])
-        self.assertEqual(result['owner_goal']['required_saving_ms'], 8.106)
+                         [36.8529, 38.5414, 39.7014, 40.1974, 43.0254, 44.1457, 44.7439,
+                          45.1405, 45.322, 45.9361])
+        self.assertEqual(result['owner_goal']['required_saving_ms'], 6.662)
+        self.assertEqual(result['draft_goals']['thinking']['passes'], 1086)
         self.assertFalse(result['speed_target_reached'])
         with self.assertRaisesRegex(ValueError,'different control'):
             verify(check.LAB.parent/'lab-101/ista101/pairs',None,'0'*64)
+
+    def test_draft_goal(self):
+        from ista.progress import draft_goal
+        arm = dict(proposed=40, accepted=24, tokens=40, generation_s=1,
+                   ms_per_pass=100, generation_tps=40)
+        self.assertEqual(draft_goal(arm)['max_passes'],8)
+        self.assertEqual(draft_goal(arm)['required_acceptance_pct'],81.25)
+        with self.assertRaises(ValueError):
+            draft_goal(dict(arm, proposed=39))
 
     def test_all_first_passes(self):
         from ista.repairs import comparison

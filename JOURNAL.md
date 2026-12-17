@@ -1237,3 +1237,7 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 18 December 2026 · Round 129 · Four-row ISTA gate/up
 
 [Isolated IQ2_XXS integration](jetson/ista129/README.md) improved 45.06 → 45.32 long and 40.01 → 40.29 specialist 512 tokens/s. All three pairs won. The long, edit and specialist controls matched, with no cutoffs. Verified original service recovery. Keep this 2K CUDA library for the next paired engine experiment.
+
+## 18 December 2026 · Round 130 · Separate draft scheduler
+
+[Private shortlist sibling](jetson/ista130/README.md) reused 2,570 of 2,624 eligible graphs with the native topology checks. All three long and specialist pairs improved. Pooled long generation reached 45.94 and specialist 512 reached 40.74 tokens/s with unchanged answers and drafts. Original owner recovered. Keep the R129 CUDA and R130 engine as the isolated control. Check all 20 specialist responses against the original grades.

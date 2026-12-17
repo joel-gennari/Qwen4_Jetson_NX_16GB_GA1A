@@ -17,11 +17,31 @@ from jetson.ista120 import report as dense_iq4, variant as step120
 from jetson.ista123 import report as down_xxs, variant as step123
 from jetson.ista124 import report as gate_iq1, variant as step124
 from jetson.ista125.pin import RECEIPT
+from jetson.ista129.report import report as four_rows
+from jetson.ista130.bundle import PINS
+from jetson.ista130.report import report as scheduler
+from jetson.ista130.pin import ENGINE
 
 STEPS = ((99, down, down_manifest), (101, xs, xs_manifest), (103, iq3, iq3_manifest),
          (107, iq2, step116.RECEIPT), (116, dense_q8.report, step120.RECEIPT),
          (120, dense_iq4.report, step123.RECEIPT), (123, down_xxs.report, step124.RECEIPT),
-         (124, gate_iq1.report, RECEIPT))
+         (124, gate_iq1.report, RECEIPT), (129, four_rows, PINS['ista129']),
+         (130, scheduler, ENGINE))
+
+
+def draft_goal(arm, target=50):
+    """Six cold requests. Hold outputs and cost per four-proposal pass fixed."""
+    passes, remainder = divmod(arm['proposed'],4)
+    tokens = arm['tokens']
+    if remainder or not passes or tokens != 6 + passes + arm['accepted']:
+        raise ValueError('Unexpected proposal accounting')
+    max_passes = int(tokens*passes/(target*arm['generation_s']))
+    if max_passes < 1:
+        raise ValueError('No full pass fits')
+    return dict(generation_tps=arm['generation_tps'], passes=passes, max_passes=max_passes,
+                acceptance_pct=round(100*arm['accepted']/arm['proposed'],2),
+                required_acceptance_pct=round(100*(tokens-6-max_passes)/(4*max_passes),2),
+                **budget(dict(arm, passes=passes),target))
 
 
 def verify(root, score, pin):
@@ -51,6 +71,7 @@ def progress():
                 percent_of_matched_2k=round(100*current/baseline['matched_tps'],2),
                 percent_of_production_32k=round(100*current/baseline['deployed_tps'],2),
                 owner_goal=budget(arm,50),
+                draft_goals={name:draft_goal(trial['new'][name]) for name in ('long','thinking')},
                 speed_target_reached=current >= target, **budget(arm,target))
 
 
