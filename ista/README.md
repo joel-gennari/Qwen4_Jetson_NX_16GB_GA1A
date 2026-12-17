@@ -6,7 +6,7 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 ## Current result
 
-**38.54 tokens/s in the [paired ISTA run](../jetson/ista101/README.md).** The isolated build adds IQ2_XS gate/up to IQ3_S down. It matched all six long answers and three edits, with unchanged proposal counts. The gain is specific to this 2K test. The owner service stays on 32K IQ1_M.
+**39.70 tokens/s in the [paired ISTA run](../jetson/ista103/README.md).** The isolated build adds IQ2_XS and IQ3_S gate/up to IQ3_S down. It matched all six long answers and three edits, with unchanged proposal counts. The gain is specific to this 2K test. The owner service stays on 32K IQ1_M.
 
 | Step | Long generation tokens/s | With requests | Generation ms/pass |
 | --- | ---: | ---: | ---: |
@@ -14,9 +14,10 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 | Same control repeated, Round 99 | 32.46 | 31.34 | 115.98 |
 | IQ3_S down, Round 99 | 36.85 | 35.41 | 102.16 |
 | IQ2_XS gate/up, Round 101 | 38.54 | 36.98 | 97.69 |
+| IQ3_S gate/up, Round 103 | 39.70 | 38.04 | 94.83 |
 | Project milestone at current acceptance | 47.37 | Require improvement | 79.48 |
 
-For the next paired trial the ISTA control is the [Round 101 build](../results/2026-12-17/lab-101/ista101/pairs/qualification.txt). Keep the original [Round 96 evidence](../results/2026-12-17/lab-96/pairs/summary.json) and the production service unchanged. At current acceptance, another 18.21 ms/pass must be saved before harness trials.
+For the next paired trial the ISTA control is the [Round 103 build](../results/2026-12-17/lab-103/ista103/pairs/qualification.txt). Keep the original [Round 96 evidence](../results/2026-12-17/lab-96/pairs/summary.json) and the production service unchanged. At current acceptance, another 15.35 ms/pass must be saved before harness trials.
 
 ## Starting point
 
@@ -40,7 +41,7 @@ For the ISTA detour resume the first unfinished item here. One agent owns the de
 - [x] **0. Freeze the reference.** Record live service, hashes, original comparison and recovery. Verify the controls before and after every trial.
 - [x] **1. Dedicated GPU profile.** [Round 97](../jetson/ista97/README.md) ranked costs using the [first measurement](#first-measurement). Record which slots, shapes, quantisation types and launch variants the trace can distinguish. Resolve ambiguous names with a separate dispatch counter or shape replay. Keep the unprofiled control.
 - [x] **2. Extend down projections.** The [layer map](layers.csv) and [Round 97 profile](../jetson/ista97/README.md) identified 16 IQ3_S layers. [Round 98](../dot-experiment/ista98/README.md) qualified a 512 to 2,048 kernel. [Round 99](../jetson/ista99/README.md) confirmed the gain, taking eligible five-position layers from 22/40 to 38/40. Retain the generic fallback. Revisit the last two IQ3_XXS layers after the larger opportunities.
-- [ ] **3. Specialise gate and up projections.** The [nine IQ2_XS pairs](../jetson/ista101/README.md) passed full model qualification. [IQ3_S mode 1](../dot-experiment/ista102/README.md) passed the seven pairs' standalone screen. Compare only this addition against the latest winner. Keep the generic path available for all unsupported layouts.
+- [x] **3. Specialise gate and up projections.** The [nine IQ2_XS pairs](../jetson/ista101/README.md) passed full model qualification. [IQ3_S mode 1](../dot-experiment/ista102/README.md) passed the seven pairs' standalone screen. [Round 103](../jetson/ista103/README.md) retained it. With 15 IQ2_XXS and three IQ1_M pairs already specialised, coverage is 34/40 for five-position verification. Keep the generic path available for all unsupported layouts.
 - [ ] **4. Investigate residual time.** Reprofile after each retained change. Check the [dense leads](#dense-projections). Separate output head, attention, routing, dequantisation, DFlash2, sampling, graph gaps, host waits and SSD faults. Only pursue measured costs. Check draft depth, physical batch and graph chunking individually if warranted. The [previous depth screen](../results/2026-12-17/lab-96/depth/summary.json) favoured four. Keep the same target, table, decoding and harness.
 - [ ] **5. Confirm speed and capacity.** Repeat the paired qualification below. Measure first text, prompt throughput and edits separately. Establish RAM headroom before trying 4K, then 8K or more. Check fresh input and prefix reuse separately. A 2K gain never qualifies a 32K deployment. Keep memory and context changes separate from kernel comparisons.
 - [ ] **6. Harness study after the speed target.** Follow the [quality plan](#later-harness-study). Keep the original model and its successful settings available. No production switch, release or automatic replacement is part of this project.
@@ -76,3 +77,4 @@ Freeze fresh tasks, disjoint development and confirmation sets, tool permissions
 - **17 December 2026** — [Round 99](../jetson/ista99/README.md) won three of three long blocks. End-to-end throughput rose 12.97%. Keep this version in the lab only.
 - **17 December 2026** — [Round 100](../dot-experiment/ista100/README.md) passed the standalone IQ2_XS gate/up screen. The roughly 57% mixed-layout saving applies to this operation. Round 101 measures the effect on full replies.
 - **17 December 2026** — [Round 101](../jetson/ista101/README.md) added 4.63% generation throughput with unchanged results. [Round 102](../dot-experiment/ista102/README.md) cut IQ3_S gate/up mixed replay time by 49%.
+- **17 December 2026** — [Round 103](../jetson/ista103/README.md) won all three pairs, adding 3.13% generation throughput. Six remaining generic gate/up pairs are IQ1_S or IQ2_S.

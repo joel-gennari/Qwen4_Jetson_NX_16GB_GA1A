@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 102 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 103 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -309,6 +309,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · Owner requested a speed-first detour. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 103 · Both gate paths](jetson/ista103/README.md) · 17 December.** [Three IQ3_S pairs](results/2026-12-17/lab-103/ista103/pairs/summary.json) won 38.49 → 39.70 tokens/s with all answers preserved. Keep both additions in the lab. Measure remaining dense costs next.
 - [x] **[Round 102 · IQ3_S gate/up screen](dot-experiment/ista102/README.md) · 17 December.** [Mode 1](results/2026-12-17/lab-102/probe/summary.json) passed 1,802,240 comparisons with a 49% mixed reduction on both seeds. Qualify for the isolated Round 101 comparison only.
 - [x] **[Round 101 · IQ2_XS gate/up](jetson/ista101/README.md) · 17 December.** [Three pairs](results/2026-12-17/lab-101/ista101/pairs/summary.json) increased long generation 36.84 → 38.54 tokens/s, preserving every answer. Retain for ISTA only. Screen IQ3_S gate/up next.
 - [x] **[Round 100 · Gate/up screen](dot-experiment/ista100/README.md) · 17 December.** [IQ2_XS mode 5](results/2026-12-17/lab-100/probe/summary.json) passed 1,802,240 comparisons, cutting mixed time by about 57% on both seeds. Qualify for a private link against Round 99 and a full paired ISTA run only.

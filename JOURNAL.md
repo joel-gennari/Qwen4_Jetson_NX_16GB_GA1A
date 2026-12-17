@@ -1121,3 +1121,7 @@ Added [mode 5](jetson/ista101/README.md) to the isolated IQ3_S down winner. Pres
 ## 17 December 2026 · Round 102 · IQ3_S fused gate and up
 
 The [standalone replay](dot-experiment/ista102/README.md) reused the pinned IQ3_S decoder. All 1,802,240 output comparisons on two new seeds matched the native fused kernel bitwise. [Mode 1](results/2026-12-17/lab-102/probe/summary.json) reduced mixed time by 49.33% and 49.41% and all-distinct time by 32.74% and 27.07%. No compiler spills, 49.25 °C peak and 12,633 MiB available at minimum. Confirmed original model, lock, router and gateway after the run. Compare just this branch against Round 101.
+
+## 17 December 2026 · Round 103 · ISTA with both gate additions
+
+[Added IQ3_S mode 1](jetson/ista103/README.md) to the isolated Round 101 winner. The same 2K, batch 128, Q8 depth four, Off and r6 settings held. [All three pairs](results/2026-12-17/lab-103/ista103/pairs/summary.json) favoured the new library. Generation rose from 38.49 to 39.70 tokens/s with unchanged answers, draft counts and 3/3 exact edits. Median first text rose 7 ms. Minimum RAM was 1,495 MiB and peak temperature 49.437 °C. Restored the original gateway, 32K r88 owner and lock. Keep both gate kernels for the lab and profile the remaining time.
