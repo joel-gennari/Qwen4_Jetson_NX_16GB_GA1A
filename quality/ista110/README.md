@@ -1,0 +1,23 @@
+# Round 110 · ISTA and GA1A repair harnesses
+
+## Decision before generation
+
+**Hypothesis** — Looking for a counterexample to the broken function and tracing the caller may improve the number of repairs passing all checks. Short reasoning may help identify edge cases, but an intermediate budget may win on time. [Earlier choice questions](../ista108/README.md) could not test either effect on written functions.
+
+Use six new development projects. Give each model the same seven conditions on every project. Compare direct Off to the [existing specialist guidance](../../portability/workflows.py) and to the [counterexample prompt](plan.py). For each guided prompt test Off, 256 and 512 thinking tokens. Rotate condition order by project. Compare one variable at a time. Freeze a distinct eight-project confirmation bank before the first inference. Never provide either model with hidden tests, expected answers beyond the single example, or other proposals. Keep retries and tools disabled.
+
+Hold greedy seed 1, presence penalty 1.5, contract template, r6 coding route, 2K slot, 128 batch, depth four Q8 and 1,024 total tokens constant. Verify rendered input fits, cold cache, normal completion, reasoning signal, loaded mappings and dispatch. Allow 120 seconds per request. The [Round 108 runtime](../ista108/README.md) compares GA1A IQ1_M with ISTA IQ2_S on the [Round 107 library](../../jetson/ista107/README.md). Run GA1A first in development, ISTA first in confirmation. Same MAXN setup. No production configuration changes.
+
+**Scoring** — Count a first attempt only if one whole plain or fenced function with the correct signature passes the example, every hidden helper and separate caller check without mutation. Inspect all final synthetic functions locally before the [restricted Mac grader](../repair62/evaluate.py), using the reviewed islower option. Never execute free text or reasoning. Include cutoffs and failures. Record any unsupported constructs separately. Count all request and grading seconds for verified fixes/hour. Exclude setup, startup, transfer and human review. Times describe this workload only.
+
+**Selection** — For each model rank conditions with matching thinking signals by completed solves, then fewer delivery failures, then lower request plus grading time. Freeze both winners. Test both winners on both models plus guided 512 as a common control on all eight untouched projects, deduplicating conditions. Always include guided Off for a low-latency reference. Compare each model's locked winner, then matched prompts and budgets. Require more held-out solves and more verified fixes/hour for a combined win. If only one metric improves report the tradeoff. Treat all results as small development samples. No automated promotion.
+
+**Recovery** — Use the [idle-device procedure](../../AGENTS.md#run-jetson-experiments-safely). Preserve active sessions. Check clients, maps, profile, hashes and lock, use the one-second guard at 75 °C or below 1,200 MiB, and restore the previously awake owner model, release the lock and restore the gateway. Recheck SSH, ports, r88, smoke and manifests. Keep all synthetic proposals private and retain only accounting, hashes and aggregate grades.
+
+## Reproduce
+
+Use the [local tests](test_repairs.py) to verify the authored reference repairs and confirm each broken version fails. The [development freeze](dev.json) records both bank digests and the public development schedule. Never put references, answer keys, or test inputs into a device bundle.
+
+From the project root, run `python3 -B -m unittest discover -s quality/ista110`. For a fresh lab name use `python3 -B -m quality.ista110.bundle "$scratch/NAME" dev`. Transfer only those files to a fresh owner-only directory under the Jetson runtime, follow the [checked procedure](../../AGENTS.md#run-jetson-experiments-safely) and from that runtime run `nohup bash NAME/run repairs >NAME/run.log 2>&1 </dev/null &`. Check exits, load receipts, owner recovery and telemetry. Keep private responses and logs outside Git.
+
+Collect only the numbered CSV, JSON, JSONL and exit receipts, verify.csv and exit in the evidence directory. Keep the numbered .private responses in an isolated owner-only Mac directory. For each index use `python3 -B -m quality.ista110.report "$results" dev --private "$private" --inspect 0` (then 1) to inspect every distinct eligible function without executing it. The review normalizes whitespace and comments via AST rendering. After review, use `python3 -B -m quality.ista110.report "$results" dev --private "$private" --reviewed` once. The command writes grades.json and prints the summary. Omit both flags to recompute the report from receipts and grades alone.

@@ -1,0 +1,16 @@
+{
+  "reserved": "67556904e0e1933dc9e51f5385a665810ee696935d0f7b9e1cbef5c2b41058ca",
+  "arms": [
+    "direct",
+    "guided0",
+    "repair0",
+    "guided256",
+    "repair256",
+    "guided512",
+    "repair512"
+  ],
+  "prompts": "fefa0dd22b0395289a6ad1155f58ff093649cff1608a0912dce981cc5f4bf7c5",
+  "bank": "f355b5302f845039309141bbee436826b9df828da53829edd4b8a7bee42ab4a0",
+  "unit": 2212,
+  "caller": 742
+}
