@@ -1,0 +1,12 @@
+{
+  "arms": [
+    "repair0",
+    "direct",
+    "guided512",
+    "guided0"
+  ],
+  "prompts": "dd11a04d299f6e1eafe4e4ed2bde9afff340f5c67fd53dc8fbd06cf50bf0763f",
+  "bank": "67556904e0e1933dc9e51f5385a665810ee696935d0f7b9e1cbef5c2b41058ca",
+  "unit": 3190,
+  "caller": 1067
+}

@@ -1153,3 +1153,7 @@ With the owner’s revised priority, compared [12 new questions](quality/ista108
 ## 17 December 2026 · Round 109 · Compact ISTA guidance
 
 At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compared a concise domain check and final output rule to the existing GA1A research prompt. Baseline 6/10 in 120.07 s, compact 5/10 in 113.51 s. No new solves, one lost maths answer and two invalid formats each. All 20 thinking signals matched without cutoffs. Minimum available 1,650 MiB, peak 49.468 °C. Restored boost72, r88, lock and attached gateway, checked SSH, ports and smoke. Reject compact and preserve deployed settings. Both banks are used. Next measure writing correct repairs against hidden callers.
+
+## 17 December 2026 · Round 110 · ISTA written repairs
+
+[Six fresh projects](quality/ista110/README.md), 2,212 hidden helper and 742 hidden caller cases per condition at 2K, batch 128, r6 coding, Q8 depth four, MAXN, greedy seed 1, 1,024 total tokens. The agent authored and independently validated all 14 projects including eight reserved. ISTA direct Off solved 6/6 vs GA1A 4/6. Counterexample Off solved 3/6 vs GA1A 6/6. Both guided prompts scored 6/6 at both 256 and 512 on both models. No cutoffs, three ISTA delivery failures and one GA1A resource limit. Minimum available 1,621 MiB, peak 49.656 °C. Checked boost72, r88, gateway, smoke, lock and ports after restoration. Freeze ISTA direct and GA1A counterexample Off. Require more held-out solves and higher verified fixes/hour for a combined win.

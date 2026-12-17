@@ -85,3 +85,11 @@ class Study(unittest.TestCase):
         for change in (dict(example=False),dict(caller={'pass':1}),dict(answer_sha256='b'*64)):
             with self.assertRaises(ValueError):
                 report.validate(r,dict(g,**change),c)
+
+    def test_independent_winners(self):
+        from quality.ista110.lock import selection
+        locked, arms = selection(dict(gaia=dict(selected='repair0'),ista=dict(selected='guided256')))
+        self.assertEqual(locked,dict(gaia='repair0',ista='guided256'))
+        self.assertEqual(arms,('repair0','guided256','guided512','guided0'))
+        same = dict(selected='guided512')
+        self.assertEqual(selection(dict(gaia=same,ista=same))[1],('guided512','guided0'))

@@ -21,3 +21,25 @@ Use the [local tests](test_repairs.py) to verify the authored reference repairs 
 From the project root, run `python3 -B -m unittest discover -s quality/ista110`. For a fresh lab name use `python3 -B -m quality.ista110.bundle "$scratch/NAME" dev`. Transfer only those files to a fresh owner-only directory under the Jetson runtime, follow the [checked procedure](../../AGENTS.md#run-jetson-experiments-safely) and from that runtime run `nohup bash NAME/run repairs >NAME/run.log 2>&1 </dev/null &`. Check exits, load receipts, owner recovery and telemetry. Keep private responses and logs outside Git.
 
 Collect only the numbered CSV, JSON, JSONL and exit receipts, verify.csv and exit in the evidence directory. Keep the numbered .private responses in an isolated owner-only Mac directory. For each index use `python3 -B -m quality.ista110.report "$results" dev --private "$private" --inspect 0` (then 1) to inspect every distinct eligible function without executing it. The review normalizes whitespace and comments via AST rendering. After review, use `python3 -B -m quality.ista110.report "$results" dev --private "$private" --reviewed` once. The command writes grades.json and prints the summary. Omit both flags to recompute the report from receipts and grades alone.
+
+## 17 December 2026 · Development
+
+[Summary](../../results/2026-12-17/lab-110/repairs/summary.json) · [Restricted grades](../../results/2026-12-17/lab-110/repairs/grades.json)
+
+| Guidance and thinking | GA1A /6 | GA1A request s | ISTA /6 | ISTA request s |
+| --- | ---: | ---: | ---: | ---: |
+| Direct Off | 4 | 20.88 | 6 | 23.61 |
+| Specialist Off | 4 | 25.01 | 6 | 28.54 |
+| Counterexample Off | 6 | 23.18 | 3 | 42.57 |
+| Specialist 256 | 6 | 60.34 | 6 | 74.74 |
+| Counterexample 256 | 6 | 61.61 | 6 | 71.26 |
+| Specialist 512 | 6 | 82.87 | 6 | 108.96 |
+| Counterexample 512 | 6 | 96.73 | 6 | 102.96 |
+
+Both models finished all requests with expected reasoning signals and no cutoffs. ISTA delivered three invalid whole responses with the counterexample prompt and thinking off. GA1A direct missed overlapping spans and exhausted the grader's CPU budget on a name collision. GA1A specialist Off missed overlapping spans and line splitting. There were no unsupported constructs. Six problems were too few to separate the four thinking conditions by solves.
+
+## Round 111 · Frozen confirmation
+
+[Selection](selection.py) · [Schedule](confirm.json) · [Selection procedure](lock.py)
+
+Test whether the development selections generalise on the eight reserved problems. Compare ISTA direct Off with GA1A counterexample Off and give each model the other setting too. Include specialist Off and specialist 512. Reverse the model load order and preserve the same grading, timing, decision and recovery rules. The confirmation digest matches the original reserve digest. Run the same bundle and report commands using confirm in place of dev. The one-time lock command `python3 -B -m quality.ista110.lock` generated the checked-in selections from the development summary. Do not regenerate them for a replay.

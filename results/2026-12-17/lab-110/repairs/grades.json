@@ -1,0 +1,1248 @@
+{
+  "gaia": [
+    {
+      "name": "read_frames",
+      "arm": "direct",
+      "answer_sha256": "d4af39152e10ad49383a525a264bd22a9b4170e0efbe32206494485b6f21ddee",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0895
+    },
+    {
+      "name": "read_frames",
+      "arm": "guided0",
+      "answer_sha256": "1d1dad1957cbaa184e1502802bf4f49171fb25a91bffaf5ccde69c0f6461c669",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0615
+    },
+    {
+      "name": "read_frames",
+      "arm": "repair0",
+      "answer_sha256": "d4af39152e10ad49383a525a264bd22a9b4170e0efbe32206494485b6f21ddee",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0605
+    },
+    {
+      "name": "read_frames",
+      "arm": "guided256",
+      "answer_sha256": "4d8d41a357329f4b3850bf48797c34652a7ae3d4e88f6470646e5717af4ca969",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0598
+    },
+    {
+      "name": "read_frames",
+      "arm": "repair256",
+      "answer_sha256": "4d8d0e936e07c30b6e3d344ef8fb4409c387faf97679fed4ee7b196f7cdad7da",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0592
+    },
+    {
+      "name": "read_frames",
+      "arm": "guided512",
+      "answer_sha256": "4d8d41a357329f4b3850bf48797c34652a7ae3d4e88f6470646e5717af4ca969",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0591
+    },
+    {
+      "name": "read_frames",
+      "arm": "repair512",
+      "answer_sha256": "4d8d0e936e07c30b6e3d344ef8fb4409c387faf97679fed4ee7b196f7cdad7da",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0591
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "guided0",
+      "answer_sha256": "5844f8027397e92144e0f859204eaebc96c38a3193513ad55cdd33347b9c6e2c",
+      "delivery": "fenced",
+      "example": false,
+      "unit": {
+        "wrong": 95,
+        "pass": 256
+      },
+      "caller": {
+        "pass": 86,
+        "wrong": 31
+      },
+      "solved": false,
+      "grading_seconds": 0.0608
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "repair0",
+      "answer_sha256": "165cd1b3f1c7d0bc81df971b16f88dec61e8fd5c4b8e723a0c02849bb14ecded",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0625
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "guided256",
+      "answer_sha256": "6c4a4af87fb05a2af32a4109088f9ad6f4d49e9a3f36031f09990e75f7f3b083",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.064
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "repair256",
+      "answer_sha256": "165cd1b3f1c7d0bc81df971b16f88dec61e8fd5c4b8e723a0c02849bb14ecded",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0618
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "guided512",
+      "answer_sha256": "6c4a4af87fb05a2af32a4109088f9ad6f4d49e9a3f36031f09990e75f7f3b083",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0593
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "repair512",
+      "answer_sha256": "165cd1b3f1c7d0bc81df971b16f88dec61e8fd5c4b8e723a0c02849bb14ecded",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0593
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "direct",
+      "answer_sha256": "68ed43411505c11ddffbb439937d86e05d2f53823599a9af5fcd1dd689203e39",
+      "delivery": "fenced",
+      "example": false,
+      "unit": {
+        "pass": 232,
+        "wrong": 119
+      },
+      "caller": {
+        "pass": 76,
+        "wrong": 41
+      },
+      "solved": false,
+      "grading_seconds": 0.0601
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "repair0",
+      "answer_sha256": "9de10fb8e758e8a098ea370781d1205d7ff138f13b06546829c1f737fb6c578e",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0617
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "guided256",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.064
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "repair256",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0639
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "guided512",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.062
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "repair512",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0599
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "direct",
+      "answer_sha256": "f996abab175a1b076cc084c52f725112eca5c8338ceb04cea5931763fda0b1b4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0598
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "guided0",
+      "answer_sha256": "577308944616077891526e1024352560c500503cc60ce7feac9a5635866d9d8c",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0597
+    },
+    {
+      "name": "line_parts",
+      "arm": "guided256",
+      "answer_sha256": "14ad4a73a5aff6d23bf551dd1420af7afdf76addd7974fcecbf8568b453780cc",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0609
+    },
+    {
+      "name": "line_parts",
+      "arm": "repair256",
+      "answer_sha256": "bf5f303566410743ecc351a2e78870e6f4ba4b7352871395f2b7e8a03ef47b9f",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.061
+    },
+    {
+      "name": "line_parts",
+      "arm": "guided512",
+      "answer_sha256": "f43276ba57e4f2f455f9a1375429ec1d7395e1edf4b11373c4353ca3df2423a2",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.06
+    },
+    {
+      "name": "line_parts",
+      "arm": "repair512",
+      "answer_sha256": "ca63dc0b315329801ee5d76f6a9613e9196f9fbdfbd54163220b625eb6244174",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.058
+    },
+    {
+      "name": "line_parts",
+      "arm": "direct",
+      "answer_sha256": "be60ba7506875b9a801c8fd846296d6f5155659aa920af7f2351393128af1f2d",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0589
+    },
+    {
+      "name": "line_parts",
+      "arm": "guided0",
+      "answer_sha256": "d0b9512fe7e072318767753122b657d6c7931831d7bf7fdc8f3dcd676c461e7f",
+      "delivery": "fenced",
+      "example": false,
+      "unit": {
+        "wrong": 229,
+        "pass": 26
+      },
+      "caller": {
+        "wrong": 74,
+        "pass": 12
+      },
+      "solved": false,
+      "grading_seconds": 0.0583
+    },
+    {
+      "name": "line_parts",
+      "arm": "repair0",
+      "answer_sha256": "61a2113c16725f5b90559d73e9cbeebd4928da314b6ce749281bc2f872305a88",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0588
+    },
+    {
+      "name": "admit_times",
+      "arm": "repair256",
+      "answer_sha256": "bc2732a09f0f17da19093ece53af96e89410e6298c4991b3dc4a818f1f07d37f",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0604
+    },
+    {
+      "name": "admit_times",
+      "arm": "guided512",
+      "answer_sha256": "8f67d248821e4a965b50bbabc7798de18ac049a087f750ad1930f10b03eee4a4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0623
+    },
+    {
+      "name": "admit_times",
+      "arm": "repair512",
+      "answer_sha256": "9cf747f5e682603e26ffadde57437c3a9b6d21c5e020a45c39a15229dbed2d53",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0617
+    },
+    {
+      "name": "admit_times",
+      "arm": "direct",
+      "answer_sha256": "8ebf71c1643f89fd8ce0a7672f3eb2b4ed87406c00cab15708a4aa9ce7c8c4e1",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0599
+    },
+    {
+      "name": "admit_times",
+      "arm": "guided0",
+      "answer_sha256": "97a51817d0e0d702601b27823a9df3ac6ea6afdd0d80ae1682059bfc585fc687",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0608
+    },
+    {
+      "name": "admit_times",
+      "arm": "repair0",
+      "answer_sha256": "3f2e128486d22642a72818e99130feb31f0782325f25412893363baafd01c459",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0613
+    },
+    {
+      "name": "admit_times",
+      "arm": "guided256",
+      "answer_sha256": "8f67d248821e4a965b50bbabc7798de18ac049a087f750ad1930f10b03eee4a4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0607
+    },
+    {
+      "name": "column_tags",
+      "arm": "guided512",
+      "answer_sha256": "8ef3813aca7b41d69e16ee3b9ff5bd8e523b88469a1e577810590e18aaddcca3",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0594
+    },
+    {
+      "name": "column_tags",
+      "arm": "repair512",
+      "answer_sha256": "fd13e6c0f4791df1260f4ce8d17448708d40225afcf96be3b03323ac6665adf0",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0617
+    },
+    {
+      "name": "column_tags",
+      "arm": "direct",
+      "answer_sha256": "7b95840236451b7ea6315270a5f58be275bfd4712be2182a170282f7b2f58bea",
+      "delivery": "fenced",
+      "example": false,
+      "unit": {
+        "resource-limit": 255
+      },
+      "caller": {
+        "resource-limit": 86
+      },
+      "solved": false,
+      "grading_seconds": 4.0153
+    },
+    {
+      "name": "column_tags",
+      "arm": "guided0",
+      "answer_sha256": "e4a83aff19c2186824ff0093b43ce8bcc948367d1fccec29e15e9aaac75b9973",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0618
+    },
+    {
+      "name": "column_tags",
+      "arm": "repair0",
+      "answer_sha256": "8337a303fa2693ee8cbfdd390506d51a971d94c985ff948402257a5507efecaa",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0607
+    },
+    {
+      "name": "column_tags",
+      "arm": "guided256",
+      "answer_sha256": "7da2d324f73e40894db859868b2528f7b6aa678b938b51b34c25cced41f5d3f9",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0599
+    },
+    {
+      "name": "column_tags",
+      "arm": "repair256",
+      "answer_sha256": "7da2d324f73e40894db859868b2528f7b6aa678b938b51b34c25cced41f5d3f9",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0598
+    }
+  ],
+  "ista": [
+    {
+      "name": "read_frames",
+      "arm": "direct",
+      "answer_sha256": "d4af39152e10ad49383a525a264bd22a9b4170e0efbe32206494485b6f21ddee",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0606
+    },
+    {
+      "name": "read_frames",
+      "arm": "guided0",
+      "answer_sha256": "b23838c72b12b5446cefd9f2fae2548db7c87ea049ab8e416f9da64df9847876",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.06
+    },
+    {
+      "name": "read_frames",
+      "arm": "repair0",
+      "answer_sha256": "515fc7765ae26d1c3d9ea7d81530320de48c5a6b0514d9eadebc0f2ba53e718a",
+      "delivery": "parse",
+      "solved": false
+    },
+    {
+      "name": "read_frames",
+      "arm": "guided256",
+      "answer_sha256": "45672858f9688ce69fd22dd79092573b668264444f08eb3c08e313f2b954cbf8",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0588
+    },
+    {
+      "name": "read_frames",
+      "arm": "repair256",
+      "answer_sha256": "c17b3adc385688699a464bc69d61d218e6ae25f9b04d28b8e009bdbe8f131a10",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0611
+    },
+    {
+      "name": "read_frames",
+      "arm": "guided512",
+      "answer_sha256": "45672858f9688ce69fd22dd79092573b668264444f08eb3c08e313f2b954cbf8",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0608
+    },
+    {
+      "name": "read_frames",
+      "arm": "repair512",
+      "answer_sha256": "6f726b232d855b0c0569e56f3c2e44e170bac7f22942b9318c49d0b86087a7cc",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0583
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "guided0",
+      "answer_sha256": "646639c54f47ed838fd48f220b442d845cd1889418b20897fac9dbe6f8336e99",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0601
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "repair0",
+      "answer_sha256": "70a0fc9cb7930efaf9ba8741516cb74094e49bfb248b8d1c2adbd340779f3cb1",
+      "delivery": "parse",
+      "solved": false
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "guided256",
+      "answer_sha256": "69b1da540dc03d69a4a2ec68f38c77e6d814f605c1e360fe92a87d3af0e4f377",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0616
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "repair256",
+      "answer_sha256": "e326608d1026f8abef01c17c5e37a0d1646a883e77133554104f3e7d32de4fa2",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0604
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "guided512",
+      "answer_sha256": "2180f1b6ba01f718ee9c17c5b829ccf8df67bbe3288a069aaad1289b144822bb",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0622
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "repair512",
+      "answer_sha256": "e8be79bf8b40d883544397e07c2b114641e18f0aa58f7a9b369b31670aa95486",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0616
+    },
+    {
+      "name": "solo_ticks",
+      "arm": "direct",
+      "answer_sha256": "6c4a4af87fb05a2af32a4109088f9ad6f4d49e9a3f36031f09990e75f7f3b083",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 351
+      },
+      "caller": {
+        "pass": 117
+      },
+      "solved": true,
+      "grading_seconds": 0.0624
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "repair0",
+      "answer_sha256": "021cbb8cc5db65fc01bf3073fda1d75705b5bf5954121b3bec22d934bd68e905",
+      "delivery": "parse",
+      "solved": false
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "guided256",
+      "answer_sha256": "be0a444581a8aeae29f5f2c8eaa693117ac22ed95d4701d2336b66738c7ab72d",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0611
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "repair256",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0629
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "guided512",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0628
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "repair512",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0622
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "direct",
+      "answer_sha256": "f996abab175a1b076cc084c52f725112eca5c8338ceb04cea5931763fda0b1b4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0612
+    },
+    {
+      "name": "fan_cycles",
+      "arm": "guided0",
+      "answer_sha256": "bd77c060a0dfc9dc58cd484dd715c92f4ff2fe864ca0f95a6cb53545ebdcf563",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 585
+      },
+      "caller": {
+        "pass": 196
+      },
+      "solved": true,
+      "grading_seconds": 0.0625
+    },
+    {
+      "name": "line_parts",
+      "arm": "guided256",
+      "answer_sha256": "6fc870097394a1662af74f09a9f660aabbced4d70dbb659bff4d99cb5a4a1004",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0593
+    },
+    {
+      "name": "line_parts",
+      "arm": "repair256",
+      "answer_sha256": "48901d49e617df8447919622a79702a1d04df774ad3322a3cde86b098b943ec8",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0616
+    },
+    {
+      "name": "line_parts",
+      "arm": "guided512",
+      "answer_sha256": "f9047e2fd65bbedce953af167423e9b887a689c59a9371e61152ae587c419994",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.06
+    },
+    {
+      "name": "line_parts",
+      "arm": "repair512",
+      "answer_sha256": "93a5b0640ab9c499d8e0008c113b4dc50e797b5a3617c195c7be692a26dc3be7",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0819
+    },
+    {
+      "name": "line_parts",
+      "arm": "direct",
+      "answer_sha256": "49c32a2081d5174f11d10d561f909e9a85537b08c97487ad65fcc061166b033f",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0588
+    },
+    {
+      "name": "line_parts",
+      "arm": "guided0",
+      "answer_sha256": "b883ff14454bb151acdbba75dc418e30d09f1b2af4fae08d7375c87ec724efa8",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0606
+    },
+    {
+      "name": "line_parts",
+      "arm": "repair0",
+      "answer_sha256": "77afb3a1fe5f02474d387483819ff6cdd195ecca25d0e48c62e2c66d87a9e730",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0589
+    },
+    {
+      "name": "admit_times",
+      "arm": "repair256",
+      "answer_sha256": "8f67d248821e4a965b50bbabc7798de18ac049a087f750ad1930f10b03eee4a4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0601
+    },
+    {
+      "name": "admit_times",
+      "arm": "guided512",
+      "answer_sha256": "363081f2d818be2e3e314c7f4737c599850cd6723f9c3239687603932dfbc46a",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0602
+    },
+    {
+      "name": "admit_times",
+      "arm": "repair512",
+      "answer_sha256": "8f67d248821e4a965b50bbabc7798de18ac049a087f750ad1930f10b03eee4a4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0604
+    },
+    {
+      "name": "admit_times",
+      "arm": "direct",
+      "answer_sha256": "152845737a73b6f5a7c629555f5a8bb8f462211c0539794db652fbc7fd4ee705",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0607
+    },
+    {
+      "name": "admit_times",
+      "arm": "guided0",
+      "answer_sha256": "ba5eeebc77a8f1150622a02105e7ba810c9906b8f1c143ee5b45e0c862100142",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0627
+    },
+    {
+      "name": "admit_times",
+      "arm": "repair0",
+      "answer_sha256": "fdf0024851743a3b98eacf79cfda817f740cf58e401b091793d3987067ed3610",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.06
+    },
+    {
+      "name": "admit_times",
+      "arm": "guided256",
+      "answer_sha256": "73690d94019801c393abdf3901626017609caaef8d0706529089abbb382c8bb6",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 511
+      },
+      "caller": {
+        "pass": 171
+      },
+      "solved": true,
+      "grading_seconds": 0.0602
+    },
+    {
+      "name": "column_tags",
+      "arm": "guided512",
+      "answer_sha256": "bbfa9e6acb277c65020c1f328b57d09ad3927745470ec3fe334d75a969fa38f4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0594
+    },
+    {
+      "name": "column_tags",
+      "arm": "repair512",
+      "answer_sha256": "b17791da989f31c78154f90d01934fa5bc276ea732de205f2a0a7c45703249d5",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0597
+    },
+    {
+      "name": "column_tags",
+      "arm": "direct",
+      "answer_sha256": "7200e93c0e4460e0d03ac7ab25a34a6257ce0aac988f3dfceeb01a03f9a35cb4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0598
+    },
+    {
+      "name": "column_tags",
+      "arm": "guided0",
+      "answer_sha256": "7200e93c0e4460e0d03ac7ab25a34a6257ce0aac988f3dfceeb01a03f9a35cb4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0584
+    },
+    {
+      "name": "column_tags",
+      "arm": "repair0",
+      "answer_sha256": "7200e93c0e4460e0d03ac7ab25a34a6257ce0aac988f3dfceeb01a03f9a35cb4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0598
+    },
+    {
+      "name": "column_tags",
+      "arm": "guided256",
+      "answer_sha256": "39404e660d3a853074de07c70a30f19858f2cc7937254b7a880414bb32e5a459",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0596
+    },
+    {
+      "name": "column_tags",
+      "arm": "repair256",
+      "answer_sha256": "7200e93c0e4460e0d03ac7ab25a34a6257ce0aac988f3dfceeb01a03f9a35cb4",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 255
+      },
+      "caller": {
+        "pass": 86
+      },
+      "solved": true,
+      "grading_seconds": 0.0605
+    }
+  ]
+}
