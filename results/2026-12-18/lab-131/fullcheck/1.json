@@ -1,0 +1,39 @@
+{
+  "mode": "tuned",
+  "dense": [
+    "IQ4_XS_2048_12288 mode=1",
+    "IQ4_XS_2048_8192 mode=1",
+    "IQ4_XS_4096_2048 mode=1",
+    "Q8_0 mode=9"
+  ],
+  "extra": [
+    "iq3s mode=7",
+    "iq3xxs mode=3"
+  ],
+  "gates": [
+    "IQ1_S mode=7",
+    "IQ2_S mode=7",
+    "IQ2_XS mode=5",
+    "IQ3_S mode=1"
+  ],
+  "startup_s": 25.0671,
+  "context": 2048,
+  "batch": 128,
+  "depth": 4,
+  "block": 0,
+  "draft": "Q8_0",
+  "dispatch": [
+    "s mode=4",
+    "xs mode=4",
+    "xxs mode=5"
+  ],
+  "loaded": [
+    "ista129/full/candidate.so",
+    "ista130/full/libllama.so.1",
+    "tune/compact/libllama-common.so.1",
+    "router/r6/libllama-server-impl.so",
+    "ista96/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+    "ista96/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+    "models/dflash-Qwen4-35B-A3B-Q8_0.gguf"
+  ]
+}

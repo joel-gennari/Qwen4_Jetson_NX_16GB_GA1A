@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 18 December 2026 · Orin NX 16 GB · single user · through round 130 · round 47 paused
+Updated 18 December 2026 · Orin NX 16 GB · single user · through round 131 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -307,8 +307,9 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ### Model, drafting and routing
 
-**[ISTA side project](ista/README.md)** · After the [repair harness comparison](quality/ista114/README.md) the owner resumed speed work towards 50 generation tokens/s. Continue from the [45.14 control](jetson/ista124/README.md). Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
+**[ISTA side project](ista/README.md)** · After the [repair harness comparison](quality/ista114/README.md) the owner resumed speed work towards 50 generation tokens/s. Continue from the [45.94 control](jetson/ista130/README.md). Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 131 · Full ISTA specialist regression](quality/ista131/README.md) · 18 December.** [All 20 answers matched](results/2026-12-18/lab-131/fullcheck/summary.json), retaining the prior 19 solves. Draft acceptance reached 54.09% during reasoning and 87.64% during visible output. Keep specialist 512 and four proposals. Remeasure the remaining GPU gaps and Q8_0 work on the new control.
 - [x] **[Round 130 · Separate DFlash2 scheduler](jetson/ista130/README.md) · 18 December.** [Three paired wins](results/2026-12-18/lab-130/ista130/pairs/summary.json) raised long generation to 45.94 and specialist 512 to 40.74 tokens/s. The scheduler reused 2,570/2,624 graphs. Keep the build isolated. Verify all 20 previously graded specialist repairs.
 - [x] **[Round 129 · Four-row ISTA gate/up](jetson/ista129/README.md) · 18 December.** [Three pair wins](results/2026-12-18/lab-129/ista129/pairs/summary.json) at 45.32 long and 40.29 thinking tokens/s. Matching edits and thinking repairs. Keep isolated for the draft scheduler comparison.
 - [x] **[Round 128 · Host trace at the 40 KiB uploads](jetson/ista128/README.md) · 18 December.** [290 intervals](results/2026-12-18/lab-128/trace/summary.json) showed one draft and two target uploads per pass. Draft and injection graph setup consumed 0.768 ms every pass. Keep the selector. Compare the qualified four-row kernel independently, then test draft graph reuse.

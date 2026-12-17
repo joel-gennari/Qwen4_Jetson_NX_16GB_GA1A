@@ -6,7 +6,11 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 ## Current result
 
-**Accuracy across all three banks** — [Matched first attempts](../quality/ista126/README.md) with one example and specialist 512 solved 19/20 synthetic repairs for ISTA and 11/20 for GA1A. Direct Off solved 12 and 11 respectively and delivered more fixes per hour. Run `python3 -B -m ista.repairs --all-first`. The faster ISTA build reproduced the last six visible answers at 39.97 generation tokens/s. Keep the long-code benchmark separate.
+**45.94 tokens/s on six long coding requests.** The [four-row CUDA kernel](../jetson/ista129/README.md) and [separate draft scheduler](../jetson/ista130/README.md) each won three paired blocks. The latest build delivered 43.72 tokens/s with request overhead. Its six specialist 512 repairs reached 40.74 generation and 34.81 including requests. Three exact edits reached 57.48 generation. All answers matched. Keep the 2K experiment separate from the 32K boost72 owner.
+
+The [thinking comparison](../quality/ista127/README.md) held six prompts fixed. Acceptance fell from 81.5% Off to 60.3% at 512. In the five streams with complete counters, the reasoning phase accepted 53.5% versus 88.9% on the visible answer. Keep the 512 accuracy control. The [host profile](../jetson/ista128/README.md) identified repeated graph setup before uploads. The new scheduler reused 2,570 of 2,624 eligible draft graphs without bypassing topology checks.
+
+**Accuracy across all three banks** — [Matched first attempts](../quality/ista126/README.md) with one example and specialist 512 solved 19/20 synthetic repairs for ISTA and 11/20 for GA1A. Direct Off solved 12 and 11 respectively and delivered more fixes per hour. Run `python3 -B -m ista.repairs --all-first`. The [full replay](../quality/ista131/README.md) on the latest build reproduced all 20 visible answers at 40.40 generation tokens/s with no cutoffs. Draft acceptance measured 54.09% during reasoning and 87.64% during the visible answer. Keep the long-code benchmark separate.
 
 **Dense projections** — [Round 116](../jetson/ista116/README.md) raised ISTA to 43.03 generation tokens/s and 41.09 with request overhead. The new Q8_0 branch applies only to five positions at 256 → 8,192. The [two-row IQ4_XS comparison](../jetson/ista120/README.md) then reached 44.15 tokens/s. Keep this build isolated.
 
@@ -16,7 +20,7 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 Use `python3 -B -m ista.repairs` for the matched scores. For an isolated Python repair request, [repair_request](repair.py) builds the specialist 512 payload from a complete task with a caller, a broken helper and a checked example. For the direct control use `repair_request(question, style="direct", budget=0)`. The helper prepares a request without reading projects, sending data or running proposed code. Retain the 2K input-size check and the [supervised lab procedure](../quality/ista110/README.md#reproduce) when running a comparison.
 
-**45.14 tokens/s in the [paired ISTA run](../jetson/ista124/README.md).** With the [last two down projections](../jetson/ista123/README.md) and three remaining gate/up pairs, all 40 layers have custom paths for five-position verification. It matched all six long answers and three edits, with unchanged proposal counts. The gain is specific to this 2K test. The owner service stays on 32K IQ1_M.
+**Earlier [Round 124 control](../jetson/ista124/README.md).** With the [last two down projections](../jetson/ista123/README.md) and three remaining gate/up pairs, all 40 layers have custom paths for five-position verification. It matched all six long answers and three edits, with unchanged proposal counts. The gain is specific to this 2K test. The owner service stays on 32K IQ1_M.
 
 | Step | Long generation tokens/s | With requests | Generation ms/pass |
 | --- | ---: | ---: | ---: |
@@ -30,9 +34,11 @@ Use `python3 -B -m ista.repairs` for the matched scores. For an isolated Python 
 | IQ4_XS dense, Round 120 | 44.15 | 42.13 | 85.28 |
 | IQ3_XXS down, Round 123 | 44.74 | 42.66 | 84.14 |
 | IQ1_S gate/up, Round 124 | 45.14 | 43.00 | 83.40 |
+| Four-row IQ2_XXS, Round 129 | 45.32 | 43.17 | 83.07 |
+| Separate draft scheduler, Round 130 | 45.94 | 43.72 | 81.96 |
 | Project milestone at current acceptance | 47.37 | Require improvement | 79.48 |
 
-For the next paired trial the ISTA control is the [Round 124 build](../results/2026-12-18/lab-124/ista124/pairs/qualification.txt). Keep the original [Round 96 evidence](../results/2026-12-17/lab-96/pairs/summary.json) and the production service unchanged. At current acceptance, another 3.93 ms/pass must be saved for 47.37 tokens/s and 8.11 ms for 50.
+Use the [R129 CUDA](../results/2026-12-18/lab-130/ista130/pairs/cuda.txt) and [R130 engine](../results/2026-12-18/lab-130/ista130/pairs/qualification.txt) together for the next isolated control. Preserve [Round 96](../results/2026-12-17/lab-96/pairs/summary.json). Long generation still needs 2.48 ms/pass for 47.37 and 6.66 ms/pass for 50 at current acceptance. At fixed pass time, 50 requires at most 1,387 passes for the same 5,685 tokens, about 77.36% acceptance. The six specialist 512 repairs would need 15.55 ms/pass saved or about 79.84% acceptance. These projections assume depth four and unchanged output lengths.
 
 Run `python3 -B -m ista.progress` to rescore the [retained steps](progress.py), verify control manifests and compare with the two reference rates. The original measurement and the latest results are separate runs. Use the paired gains to attribute a change to an individual kernel.
 
@@ -53,7 +59,7 @@ Frozen source commit `f5df44513bce6c091401337696d94e42a12b10ae`. The [installed 
 
 ## Execution order
 
-The owner resumed speed work after the harness comparison. Continue item 4 from the [Round 125 profile](../jetson/ista125/README.md). Investigate the host steps before the two 40 KiB uploads and resolve the remaining Q8_0 grid X 17 shapes. One agent owns the device at a time. Before each live step write the hypothesis, exact control, acceptance rule and rollback. Keep the [device procedure](../AGENTS.md#run-jetson-experiments-safely), [privacy rules](../PRIVACY.md) and [higher-risk boundaries](../ROADMAP.md#discussion-required). Use a fresh local and device output directory for every attempt. Commit reviewed evidence and decisions to local main, including negative results. Keep raw traces, logs, binaries and weights outside Git.
+The owner resumed speed work after the harness comparison. Continue item 4 after the [scheduler experiment](../jetson/ista130/README.md). Remeasure the GPU timeline, resolve Q8_0 grid X 17 dispatch and inspect draft rejection by position on the specialist control before altering the draft policy. One agent owns the device at a time. Before each live step write the hypothesis, exact control, acceptance rule and rollback. Keep the [device procedure](../AGENTS.md#run-jetson-experiments-safely), [privacy rules](../PRIVACY.md) and [higher-risk boundaries](../ROADMAP.md#discussion-required). Use a fresh local and device output directory for every attempt. Commit reviewed evidence and decisions to local main, including negative results. Keep raw traces, logs, binaries and weights outside Git.
 
 - [x] **0. Freeze the reference.** Record live service, hashes, original comparison and recovery. Verify the controls before and after every trial.
 - [x] **1. Dedicated GPU profile.** [Round 97](../jetson/ista97/README.md) ranked costs using the [first measurement](#first-measurement). Record which slots, shapes, quantisation types and launch variants the trace can distinguish. Resolve ambiguous names with a separate dispatch counter or shape replay. Keep the unprofiled control.
@@ -108,3 +114,5 @@ Freeze fresh tasks, disjoint development and confirmation sets, tool permissions
 - **17 December 2026** — [Round 116](../jetson/ista116/README.md) integrated Q8_0. The [first](../dot-experiment/ista117/README.md), [second](../dot-experiment/ista118/README.md) and [third](../dot-experiment/ista119/README.md) IQ4_XS screens led to [Round 120](../jetson/ista120/README.md) at 44.15 generation tokens/s.
 - **17–18 December 2026** — [IQ3_XXS down](../dot-experiment/ista121/README.md) and [IQ1_S gate/up](../dot-experiment/ista122/README.md) qualified separately. [Round 123](../jetson/ista123/README.md) reached 44.74 and [Round 124](../jetson/ista124/README.md) reached 45.14. The [Round 125 profile](../jetson/ista125/README.md) measured 5.09 ms per pass outside recorded GPU kernels and copies.
 - **18 December 2026** — [Round 126](../quality/ista126/README.md) confirmed six identical specialist answers on the faster build. The 39.97 tokens/s thinking replay accepted 60.3% of proposed tokens.
+- **18 December 2026** — [Round 127](../quality/ista127/README.md) separated reasoning and answer acceptance. [Round 128](../jetson/ista128/README.md) located the three uploads and repeated graph setup. [Round 129](../jetson/ista129/README.md) reached 45.32 generation tokens/s and [Round 130](../jetson/ista130/README.md) reached 45.94.
+- **18 December 2026** — [Round 131](../quality/ista131/README.md) verified all 20 specialist answer hashes and the original 19 solves. Reasoning accounted for 92.7% of rejected proposals.

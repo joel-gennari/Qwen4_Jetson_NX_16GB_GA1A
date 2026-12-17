@@ -113,7 +113,7 @@ Even inference results vary by hardware. For one Qwen4 FP8 stream with three spe
 
 The [fresh ISTA repair comparison](quality/ista114/README.md) exposed a limit of the branch policy. Both models passed the early checks with an incorrect ranking fix. ISTA specialist 512 solved five of six on its own, compared with four after branching. Prioritise independent checks before paying for more attempts.
 
-On the [optimised ISTA build](jetson/ista125/README.md), three 40 KiB uploads took 0.014 ms per pass in total, while the gaps preceding two of them took 2.785 ms. Of that, 2.607 ms fell outside recorded CUDA runtime calls. Identify the host steps behind those gaps. This separate 2K measurement cannot establish the cause of the earlier GA1A gaps.
+On the [optimised ISTA build](jetson/ista125/README.md), three 40 KiB uploads took 0.014 ms per pass in total, while the gaps preceding two of them took 2.785 ms. Of that, 2.607 ms fell outside recorded CUDA runtime calls. The [host capture](jetson/ista128/README.md) resolved one draft upload and two target uploads through graph scheduling. Only 4.8 µs elapsed from selector return to draft return. [Caching the draft graph separately](jetson/ista130/README.md) raised long generation by 1.21% with identical answers. This separate 2K measurement cannot establish the cause of the earlier GA1A gaps.
 
 ## What to measure next
 

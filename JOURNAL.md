@@ -1241,3 +1241,7 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 18 December 2026 · Round 130 · Separate draft scheduler
 
 [Private shortlist sibling](jetson/ista130/README.md) reused 2,570 of 2,624 eligible graphs with the native topology checks. All three long and specialist pairs improved. Pooled long generation reached 45.94 and specialist 512 reached 40.74 tokens/s with unchanged answers and drafts. Original owner recovered. Keep the R129 CUDA and R130 engine as the isolated control. Check all 20 specialist responses against the original grades.
+
+## 18 December 2026 · Round 131 · Full ISTA thinking regression
+
+[Replayed 20 specialist repairs](quality/ista131/README.md) on the R129 CUDA and R130 engine. Every visible hash matched the original, retaining 19 earlier solves and one scheduling error. At 40.40 generation tokens/s the replay accepted 54.09% of drafts during reasoning and 87.64% during the answer. Kept 112 ambiguous proposals separate. Both exits and owner recovery passed. Retain specialist 512, depth four and the isolated 2K build. Reprofile GPU work before the next kernel change.
