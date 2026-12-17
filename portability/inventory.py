@@ -71,6 +71,11 @@ class Header:
 
 def inspect(path, hash_weights=False):
     """Fingerprint metadata without exposing tokenizer strings or templates."""
+    return inspect_layout(path, hash_weights)[0]
+
+
+def inspect_layout(path, hash_weights=False):
+    """Return the inventory and the tensor names, dimensions and types behind its digest."""
     with Path(path).open("rb") as stream:
         reader = Header(stream)
         if reader.take(4) != b"GGUF" or reader.num() != 3:
@@ -127,7 +132,7 @@ def inspect(path, hash_weights=False):
             "split_index":values.get("split.no"), "metadata_sha256":fingerprint(values),
             "weight_file_sha256":file_hash(stream) if hash_weights else None,
         }
-        return result
+        return result, layout
 
 
 def review(current, previous=None):

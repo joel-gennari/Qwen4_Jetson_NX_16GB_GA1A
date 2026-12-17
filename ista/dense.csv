@@ -1,0 +1,12 @@
+tensor,inputs,outputs,format,count
+attn_output.weight,4096,2048,IQ4_XS,4
+attn_q.weight,2048,8192,IQ4_XS,6
+attn_qkv_gate.weight,2048,12288,IQ4_XS,18
+ffn_down_shexp.weight,512,2048,Q8_0,40
+ffn_gate_shexp.weight,2048,512,Q8_0,40
+ffn_up_shexp.weight,2048,512,Q8_0,40
+hc_attn_down_inject.weight,8192,260,Q8_0,40
+hc_attn_up.weight,256,8192,Q8_0,40
+hc_ffn_down_inject.weight,8192,260,Q8_0,40
+hc_ffn_up.weight,256,8192,Q8_0,40
+ssm_out.weight,4096,2048,IQ4_XS,8

@@ -1,0 +1,196 @@
+{
+  "control": {
+    "sqlite_sha256": "f7755928405e1a39f3af07b44ba8661950099bb762e31ed88dcb1c346a36fa53",
+    "max_C": 47.843,
+    "min_available_MiB": 3383,
+    "passes": 25,
+    "discarded_edge_nodes": 1401,
+    "ms_per_pass": {
+      "pass": 76.7627,
+      "output_projection": 3.8493,
+      "post_head_to_radix": 9.3682,
+      "summed_kernels": 70.557,
+      "router_to_reduction": 25.1717,
+      "gate_up": 15.3274,
+      "down": 9.0826,
+      "outside_router_windows": 51.591,
+      "untraced": 6.2057
+    },
+    "experts": [
+      {
+        "stage": "gate_up",
+        "format": "IQ2_XXS",
+        "expected_per_pass": 32,
+        "missing_calls": 8,
+        "recorded_ms_per_pass": 11.2091
+      },
+      {
+        "stage": "down",
+        "format": "IQ2_XS",
+        "expected_per_pass": 24,
+        "missing_calls": 8,
+        "recorded_ms_per_pass": 5.4193
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ1_M",
+        "expected_per_pass": 8,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 4.1183
+      },
+      {
+        "stage": "down",
+        "format": "IQ2_S",
+        "expected_per_pass": 8,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 1.8772
+      },
+      {
+        "stage": "down",
+        "format": "IQ2_XXS",
+        "expected_per_pass": 8,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 1.7861
+      }
+    ],
+    "missing_calls_by_layer": {
+      "16 gate_up": 8,
+      "19 down": 8
+    },
+    "dense_mmvq": [
+      {
+        "variant": "Q8_0 grid_x=4096",
+        "calls": 25,
+        "recorded_ms_per_pass": 0.1391
+      }
+    ]
+  },
+  "tuned": {
+    "sqlite_sha256": "63c17dcfb361ce41029780315c677af9195de51d35ec38a8edc08630cc38c691",
+    "max_C": 47.843,
+    "min_available_MiB": 1455,
+    "passes": 15,
+    "discarded_edge_nodes": 2559,
+    "ms_per_pass": {
+      "pass": 119.7185,
+      "output_projection": 5.5663,
+      "post_head_to_radix": 11.4398,
+      "summed_kernels": 108.8912,
+      "router_to_reduction": 48.7615,
+      "gate_up": 24.9074,
+      "down": 22.1206,
+      "outside_router_windows": 70.957,
+      "untraced": 10.8273
+    },
+    "experts": [
+      {
+        "stage": "down",
+        "format": "IQ3_S",
+        "expected_per_pass": 16,
+        "missing_calls": 15,
+        "recorded_ms_per_pass": 15.4699
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ2_XS",
+        "expected_per_pass": 9,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 7.5607
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ3_S",
+        "expected_per_pass": 7,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 6.4273
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ2_XXS",
+        "expected_per_pass": 15,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 5.2896
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ2_S",
+        "expected_per_pass": 3,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 2.4045
+      },
+      {
+        "stage": "down",
+        "format": "IQ2_XS",
+        "expected_per_pass": 10,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 2.2844
+      },
+      {
+        "stage": "down",
+        "format": "IQ2_S",
+        "expected_per_pass": 9,
+        "missing_calls": 15,
+        "recorded_ms_per_pass": 1.9
+      },
+      {
+        "stage": "down",
+        "format": "IQ3_XXS",
+        "expected_per_pass": 2,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 1.8099
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ1_S",
+        "expected_per_pass": 3,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 1.6802
+      },
+      {
+        "stage": "gate_up",
+        "format": "IQ1_M",
+        "expected_per_pass": 3,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 1.545
+      },
+      {
+        "stage": "down",
+        "format": "IQ2_XXS",
+        "expected_per_pass": 3,
+        "missing_calls": 0,
+        "recorded_ms_per_pass": 0.6564
+      }
+    ],
+    "missing_calls_by_layer": {
+      "17 down": 15,
+      "38 down": 15
+    },
+    "dense_mmvq": [
+      {
+        "variant": "Q8_0 grid_x=4096",
+        "calls": 1200,
+        "recorded_ms_per_pass": 11.0967
+      },
+      {
+        "variant": "IQ4_XS grid_x=6144",
+        "calls": 270,
+        "recorded_ms_per_pass": 7.1214
+      },
+      {
+        "variant": "IQ4_XS grid_x=4096",
+        "calls": 90,
+        "recorded_ms_per_pass": 1.591
+      },
+      {
+        "variant": "Q8_0 grid_x=1024",
+        "calls": 600,
+        "recorded_ms_per_pass": 1.4845
+      },
+      {
+        "variant": "IQ4_XS grid_x=1024",
+        "calls": 180,
+        "recorded_ms_per_pass": 1.393
+      }
+    ]
+  }
+}

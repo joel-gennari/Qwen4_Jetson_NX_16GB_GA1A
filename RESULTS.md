@@ -1,4 +1,6 @@
 # Results guide · 2026-12-17
+**[ISTA speed project](ista/README.md) · 17 December 2026.** The [matched trace](jetson/ista97/README.md) placed 55% of the gap inside expert-layer windows. An [IQ3_S down kernel](dot-experiment/ista98/README.md) reduced mixed-layout projection time by 72% on two seeds. That measurement covers one operation.
+
 **[Round 96 · ISTA IQ2_S](jetson/ista96/README.md) · 17 December 2026.** At a matched 2K context, ISTA generated long Python at 32.54 tokens/s against 51.53 on IQ1_M. Both passed all three edits. ISTA solved 4/12 new helper repairs against 6/12 for IQ1_M. Keep the existing 32K boost72 service.
 
 **[Moon Duel](JOURNAL.md#17-december-2026--moon-duel) · 17 December 2026.** The workstation played two scripted matches against Qwen4 on the reference Jetson. Nine follow-up choices took 0.61–0.74 s each in a separate ten-request check. A separate [scheduling comparison](JOURNAL.md#17-december-2026--moon-duel-timing) delivered the same 24 choices in 18.90 s versus 21.70 s. These are game decisions, separate from coding throughput.

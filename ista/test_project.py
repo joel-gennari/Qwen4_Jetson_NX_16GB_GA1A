@@ -1,0 +1,30 @@
+import csv
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from ista import check
+
+
+class Project(unittest.TestCase):
+    def test_controls(self):
+        self.assertEqual(check.controls(), {
+            'deployed_tps': 52.6302, 'matched_tps': 51.5298, 'ista_tps': 32.5369,
+            'target_tps': 47.37, 'target_ms_per_pass': 79.479, 'required_saving_ms': 36.233,
+        })
+
+    def test_layout(self):
+        with Path(__file__).with_name('layers.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([int(r['layer']) for r in rows], list(range(41)))
+        self.assertEqual([r['role'] for r in rows], ['decoder']*40 + ['excluded'])
+        active = rows[:40]
+        self.assertTrue(all(r['gate'] == r['up'] for r in active))
+        self.assertEqual(sum(r['gate'] == 'IQ2_XXS' for r in active), 15)
+        self.assertEqual(sum(r['down'] == 'IQ3_S' for r in active), 16)
+        self.assertEqual(sum(r['down'] == 'IQ3_XXS' for r in active), 2)
+
+    def test_different_header(self):
+        with patch.object(check, 'inspect_layout', return_value=({}, {})):
+            with self.assertRaisesRegex(ValueError, 'Unexpected ISTA'):
+                check.layout_for('unused')

@@ -1,0 +1,61 @@
+# ISTA IQ2_S speed and quality project
+
+Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16 GB. Keep GA1A IQ1_M boost72 as the owner service. Record progress here without changing the main GA1A OS priorities.
+
+**Question** — Can the same Jetson serve ISTA quickly enough to justify a separate harness, and does that combination solve more real coding problems per hour? First optimise execution while preserving the model's answers. Only after a substantial measured speed gain should the prompts, reasoning and feedback change.
+
+## Starting point
+
+Frozen source commit `f5df44513bce6c091401337696d94e42a12b10ae`. The [installed baseline](BASELINE.md) and [Round 96 evidence](../jetson/ista96/README.md) are the controls. Preserve both. All Round 96 quality tasks are used.
+
+| Six long Python requests | Production reference | Matched IQ1_M | Matched ISTA IQ2_S |
+| --- | ---: | ---: | ---: |
+| Context | 32,768 | 2,048 | 2,048 |
+| Generation tokens/s | 52.63 | 51.53 | 32.54 |
+| Including request overhead | 49.35 | 48.93 | 31.41 |
+| Generation ms per pass | — | 73.36 | 115.71 |
+| Accepted proposals | — | 69.4% | 69.0% |
+| Exact edit ASTs | 3/3 | 3/3 | 3/3 |
+
+[Deployment workload](../jetson/load86/README.md) · [Matched 2K comparison](../results/2026-12-17/lab-96/pairs/summary.json). A pass includes drafting, verification, sampling and waits. Profile before attributing the 42.36 ms difference. At the measured 5,685 tokens in 1,510 passes, matching 90% of 52.63 tokens/s requires about 79.5 ms per pass. That is an engineering target, not a prediction.
+
+## Execution order
+
+For the ISTA detour resume the first unfinished item here. One agent owns the device at a time. Before each live step write the hypothesis, exact control, acceptance rule and rollback. Keep the [device procedure](../AGENTS.md#run-jetson-experiments-safely), [privacy rules](../PRIVACY.md) and [higher-risk boundaries](../ROADMAP.md#discussion-required). Use a fresh local and device output directory for every attempt. Commit reviewed evidence and decisions to local main, including negative results. Keep raw traces, logs, binaries and weights outside Git.
+
+- [x] **0. Freeze the reference.** Record live service, hashes, original comparison and recovery. Verify the controls before and after every trial.
+- [x] **1. Dedicated GPU profile.** [Round 97](../jetson/ista97/README.md) ranked costs using the [first measurement](#first-measurement). Record which slots, shapes, quantisation types and launch variants the trace can distinguish. Resolve ambiguous names with a separate dispatch counter or shape replay. Keep the unprofiled control.
+- [ ] **2. Extend down projections.** The [layer map](layers.csv) identifies individual decoder blocks. [Round 98](../dot-experiment/ista98/README.md) qualified the IQ3_S microbenchmark for a model comparison. The existing [down72](../dot-experiment/down72/README.md) covers 22/40 active down matrices. Profile the remaining 16 IQ3_S and two IQ3_XXS matrices. Start with the largest measured opportunity. Test an isolated SM87 kernel for the 512 to 2,048 projection with eight selected experts per token. Compare tile sizes, activation reuse and repeated expert IDs separately. Preserve generic fallbacks.
+- [ ] **3. Specialise gate and up projections.** Check actual same-layer pair types, layouts, GLU and strides. All 40 pairs share a format within their layer. The current IQ2_XXS path covers 15 pairs. Test the nine IQ2_XS pairs first, then the seven IQ3_S pairs. Prioritise the costly remaining 2,048 to 512 pairs. Compare fused gate/up, packed selectors and activation sharing independently against current dispatch. Prefer this step first if the trace ranks it higher.
+- [ ] **4. Investigate residual time.** Reprofile after each retained change. Check the [dense leads](#dense-projections). Separate output head, attention, routing, dequantisation, DFlash2, sampling, graph gaps, host waits and SSD faults. Only pursue measured costs. Check draft depth, physical batch and graph chunking individually if warranted. The [previous depth screen](../results/2026-12-17/lab-96/depth/summary.json) favoured four. Keep the same target, table, decoding and harness.
+- [ ] **5. Confirm speed and capacity.** Repeat the paired qualification below. Measure first text, prompt throughput and edits separately. Establish RAM headroom before trying 4K, then 8K or more. Check fresh input and prefix reuse separately. A 2K gain never qualifies a 32K deployment. Keep memory and context changes separate from kernel comparisons.
+- [ ] **6. Harness study after the speed target.** Follow the [quality plan](#later-harness-study). Keep the original model and its successful settings available. No production switch, release or automatic replacement is part of this project.
+
+## First measurement
+
+**Hypothesis** — The additional mixed-precision expert formats account for a material part of ISTA's longer passes. Compare a steady-state ISTA CUDA trace against IQ1_M at identical Round 96 settings. Use the verified 2K, batch 128, Q8 depth four, r6 lab launcher with cold synthetic code and thinking off. Nsight Systems node traces or equivalent aggregate per-kernel GPU timing are diagnostic only. Capture decode away from prefill, warmup and teardown. Compare time per complete pass and kernel family, disclose gaps and distinguish summed kernel time from elapsed time. Require verified targets and library maps, actual generation, identifiable repeated passes, matching route and a clean guard and restoration. If capture pressure is unsafe, shorten the trace or use bounded instrumentation. Never weaken the RAM guard. Roll back by exiting the monitored process, restoring the unchanged owner model, releasing the lock and restoring the previously active gateway.
+
+## Dense projections
+
+The [profile](../jetson/ista97/README.md) puts 23.59 ms of the 42.96 ms traced gap between expert routing and reduction. Look beyond experts to close the remaining 19.37 ms. The [dense inventory](dense.csv) narrows the next two investigations.
+
+- The 80 Q8_0 launches per pass at grid X 4,096 took 11.10 ms. Check whether they are the 40 attention and 40 feed-forward HC up weights, each 256 to 8,192.
+- The 18 IQ4_XS launches at grid X 6,144 took 7.12 ms. Check the 18 QKV gate weights at 2,048 to 12,288.
+
+Those matches assume two output rows per block. Confirm dimensions, activation layout and launch count with bounded dispatch counters before developing kernels. Compare equivalent work on the control, where the kernel name can differ. A total measured cost is an upper bound on what removing that operation entirely could save.
+
+## Qualification
+
+1. For a new CUDA path use pinned sources, an isolated build and a trusted reference for that exact tensor type. Test at least two seeds, distinct, repeated, mixed, skipped and padded expert layouts and unsupported fallbacks. Require finite bit-identical outputs before loading a candidate. Warm up, alternate timing order and record regressions. A microbenchmark alone cannot establish a model speedup.
+2. For model claims run at least three matched pairs in AB, BA, AB order on the six long tasks and three edits. A is the unchanged ISTA runtime or last accepted isolated ISTA build. B changes one variable. Match context, prompts, seed, greedy decoding, template, cache policy and token limits. Check actual dispatch, routes, prompt and output counts, answer hashes, finishes, exact edit ASTs and proposal counts against the same model for transparent changes. Preserve the 32.54 starting comparison even when A advances. Attribute no gain if parity fails. Never execute timing answers.
+3. Prefer a repeatable pooled generation and request gain with at least two pair wins, no extra cutoffs, unchanged edits and no material edit slowdown. Divide total tokens by summed generation time. Include failed trials, RAM low, thermal peak, first text, wall time and startup separately. Always stop at 75 °C or below 1,200 MiB available.
+4. **Speed milestone.** For this project use at least 47.37 generation tokens/s on the six long requests and at least 90% of the matched IQ1_M rate, with an end-to-end gain and intact correctness checks. Aim for 52+ and measure edits separately. If progress stalls, report the measured ceiling and next decision. Leave harness tuning pending unless the owner revises the milestone.
+
+## Later harness study
+
+Freeze fresh tasks, disjoint development and confirmation sets, tool permissions, scoring and wall/token budgets before inference. Compare both models with the same direct control and unchanged GA1A harness first. Then change one factor at a time within each model. Check the native template on multi-turn and tool messages, output instructions, specialist prompts, caller evidence, reasoning Off versus 512 and 1,536 tokens where the context permits, sampling and one feedback-based retry. Allow enough space for the visible answer. Validate actual reasoning signals without saving reasoning. Separate first-pass behaviour, delivery failures, cutoffs, verified corrections and tool costs. Use independent hidden helper and caller checks, supervised restricted grading and synthetic projects only. Include maths and logic alongside coding. Confirm any winning settings on untouched tasks and compare verified fixes per hour with the frozen GA1A reference.
+
+## Record of work
+
+- **17 December 2026** — Started from [Round 96](../jetson/ista96/README.md). Verified the owner service and froze the [control record](BASELINE.md).
+- **17 December 2026** — [Matched profiling](../jetson/ista97/README.md) identified IQ3_S down as the largest recorded generic expert cost. [Mode 7](../dot-experiment/ista98/README.md) lowered mixed-route kernel time by about 72% on both seeds with exact results. Verify full replies before crediting any model speedup.
