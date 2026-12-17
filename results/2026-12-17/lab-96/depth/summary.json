@@ -1,0 +1,58 @@
+[
+  {
+    "tokens": 576,
+    "generation_s": 22.78639,
+    "wall_s": 26.4457,
+    "generation_tps": 25.2782,
+    "wall_tps": 21.7805,
+    "cutoffs": [
+      "coastline",
+      "podcast",
+      "loom"
+    ],
+    "proposed": 780,
+    "accepted": 375,
+    "mode": "tuned",
+    "depth": 4,
+    "dispatch": [
+      "s mode=4",
+      "xs mode=4",
+      "xxs mode=5"
+    ],
+    "min_MiB": 1666,
+    "max_C": 49.125,
+    "individual_tps": [
+      23.125,
+      27.9216,
+      25.2389
+    ]
+  },
+  {
+    "tokens": 576,
+    "generation_s": 23.60046,
+    "wall_s": 27.1966,
+    "generation_tps": 24.4063,
+    "wall_tps": 21.1791,
+    "cutoffs": [
+      "coastline",
+      "podcast",
+      "loom"
+    ],
+    "proposed": 651,
+    "accepted": 354,
+    "mode": "tuned",
+    "depth": 3,
+    "dispatch": [
+      "s mode=4",
+      "xs mode=4",
+      "xxs mode=5"
+    ],
+    "min_MiB": 1684,
+    "max_C": 49.437,
+    "individual_tps": [
+      24.4219,
+      23.4546,
+      25.4216
+    ]
+  }
+]

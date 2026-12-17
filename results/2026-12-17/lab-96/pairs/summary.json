@@ -1,0 +1,98 @@
+{
+  "control": {
+    "long": {
+      "tokens": 6033,
+      "generation_s": 117.07797,
+      "wall_s": 123.2976,
+      "generation_tps": 51.5298,
+      "wall_tps": 48.9304,
+      "cutoffs": [],
+      "proposed": 6384,
+      "accepted": 4431,
+      "pairs_tps": [
+        53.9165,
+        53.0932,
+        48.7753
+      ],
+      "unparsed": [],
+      "passes": 1596,
+      "ms_per_pass": 73.357
+    },
+    "edit": {
+      "tokens": 560,
+      "generation_s": 9.44238,
+      "wall_s": 14.9823,
+      "generation_tps": 59.3071,
+      "wall_tps": 37.3774,
+      "cutoffs": [],
+      "proposed": 690,
+      "accepted": 516,
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    },
+    "repair": {
+      "tokens": 1830,
+      "generation_s": 42.79436,
+      "wall_s": 61.185,
+      "generation_tps": 42.7626,
+      "wall_tps": 29.9093,
+      "cutoffs": [
+        "delays"
+      ],
+      "proposed": 2567,
+      "accepted": 1336
+    },
+    "min_MiB": 3363,
+    "max_C": 50.718
+  },
+  "tuned": {
+    "long": {
+      "tokens": 5685,
+      "generation_s": 174.72468,
+      "wall_s": 180.9836,
+      "generation_tps": 32.5369,
+      "wall_tps": 31.4117,
+      "cutoffs": [],
+      "proposed": 6040,
+      "accepted": 4169,
+      "pairs_tps": [
+        32.8461,
+        32.2539,
+        32.4544
+      ],
+      "unparsed": [],
+      "passes": 1510,
+      "ms_per_pass": 115.712
+    },
+    "edit": {
+      "tokens": 560,
+      "generation_s": 10.60404,
+      "wall_s": 16.0471,
+      "generation_tps": 52.8101,
+      "wall_tps": 34.8973,
+      "cutoffs": [],
+      "proposed": 698,
+      "accepted": 512,
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    },
+    "repair": {
+      "tokens": 1449,
+      "generation_s": 42.58163,
+      "wall_s": 60.9528,
+      "generation_tps": 34.0288,
+      "wall_tps": 23.7725,
+      "cutoffs": [],
+      "proposed": 1559,
+      "accepted": 1082
+    },
+    "min_MiB": 1458,
+    "max_C": 50.593
+  }
+}

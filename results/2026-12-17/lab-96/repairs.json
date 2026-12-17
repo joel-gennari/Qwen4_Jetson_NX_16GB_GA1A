@@ -1,0 +1,330 @@
+{
+  "control": {
+    "grades": {
+      "open_drawers": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "pass": 70,
+          "wrong": 203
+        },
+        "caller": {
+          "wrong": 67,
+          "pass": 24
+        },
+        "solved": false,
+        "grading_seconds": 0.0672
+      },
+      "balanced": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 382
+        },
+        "caller": {
+          "pass": 128
+        },
+        "solved": true,
+        "grading_seconds": 0.061
+      },
+      "orbit": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "pass": 150,
+          "wrong": 104
+        },
+        "caller": {
+          "pass": 50,
+          "wrong": 36
+        },
+        "solved": false,
+        "grading_seconds": 0.0593
+      },
+      "coupons": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 272
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0597
+      },
+      "ring": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "wrong": 382
+        },
+        "caller": {
+          "wrong": 128
+        },
+        "solved": false,
+        "grading_seconds": 0.0606
+      },
+      "prepaid": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 273
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0585
+      },
+      "crossing": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 272
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0587
+      },
+      "delays": {
+        "delivery": "cutoff",
+        "solved": false
+      },
+      "turns": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 273
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0584
+      },
+      "history": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "pass": 228,
+          "wrong": 45
+        },
+        "caller": {
+          "wrong": 15,
+          "pass": 76
+        },
+        "solved": false,
+        "grading_seconds": 0.0584
+      },
+      "dip": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 273
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0583
+      },
+      "odd_sums": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "KeyError": 197,
+          "wrong": 14,
+          "pass": 62
+        },
+        "caller": {
+          "KeyError": 62,
+          "wrong": 8,
+          "pass": 21
+        },
+        "solved": false,
+        "grading_seconds": 0.0575
+      }
+    },
+    "repair": {
+      "tokens": 1830,
+      "generation_s": 42.79436,
+      "wall_s": 61.185,
+      "generation_tps": 42.7626,
+      "wall_tps": 29.9093,
+      "cutoffs": [
+        "delays"
+      ],
+      "proposed": 2567,
+      "accepted": 1336,
+      "solved": 6,
+      "verified_per_hour": 349.27
+    }
+  },
+  "tuned": {
+    "grades": {
+      "open_drawers": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "wrong": 191,
+          "pass": 82
+        },
+        "caller": {
+          "wrong": 63,
+          "pass": 28
+        },
+        "solved": false,
+        "grading_seconds": 0.0576
+      },
+      "balanced": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "wrong": 363,
+          "pass": 19
+        },
+        "caller": {
+          "wrong": 123,
+          "pass": 5
+        },
+        "solved": false,
+        "grading_seconds": 0.0589
+      },
+      "orbit": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "wrong": 193,
+          "pass": 61
+        },
+        "caller": {
+          "wrong": 65,
+          "pass": 21
+        },
+        "solved": false,
+        "grading_seconds": 0.057
+      },
+      "coupons": {
+        "delivery": "parse",
+        "solved": false
+      },
+      "ring": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "resource-limit": 382
+        },
+        "caller": {
+          "resource-limit": 128
+        },
+        "solved": false,
+        "grading_seconds": 4.0117
+      },
+      "prepaid": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "wrong": 46,
+          "pass": 227
+        },
+        "caller": {
+          "pass": 75,
+          "wrong": 16
+        },
+        "solved": false,
+        "grading_seconds": 0.0597
+      },
+      "crossing": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 272
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0573
+      },
+      "delays": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 273
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0567
+      },
+      "turns": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 273
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0571
+      },
+      "history": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "pass": 219,
+          "wrong": 54
+        },
+        "caller": {
+          "wrong": 18,
+          "pass": 73
+        },
+        "solved": false,
+        "grading_seconds": 0.0569
+      },
+      "dip": {
+        "delivery": "fenced",
+        "example": true,
+        "unit": {
+          "pass": 273
+        },
+        "caller": {
+          "pass": 91
+        },
+        "solved": true,
+        "grading_seconds": 0.0568
+      },
+      "odd_sums": {
+        "delivery": "fenced",
+        "example": false,
+        "unit": {
+          "pass": 150,
+          "wrong": 123
+        },
+        "caller": {
+          "wrong": 49,
+          "pass": 42
+        },
+        "solved": false,
+        "grading_seconds": 0.0568
+      }
+    },
+    "repair": {
+      "tokens": 1449,
+      "generation_s": 42.58163,
+      "wall_s": 60.9528,
+      "generation_tps": 34.0288,
+      "wall_tps": 23.7725,
+      "cutoffs": [],
+      "proposed": 1559,
+      "accepted": 1082,
+      "solved": 4,
+      "verified_per_hour": 219.72
+    }
+  }
+}

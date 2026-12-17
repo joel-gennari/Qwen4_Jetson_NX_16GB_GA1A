@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 95 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 96 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -306,6 +306,8 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 - [x] **Promote depth four with expert reuse and revised guidance.** [Paired repeat](results/2026-12-12/lab-16/confirmation/compare/summary.json) improved pooled long generation by 14.6%. Three edits matched and both builds passed all 32 independent inputs. See [quality details](jetson/round16/README.md). The two earlier short cutoffs remain.
 
 ### Model, drafting and routing
+
+- [x] **[ISTA GSQ-RCO IQ2_S](jetson/ista96/README.md) · Round 96 · 17 December.** The [three short probes](results/2026-12-17/lab-96/first/summary.json) reached 14.47 tokens/s stock, 21.72 with the GA1A stack on stock CUDA and 25.28 with down72. [Depth three](results/2026-12-17/lab-96/depth/summary.json) lost to four overall. In three [matched 2K pairs](results/2026-12-17/lab-96/pairs/summary.json), long code reached 32.54 versus 51.53 tokens/s on IQ1_M. [First-pass repairs](results/2026-12-17/lab-96/repairs.json) fell from 6/12 to 4/12. Keep IQ1_M at 32K. Profile the changed tensor mix and budget memory before revisiting ISTA. All 12 cases are used.
 
 - [x] **Keep IQ1_M.** [4K plain sweep](results/2026-12-12/summary.tsv) in IQ1_S / IQ1_M / IQ2_XXS order gave 16.43 / 15.85 / 14.93 mixed prose and code tokens/s, 10,212 / 11,200 / 12,160 MB peak system RAM and 4 / 6 / 4 of six short checks. All code replies hit the cap. [Four-prompt shortlist retest](results/2026-12-12/coding-02/summary.tsv) gave 32.31 / 33.02 / 31.68. All missed a JSON contract.
 - [x] **Keep Q8 mixed input, initially depth three.** [Native MTP](results/2026-12-12/summary.tsv) at depths 1–3 reached 25.71 / 26.82 / 26.17 mixed tokens/s. Stock Q4 DFlash2 at 4/6 reached 21.22 / 19.74. Mixed inputs lifted depth-four code from 23.50 to 34.43. Mixed Q8 at three reached 27.84 overall vs Q4 at 27.54. Q4 later lost on prose and wall rate. Native MTP two remains a fallback.

@@ -1,0 +1,18 @@
+{
+  "mode": "plain",
+  "context": 2048,
+  "batch": 128,
+  "depth": 4,
+  "block": -1,
+  "draft": "Q8_0",
+  "dispatch": [],
+  "loaded": [
+    "llama.cpp/build/bin/libggml-cuda.so.1.2.0",
+    "coding-build/shortlist/libllama.so.1",
+    "tune/compact/libllama-common.so.1",
+    "router/r6/libllama-server-impl.so",
+    "ista96/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+    "ista96/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+    "models/dflash-Qwen4-35B-A3B-Q8_0.gguf"
+  ]
+}

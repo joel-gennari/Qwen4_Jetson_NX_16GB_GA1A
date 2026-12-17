@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Only for the verified, awake reference system with the attached owner gateway.
+set -euo pipefail
+umask 077
+d=$(dirname "$0")
+[[ $PWD == "$HOME/qwen4" && $d =~ ^[a-z0-9_]+$ && $1 =~ ^[a-z0-9_]+$ ]]
+out=$d/$1
+stage=$2
+ctx=$3
+batch=$4
+depth=$5
+draft=${6:-Q8_0}
+[[ $draft == Q8_0 || $draft == Q4_K_M ]]
+[[ $stage =~ ^(screen|paired|depth|probe)$ && $ctx =~ ^(2048|4096|8192)$ ]]
+[[ $batch =~ ^(64|128|256|512|1024)$ && $depth =~ ^(3|4)$ ]]
+(cd "$d" && sha256sum --quiet -c inputs.sha256)
+sha256sum --quiet -c "$d/runtime.sha256"
+cmp "$d/weights.sha256" ista96/weights.sha256
+cmp profile profile.boost72
+sha256sum --quiet -c boost72.sha256
+(cd dot-experiment/down72/full && sha256sum --quiet -c qualification.txt)
+mkdir "$out"
+cp profile "$out/profile.before"
+# Bind the expensive preflight to metadata for these exact, owner-only files.
+identity() {
+    (cd ista96 && awk '{print $2}' weights.sha256 | xargs stat -c '%n %d %i %s %y %z')
+    awk '{print $2}' "$d/control.sha256" | xargs stat -c '%n %d %i %s %y %z'
+}
+identity > "$out/identity"
+if ! cmp -s "$out/identity" "$d/verified"; then
+    (cd ista96 && sha256sum -c weights.sha256)
+    sha256sum -c "$d/control.sha256"
+    identity | cmp - "$out/identity"
+    cp "$out/identity" "$d/verified"
+fi
+exec 9>runs/lock
+flock -n 9
+owner=ga1a-reference.service
+release=$HOME/.local/share/ga1a-os/current
+systemctl --user is-active --quiet "$owner"
+(cd "$release" && python3 -EsB -m ga1a_os.headless status --runtime "$HOME/qwen4" && python3 -EsB -m ga1a_os.smoke)
+idle() {
+    [[ $(pgrep -x llama-server) == "$(cat logs/server.pid)" ]]
+    [[ $(./qwen4 status | tail -1) == awake ]]
+    [[ -z $(ss -lntH 'sport = :18094') && -z $(ss -ntH state established 'sport = :8094') ]]
+    curl -fsS --max-time 3 http://127.0.0.1:8094/slots |
+        python3 -B -c 'import sys,json; s,=json.load(sys.stdin); sys.exit(s["is_processing"] is not False or s["n_ctx"]!=32768)'
+}
+idle
+(cd "$release" && python3 -EsB - <<'PY'
+from ga1a_os.headless import session, STATE
+import subprocess
+from pathlib import Path
+info = session(STATE)
+if info['owns_model'] or info['model_pid'] != int((Path.home()/'qwen4/logs/server.pid').read_text()):
+    raise SystemExit('Unexpected gateway')
+for field in ('browser_port', 'editor_port'):
+    if subprocess.check_output(['ss','-ntH','state','established','sport = :'+str(info[field])]):
+        raise SystemExit('Client connected')
+PY
+)
+if pgrep -f '[g]a1a_os.terminal|[/]bin/ga1a( |$)' >/dev/null; then exit 1; fi
+restore() {
+    rc=$?
+    trap - EXIT
+    cmp profile "$out/profile.before"
+    sha256sum --quiet -c boost72.sha256
+    ./qwen4 start 9>&-
+    curl -fsS --max-time 5 http://127.0.0.1:8094/health
+    exec 9>&-
+    systemctl --user start "$owner"
+    for i in {1..150}; do
+        if [[ -e $HOME/.local/state/ga1a/access.json ]]; then break; fi
+        sleep 1
+    done
+    (cd "$release" && python3 -EsB -m ga1a_os.headless status --runtime "$HOME/qwen4" && python3 -EsB -m ga1a_os.smoke)
+    echo "$rc" > "$out/exit"
+    exit "$rc"
+}
+trap restore EXIT
+systemctl --user stop "$owner"
+idle
+./qwen4 stop
+arm() {
+    local index=$1 mode=$2 proposals=$3 block=$4
+    if pgrep -x llama-server >/dev/null || [[ -n $(ss -lntH 'sport = :18094') ]]; then exit 1; fi
+    identity | cmp - "$out/identity"
+    sha256sum --quiet -c boost72.sha256
+    echo "Starting $index $mode $proposals $block"
+    python3 -B tune/monitor.py "$out/$index.csv" python3 -B "$d/trial.py" \
+        "$out" "$index" "$mode" "$draft" "$ctx" "$batch" "$proposals" "$block" > "$out/$index.jsonl"
+    echo 0 > "$out/$index.exit"
+}
+case "$stage" in
+    screen)
+        arm 0 stock 0 -1
+        arm 1 plain "$depth" -1
+        arm 2 tuned "$depth" -1 ;;
+    probe)
+        arm 0 plain "$depth" -1
+        arm 1 tuned "$depth" -1 ;;
+    depth)
+        arm 0 tuned 4 -1
+        arm 1 tuned 3 -1 ;;
+    paired)
+        modes=(control tuned tuned control control tuned)
+        for i in {0..5}; do arm "$i" "${modes[i]}" "$depth" "$((i/2))"; done ;;
+esac

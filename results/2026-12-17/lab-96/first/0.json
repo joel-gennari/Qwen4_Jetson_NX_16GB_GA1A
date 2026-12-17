@@ -1,0 +1,17 @@
+{
+  "mode": "stock",
+  "context": 2048,
+  "batch": 128,
+  "depth": 0,
+  "block": -1,
+  "draft": null,
+  "dispatch": [],
+  "loaded": [
+    "llama.cpp/build/bin/libggml-cuda.so.1.2.0",
+    "llama.cpp/build/bin/libllama-common.so.1.1.1",
+    "llama.cpp/build/bin/libllama.so.1.1.1",
+    "llama.cpp/build/bin/libllama-server-impl.so",
+    "ista96/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+    "ista96/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf"
+  ]
+}

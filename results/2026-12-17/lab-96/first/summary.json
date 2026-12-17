@@ -1,0 +1,78 @@
+[
+  {
+    "tokens": 576,
+    "generation_s": 39.81581,
+    "wall_s": 43.5097,
+    "generation_tps": 14.4666,
+    "wall_tps": 13.2384,
+    "cutoffs": [
+      "coastline",
+      "podcast",
+      "loom"
+    ],
+    "proposed": 0,
+    "accepted": 0,
+    "mode": "stock",
+    "depth": 0,
+    "dispatch": [],
+    "min_MiB": 2335,
+    "max_C": 48.062,
+    "individual_tps": [
+      14.4858,
+      14.463,
+      14.4511
+    ]
+  },
+  {
+    "tokens": 576,
+    "generation_s": 26.51792,
+    "wall_s": 30.234,
+    "generation_tps": 21.7212,
+    "wall_tps": 19.0514,
+    "cutoffs": [
+      "coastline",
+      "podcast",
+      "loom"
+    ],
+    "proposed": 780,
+    "accepted": 375,
+    "mode": "plain",
+    "depth": 4,
+    "dispatch": [],
+    "min_MiB": 1635,
+    "max_C": 49.562,
+    "individual_tps": [
+      19.8711,
+      23.9959,
+      21.6845
+    ]
+  },
+  {
+    "tokens": 576,
+    "generation_s": 22.78631,
+    "wall_s": 26.3747,
+    "generation_tps": 25.2783,
+    "wall_tps": 21.8391,
+    "cutoffs": [
+      "coastline",
+      "podcast",
+      "loom"
+    ],
+    "proposed": 780,
+    "accepted": 375,
+    "mode": "tuned",
+    "depth": 4,
+    "dispatch": [
+      "s mode=4",
+      "xs mode=4",
+      "xxs mode=5"
+    ],
+    "min_MiB": 1591,
+    "max_C": 49.437,
+    "individual_tps": [
+      23.135,
+      27.9402,
+      25.2122
+    ]
+  }
+]
