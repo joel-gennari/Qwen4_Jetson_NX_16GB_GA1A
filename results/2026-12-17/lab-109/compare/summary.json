@@ -1,0 +1,72 @@
+{
+  "verify": {
+    "min_MiB": 2682,
+    "max_C": 45.156
+  },
+  "guard": {
+    "min_MiB": 1650,
+    "max_C": 49.468
+  },
+  "startup_s": 26.0656,
+  "guided": {
+    "solved": 6,
+    "passed": [
+      "suffix",
+      "quota",
+      "window",
+      "marbles",
+      "vans",
+      "chips"
+    ],
+    "incorrect": [
+      "plates",
+      "stage"
+    ],
+    "format_errors": [
+      "relay",
+      "dance"
+    ],
+    "cutoffs": [],
+    "signal_mismatches": [],
+    "generated": 3363,
+    "seconds": 120.065,
+    "by_kind": {
+      "patch": 2,
+      "math": 2,
+      "logic": 2
+    }
+  },
+  "compact": {
+    "solved": 5,
+    "passed": [
+      "suffix",
+      "quota",
+      "window",
+      "vans",
+      "chips"
+    ],
+    "incorrect": [
+      "plates",
+      "stage",
+      "dance"
+    ],
+    "format_errors": [
+      "relay",
+      "marbles"
+    ],
+    "cutoffs": [],
+    "signal_mismatches": [],
+    "generated": 3378,
+    "seconds": 113.513,
+    "by_kind": {
+      "patch": 2,
+      "math": 1,
+      "logic": 2
+    }
+  },
+  "gained": [],
+  "lost": [
+    "marbles"
+  ],
+  "qualifies_for_retest": false
+}

@@ -6,6 +6,8 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 ## Current result
 
+**Quality** — Guided Short is the most promising tested ISTA condition. It increased solved answers on the first [development set](../quality/ista108/README.md) but added format errors and took 5.6 times as long as guidance alone. The [ISTA-specific wording](../quality/ista109/README.md) lost one solve. Keep production defaults unchanged.
+
 **40.20 tokens/s in the [paired ISTA run](../jetson/ista107/README.md).** The isolated build adds IQ2_XS, IQ3_S and IQ2_S gate/up to IQ3_S down. It matched all six long answers and three edits, with unchanged proposal counts. The gain is specific to this 2K test. The owner service stays on 32K IQ1_M.
 
 | Step | Long generation tokens/s | With requests | Generation ms/pass |
@@ -62,6 +64,8 @@ The [profile](../jetson/ista97/README.md) puts 23.59 ms of the 42.96 ms traced g
 
 The [Round 104 secondary analysis](../jetson/ista104/README.md) confirmed these dimensions and counts with bounded host counters and a second trace. The primary expert timing failed because all 20 intervals lacked one reduction marker. Compare equivalent work on the control, where the kernel name can differ. A total measured cost is an upper bound on what removing that operation entirely could save.
 
+The Round 107 build still needs 20.60 ms less per pass to match 51.53 tokens/s at current draft acceptance. For scale, subtracting the full 11.091 ms recorded in Round 104 for the largest dense group would yield about 45.6 tokens/s. That assumes a zero-cost kernel, unchanged acceptance and the same cost in the later build. It is an illustration, not a forecast or measured ceiling. Matching GA1A would require additional savings elsewhere.
+
 ## Qualification
 
 1. For a new CUDA path use pinned sources, an isolated build and a trusted reference for that exact tensor type. Test at least two seeds, distinct, repeated, mixed, skipped and padded expert layouts and unsupported fallbacks. Require finite bit-identical outputs before loading a candidate. Warm up, alternate timing order and record regressions. A microbenchmark alone cannot establish a model speedup.
@@ -71,7 +75,7 @@ The [Round 104 secondary analysis](../jetson/ista104/README.md) confirmed these 
 
 ## Later harness study
 
-Start with [Round 108](../quality/ista108/README.md) on both models. Keep the original acceptance criteria for speed.
+[Round 108](../quality/ista108/README.md) gave ISTA 2/12 direct, 3/12 guided and 8/12 guided with 512 thinking tokens. Three logic replies missed the requested format. The [compact prompt](../quality/ista109/README.md) lost a maths answer and gained none on ten fresh cases. Preserve guided Short as a research control. Next compare complete functions against hidden callers with fresh tasks and explicit delivery checks. The development and reserve sets are used. Keep the original acceptance criteria for speed.
 
 Freeze fresh tasks, disjoint development and confirmation sets, tool permissions, scoring and wall/token budgets before inference. Compare both models with the same direct control and unchanged GA1A harness first. Then change one factor at a time within each model. Check the native template on multi-turn and tool messages, output instructions, specialist prompts, caller evidence, reasoning Off versus 512 and 1,536 tokens where the context permits, sampling and one feedback-based retry. Allow enough space for the visible answer. Validate actual reasoning signals without saving reasoning. Separate first-pass behaviour, delivery failures, cutoffs, verified corrections and tool costs. Use independent hidden helper and caller checks, supervised restricted grading and synthetic projects only. Include maths and logic alongside coding. Confirm any winning settings on untouched tasks and compare verified fixes per hour with the frozen GA1A reference.
 
@@ -86,3 +90,4 @@ Freeze fresh tasks, disjoint development and confirmation sets, tool permissions
 - **17 December 2026** — [Round 105](../dot-experiment/ista105/README.md) qualified IQ2_S gate/up mode 7 on synthetic projections. Check all three layers in the model.
 - **17 December 2026** — [Round 106](../dot-experiment/ista106/README.md) prepared the Q8_0 replay offline. GPU testing is paused for quality work.
 - **17 December 2026** — [Round 107](../jetson/ista107/README.md) added 1.38% generation throughput without changing answers. Use this build for the 2K harness study.
+- **17 December 2026** — [Round 108](../quality/ista108/README.md) confirmed thinking signals on both packages. [Round 109](../quality/ista109/README.md) rejected compact wording at the same thinking budget.

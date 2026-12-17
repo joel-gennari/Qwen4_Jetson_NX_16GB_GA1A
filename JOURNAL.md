@@ -1149,3 +1149,7 @@ The agent prepared [eleven Q8_0 variants](dot-experiment/ista106/README.md) for 
 ## 17 December 2026 · Round 108 · Matched GA1A and ISTA harnesses
 
 With the owner’s revised priority, compared [12 new questions](quality/ista108/README.md) at unchanged MAXN, depth four, batch 128, 2K and r6 coding route, greedy with 768 total tokens. GA1A and Round 107 ISTA scored 3/12 and 2/12 direct, 4 and 3 guided, 7 and 8 guided with Short. All signals matched. ISTA Short took 121.59 seconds vs 21.69 guided. Three added format failures miss the declared acceptance rule. Peak 49.656 °C and minimum available 1,587 MiB. Verified owner and gateway restoration. Test a shorter prompt with the same thinking budget, especially on logic.
+
+## 17 December 2026 · Round 109 · Compact ISTA guidance
+
+At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compared a concise domain check and final output rule to the existing GA1A research prompt. Baseline 6/10 in 120.07 s, compact 5/10 in 113.51 s. No new solves, one lost maths answer and two invalid formats each. All 20 thinking signals matched without cutoffs. Minimum available 1,650 MiB, peak 49.468 °C. Restored boost72, r88, lock and attached gateway, checked SSH, ports and smoke. Reject compact and preserve deployed settings. Both banks are used. Next measure writing correct repairs against hidden callers.
