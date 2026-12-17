@@ -26,16 +26,16 @@ def visible(case, row, answer):
                 verdict=status, seconds=round(monotonic()-start,5))
 
 
-def review(root,private):
+def review(root,private,first_arms=LOCK):
     # Caller checks and grades.json never enter this dispatch decision.
     cases,variants=verified('confirm')
     by_name={c.id:c for c in cases}
     result={}
     for i,model in enumerate(MODELS):
-        require(LOCK[model]!=RETRY,'No independent follow-up available')
+        require(first_arms[model]!=RETRY,'No independent follow-up available')
         proposals=answers(root,private,i,schedule(cases,variants))
         result[model]=[visible(by_name[r['name']],r,text) for r,text in proposals
-                       if r['arm']==LOCK[model]]
+                       if r['arm']==first_arms[model]]
     return result
 
 
@@ -47,14 +47,14 @@ def choose(first,public):
     return first['arm'] if public['verdict']=='pass' else RETRY
 
 
-def replay(root):
+def replay(root,first_arms=LOCK,filename="visible.json"):
     full=report(root,'confirm')
-    gates=json.loads((root/'visible.json').read_text())
+    gates=json.loads((root/filename).read_text())
     grades=json.loads((root/'grades.json').read_text())
     result={}
     for i,model in enumerate(MODELS):
         rows=list(map(json.loads,(root/f'{i}.jsonl').read_text().splitlines()))[2:]
-        first=[r for r in rows if r['arm']==LOCK[model]]
+        first=[r for r in rows if r['arm']==first_arms[model]]
         require(not full[model]['arms'][RETRY]['signal_errors'],'Unconfirmed Short')
         extra=[]
         final=[]
@@ -69,8 +69,8 @@ def replay(root):
         request_s=sum(r['seconds'] for r in rows if (r['name'],r['arm']) in charged)
         grading_s=sum(g.get('grading_seconds',0) for g in grades[model] if (g['name'],g['arm']) in charged)
         solved=[g['name'] for g in grades[model] if (g['name'],g['arm']) in final and g['solved']]
-        before=full[model]['arms'][LOCK[model]]['passed']
-        result[model]=dict(first=LOCK[model],first_solves=len(before),retried=extra,solves=len(solved),
+        before=full[model]['arms'][first_arms[model]]['passed']
+        result[model]=dict(first=first_arms[model],first_solves=len(before),retried=extra,solves=len(solved),
                            gained=sorted(set(solved)-set(before)),lost=sorted(set(before)-set(solved)),
                            example_missed=sorted(set(r['name'] for r in first)-set(extra)-set(before)),
                            request_s=round(request_s,4),grading_s=round(grading_s,4),
@@ -83,9 +83,12 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('--reviewed-private',type=Path)
+    parser.add_argument('--matched-direct',action='store_true')
     args=parser.parse_args()
+    first_arms={m:'direct' for m in MODELS} if args.matched_direct else LOCK
+    filename='direct_visible.json' if args.matched_direct else 'visible.json'
     if args.reviewed_private:
-        checks=review(args.root,args.reviewed_private)
-        with (args.root/'visible.json').open('x') as f:
+        checks=review(args.root,args.reviewed_private,first_arms)
+        with (args.root/filename).open('x') as f:
             print(json.dumps(checks,indent=2),file=f)
-    print(json.dumps(replay(args.root),indent=2))
+    print(json.dumps(replay(args.root,first_arms,filename),indent=2))

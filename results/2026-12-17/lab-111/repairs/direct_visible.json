@@ -1,0 +1,118 @@
+{
+  "gaia": [
+    {
+      "name": "page_chunks",
+      "arm": "direct",
+      "answer_sha256": "ddad052ef7ce24168b3bc93b163b0f2e45fd787be4a72310f36e2554721ca291",
+      "verdict": "pass",
+      "seconds": 0.03151
+    },
+    {
+      "name": "fill_samples",
+      "arm": "direct",
+      "answer_sha256": "4ec6dc3e4b6b69f122a6fa3d32d1a21cdb045c044de1a8fd4315a0e361da07b5",
+      "verdict": "pass",
+      "seconds": 0.02799
+    },
+    {
+      "name": "icon_bytes",
+      "arm": "direct",
+      "answer_sha256": "009c3bf75f4a24c6f515d453bba00d6b7390e251f0c0e66cc99a84d0bba60779",
+      "verdict": "pass",
+      "seconds": 0.02727
+    },
+    {
+      "name": "pixel_border",
+      "arm": "direct",
+      "answer_sha256": "703ff2686b89516e70ceb01abfc10e8af16540340efc6e84139b4914667daf56",
+      "verdict": "example",
+      "seconds": 0.02831
+    },
+    {
+      "name": "lock_depth",
+      "arm": "direct",
+      "answer_sha256": "2358232566c3f3d08282bccc127d3c7a7409c8811a0d49d8a3db8e71906454f1",
+      "verdict": "pass",
+      "seconds": 0.02749
+    },
+    {
+      "name": "field_rows",
+      "arm": "direct",
+      "answer_sha256": "9646ceeb63075f8419059384e037012d42930f07b9c7af500d4aa7b160a87619",
+      "verdict": "pass",
+      "seconds": 0.02735
+    },
+    {
+      "name": "dispatch_wait",
+      "arm": "direct",
+      "answer_sha256": "e8d4edf9a2ba67ec54d496825307169380ea5156067aa592b90428d4dd77ecd6",
+      "verdict": "pass",
+      "seconds": 0.02773
+    },
+    {
+      "name": "trace_columns",
+      "arm": "direct",
+      "answer_sha256": "32a42fdbb89c1430042e7a261640326a10ebc5f84a41e0362e32a6f113a9b153",
+      "verdict": "pass",
+      "seconds": 0.02788
+    }
+  ],
+  "ista": [
+    {
+      "name": "page_chunks",
+      "arm": "direct",
+      "answer_sha256": "b99c1511f6d986a594a8066b8ca225c8a9593fd9d3c51c08741259bb35a23a90",
+      "verdict": "pass",
+      "seconds": 0.02726
+    },
+    {
+      "name": "fill_samples",
+      "arm": "direct",
+      "answer_sha256": "c18f9bcffe2c0db37ebe4c5f73995475afd9c4acb6b2c866d0770c449316d5f0",
+      "verdict": "pass",
+      "seconds": 0.0277
+    },
+    {
+      "name": "icon_bytes",
+      "arm": "direct",
+      "answer_sha256": "43035e456afa493f69ace50764fa25c0208e09633f06d08da1e751ff60fd9775",
+      "verdict": "pass",
+      "seconds": 0.02696
+    },
+    {
+      "name": "pixel_border",
+      "arm": "direct",
+      "answer_sha256": "9d7511b4241b91f104f562c0e9634ce21c6644d9cd7ce86422906b97c1d6a11c",
+      "verdict": "pass",
+      "seconds": 0.0274
+    },
+    {
+      "name": "lock_depth",
+      "arm": "direct",
+      "answer_sha256": "2358232566c3f3d08282bccc127d3c7a7409c8811a0d49d8a3db8e71906454f1",
+      "verdict": "pass",
+      "seconds": 0.0274
+    },
+    {
+      "name": "field_rows",
+      "arm": "direct",
+      "answer_sha256": "d8ee4930a2d788c5164e144e4d93ff547b16f5b0389d207af00abd68b66b50ef",
+      "verdict": "pass",
+      "seconds": 0.02767
+    },
+    {
+      "name": "dispatch_wait",
+      "arm": "direct",
+      "answer_sha256": "c9a4f2a77bb345de4b404b402880a7eca27054e621eab0b4b4de4e903ba9dfeb",
+      "verdict": "delivery",
+      "seconds": 7e-05
+    },
+    {
+      "name": "trace_columns",
+      "arm": "direct",
+      "answer_sha256": "ccf9b7ed270afe2277159eb6cbe1c02f3cc060a451159338e0a40339ce3042d6",
+      "verdict": "pass",
+      "seconds": 0.0273
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "gaia": {
+    "first": "repair0",
+    "first_solves": 5,
+    "retried": [
+      "pixel_border",
+      "lock_depth",
+      "dispatch_wait"
+    ],
+    "solves": 7,
+    "gained": [
+      "dispatch_wait",
+      "pixel_border"
+    ],
+    "lost": [],
+    "example_missed": [],
+    "request_s": 83.7173,
+    "grading_s": 0.6881,
+    "public_s": 0.22741,
+    "verified_per_hour": 297.76
+  },
+  "ista": {
+    "first": "direct",
+    "first_solves": 7,
+    "retried": [
+      "dispatch_wait"
+    ],
+    "solves": 8,
+    "gained": [
+      "dispatch_wait"
+    ],
+    "lost": [],
+    "example_missed": [],
+    "request_s": 59.3531,
+    "grading_s": 0.4735,
+    "public_s": 0.19627,
+    "verified_per_hour": 479.82
+  }
+}
