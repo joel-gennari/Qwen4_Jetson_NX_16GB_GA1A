@@ -8,7 +8,7 @@
 
 GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a headless **Jetson Orin NX 16 GB**. Open a terminal in a project on your computer and run `ga1a`. Ask a question, trace a bug through several files, review a change and save it back to your project. The Jetson does the inference. Your computer controls the files.
 
-[Get GA1A running](#get-ga1a-running) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
+[Get GA1A running](#get-ga1a-running) · [Model selection](#model-selection-experimental) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
 
 ## Coding performance
 
@@ -54,6 +54,12 @@ Use `python3 -IB setup_ga1a.py --check` for checks alone. Once installed, run `g
 ### Try it on a Mac or Linux PC
 
 **Without a Jetson**, install [Magnitude](https://magnitude.dev/), load a model that fits and leave it running. In the extracted GA1A source folder run `python3 -B -m ga1a_os.local`. This [local chat option](ga1a_os/LOCAL.md) uses your computer’s model and speed and supports text chat only. It has been tested with a simulated local API.
+
+## Model selection (experimental)
+
+Type `\model` or `/model` in the **GA1A workstation terminal**. Choose **1** for the original **Qwen4** or **2** for **ISTA**. Qwen4 is faster and has a 32K context. ISTA is slightly slower and still in development, but it did much better on our [early Python repair tests](quality/ista131/README.md). With the same specialist guidance and 512 thinking tokens, **ISTA solved 19 of 20 on the first try**, compared with **11 of 20 for Qwen4**. These were short synthetic tasks.
+
+ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection-experimental) on the Jetson. Its 2K session pauses live typing, the browser and API. Use `/model qwen4` or exit to restore Qwen4. Browser and API credentials renew on restart.
 
 ## Work in a folder
 

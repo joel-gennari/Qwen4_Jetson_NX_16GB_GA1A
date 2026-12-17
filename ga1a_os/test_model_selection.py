@@ -1,0 +1,250 @@
+"""Synthetic workstation, owner and loopback fixtures. No Jetson needed."""
+from contextlib import contextmanager, redirect_stdout
+from io import StringIO, BytesIO
+import json
+from pathlib import Path
+import shlex
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+from ga1a_os import desktop, desktop_peer, harness, ista_session as remote, terminal
+from ga1a_os.workspace import Workspace
+
+
+class Choice(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.link = Mock(live=True, pending=None, page='old')
+        self.link.read.return_value = (None, None)
+        self.link.request.side_effect = lambda op, data=None: data if op == 'model' else None
+        self.app = desktop.Session(Workspace(self.root), self.link, Mock(), True)
+        self.output = StringIO()
+        out = redirect_stdout(self.output)
+        out.__enter__()
+        self.addCleanup(out.__exit__, None, None, None)
+
+    def test_choice_and_back(self):
+        self.app.turn('/think full')
+        self.app.project.history = [('earlier', 'answer')]
+        draft = desktop.Draft(self.app)
+        for char in range(1,7):
+            draft.update(r'\model'[:char])
+        self.link.send.assert_not_called()
+        with patch('builtins.input', side_effect=['', '2', '1']):
+            self.app.turn('/model')
+            self.link.request.assert_not_called()
+            self.app.turn(r'\model', draft)
+            self.assertIn('experimental', self.output.getvalue())
+            self.assertEqual(self.app.model, 'ista')
+            self.assertFalse(self.app.live)
+            self.assertEqual(self.app.thinking, 'short')
+            self.assertIsNone(self.link.page)
+            self.assertEqual(self.app.project.history, [])
+            draft = desktop.Draft(self.app)
+            draft.update('A draft')
+            draft.cycle_thinking()
+            self.assertEqual(draft.thinking, 'off')
+            self.link.send.assert_not_called()
+            for command in ('/think full', '/play', '/live fast'):
+                with self.assertRaises(ValueError):
+                    self.app.turn(command)
+            self.app.turn('/plain Hello')
+            self.link.request.assert_called_with('chat', ['[User request]\n\nHello', False, 'short', 'Hello'])
+            self.app.turn('/model')
+        self.assertEqual(self.app.model, 'qwen4')
+        self.assertEqual(self.app.thinking, 'full')
+        self.assertTrue(self.app.live and self.app.direct)
+
+    def test_cancel_pending_and_failed_preflight(self):
+        self.link.pending = 'off'
+        with self.assertRaisesRegex(ValueError, 'pending'):
+            self.app.turn('/model ista')
+        self.link.pending = None
+        with self.assertRaises(ValueError):
+            self.app.turn('/model other')
+        self.link.request.assert_not_called()
+        self.link.request.side_effect = ValueError('Busy')
+        with self.assertRaisesRegex(ValueError, 'Busy'):
+            self.app.turn('/model ista')
+        self.assertTrue(self.app.live)
+        self.assertEqual(self.app.model, 'qwen4')
+        self.assertEqual(self.link.page, 'old')
+
+    def test_peer_separates_histories_and_closes_on_eof(self):
+        active = Mock()
+        active.child.poll.return_value = None
+        seen = []
+        def answer(history, text, *args, **kwargs):
+            seen.append([x['content'] for x in history])
+            history.extend([dict(content=text),dict(content='reply')])
+        active.answer.side_effect = answer
+        term = Mock(Unavailable=terminal.Unavailable)
+        term.answer.side_effect = lambda info, history, text, **kw: answer(history, text)
+        lease = Mock()
+        @contextmanager
+        def start(*args):
+            try:
+                yield active
+            finally:
+                lease.close()
+        events = [('chat', ['original', True, 'off']), ('model', 'ista'),
+                  ('chat', ['specialist', False, 'short', 'plain']), ('project', ['file', 'short']),
+                  ('model', 'qwen4'), ('chat', ['more', True, 'off']),
+                  ('model', 'ista'), ('chat', ['again', False, 'short'])]
+        with patch.object(desktop_peer, 'ista_session', start), patch.object(desktop_peer, 'send') as send:
+            desktop_peer.run(events, Mock(), term, Mock(), Mock())
+        self.assertEqual(seen, [[], [], [], ['original', 'reply'], ['plain', 'reply']])
+        self.assertEqual(lease.close.call_count, 2)
+        send.assert_any_call('selected', 'ista')
+        send.assert_any_call('selected', 'qwen4')
+        compile(shlex.split(desktop.peer_command())[-1], 'ssh-peer', 'exec')
+
+    def test_exact_guided_requests_and_bounded_context(self):
+        from quality.ista110.plan import resolve
+        from quality.ista131.bundle import tasks, STAGES
+        from quality.ista108.client import request
+        calls = []
+        size = 1024
+        @contextmanager
+        def http(path, body):
+            calls.append(body)
+            yield BytesIO(json.dumps({'input_tokens':size}).encode() if path.endswith('tokens') else b'')
+        model = remote.Ista(None, None, terminal)
+        model.http = http
+        questions = [q.prompt for _, stage in STAGES for q in resolve(stage)[0]]
+        for question, job in zip(questions, tasks(), strict=True):
+            text = harness.ista_message(question)
+            list(model.transport(None, '', terminal.request_body([], text, False, 'short')))
+            self.assertEqual(calls[-1], request(job))
+        size = 1025
+        with self.assertRaisesRegex(remote.SwitchError, 'shorten'):
+            list(model.transport(None, '', terminal.request_body([], 'abc', False, 'off')))
+        self.assertEqual(len(calls), 41)
+        self.assertFalse(calls[-1]['chat_template_kwargs']['enable_thinking'])
+        self.assertNotIn('reasoning_budget_tokens', calls[-1])
+
+    def test_busy_and_failed_load(self):
+        (self.root/'logs').mkdir()
+        (self.root/'logs/server.pid').write_text('12')
+        (self.root/'runs').mkdir()
+        runtime = Mock()
+        with (patch.object(remote, 'ROOT', self.root), patch.object(remote, 'check_idle') as idle,
+              patch.object(remote, 'verify_files'), patch.object(remote, 'verify_weights', return_value={}),
+              patch.object(remote, 'identity', return_value={}), patch.object(remote, 'service') as svc,
+              patch.object(remote, 'restore_owner') as restore, patch.object(remote, 'checked'),
+              patch('ga1a_os.smoke.check'), patch('ga1a_os.engine.entries', return_value={}),
+              patch.object(remote.subprocess, 'run', return_value=Mock(returncode=1)),
+              patch.object(remote, 'running_ista', side_effect=OSError)):
+            idle.side_effect = remote.SwitchError('Busy')
+            with self.assertRaises(remote.SwitchError), remote.ista_session(runtime, terminal):
+                self.fail()
+            svc.assert_not_called()
+            restore.assert_not_called()
+            idle.side_effect = None
+            with self.assertRaises(OSError), remote.ista_session(runtime, terminal):
+                self.fail()
+            svc.assert_called_once_with('stop')
+            restore.assert_called_once()
+
+    def test_verification_binds_file_and_pin(self):
+        path = self.root/'model'
+        path.write_bytes(b'one')
+        with patch.object(remote, 'ROOT', self.root), patch.object(remote, 'checked') as check:
+            runtime = Mock(STATE=self.root)
+            for _ in range(2):
+                remote.verify_weights(runtime, {'model':'abc'}, self.root)
+            check.assert_called_once()
+            path.write_bytes(b'replacement')
+            remote.verify_weights(runtime, {'model':'abc'}, self.root)
+            remote.verify_weights(runtime, {'model':'xyz'}, self.root)
+            self.assertEqual(check.call_count, 3)
+
+    def test_no_dispatch_to_busy_owner_or_other_session(self):
+        (self.root/'logs').mkdir()
+        (self.root/'logs/server.pid').write_text('12')
+        runtime = Mock()
+        runtime.session.return_value = dict(owns_model=False, model_pid=12, model_port=8094,
+                                            browser_port=10000, editor_port=10001)
+        runtime.model_status.return_value = {'sleeping':False}
+        runtime.get.return_value = [dict(n_ctx=32768, is_processing=True)]
+        with (patch.object(remote, 'ROOT', self.root), patch.object(remote, 'other_terminal') as other,
+              patch.object(remote, 'checked', side_effect=lambda *cmd: '12' if cmd[0]=='pgrep' else '')):
+            other.return_value = True
+            with self.assertRaises(remote.SwitchError):
+                remote.check_idle(runtime, 12, gateway=True)
+            runtime.get.assert_not_called()
+            other.return_value = False
+            with self.assertRaises(remote.SwitchError):
+                remote.check_idle(runtime, 12, gateway=True)
+            runtime.get.assert_called_once()
+            runtime.get.return_value[0]['is_processing'] = False
+            remote.check_idle(runtime, 12, gateway=True)
+
+    def test_recovery_failure_ends_peer_without_false_selection(self):
+        @contextmanager
+        def session(*args):
+            active = Mock()
+            active.child.poll.return_value = None
+            yield active
+            raise remote.RecoveryError('Unconfirmed')
+        with patch.object(desktop_peer, 'ista_session', session), patch.object(desktop_peer, 'send') as send:
+            desktop_peer.run([('model','ista'),('model','qwen4'),('chat',['Hi',False,'off'])],
+                             Mock(),terminal,Mock(),Mock())
+        send.assert_any_call('fatal', 'Unconfirmed')
+        self.assertFalse(any(call.args == ('selected','qwen4') for call in send.call_args_list))
+
+    def test_hash_rejection_and_pins(self):
+        from hashlib import sha256
+        import sys
+        import subprocess
+        manifest = self.root/'weights.json'
+        example = self.root/'example'
+        example.write_bytes(b'model')
+        manifest.write_text(json.dumps({'example':sha256(b'model').hexdigest()}))
+        cmd = [sys.executable, '-IB', '-c', remote.VERIFY, str(manifest)]
+        subprocess.run(cmd, cwd=self.root, check=True)
+        example.write_bytes(b'changed')
+        self.assertNotEqual(subprocess.run(cmd, cwd=self.root).returncode, 0)
+        root = Path(__file__).resolve().parents[1]
+        files = root/'results/2026-12-18/lab-130/ista130/pairs'
+        self.assertIn(remote.PINS[remote.CUDA]+'  candidate.so', (files/'cuda.txt').read_text())
+        self.assertIn(remote.PINS[remote.ENGINE]+'  libllama.so.1', (files/'qualification.txt').read_text())
+        self.assertEqual(remote.PINS[remote.MONITOR],sha256((root/'jetson'/remote.MONITOR).read_bytes()).hexdigest())
+
+    def test_server_belongs_to_resource_monitor(self):
+        monitor = Mock(pid=123)
+        model = remote.Ista(monitor, 'unused', Mock())
+        @contextmanager
+        def http(path):
+            yield BytesIO(b'{"status":"ok"}' if path=='/health' else b'[{"n_ctx":2048,"is_processing":false}]')
+        model.http = http
+        model.answer = lambda history, *a, **kw: history.append({'content':'7'})
+        parent = 123
+        def read(path):
+            if str(path)=='/proc/456/status':
+                return f'Name: llama-server\nPPid:\t{parent}\n'
+            self.assertEqual(str(path), '/proc/456/maps')
+            return ''.join(str((self.root/name).resolve())+'\n'
+                           for name in (*remote.LIBS, *remote.WEIGHTS, remote.DRAFT))
+        with (patch.object(remote, 'ROOT', self.root), patch.object(remote, 'checked', return_value='456'),
+              patch.object(Path, 'read_text', read)):
+            model.ready()
+            parent = 789
+            with self.assertRaisesRegex(remote.SwitchError, 'process'):
+                model.ready()
+
+    def test_loading_only_retries_health(self):
+        from unittest.mock import MagicMock
+        child = Mock()
+        child.poll.return_value = None
+        model = remote.Ista(child, 'unused', terminal)
+        conn = MagicMock()
+        conn.getresponse.return_value.__enter__.return_value.status = 503
+        with patch.object(remote, 'HTTPConnection', return_value=conn):
+            with self.assertRaisesRegex(OSError, 'loading'), model.http('/health'):
+                self.fail()
+            with self.assertRaisesRegex(remote.SwitchError, '503'), model.http('/slots'):
+                self.fail()

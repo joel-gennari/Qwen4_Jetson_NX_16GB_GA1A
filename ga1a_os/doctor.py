@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 
-CLIENT_VERSION = '1.1.0'
+CLIENT_VERSION = '1.2.0'
 
 # Run only this fixed program over SSH. Credentials remain inside the installed
 # terminal on the Jetson. No project path or prompt goes to the probe.

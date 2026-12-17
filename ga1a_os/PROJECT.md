@@ -6,6 +6,23 @@ Open a terminal **on your computer** in a project you trust. With the [workstati
 ga1a
 ```
 
+## Model selection (experimental)
+
+Type `\model` or `/model` in the workstation terminal. Press Enter to keep your selection, or choose a number. The default on each launch is the original Qwen4. Direct commands also work.
+
+| Choice | Best use | Limits |
+| --- | --- | --- |
+| **1** · `/model qwen4` | Faster replies and larger projects on the original IQ1_M boost72 build | 32K context. Live typing, browser and editor API available. |
+| **2** · `/model ista` | Short coding repairs with the optimised IQ2_S build | 2K context. Reserves 1,024 tokens for output including thinking. Send on Enter. |
+
+**ISTA is still in development.** With identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.
+
+ISTA starts with `/think short` and uses specialist guidance when the request matches. Use `/plain` for a single question without that guidance or `/think off` to turn off thinking. Full thinking exceeds this reply budget. If the input is too long, shorten it, use `/new` or switch back. A switch preserves separate in-memory chat histories and thinking settings. It clears project context and the last page available to `/save`. Folder permissions, review before sharing and approval before saving still apply.
+
+**On the prepared reference Jetson**, close other active clients first. Loading can take a minute or more. The first switch verifies the weight hashes. Later switches check the private file identities and repeat hashing on change. ISTA exclusively uses the board until you switch back or exit. Browser and API access pause and their credentials rotate on restoration. Reconnect those clients with fresh access details. Moon Duel and live typing resume on Qwen4. If recovery is interrupted, run `ga1a doctor` and follow [owner recovery](../ista/BASELINE.md#recovery-checks).
+
+**Provisioning.** The workstation launcher needs the [awake reference installation](AUTOSTART.md) with the r88 router, [ISTA shards](../jetson/ista96/README.md) in `~/qwen4/ista96`, [Round 129 CUDA](../jetson/ista129/README.md) in `ista129/full` and [Round 130 engine](../jetson/ista130/README.md) in `ista130/full` below that runtime. The [session code](ista_session.py) checks the exact pins before pausing the gateway. Setup does not download weights or build these optional libraries. The selector is available in the workstation launcher only. The signed server, browser and raw API retain their original interfaces.
+
 ## Folder trust
 
 The terminal shows **Chat only** or **Project** at startup and in the prompt. Check the **Folder** line before working with files. Use `/status` to see your access again. The first time you open a project, GA1A shows its full path and asks for a choice.
@@ -88,7 +105,7 @@ Add the printed directory to your user PATH if needed and reopen your terminal. 
 
 ## Verification
 
-From a source checkout run `python3 -B -m unittest ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
+From a source checkout run `python3 -B -m unittest ga1a_os.test_model_selection ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
 
 Six requests in each cell below used the same three prompts in both orders. Times start at Enter, after connection. The longer poem could keep streaming after the first word.
 

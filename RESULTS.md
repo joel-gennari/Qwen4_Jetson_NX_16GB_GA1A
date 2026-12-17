@@ -1,5 +1,7 @@
 # Results guide · 2026-12-18
 
+**Model selection (experimental) · 18 December 2026.** Type `\model` or `/model` in the [workstation terminal](ga1a_os/PROJECT.md#model-selection-experimental). The 32K Qwen4 service remains the default. ISTA uses a separate 2K session on a prepared Jetson. The switch check repeated one previously graded repair. It adds no new task to the 20-task comparison.
+
 **ISTA speed and thinking · 18 December 2026.** The [host trace](jetson/ista128/README.md) found repeated draft graph setup. [Four-row gate/up](jetson/ista129/README.md) and [separate draft scheduling](jetson/ista130/README.md) raised 2K long generation from 45.14 to **45.94 tokens/s**, 43.72 including requests. The six specialist 512 repairs reached 40.74. [All 20 specialist answers matched](quality/ista131/README.md), retaining 19 earlier solves. Draft acceptance was 54.09% during reasoning and 87.64% during visible output. The [Off comparison](quality/ista127/README.md) was ungraded. Keep the 32K owner unchanged.
 
 **ISTA thinking parity · 18 December 2026.** [Round 126](quality/ista126/README.md) confirmed six identical specialist repairs at 39.97 generation tokens/s on the faster build. In the three earlier trials, ISTA passed 19/20 first attempts against GA1A's 11/20 with specialist 512. Direct Off gave 12 vs 11 and more fixes per hour. These are synthetic helper repairs. No repeated attempts count towards the totals.

@@ -36,3 +36,13 @@ def guidance(prefix, task):
 def message(text):
     prefix, task = split(text)
     return guidance(prefix, task) + task if prefix else text
+
+
+def ista_guidance(question):
+    """Use the one-turn specialist from the matched ISTA repair study."""
+    return (specialists.select(question, format_hint=True, trial=True) or {}).get('guidance', '')
+
+
+def ista_message(question):
+    guidance = ista_guidance(question)
+    return question + ('\n\n' + guidance if guidance else '')

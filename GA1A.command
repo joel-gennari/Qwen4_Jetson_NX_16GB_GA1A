@@ -127,6 +127,7 @@ def main(args):
         print('  ga1a chat    Open quick chat without project access', flush=True)
         print('  /untrust     Forget this folder and switch to chat only', flush=True)
         print('  ga1a doctor  Check your connection and Jetson health')
+        print('  /model       Choose Qwen4 for faster replies or ISTA for coding repairs')
         print('  /play        Moon Duel against Qwen4    Esc    Return to chat')
         print('  /undo        Review the last project save')
         print('  /remember    Save a local note    /resume    Review it    /forget    Delete it', flush=True)

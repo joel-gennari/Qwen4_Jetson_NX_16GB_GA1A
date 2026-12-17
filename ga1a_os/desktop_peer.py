@@ -1,12 +1,18 @@
 """Run from trusted client source over owner SSH. No workspace or local credentials."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, ExitStack
 from http.client import HTTPException
 from io import StringIO
 import json
 import os
 from pathlib import Path
 import select
+import signal
+import subprocess
 import sys
+
+# SSH prepends this module's source so that older installed gateways need no upgrade.
+if __name__ != '__main__':
+    from ga1a_os.ista_session import SwitchError, RecoveryError, ista_session
 
 
 def messages():
@@ -45,11 +51,18 @@ class Stream:
 
 
 def run(events, runtime, terminal, typing_preview, notices):
-    history = []
+    histories = {'qwen4': [], 'ista': []}
+    history = histories['qwen4']
+    lease = ExitStack()
+    ista = None
     preview = pending = last = None
     revision = 0
     try:
         for event in events:
+            if ista and ista.child.poll() is not None:
+                lease.close()
+                send('fatal', 'ISTA stopped. Qwen4 was restored. Reopen ga1a.')
+                return
             if event is None:
                 if preview:
                     frame = preview.snapshot()
@@ -58,6 +71,8 @@ def run(events, runtime, terminal, typing_preview, notices):
                         last = frame
                 continue
             op, data = event
+            if op == 'draft' and ista:
+                continue
             if op == 'draft':
                 revision, text, direct, thinking = data
                 if preview is None:
@@ -76,11 +91,26 @@ def run(events, runtime, terminal, typing_preview, notices):
                 continue
             try:
                 with redirect_stdout(Stream()):
-                    if op == 'chat':
+                    if op == 'model':
+                        if pending or data not in histories:
+                            raise SwitchError('Resolve any pending clarification before switching.')
+                        if preview:
+                            preview.close()
+                            preview = None
+                        if data == 'ista' and ista is None:
+                            ista = lease.enter_context(ista_session(runtime, terminal))
+                        elif data == 'qwen4' and ista:
+                            lease.close()
+                            ista = None
+                        history = histories[data]
+                        send('selected', data)
+                    elif op == 'chat':
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
                         local = preview.local_answer(text) if preview else None
-                        if local is not None:
+                        if ista:
+                            ista.answer(history, text, mode)
+                        elif local is not None:
                             print('  GA1A  ' + local)
                             history.extend([dict(role='user', content=text), dict(role='assistant', content=local)])
                         else:
@@ -88,7 +118,7 @@ def run(events, runtime, terminal, typing_preview, notices):
                             terminal.answer(runtime.session(runtime.STATE), history, text,
                                             ticket=ticket, direct=direct, thinking=mode)
                         answer = history[-1]['content']
-                        pending = mode if answer.startswith('GA1A decision ') else None
+                        pending = mode if not ista and answer.startswith('GA1A decision ') else None
                         if len(data) == 4 and pending is None:
                             # Keep the actual question, without repeating one-turn
                             # instructions. A pending decision needs the exact input.
@@ -98,12 +128,21 @@ def run(events, runtime, terminal, typing_preview, notices):
                         # Never mix approved excerpts into subsequent live drafts.
                         prompt, thinking = data
                         with redirect_stdout(StringIO()) as output:
-                            terminal.answer(runtime.session(runtime.STATE), [], prompt, plain=True,
-                                            direct=True, thinking=thinking)
+                            if ista:
+                                ista.answer([], prompt, thinking, quiet=True)
+                            else:
+                                terminal.answer(runtime.session(runtime.STATE), [], prompt, plain=True,
+                                                direct=True, thinking=thinking)
                         send('result', output.getvalue().strip())
                     elif op == 'status':
-                        terminal.status(runtime, data)
-                        notices.show()
+                        if ista:
+                            with ista.http('/health') as response:
+                                if json.load(response)['status'] != 'ok':
+                                    raise SwitchError('ISTA is not ready.')
+                            print(f'  Ready   /   2,048 context   /   Thinking {data}')
+                        else:
+                            terminal.status(runtime, data)
+                            notices.show()
                     elif op == 'new':
                         history.clear()
                         pending = None
@@ -114,21 +153,32 @@ def run(events, runtime, terminal, typing_preview, notices):
                             print('  ' + terminal.HELP)
                     else:
                         raise ValueError('Invalid request')
-            except terminal.Unavailable as exc:
+            except RecoveryError as exc:
+                send('fatal', str(exc))
+                return
+            except (terminal.Unavailable, SwitchError) as exc:
                 send('error', str(exc))
-            except (OSError, HTTPException, ValueError, KeyError, TypeError):
-                send('error', 'Gateway unavailable. Try /status.')
+            except (OSError, HTTPException, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+                if op == 'model':
+                    send('error', 'Switch failed. Check the prepared Jetson, weights and idle status with /status.')
+                elif ista:
+                    send('error', 'ISTA unavailable. Try /status or /model qwen4.')
+                else:
+                    send('error', 'Gateway unavailable. Try /status.')
             finally:
                 if preview:
                     preview.close()
                     preview = None
                 send('done', pending)
     finally:
+        lease.close()
         if preview:
             preview.close()
 
 
 if __name__ == '__main__':
+    # Let EOF or a broken pipe unwind the lease even if the SSH client disappears.
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
     from ga1a_os import headless, terminal, typing_preview, updates
     send('ready', (Path.home()/'.config/ga1a/live-typing').is_file())
     run(messages(), headless, terminal, typing_preview, updates.Notices())

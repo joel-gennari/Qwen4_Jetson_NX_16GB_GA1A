@@ -4,6 +4,10 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 **Question** — Can the same Jetson serve ISTA quickly enough to justify a separate harness, and does that combination solve more real coding problems per hour? First optimise execution while preserving the model's answers. On 17 December the owner requested quality work after the IQ2_S gate comparison, ahead of the original speed target.
 
+## Try ISTA in the terminal
+
+On the prepared reference board, use [experimental model selection](../ga1a_os/PROJECT.md#model-selection-experimental) in the workstation launcher. Type `\model` and choose **2**. This temporarily replaces the running Qwen4 process with the isolated ISTA build. The installed profile and defaults stay intact.
+
 ## Current result
 
 **45.94 tokens/s on six long coding requests.** The [four-row CUDA kernel](../jetson/ista129/README.md) and [separate draft scheduler](../jetson/ista130/README.md) each won three paired blocks. The latest build delivered 43.72 tokens/s with request overhead. Its six specialist 512 repairs reached 40.74 generation and 34.81 including requests. Three exact edits reached 57.48 generation. All answers matched. Keep the 2K experiment separate from the 32K boost72 owner.
