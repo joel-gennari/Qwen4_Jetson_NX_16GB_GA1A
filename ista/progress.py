@@ -12,7 +12,16 @@ from jetson.ista103.report import report as iq3
 from jetson.ista107.variant import RECEIPT as iq3_manifest
 from jetson.ista107.report import report as iq2
 
-STEPS = ((99, down, down_manifest), (101, xs, xs_manifest), (103, iq3, iq3_manifest), (107, iq2, None))
+from jetson.ista116 import report as dense_q8, variant as step116
+from jetson.ista120 import report as dense_iq4, variant as step120
+from jetson.ista123 import report as down_xxs, variant as step123
+from jetson.ista124 import report as gate_iq1, variant as step124
+from jetson.ista125.pin import RECEIPT
+
+STEPS = ((99, down, down_manifest), (101, xs, xs_manifest), (103, iq3, iq3_manifest),
+         (107, iq2, step116.RECEIPT), (116, dense_q8.report, step120.RECEIPT),
+         (120, dense_iq4.report, step123.RECEIPT), (123, down_xxs.report, step124.RECEIPT),
+         (124, gate_iq1.report, RECEIPT))
 
 
 def verify(root, score, pin):
@@ -28,7 +37,8 @@ def progress():
     baseline = controls()
     retained = []
     for number, score, pin in STEPS:
-        root = LAB.parent/f'lab-{number}'/f'ista{number}'/'pairs'
+        day = LAB.parent if number < 123 else LAB.parent.parent/'2026-12-18'
+        root = day/f'lab-{number}'/f'ista{number}'/'pairs'
         trial = verify(root, score, pin)
         arm = trial['new']['long']
         retained.append(dict(round=number, control_tps=trial['tuned']['long']['generation_tps'],
@@ -40,6 +50,7 @@ def progress():
     return dict(steps=retained, gain_from_96_pct=round(100*(current/baseline['ista_tps']-1),2),
                 percent_of_matched_2k=round(100*current/baseline['matched_tps'],2),
                 percent_of_production_32k=round(100*current/baseline['deployed_tps'],2),
+                owner_goal=budget(arm,50),
                 speed_target_reached=current >= target, **budget(arm,target))
 
 

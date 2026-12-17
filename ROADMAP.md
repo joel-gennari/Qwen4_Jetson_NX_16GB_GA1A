@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 122 · round 47 paused
+Updated 18 December 2026 · Orin NX 16 GB · single user · through round 125 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -307,8 +307,11 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ### Model, drafting and routing
 
-**[ISTA side project](ista/README.md)** · After Round 107 the owner prioritised [quality comparisons](quality/ista108/README.md) ahead of the speed target. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
+**[ISTA side project](ista/README.md)** · After the [repair harness comparison](quality/ista114/README.md) the owner resumed speed work towards 50 generation tokens/s. Continue from the [45.14 control](jetson/ista124/README.md). Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 125 · GPU trace after full expert coverage](jetson/ista125/README.md) · 18 December.** [22 verification passes](results/2026-12-18/lab-125/trace/summary.json) averaged 5.09 ms of gaps. Of 2.79 ms before two uploads, 2.61 fell outside recorded CUDA runtime calls. Check specialist 512 parity, then attribute the gaps before moving decisions to the GPU.
+- [x] **[Round 124 · All 40 gate/up pairs](jetson/ista124/README.md) · 18 December.** [Three wins](results/2026-12-18/lab-124/ista124/pairs/summary.json), 44.71 → 45.14 tokens/s. Keep the 2K control and measure the remaining gap.
+- [x] **[Round 123 · All 40 down layers](jetson/ista123/README.md) · 18 December.** [Three pair wins](results/2026-12-18/lab-123/ista123/pairs/summary.json), 44.03 → 44.74 tokens/s, unchanged outputs. Advance to IQ1_S gate/up.
 - [x] **[Round 122 · IQ1_S gate/up](dot-experiment/ista122/README.md) · 17 December.** [Mode 7](results/2026-12-17/lab-122/probe/summary.json) saved 53% on mixed layouts and 41% with distinct routes. Qualify in isolation after the down test.
 - [x] **[Round 121 · IQ3_XXS down](dot-experiment/ista121/README.md) · 17 December.** [Mode 3](results/2026-12-17/lab-121/probe/summary.json) passed 7.21 million comparisons and reduced mixed time by about 70%. Qualify on the full model.
 - [x] **[Round 120 · Two-row IQ4_XS](jetson/ista120/README.md) · 17 December.** [Three wins](results/2026-12-17/lab-120/ista120/pairs/summary.json), 42.99 → 44.15 generation tokens/s and 3/3 unchanged edits. Keep this control and test the five remaining generic expert paths.

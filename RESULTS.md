@@ -1,4 +1,7 @@
-# Results guide · 2026-12-17
+# Results guide · 2026-12-18
+
+**ISTA expert coverage · 18 December 2026.** The [last two down projections](jetson/ista123/README.md) and [three gate/up pairs](jetson/ista124/README.md) completed five-position coverage across all 40 layers. The 2K build reached **45.14 generation tokens/s**, 43.00 including requests, with unchanged answers and 3/3 exact edits. The [new trace](jetson/ista125/README.md) placed 2.79 ms per pass in gaps before two uploads. At current acceptance, reaching 50 requires 8.11 ms. Keep the 32K owner on boost72.
+
 **ISTA dense Q8_0 · 17 December 2026.** [Round 116](jetson/ista116/README.md) won all three paired blocks, raising 2K long generation to 43.03 tokens/s, with identical answer hashes and three passing edits. The [two-row IQ4_XS design](jetson/ista120/README.md) then reached 44.15 tokens/s, again winning all three pairs.
 
 **ISTA repair branches · 17 December 2026.** [Shared CPU snapshots](quality/ista113/README.md) cost under two microseconds for three branches at the median on the Mac. On [six new tasks](quality/ista114/README.md), ISTA specialist 512 solved 5 vs 2 for GA1A. Branching with up to three attempts solved 4 each. Both models passed the initial checks with a wrong ranking fix. [Two more visible examples](quality/ista115/README.md) dropped ISTA specialist to 3. Keep the one-example specialist in the isolated lab. All six tasks are used.

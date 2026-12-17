@@ -1209,3 +1209,15 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 17 December 2026 · Round 122 · IQ1_S gate and up
 
 [Mode 7](dot-experiment/ista122/README.md) saved about 53% on mixed routes and 41% on distinct routes. Owner and gateway recovered. Isolate the three new gate/up paths after the down model comparison.
+
+## 18 December 2026 · Round 123 · Complete down coverage
+
+[Isolated IQ3_XXS comparison](jetson/ista123/README.md) improved generation 44.03 → 44.74 tokens/s, three wins and no output changes. All 40 five-position expert down projections now have specialised paths. Verified owner and gateway restoration. Advance to IQ1_S gate/up.
+
+## 18 December 2026 · Round 124 · Complete gate/up coverage
+
+[Private IQ1_S integration](jetson/ista124/README.md) won three pairs at 45.14 generation and 43.00 request tokens/s, with unchanged answers and all edits passing. Minimum 1,478 MiB and peak 48.812 °C. Owner restored. Preserve this isolated 2K control. Profile remaining verification and host costs.
+
+## 18 December 2026 · Round 125 · Residual GPU and host costs
+
+[Bounded profile](jetson/ista125/README.md) of the unchanged Round 124 library recorded all expected markers across 22 intervals. Of 5.09 ms in gaps per pass, 2.79 ms preceded two 40 KiB uploads and 2.61 ms of that lay outside CUDA runtime calls. Instrument host preparation next. The largest non-output mul_mat_q_few group took 3.18 ms. Owner restored. Verify the specialist thinking responses against their earlier grades.

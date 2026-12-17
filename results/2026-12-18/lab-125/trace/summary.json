@@ -1,0 +1,281 @@
+{
+  "sqlite_sha256": "9b25a46c1180e07314f4f3c60e7b50488912bf65f41a84ccf53d9857c0ac5217",
+  "verify": {
+    "min_MiB": 2673,
+    "max_C": 45.062
+  },
+  "guard": {
+    "min_MiB": 1575,
+    "max_C": 47.093
+  },
+  "intervals": 22,
+  "all_expected": 22,
+  "elapsed_ms": 85.11989,
+  "unrecorded_ms": 5.0906,
+  "overlap_ms": 0.0,
+  "missing": {},
+  "dense_groups": {
+    "Q8_0 grid X 17": {
+      "ms": 3.17741,
+      "calls": 1738
+    },
+    "Q5_K grid X 768": {
+      "ms": 1.98778,
+      "calls": 154
+    },
+    "Q8_0 grid X 384": {
+      "ms": 1.86453,
+      "calls": 220
+    },
+    "Q8_0 grid X 32": {
+      "ms": 1.84109,
+      "calls": 1936
+    },
+    "Q5_K grid X 4096": {
+      "ms": 1.47571,
+      "calls": 22
+    },
+    "Q5_K grid X 128": {
+      "ms": 1.20452,
+      "calls": 308
+    },
+    "Q8_0 grid X 128": {
+      "ms": 1.1246,
+      "calls": 264
+    },
+    "Q4_K grid X 128": {
+      "ms": 0.87981,
+      "calls": 264
+    },
+    "Q5_K grid X 512": {
+      "ms": 0.38301,
+      "calls": 44
+    },
+    "Q4_K grid X 512": {
+      "ms": 0.33411,
+      "calls": 44
+    },
+    "Q6_K grid X 128": {
+      "ms": 0.23388,
+      "calls": 44
+    },
+    "Q8_0 grid X 16": {
+      "ms": 0.21303,
+      "calls": 374
+    }
+  },
+  "host_gap_breakdown": {
+    "readback 40 KiB \u2192 upload 40 KiB": {
+      "inside_runtime_ms": 0.1362,
+      "outside_runtime_ms": 1.54743
+    },
+    "k_set_rows \u2192 upload 40 KiB": {
+      "inside_runtime_ms": 0.04184,
+      "outside_runtime_ms": 1.05996
+    }
+  },
+  "recorded": {
+    "mul_mat_q_few": {
+      "ms": 14.71947,
+      "calls": 5412
+    },
+    "dense118": {
+      "ms": 7.90117,
+      "calls": 792
+    },
+    "other kernels": {
+      "ms": 6.2803,
+      "calls": 25124
+    },
+    "output": {
+      "ms": 5.56521,
+      "calls": 22
+    },
+    "grouped15": {
+      "ms": 5.18654,
+      "calls": 330
+    },
+    "down71": {
+      "ms": 4.99588,
+      "calls": 484
+    },
+    "dense106": {
+      "ms": 4.71015,
+      "calls": 1760
+    },
+    "down98": {
+      "ms": 4.36856,
+      "calls": 352
+    },
+    "gated_delta_net_cuda": {
+      "ms": 4.24485,
+      "calls": 660
+    },
+    "gate102": {
+      "ms": 3.29104,
+      "calls": 154
+    },
+    "gate100": {
+      "ms": 3.19055,
+      "calls": 198
+    },
+    "mul_mat_f": {
+      "ms": 3.17214,
+      "calls": 2486
+    },
+    "iq1_gate": {
+      "ms": 1.54559,
+      "calls": 66
+    },
+    "mul_mat_vec_q": {
+      "ms": 1.48302,
+      "calls": 880
+    },
+    "device copy": {
+      "ms": 1.47012,
+      "calls": 3520
+    },
+    "gate105": {
+      "ms": 1.14125,
+      "calls": 66
+    },
+    "single2048": {
+      "ms": 1.01479,
+      "calls": 110
+    },
+    "dsv4_hc_post": {
+      "ms": 0.98446,
+      "calls": 1760
+    },
+    "quantize_mmq_few_q8_1": {
+      "ms": 0.95156,
+      "calls": 5544
+    },
+    "gate122": {
+      "ms": 0.82768,
+      "calls": 66
+    },
+    "quantize_q8_1": {
+      "ms": 0.75712,
+      "calls": 5192
+    },
+    "rms_norm_f32": {
+      "ms": 0.72378,
+      "calls": 2970
+    },
+    "down121": {
+      "ms": 0.51517,
+      "calls": 44
+    },
+    "moe_weighted_reduction_f32": {
+      "ms": 0.30938,
+      "calls": 880
+    },
+    "topk_moe_cuda": {
+      "ms": 0.29066,
+      "calls": 880
+    },
+    "readback": {
+      "ms": 0.19512,
+      "calls": 22
+    },
+    "k_set_rows": {
+      "ms": 0.1404,
+      "calls": 1012
+    },
+    "upload": {
+      "ms": 0.03393,
+      "calls": 572
+    },
+    "upload 40 KiB": {
+      "ms": 0.0141,
+      "calls": 66
+    },
+    "readback 40 KiB": {
+      "ms": 0.00381,
+      "calls": 22
+    },
+    "top_k_radix_init": {
+      "ms": 0.00149,
+      "calls": 22
+    }
+  },
+  "gaps": {
+    "readback 40 KiB \u2192 upload 40 KiB": {
+      "ms": 1.68363,
+      "count": 22
+    },
+    "k_set_rows \u2192 upload 40 KiB": {
+      "ms": 1.10181,
+      "count": 22
+    },
+    "upload \u2192 rms_norm_f32": {
+      "ms": 0.63661,
+      "count": 22
+    },
+    "readback \u2192 upload": {
+      "ms": 0.59431,
+      "count": 22
+    },
+    "upload \u2192 other kernels": {
+      "ms": 0.48963,
+      "count": 44
+    },
+    "upload \u2192 upload": {
+      "ms": 0.132,
+      "count": 484
+    },
+    "other kernels \u2192 other kernels": {
+      "ms": 0.09533,
+      "count": 12584
+    },
+    "upload 40 KiB \u2192 upload": {
+      "ms": 0.04753,
+      "count": 66
+    },
+    "quantize_mmq_few_q8_1 \u2192 mul_mat_q_few": {
+      "ms": 0.03821,
+      "count": 5170
+    },
+    "other kernels \u2192 quantize_q8_1": {
+      "ms": 0.02145,
+      "count": 3278
+    },
+    "other kernels \u2192 mul_mat_f": {
+      "ms": 0.01857,
+      "count": 2244
+    },
+    "other kernels \u2192 device copy": {
+      "ms": 0.01801,
+      "count": 1826
+    },
+    "mul_mat_q_few \u2192 other kernels": {
+      "ms": 0.0142,
+      "count": 3256
+    },
+    "quantize_q8_1 \u2192 dense106": {
+      "ms": 0.01414,
+      "count": 1760
+    },
+    "device copy \u2192 other kernels": {
+      "ms": 0.01354,
+      "count": 2200
+    },
+    "other kernels \u2192 quantize_mmq_few_q8_1": {
+      "ms": 0.0135,
+      "count": 1408
+    },
+    "rms_norm_f32 \u2192 quantize_mmq_few_q8_1": {
+      "ms": 0.01338,
+      "count": 1892
+    },
+    "gated_delta_net_cuda \u2192 rms_norm_f32": {
+      "ms": 0.01145,
+      "count": 660
+    },
+    "upload \u2192 upload 40 KiB": {
+      "ms": 0.00597,
+      "count": 22
+    }
+  }
+}
