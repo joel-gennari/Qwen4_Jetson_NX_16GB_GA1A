@@ -1,0 +1,133 @@
+{
+  "tuned": {
+    "long": {
+      "tokens": 5685,
+      "generation_s": 132.2299,
+      "wall_s": 138.4929,
+      "generation_tps": 42.9933,
+      "wall_tps": 41.049,
+      "cutoffs": [],
+      "proposed": 6040,
+      "accepted": 4169,
+      "pairs_tps": [
+        43.4003,
+        42.7401,
+        42.7571
+      ],
+      "passes": 1510,
+      "ms_per_pass": 87.569,
+      "median_first_s": 0.9906
+    },
+    "edit": {
+      "tokens": 560,
+      "generation_s": 10.0637,
+      "wall_s": 15.4939,
+      "generation_tps": 55.6455,
+      "wall_tps": 36.1433,
+      "cutoffs": [],
+      "proposed": 698,
+      "accepted": 512,
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    }
+  },
+  "new": {
+    "long": {
+      "tokens": 5685,
+      "generation_s": 128.77799,
+      "wall_s": 134.9456,
+      "generation_tps": 44.1457,
+      "wall_tps": 42.1281,
+      "cutoffs": [],
+      "proposed": 6040,
+      "accepted": 4169,
+      "pairs_tps": [
+        44.5962,
+        43.8453,
+        43.9065
+      ],
+      "passes": 1510,
+      "ms_per_pass": 85.283,
+      "median_first_s": 0.9768
+    },
+    "edit": {
+      "tokens": 560,
+      "generation_s": 9.90268,
+      "wall_s": 15.3217,
+      "generation_tps": 56.5503,
+      "wall_tps": 36.5495,
+      "cutoffs": [],
+      "proposed": 698,
+      "accepted": 512,
+      "passed": [
+        "cart",
+        "events",
+        "rename_key"
+      ]
+    }
+  },
+  "wins": 3,
+  "gain_percent": {
+    "generation_tps": 2.68,
+    "wall_tps": 2.629
+  },
+  "mismatches": [],
+  "changed_vs_96": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "retain_isolated": true,
+  "arms": [
+    {
+      "mode": "tuned",
+      "startup_s": 25.0653,
+      "min_MiB": 1590,
+      "max_C": 48.0
+    },
+    {
+      "mode": "new",
+      "startup_s": 25.0591,
+      "min_MiB": 1601,
+      "max_C": 48.593
+    },
+    {
+      "mode": "new",
+      "startup_s": 25.0758,
+      "min_MiB": 1599,
+      "max_C": 48.812
+    },
+    {
+      "mode": "tuned",
+      "startup_s": 24.0745,
+      "min_MiB": 1491,
+      "max_C": 48.906
+    },
+    {
+      "mode": "tuned",
+      "startup_s": 25.0764,
+      "min_MiB": 1688,
+      "max_C": 48.781
+    },
+    {
+      "mode": "new",
+      "startup_s": 25.0753,
+      "min_MiB": 1714,
+      "max_C": 48.718
+    }
+  ],
+  "verify": {
+    "min_MiB": 2688,
+    "max_C": 44.5
+  },
+  "link": {
+    "min_MiB": 12360,
+    "max_C": 44.718
+  }
+}

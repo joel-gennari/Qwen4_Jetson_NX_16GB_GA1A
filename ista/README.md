@@ -6,7 +6,7 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 ## Current result
 
-**Dense projections** — [Round 116](../jetson/ista116/README.md) raised ISTA to 43.03 generation tokens/s and 41.09 with request overhead. The new Q8_0 branch applies only to five positions at 256 → 8,192. Keep this build isolated.
+**Dense projections** — [Round 116](../jetson/ista116/README.md) raised ISTA to 43.03 generation tokens/s and 41.09 with request overhead. The new Q8_0 branch applies only to five positions at 256 → 8,192. The [two-row IQ4_XS comparison](../jetson/ista120/README.md) then reached 44.15 tokens/s. Keep this build isolated.
 
 **Alternative repairs** — The [CPU branch replay](../quality/ista113/README.md) kept all 14 ISTA solves in an estimated 122 seconds on used projects. On [six fresh projects](../quality/ista114/README.md), three conditional attempts lost to specialist 512 alone, 4 vs 5, and took longer. [Extra examples](../quality/ista115/README.md) also regressed. Keep the one-example guided 512 control. For supervised experiments only, `repair_branches(question, include_focused=True)` in [repair.py](repair.py) yields the direct payload on first iteration. Send the trusted host check's boolean verdict for each attempt. True stops with the style to verify independently. False yields the next payload or stops with no selection. Use False for include_focused to skip the middle prompt. The iterator never runs a model or a test.
 

@@ -1197,3 +1197,15 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 17 December 2026 · Round 119 · Tensor core trial
 
 [Matching integer MMA](dot-experiment/ista119/README.md) passed parity. Best weighted savings 2.36% and 2.35% fell short of 10%. Owner recovered. Reject and advance the two-row path.
+
+## 17 December 2026 · Round 120 · IQ4_XS integration
+
+[Paired model result](jetson/ista120/README.md) 42.99 → 44.15 generation tokens/s and 41.05 → 42.13 including overhead. Every pair won without changes to answers, drafts or edits. Restored the original service. Advance this isolated control only. Test residual expert paths independently.
+
+## 17 December 2026 · Round 121 · Last IQ3_XXS down projections
+
+[Mode 3](dot-experiment/ista121/README.md) reduced mixed-route time by about 70% on two seeds with exact parity. Owner recovered. Test as one isolated change in the model.
+
+## 17 December 2026 · Round 122 · IQ1_S gate and up
+
+[Mode 7](dot-experiment/ista122/README.md) saved about 53% on mixed routes and 41% on distinct routes. Owner and gateway recovered. Isolate the three new gate/up paths after the down model comparison.

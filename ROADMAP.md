@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 119 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 122 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -309,6 +309,9 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · After Round 107 the owner prioritised [quality comparisons](quality/ista108/README.md) ahead of the speed target. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 122 · IQ1_S gate/up](dot-experiment/ista122/README.md) · 17 December.** [Mode 7](results/2026-12-17/lab-122/probe/summary.json) saved 53% on mixed layouts and 41% with distinct routes. Qualify in isolation after the down test.
+- [x] **[Round 121 · IQ3_XXS down](dot-experiment/ista121/README.md) · 17 December.** [Mode 3](results/2026-12-17/lab-121/probe/summary.json) passed 7.21 million comparisons and reduced mixed time by about 70%. Qualify on the full model.
+- [x] **[Round 120 · Two-row IQ4_XS](jetson/ista120/README.md) · 17 December.** [Three wins](results/2026-12-17/lab-120/ista120/pairs/summary.json), 42.99 → 44.15 generation tokens/s and 3/3 unchanged edits. Keep this control and test the five remaining generic expert paths.
 - [x] **[Round 119 · Tensor core replay](dot-experiment/ista119/README.md) · 17 December.** [Mode 4](results/2026-12-17/lab-119/probe/summary.json) saved 2.35% on the second seed. Reject and take Round 118 into an isolated model comparison.
 - [x] **[Round 118 · IQ4_XS row reuse](dot-experiment/ista118/README.md) · 17 December.** [Two neighbouring rows](results/2026-12-17/lab-118/probe/summary.json) saved 21% on both seeds. Compare to the separate tensor-core replay before testing in the model.
 - [x] **[Round 117 · Dense IQ4_XS screen](dot-experiment/ista117/README.md) · 17 December.** [Eight modes](results/2026-12-17/lab-117/probe/summary.json) preserved output. The best took 6.2% longer. Reject and test activation reuse.
