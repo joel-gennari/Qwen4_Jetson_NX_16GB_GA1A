@@ -1,5 +1,5 @@
 # Results guide · 2026-12-17
-**[ISTA speed project](ista/README.md) · 17 December 2026.** The [matched trace](jetson/ista97/README.md) placed 55% of the gap inside expert-layer windows. An [IQ3_S down kernel](dot-experiment/ista98/README.md) reduced mixed-layout projection time by 72% on two seeds. That measurement covers one operation.
+**[ISTA speed project](ista/README.md) · 17 December 2026.** The [matched trace](jetson/ista97/README.md) placed 55% of the gap inside expert-layer windows. An [IQ3_S down kernel](dot-experiment/ista98/README.md) reduced mixed-layout projection time by 72% on two seeds. The [paired model test](jetson/ista99/README.md) gained **13.53%** on long generation, 32.46 → 36.85 tokens/s. All answer hashes matched, with 3/3 exact edits. The subsequent [IQ2_XS gate/up screen](dot-experiment/ista100/README.md) qualified a kernel for further testing. Keep this 2K candidate separate from the 32K service.
 
 **[Round 96 · ISTA IQ2_S](jetson/ista96/README.md) · 17 December 2026.** At a matched 2K context, ISTA generated long Python at 32.54 tokens/s against 51.53 on IQ1_M. Both passed all three edits. ISTA solved 4/12 new helper repairs against 6/12 for IQ1_M. Keep the existing 32K boost72 service.
 
