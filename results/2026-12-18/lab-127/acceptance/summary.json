@@ -1,0 +1,170 @@
+{
+  "verify": {
+    "min_MiB": 2613,
+    "max_C": 43.031
+  },
+  "guard": {
+    "min_MiB": 1545,
+    "max_C": 47.375
+  },
+  "startup_s": 25.0665,
+  "matched_thinking": 6,
+  "previous_solves": 5,
+  "off": {
+    "proposed": 960,
+    "accepted": 782,
+    "accept_pct": 81.458,
+    "tokens": 1028,
+    "tokens_per_pass": 4.2583,
+    "generation_s": 20.16401,
+    "wall_s": 35.48187,
+    "generation_tps": 50.9819,
+    "wall_tps": 28.9725,
+    "ms_per_pass": 84.017,
+    "cutoffs": []
+  },
+  "thinking": {
+    "proposed": 4344,
+    "accepted": 2621,
+    "accept_pct": 60.336,
+    "tokens": 3713,
+    "tokens_per_pass": 3.4134,
+    "generation_s": 92.89002,
+    "wall_s": 108.081,
+    "generation_tps": 39.972,
+    "wall_tps": 34.3539,
+    "ms_per_pass": 85.534,
+    "cutoffs": []
+  },
+  "thinking_lower": 6,
+  "off_phases": {
+    "excluded": [],
+    "excluded_proposals": 0,
+    "excluded_accepted": 0,
+    "reason": {
+      "steps": 0,
+      "accepted": 0,
+      "accept_pct": null,
+      "histogram": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "answer": {
+      "steps": 234,
+      "accepted": 782,
+      "accept_pct": 83.547,
+      "histogram": [
+        10,
+        25,
+        12,
+        15,
+        172
+      ],
+      "reached": [
+        224,
+        199,
+        187,
+        172
+      ],
+      "depth3_required_cost_drop_pct": 16.929,
+      "depth5_max_cost_rise_pct": 16.929
+    },
+    "unknown": {
+      "steps": 6,
+      "accepted": 0,
+      "accept_pct": 0.0,
+      "histogram": [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reached": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "depth3_required_cost_drop_pct": 0.0,
+      "depth5_max_cost_rise_pct": 0.0
+    }
+  },
+  "thinking_phases": {
+    "excluded": [
+      "slot_ids"
+    ],
+    "excluded_proposals": 836,
+    "excluded_accepted": 513,
+    "reason": {
+      "steps": 701,
+      "accepted": 1500,
+      "accept_pct": 53.495,
+      "histogram": [
+        169,
+        128,
+        93,
+        58,
+        253
+      ],
+      "reached": [
+        532,
+        404,
+        311,
+        253
+      ],
+      "depth3_required_cost_drop_pct": 11.495,
+      "depth5_max_cost_rise_pct": 11.495
+    },
+    "answer": {
+      "steps": 171,
+      "accepted": 608,
+      "accept_pct": 88.889,
+      "histogram": [
+        8,
+        8,
+        7,
+        6,
+        142
+      ],
+      "reached": [
+        163,
+        155,
+        148,
+        142
+      ],
+      "depth3_required_cost_drop_pct": 18.228,
+      "depth5_max_cost_rise_pct": 18.228
+    },
+    "unknown": {
+      "steps": 5,
+      "accepted": 0,
+      "accept_pct": 0.0,
+      "histogram": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reached": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "depth3_required_cost_drop_pct": 0.0,
+      "depth5_max_cost_rise_pct": 0.0
+    }
+  }
+}

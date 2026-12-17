@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 18 December 2026 · Orin NX 16 GB · single user · through round 126 · round 47 paused
+Updated 18 December 2026 · Orin NX 16 GB · single user · through round 127 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -309,6 +309,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · After the [repair harness comparison](quality/ista114/README.md) the owner resumed speed work towards 50 generation tokens/s. Continue from the [45.14 control](jetson/ista124/README.md). Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 127 · Matched thinking draft acceptance](quality/ista127/README.md) · 18 December.** [Six pairs](results/2026-12-18/lab-127/acceptance/summary.json) showed lower acceptance with 512 on every repair. Five complete streams gave 53.5% on reasoning and 88.9% on visible answers. Preserve 512 and depth four pending a direct comparison. Trace host gaps next.
 - [x] **[Round 126 · Thinking on the faster ISTA build](quality/ista126/README.md) · 18 December.** [All six answers matched](results/2026-12-18/lab-126/parity/summary.json) at 39.97 generation tokens/s. The [earlier first passes](results/2026-12-18/lab-126/matched.json) gave specialist 512 19/20 on ISTA vs 11/20 on GA1A. Preserve that control. Measure draft yield by workload and trace host input preparation.
 - [x] **[Round 125 · GPU trace after full expert coverage](jetson/ista125/README.md) · 18 December.** [22 verification passes](results/2026-12-18/lab-125/trace/summary.json) averaged 5.09 ms of gaps. Of 2.79 ms before two uploads, 2.61 fell outside recorded CUDA runtime calls. Check specialist 512 parity, then attribute the gaps before moving decisions to the GPU.
 - [x] **[Round 124 · All 40 gate/up pairs](jetson/ista124/README.md) · 18 December.** [Three wins](results/2026-12-18/lab-124/ista124/pairs/summary.json), 44.71 → 45.14 tokens/s. Keep the 2K control and measure the remaining gap.
