@@ -1,0 +1,33 @@
+{
+  "tasks": 20,
+  "results": {
+    "direct": {
+      "gaia": {
+        "solves": 11,
+        "seconds": 100.746,
+        "retries": 0,
+        "verified_per_hour": 393.07
+      },
+      "ista": {
+        "solves": 12,
+        "seconds": 114.361,
+        "retries": 0,
+        "verified_per_hour": 377.75
+      }
+    },
+    "guided512": {
+      "gaia": {
+        "solves": 11,
+        "seconds": 345.34,
+        "retries": 0,
+        "verified_per_hour": 114.67
+      },
+      "ista": {
+        "solves": 19,
+        "seconds": 389.595,
+        "retries": 0,
+        "verified_per_hour": 175.57
+      }
+    }
+  }
+}

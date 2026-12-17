@@ -1,0 +1,23 @@
+{
+  "verify": {
+    "min_MiB": 2686,
+    "max_C": 43.937
+  },
+  "guard": {
+    "min_MiB": 1633,
+    "max_C": 48.562
+  },
+  "startup_s": 25.0663,
+  "matched": 6,
+  "previous_solves": 5,
+  "previous_failures": [
+    "choose_jobs"
+  ],
+  "tokens": 3713,
+  "accepted": 2621,
+  "proposed": 4344,
+  "generation_s": 92.897847,
+  "wall_s": 108.4616,
+  "generation_tps": 39.9686,
+  "wall_tps": 34.2333
+}

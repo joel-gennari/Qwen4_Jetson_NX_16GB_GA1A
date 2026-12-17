@@ -1221,3 +1221,7 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 18 December 2026 · Round 125 · Residual GPU and host costs
 
 [Bounded profile](jetson/ista125/README.md) of the unchanged Round 124 library recorded all expected markers across 22 intervals. Of 5.09 ms in gaps per pass, 2.79 ms preceded two 40 KiB uploads and 2.61 ms of that lay outside CUDA runtime calls. Instrument host preparation next. The largest non-output mul_mat_q_few group took 3.18 ms. Owner restored. Verify the specialist thinking responses against their earlier grades.
+
+## 18 December 2026 · Round 126 · Thinking parity and first-pass totals
+
+[Specialist replay](quality/ista126/README.md) on the Round 124 library matched all six earlier repairs and both smokes. The six generated at 39.97 tokens/s with 60.3% draft acceptance. No regrading. Restore checks passed. Across the original 20 non-development projects specialist 512 solved 19 for ISTA and 11 for GA1A. Keep specialist 512 for accuracy in the lab. Check proposal yield and host preparation before another speed change.

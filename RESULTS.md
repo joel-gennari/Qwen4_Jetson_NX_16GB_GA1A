@@ -1,5 +1,7 @@
 # Results guide · 2026-12-18
 
+**ISTA thinking parity · 18 December 2026.** [Round 126](quality/ista126/README.md) confirmed six identical specialist repairs at 39.97 generation tokens/s on the faster build. In the three earlier trials, ISTA passed 19/20 first attempts against GA1A's 11/20 with specialist 512. Direct Off gave 12 vs 11 and more fixes per hour. These are synthetic helper repairs. No repeated attempts count towards the totals.
+
 **ISTA expert coverage · 18 December 2026.** The [last two down projections](jetson/ista123/README.md) and [three gate/up pairs](jetson/ista124/README.md) completed five-position coverage across all 40 layers. The 2K build reached **45.14 generation tokens/s**, 43.00 including requests, with unchanged answers and 3/3 exact edits. The [new trace](jetson/ista125/README.md) placed 2.79 ms per pass in gaps before two uploads. At current acceptance, reaching 50 requires 8.11 ms. Keep the 32K owner on boost72.
 
 **ISTA dense Q8_0 · 17 December 2026.** [Round 116](jetson/ista116/README.md) won all three paired blocks, raising 2K long generation to 43.03 tokens/s, with identical answer hashes and three passing edits. The [two-row IQ4_XS design](jetson/ista120/README.md) then reached 44.15 tokens/s, again winning all three pairs.

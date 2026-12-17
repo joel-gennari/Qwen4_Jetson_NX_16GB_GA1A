@@ -1,4 +1,5 @@
 """Summarize matched first passes and the separate retry replay on unseen projects."""
+import argparse
 import json
 
 from ista.check import LAB
@@ -17,12 +18,17 @@ def pooled(stats):
                 verified_per_hour=round(3600*solves/elapsed,2))
 
 
-def comparison():
+def comparison(*, all_first=False):
     require(derived()==(LOCK,CONFIRM),'Changed selection')
-    groups = {mode:{m:[] for m in MODELS} for mode in ('direct','guided512','direct_retry')}
+    groups = {mode:{m:[] for m in MODELS} for mode in ('direct','guided512')}
+    stages = [(111,'confirm'),(112,'challenge')]
+    if all_first:
+        stages.append((114,'branch'))
+    else:
+        groups['direct_retry'] = {m:[] for m in MODELS}
     seen = set(c.id for c in verified('dev')[0])
     total = 0
-    for number,stage in ((111,'confirm'),(112,'challenge')):
+    for number,stage in stages:
         cases,_=verified(stage)
         ids={c.id for c in cases}
         require(len(ids)==len(cases) and not (ids & seen),'Repeated task')
@@ -30,18 +36,23 @@ def comparison():
         seen.update(ids)
         root=LAB.parent/f'lab-{number}/repairs'
         first=report(root,stage)
-        second=replay(root,dict.fromkeys(MODELS,'direct'),'direct_visible.json',stage)
-        for name,data in (('summary',first),('direct_retry',second)):
-            require(data==json.loads((root/f'{name}.json').read_text()),'Check saved '+name)
+        require(first==json.loads((root/'summary.json').read_text()),'Check saved summary')
+        if not all_first:
+            second=replay(root,dict.fromkeys(MODELS,'direct'),'direct_visible.json',stage)
+            require(second==json.loads((root/'direct_retry.json').read_text()),'Check saved direct_retry')
+            for m in MODELS:
+                groups['direct_retry'][m].append(second[m])
         for m in MODELS:
             for mode in ('direct','guided512'):
                 measurements=first[m]['arms'][mode]
                 require(not measurements['signal_errors'],'Unexpected reasoning mode')
                 groups[mode][m].append(measurements)
-            groups['direct_retry'][m].append(second[m])
     return dict(tasks=total, results={mode:{m:pooled(rows) for m,rows in models.items()}
                                      for mode,models in groups.items()})
 
 
 if __name__=='__main__':
-    print(json.dumps(comparison(),indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--all-first', action='store_true',
+                        help='Include Round 114 once and compare only matched first attempts')
+    print(json.dumps(comparison(all_first=parser.parse_args().all_first),indent=2))

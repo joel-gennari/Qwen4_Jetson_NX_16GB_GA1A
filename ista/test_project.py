@@ -38,3 +38,12 @@ class Project(unittest.TestCase):
         self.assertFalse(result['speed_target_reached'])
         with self.assertRaisesRegex(ValueError,'different control'):
             verify(check.LAB.parent/'lab-101/ista101/pairs',None,'0'*64)
+
+    def test_all_first_passes(self):
+        from ista.repairs import comparison
+        result = comparison(all_first=True)
+        self.assertEqual(result['tasks'], 20)
+        self.assertEqual(set(result['results']), {'direct', 'guided512'})
+        scores = result['results']['guided512']
+        self.assertEqual([scores[m]['solves'] for m in ('ista','gaia')], [19, 11])
+        self.assertTrue(all(s['retries'] == 0 for s in scores.values()))
