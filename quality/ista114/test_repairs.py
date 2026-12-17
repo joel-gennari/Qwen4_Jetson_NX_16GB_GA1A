@@ -99,3 +99,13 @@ class Repairs(unittest.TestCase):
             self.assertEqual({p.name for p in out.iterdir()},
                              {'client.py', 'control.sha256', 'inputs.sha256', 'run', 'runtime.sha256',
                               'tasks.json', 'trial.py', 'verify.py', 'weights.sha256'})
+
+    def test_summary(self):
+        import json
+        from quality.ista113.replay import ROOT, evaluate
+        path = ROOT/'lab-114'
+        result = evaluate(json.loads((path/'screens.json').read_text()), [(114, 'branch', 'focused0')], PROBES)
+        self.assertEqual(result, json.loads((path/'summary.json').read_text()))
+        for model in result.values():
+            self.assertEqual(model['three']['selected'], model['eager']['selected'])
+            self.assertEqual(sum(model['eager']['calls'].values()), 18)

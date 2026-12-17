@@ -65,4 +65,7 @@ def resolve(stage):
     if stage=='branch':
         from quality.ista114.repairs import CASES
         return CASES, ('direct', 'focused0', 'guided512')
+    if stage=='evidence':
+        from quality.ista115.evidence import CASES
+        return CASES, ('direct', 'guided512')
     raise ValueError('Unknown stage')

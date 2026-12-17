@@ -1,0 +1,312 @@
+{
+  "one": {
+    "gaia": {
+      "direct": {
+        "solves": 2,
+        "calls": {
+          "A": 6
+        },
+        "selected": {
+          "slot_ids": "A",
+          "edit_log": "A",
+          "choose_jobs": "A",
+          "rewrite": "A",
+          "standings": "A",
+          "rain_units": "A"
+        },
+        "failed_final": [
+          "slot_ids",
+          "edit_log",
+          "choose_jobs",
+          "standings"
+        ],
+        "abstained": [],
+        "request_s": 29.6624,
+        "screen_s": 0,
+        "final_s": 0.4709,
+        "seconds": 30.1333,
+        "verified_per_hour": 238.94
+      },
+      "specialist": {
+        "solves": 2,
+        "calls": {
+          "C": 6
+        },
+        "selected": {
+          "slot_ids": "C",
+          "edit_log": "C",
+          "choose_jobs": "C",
+          "rewrite": "C",
+          "standings": "C",
+          "rain_units": "C"
+        },
+        "failed_final": [
+          "edit_log",
+          "choose_jobs",
+          "standings",
+          "rain_units"
+        ],
+        "abstained": [],
+        "request_s": 119.3624,
+        "screen_s": 0,
+        "final_s": 0.4994,
+        "seconds": 119.8618,
+        "verified_per_hour": 60.07
+      },
+      "two": {
+        "solves": 3,
+        "calls": {
+          "A": 6,
+          "C": 4
+        },
+        "selected": {
+          "slot_ids": "C",
+          "rewrite": "A",
+          "rain_units": "A"
+        },
+        "failed_final": [],
+        "abstained": [
+          "edit_log",
+          "choose_jobs",
+          "standings"
+        ],
+        "request_s": 112.5945,
+        "screen_s": 0.3561,
+        "final_s": 0.2249,
+        "seconds": 113.1755,
+        "verified_per_hour": 95.43
+      }
+    },
+    "ista": {
+      "direct": {
+        "solves": 1,
+        "calls": {
+          "A": 6
+        },
+        "selected": {
+          "slot_ids": "A",
+          "edit_log": "A",
+          "choose_jobs": "A",
+          "rewrite": "A",
+          "standings": "A",
+          "rain_units": "A"
+        },
+        "failed_final": [
+          "slot_ids",
+          "choose_jobs",
+          "rewrite",
+          "standings",
+          "rain_units"
+        ],
+        "abstained": [],
+        "request_s": 38.7686,
+        "screen_s": 0,
+        "final_s": 0.4153,
+        "seconds": 39.1839,
+        "verified_per_hour": 91.87
+      },
+      "specialist": {
+        "solves": 5,
+        "calls": {
+          "C": 6
+        },
+        "selected": {
+          "slot_ids": "C",
+          "edit_log": "C",
+          "choose_jobs": "C",
+          "rewrite": "C",
+          "standings": "C",
+          "rain_units": "C"
+        },
+        "failed_final": [
+          "choose_jobs"
+        ],
+        "abstained": [],
+        "request_s": 119.2834,
+        "screen_s": 0,
+        "final_s": 0.4781,
+        "seconds": 119.7615,
+        "verified_per_hour": 150.3
+      },
+      "two": {
+        "solves": 5,
+        "calls": {
+          "A": 6,
+          "C": 5
+        },
+        "selected": {
+          "slot_ids": "C",
+          "edit_log": "A",
+          "rewrite": "C",
+          "standings": "C",
+          "rain_units": "C"
+        },
+        "failed_final": [],
+        "abstained": [
+          "choose_jobs"
+        ],
+        "request_s": 140.5293,
+        "screen_s": 0.3567,
+        "final_s": 0.3743,
+        "seconds": 141.2604,
+        "verified_per_hour": 127.42
+      }
+    }
+  },
+  "three": {
+    "gaia": {
+      "direct": {
+        "solves": 2,
+        "calls": {
+          "A": 6
+        },
+        "selected": {
+          "slot_ids": "A",
+          "edit_log": "A",
+          "choose_jobs": "A",
+          "rewrite": "A",
+          "standings": "A",
+          "rain_units": "A"
+        },
+        "failed_final": [
+          "slot_ids",
+          "edit_log",
+          "choose_jobs",
+          "standings"
+        ],
+        "abstained": [],
+        "request_s": 55.6789,
+        "screen_s": 0,
+        "final_s": 0.7217,
+        "seconds": 56.4006,
+        "verified_per_hour": 127.66
+      },
+      "specialist": {
+        "solves": 2,
+        "calls": {
+          "C": 6
+        },
+        "selected": {
+          "slot_ids": "C",
+          "edit_log": "C",
+          "choose_jobs": "C",
+          "rewrite": "C",
+          "standings": "C",
+          "rain_units": "C"
+        },
+        "failed_final": [
+          "edit_log",
+          "choose_jobs",
+          "standings",
+          "rain_units"
+        ],
+        "abstained": [],
+        "request_s": 112.8613,
+        "screen_s": 0,
+        "final_s": 8.0508,
+        "seconds": 120.9121,
+        "verified_per_hour": 59.55
+      },
+      "two": {
+        "solves": 3,
+        "calls": {
+          "A": 6,
+          "C": 4
+        },
+        "selected": {
+          "slot_ids": "C",
+          "rewrite": "A",
+          "rain_units": "A"
+        },
+        "failed_final": [],
+        "abstained": [
+          "edit_log",
+          "choose_jobs",
+          "standings"
+        ],
+        "request_s": 131.8996,
+        "screen_s": 0.3269,
+        "final_s": 0.3777,
+        "seconds": 132.6041,
+        "verified_per_hour": 81.45
+      }
+    },
+    "ista": {
+      "direct": {
+        "solves": 1,
+        "calls": {
+          "A": 6
+        },
+        "selected": {
+          "slot_ids": "A",
+          "edit_log": "A",
+          "choose_jobs": "A",
+          "rewrite": "A",
+          "standings": "A",
+          "rain_units": "A"
+        },
+        "failed_final": [
+          "slot_ids",
+          "choose_jobs",
+          "rewrite",
+          "standings",
+          "rain_units"
+        ],
+        "abstained": [],
+        "request_s": 36.3008,
+        "screen_s": 0,
+        "final_s": 0.8461,
+        "seconds": 37.1469,
+        "verified_per_hour": 96.91
+      },
+      "specialist": {
+        "solves": 3,
+        "calls": {
+          "C": 6
+        },
+        "selected": {
+          "slot_ids": "C",
+          "edit_log": "C",
+          "choose_jobs": "C",
+          "rewrite": "C",
+          "standings": "C",
+          "rain_units": "C"
+        },
+        "failed_final": [
+          "edit_log",
+          "choose_jobs",
+          "standings"
+        ],
+        "abstained": [],
+        "request_s": 134.4362,
+        "screen_s": 0,
+        "final_s": 0.8744,
+        "seconds": 135.3106,
+        "verified_per_hour": 79.82
+      },
+      "two": {
+        "solves": 4,
+        "calls": {
+          "A": 6,
+          "C": 5
+        },
+        "selected": {
+          "slot_ids": "C",
+          "edit_log": "A",
+          "rewrite": "C",
+          "rain_units": "C"
+        },
+        "failed_final": [],
+        "abstained": [
+          "choose_jobs",
+          "standings"
+        ],
+        "request_s": 148.2313,
+        "screen_s": 0.4282,
+        "final_s": 0.5145,
+        "seconds": 149.174,
+        "verified_per_hour": 96.53
+      }
+    }
+  }
+}

@@ -16,6 +16,9 @@ def freeze(stage):
     if stage=='dev':
         from quality.ista110.repairs import HOLDOUT
         extra['reserved']=signature(HOLDOUT)
+    if stage=='evidence':
+        from quality.ista115.evidence import PROBES
+        extra['probes']=digest(json.dumps(PROBES))
     if stage=='branch':
         from quality.ista114.repairs import PROBES
         extra['probes']=digest(json.dumps(PROBES))

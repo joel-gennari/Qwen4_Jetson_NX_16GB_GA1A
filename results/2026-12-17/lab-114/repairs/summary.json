@@ -1,0 +1,171 @@
+{
+  "stage": "branch",
+  "verify": {
+    "min_MiB": 2681,
+    "max_C": 43.968
+  },
+  "gaia": {
+    "startup_s": 21.0589,
+    "guard": {
+      "min_MiB": 3510,
+      "max_C": 48.25
+    },
+    "arms": {
+      "direct": {
+        "passed": [
+          "rewrite",
+          "rain_units"
+        ],
+        "solves": 2,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [
+          "choose_jobs"
+        ],
+        "example_only": [
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 972,
+        "request_s": 29.66239,
+        "grading_s": 0.4709,
+        "verified_per_hour": 238.94
+      },
+      "focused0": {
+        "passed": [
+          "edit_log",
+          "rewrite",
+          "rain_units"
+        ],
+        "solves": 3,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "slot_ids",
+          "choose_jobs",
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 997,
+        "request_s": 31.74785,
+        "grading_s": 0.4943,
+        "verified_per_hour": 334.97
+      },
+      "guided512": {
+        "passed": [
+          "slot_ids",
+          "rewrite"
+        ],
+        "solves": 2,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "edit_log",
+          "standings",
+          "rain_units"
+        ],
+        "signal_errors": [],
+        "generated": 4157,
+        "request_s": 119.36244,
+        "grading_s": 0.4994,
+        "verified_per_hour": 60.07
+      }
+    },
+    "selected": "direct"
+  },
+  "ista": {
+    "startup_s": 25.0739,
+    "guard": {
+      "min_MiB": 1540,
+      "max_C": 49.218
+    },
+    "arms": {
+      "direct": {
+        "passed": [
+          "edit_log"
+        ],
+        "solves": 1,
+        "delivery": {
+          "format": 1,
+          "fenced": 5
+        },
+        "delivery_failures": 1,
+        "unsupported": [],
+        "example_only": [
+          "choose_jobs",
+          "rewrite",
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 1197,
+        "request_s": 38.76858,
+        "grading_s": 0.4153,
+        "verified_per_hour": 91.87
+      },
+      "focused0": {
+        "passed": [
+          "rain_units"
+        ],
+        "solves": 1,
+        "delivery": {
+          "fenced": 4,
+          "parse": 2
+        },
+        "delivery_failures": 2,
+        "unsupported": [],
+        "example_only": [
+          "slot_ids",
+          "choose_jobs",
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 1787,
+        "request_s": 59.05409,
+        "grading_s": 0.3306,
+        "verified_per_hour": 60.62
+      },
+      "guided512": {
+        "passed": [
+          "slot_ids",
+          "edit_log",
+          "rewrite",
+          "standings",
+          "rain_units"
+        ],
+        "solves": 5,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "choose_jobs"
+        ],
+        "signal_errors": [],
+        "generated": 3713,
+        "request_s": 119.2834,
+        "grading_s": 0.4781,
+        "verified_per_hour": 150.3
+      }
+    },
+    "selected": "direct"
+  },
+  "comparison": {
+    "ista_only": [
+      "edit_log"
+    ],
+    "gaia_only": [
+      "rain_units",
+      "rewrite"
+    ],
+    "ista_wins_both": false
+  }
+}

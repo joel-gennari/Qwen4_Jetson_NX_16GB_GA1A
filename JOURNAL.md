@@ -1169,3 +1169,11 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 17 December 2026 · Round 113 · CPU repair branches
 
 [Replayed 14 used projects](quality/ista113/README.md) with reviewed proposals, an immutable parent and two new caller probes per task. ISTA direct → alternate Off → specialist 512 matched 14/14 at 121.6 estimated seconds vs 269.8 for specialist and 422.8 for eager generation. GA1A reached 12/14 with two abstentions. Example-only screening missed an incorrect fill calculation. Three shared branches took under two microseconds at the median on this Mac. Keep conditional attempts for a fresh comparison. No model or service changes.
+
+## 17 December 2026 · Round 114 · Fresh repair branches
+
+[Six new two-file projects](quality/ista114/README.md), same isolated 2K settings. ISTA specialist 512 solved 5/6 and GA1A 2/6. Conditional three-branch replay solved 4/6 each, 144.9 vs 93.2 seconds. The ranking probes missed ties crossing the cutoff on both models. Final checks caught both. Keep specialist 512 for ISTA and test extra checked examples. Restored the original awake service and gateway.
+
+## 17 December 2026 · Round 115 · Two more examples in the prompt
+
+[Reused all six Round 114 repairs](quality/ista115/README.md) with the former probes visible. ISTA specialist 512 fell from five solves to three. GA1A stayed at two. With the original prompt, a revised host check caught the ranking failure and recovered five ISTA solves but took longer than specialist alone. Keep one visible example. Verified owner recovery. Resume speed work at the paused Q8_0 replay.

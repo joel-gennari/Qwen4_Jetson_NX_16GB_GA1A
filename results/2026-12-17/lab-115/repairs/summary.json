@@ -1,0 +1,126 @@
+{
+  "stage": "evidence",
+  "verify": {
+    "min_MiB": 2683,
+    "max_C": 44.906
+  },
+  "gaia": {
+    "startup_s": 20.0579,
+    "guard": {
+      "min_MiB": 3525,
+      "max_C": 48.656
+    },
+    "arms": {
+      "direct": {
+        "passed": [
+          "rewrite",
+          "rain_units"
+        ],
+        "solves": 2,
+        "delivery": {
+          "fenced": 5,
+          "cutoff": 1
+        },
+        "delivery_failures": 1,
+        "unsupported": [],
+        "example_only": [
+          "choose_jobs",
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 1880,
+        "request_s": 55.67891,
+        "grading_s": 0.7217,
+        "verified_per_hour": 127.66
+      },
+      "guided512": {
+        "passed": [
+          "slot_ids",
+          "rewrite"
+        ],
+        "solves": 2,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [
+          "choose_jobs"
+        ],
+        "example_only": [
+          "edit_log",
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 3989,
+        "request_s": 112.86133,
+        "grading_s": 8.0508,
+        "verified_per_hour": 59.55
+      }
+    },
+    "selected": "direct"
+  },
+  "ista": {
+    "startup_s": 26.0751,
+    "guard": {
+      "min_MiB": 1540,
+      "max_C": 49.312
+    },
+    "arms": {
+      "direct": {
+        "passed": [
+          "edit_log"
+        ],
+        "solves": 1,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "slot_ids",
+          "choose_jobs",
+          "rewrite"
+        ],
+        "signal_errors": [],
+        "generated": 980,
+        "request_s": 36.30075,
+        "grading_s": 0.8461,
+        "verified_per_hour": 96.91
+      },
+      "guided512": {
+        "passed": [
+          "slot_ids",
+          "rewrite",
+          "rain_units"
+        ],
+        "solves": 3,
+        "delivery": {
+          "fenced": 6
+        },
+        "delivery_failures": 0,
+        "unsupported": [],
+        "example_only": [
+          "edit_log",
+          "choose_jobs",
+          "standings"
+        ],
+        "signal_errors": [],
+        "generated": 4030,
+        "request_s": 134.43619,
+        "grading_s": 0.8744,
+        "verified_per_hour": 79.82
+      }
+    },
+    "selected": "direct"
+  },
+  "comparison": {
+    "ista_only": [
+      "edit_log"
+    ],
+    "gaia_only": [
+      "rain_units",
+      "rewrite"
+    ],
+    "ista_wins_both": false
+  }
+}

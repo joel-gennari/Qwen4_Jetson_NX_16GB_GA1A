@@ -69,6 +69,8 @@ def inputs(stages):
     for n, stage, alt in stages:
         cases, variants = verified(stage)
         arms = dict(A='direct', B=alt, C='guided512')
+        if alt is None:
+            del arms['B']
         root = ROOT / f'lab-{n}/repairs'
         yield n, stage, root, cases, schedule(cases, variants), arms
 
@@ -110,7 +112,7 @@ def score(tasks, policy):
                 verified_per_hour=round(len(solved)*3600/total, 2))
 
 
-def evaluate(data, stages=REPLAY, probes=PROBES):
+def evaluate(data, stages=REPLAY, probes=PROBES, policies=POLICIES):
     require(data['probes_sha256'] == digest(json.dumps(probes)), 'Changed probes')
     tasks = {m: [] for m in MODELS}
     for n, stage, root, cases, _, arms in inputs(stages):
@@ -133,7 +135,7 @@ def evaluate(data, stages=REPLAY, probes=PROBES):
                             and g[k]['example'] is record.get('example', False)
                             and (not g[k]['probes'] or g[k]['example']), 'Detached screen')
                 tasks[model].append((case.id, g, group(rows), final))
-    return {m: {p: score(tasks[m], p) for p in POLICIES} for m in MODELS}
+    return {m: {p: score(tasks[m], p) for p in policies} for m in MODELS}
 
 
 if __name__ == '__main__':
