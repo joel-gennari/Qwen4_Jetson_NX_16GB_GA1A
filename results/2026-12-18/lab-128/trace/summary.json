@@ -1,0 +1,466 @@
+{
+  "control": "ista124",
+  "stock_parity": true,
+  "preload_sha256": "48deb10788e70f428be76d2483fb1eb08ee116539448d018a53113674c6d7df9",
+  "guards": {
+    "verify": {
+      "min_MiB": 2639,
+      "max_C": 43.75
+    },
+    "build": {
+      "min_MiB": 12875,
+      "max_C": 42.906
+    },
+    "0": {
+      "min_MiB": 1768,
+      "max_C": 46.5
+    },
+    "reduce": {
+      "min_MiB": 12881,
+      "max_C": 44.093
+    }
+  },
+  "resolved_cuda_sites": {
+    "up": 870,
+    "down": 290
+  },
+  "most_frequent": {
+    "sequence": [
+      "draft.up1",
+      "draft.down1",
+      "target.up1",
+      "target.up2"
+    ],
+    "count": 290
+  },
+  "cycles": 290,
+  "transfers": {
+    "up": 870,
+    "down": 290
+  },
+  "patterns": [
+    {
+      "sequence": [
+        "draft.up1",
+        "draft.down1",
+        "target.up1",
+        "target.up2"
+      ],
+      "count": 290
+    }
+  ],
+  "sites": [
+    {
+      "boundary": "draft.up1",
+      "site": 1,
+      "stack": [
+        "cuda.ggml_backend_cuda_set_tensor_async",
+        "base.other",
+        "base.ggml_backend_sched_graph_compute_async",
+        "model.llama_context::graph_compute",
+        "model.llama_context::process_ubatch",
+        "model.llama_context::decode",
+        "common.common_speculative_impl_draft_dflash2::draft",
+        "common.common_speculative_draft",
+        "server.other",
+        "server.server_context_impl::update_slots"
+      ],
+      "count": 290
+    },
+    {
+      "boundary": "draft.down1",
+      "site": 2,
+      "stack": [
+        "cuda.ggml_backend_cuda_get_tensor_async",
+        "model.llama_context::decode",
+        "common.common_speculative_impl_draft_dflash2::draft",
+        "common.common_speculative_draft",
+        "server.other",
+        "server.server_context_impl::update_slots"
+      ],
+      "count": 290
+    },
+    {
+      "boundary": "target.up1",
+      "site": 3,
+      "stack": [
+        "cuda.ggml_backend_cuda_set_tensor_async",
+        "base.other",
+        "base.ggml_backend_sched_graph_compute_async",
+        "model.llama_context::graph_compute",
+        "model.llama_context::process_ubatch",
+        "model.llama_context::decode",
+        "server.other",
+        "server.server_context_impl::update_slots"
+      ],
+      "count": 290
+    },
+    {
+      "boundary": "target.up2",
+      "site": 3,
+      "stack": [
+        "cuda.ggml_backend_cuda_set_tensor_async",
+        "base.other",
+        "base.ggml_backend_sched_graph_compute_async",
+        "model.llama_context::graph_compute",
+        "model.llama_context::process_ubatch",
+        "model.llama_context::decode",
+        "server.other",
+        "server.server_context_impl::update_slots"
+      ],
+      "count": 290
+    }
+  ],
+  "spans": {
+    "cycle": {
+      "count": 290,
+      "wall_mean_us": 83844.427,
+      "wall_median_us": 83223.121,
+      "thread_cpu_mean_us": 5186.233,
+      "thread_cpu_median_us": 3285.184
+    },
+    "draft.alloc": {
+      "count": 290,
+      "wall_mean_us": 444.967,
+      "wall_median_us": 442.219,
+      "thread_cpu_mean_us": 443.89,
+      "thread_cpu_median_us": 442.384
+    },
+    "draft.build": {
+      "count": 290,
+      "wall_mean_us": 206.037,
+      "wall_median_us": 202.742,
+      "thread_cpu_mean_us": 206.007,
+      "thread_cpu_median_us": 202.96
+    },
+    "draft.down": {
+      "count": 290,
+      "wall_mean_us": 11.121,
+      "wall_median_us": 10.496,
+      "thread_cpu_mean_us": 11.247,
+      "thread_cpu_median_us": 10.624
+    },
+    "draft.down1.from_process": {
+      "count": 290,
+      "wall_mean_us": 1165.141,
+      "wall_median_us": 978.666,
+      "thread_cpu_mean_us": 1091.274,
+      "thread_cpu_median_us": 976.096
+    },
+    "draft.draft": {
+      "count": 290,
+      "wall_mean_us": 7804.096,
+      "wall_median_us": 7685.388,
+      "thread_cpu_mean_us": 1231.159,
+      "thread_cpu_median_us": 1114.576
+    },
+    "draft.graph": {
+      "count": 572,
+      "wall_mean_us": 12.562,
+      "wall_median_us": 12.624,
+      "thread_cpu_mean_us": 12.521,
+      "thread_cpu_median_us": 12.56
+    },
+    "draft.inputs": {
+      "count": 290,
+      "wall_mean_us": 25.509,
+      "wall_median_us": 24.384,
+      "thread_cpu_mean_us": 25.471,
+      "thread_cpu_median_us": 24.496
+    },
+    "draft.process": {
+      "count": 290,
+      "wall_mean_us": 1197.276,
+      "wall_median_us": 1010.923,
+      "thread_cpu_mean_us": 1123.413,
+      "thread_cpu_median_us": 1008.544
+    },
+    "draft.process_to_ubatch": {
+      "count": 290,
+      "wall_mean_us": 48.031,
+      "wall_median_us": 46.945,
+      "thread_cpu_mean_us": 48.062,
+      "thread_cpu_median_us": 47.216
+    },
+    "draft.selector": {
+      "count": 290,
+      "wall_mean_us": 6584.899,
+      "wall_median_us": 6643.665,
+      "thread_cpu_mean_us": 86.196,
+      "thread_cpu_median_us": 84.656
+    },
+    "draft.stream_sync": {
+      "count": 870,
+      "wall_mean_us": 2203.397,
+      "wall_median_us": 7.649,
+      "thread_cpu_mean_us": 33.309,
+      "thread_cpu_median_us": 7.152
+    },
+    "draft.ubatch": {
+      "count": 290,
+      "wall_mean_us": 1114.566,
+      "wall_median_us": 929.288,
+      "thread_cpu_mean_us": 1040.696,
+      "thread_cpu_median_us": 926.448
+    },
+    "draft.ubatch_to_inputs": {
+      "count": 290,
+      "wall_mean_us": 668.859,
+      "wall_median_us": 664.082,
+      "thread_cpu_mean_us": 666.577,
+      "thread_cpu_median_us": 662.128
+    },
+    "draft.up": {
+      "count": 290,
+      "wall_mean_us": 19.077,
+      "wall_median_us": 18.336,
+      "thread_cpu_mean_us": 18.978,
+      "thread_cpu_median_us": 18.352
+    },
+    "draft.up1.after_sync": {
+      "count": 290,
+      "wall_mean_us": 399.24,
+      "wall_median_us": 313.769,
+      "thread_cpu_mean_us": 340.764,
+      "thread_cpu_median_us": 313.568
+    },
+    "draft.up1.from_process": {
+      "count": 290,
+      "wall_mean_us": 845.705,
+      "wall_median_us": 760.452,
+      "thread_cpu_mean_us": 786.276,
+      "thread_cpu_median_us": 757.536
+    },
+    "draft_return_to_target": {
+      "count": 290,
+      "wall_mean_us": 63.185,
+      "wall_median_us": 48.913,
+      "thread_cpu_mean_us": 43.641,
+      "thread_cpu_median_us": 41.92
+    },
+    "inject.alloc": {
+      "count": 290,
+      "wall_mean_us": 70.163,
+      "wall_median_us": 68.386,
+      "thread_cpu_mean_us": 70.215,
+      "thread_cpu_median_us": 68.544
+    },
+    "inject.build": {
+      "count": 290,
+      "wall_mean_us": 47.295,
+      "wall_median_us": 44.161,
+      "thread_cpu_mean_us": 47.268,
+      "thread_cpu_median_us": 44.368
+    },
+    "inject.event_sync": {
+      "count": 290,
+      "wall_mean_us": 7.276,
+      "wall_median_us": 6.689,
+      "thread_cpu_mean_us": 6.973,
+      "thread_cpu_median_us": 6.4
+    },
+    "inject.graph": {
+      "count": 289,
+      "wall_mean_us": 10.8,
+      "wall_median_us": 9.984,
+      "thread_cpu_mean_us": 10.809,
+      "thread_cpu_median_us": 10.016
+    },
+    "inject.inject": {
+      "count": 290,
+      "wall_mean_us": 304.528,
+      "wall_median_us": 277.447,
+      "thread_cpu_mean_us": 292.922,
+      "thread_cpu_median_us": 277.216
+    },
+    "inject.inputs": {
+      "count": 290,
+      "wall_mean_us": 2.931,
+      "wall_median_us": 2.689,
+      "thread_cpu_mean_us": 2.943,
+      "thread_cpu_median_us": 2.752
+    },
+    "inject.process": {
+      "count": 290,
+      "wall_mean_us": 292.54,
+      "wall_median_us": 266.343,
+      "thread_cpu_mean_us": 281.115,
+      "thread_cpu_median_us": 266.064
+    },
+    "inject.process_to_ubatch": {
+      "count": 290,
+      "wall_mean_us": 65.355,
+      "wall_median_us": 60.482,
+      "thread_cpu_mean_us": 65.316,
+      "thread_cpu_median_us": 60.496
+    },
+    "inject.stream_sync": {
+      "count": 580,
+      "wall_mean_us": 12.233,
+      "wall_median_us": 4.96,
+      "thread_cpu_mean_us": 6.55,
+      "thread_cpu_median_us": 4.8
+    },
+    "inject.ubatch": {
+      "count": 290,
+      "wall_mean_us": 221.318,
+      "wall_median_us": 199.525,
+      "thread_cpu_mean_us": 209.866,
+      "thread_cpu_median_us": 199.264
+    },
+    "inject.ubatch_to_inputs": {
+      "count": 290,
+      "wall_mean_us": 134.713,
+      "wall_median_us": 129.043,
+      "thread_cpu_mean_us": 134.172,
+      "thread_cpu_median_us": 128.624
+    },
+    "outside.stream_sync": {
+      "count": 7076,
+      "wall_mean_us": 2934.655,
+      "wall_median_us": 1.536,
+      "thread_cpu_mean_us": 4.98,
+      "thread_cpu_median_us": 1.472
+    },
+    "selector_return_to_draft_return": {
+      "count": 290,
+      "wall_mean_us": 4.795,
+      "wall_median_us": 4.576,
+      "thread_cpu_mean_us": 4.793,
+      "thread_cpu_median_us": 4.576
+    },
+    "selector_return_to_target": {
+      "count": 290,
+      "wall_mean_us": 67.98,
+      "wall_median_us": 53.473,
+      "thread_cpu_mean_us": 48.434,
+      "thread_cpu_median_us": 46.656
+    },
+    "target.alloc": {
+      "count": 6,
+      "wall_mean_us": 3539.747,
+      "wall_median_us": 3501.628,
+      "thread_cpu_mean_us": 3534.907,
+      "thread_cpu_median_us": 3496.0
+    },
+    "target.build": {
+      "count": 6,
+      "wall_mean_us": 2150.649,
+      "wall_median_us": 2142.857,
+      "thread_cpu_mean_us": 2147.749,
+      "thread_cpu_median_us": 2144.736
+    },
+    "target.graph": {
+      "count": 3976,
+      "wall_mean_us": 29.243,
+      "wall_median_us": 6.976,
+      "thread_cpu_mean_us": 29.16,
+      "thread_cpu_median_us": 7.008
+    },
+    "target.inputs": {
+      "count": 290,
+      "wall_mean_us": 575.545,
+      "wall_median_us": 528.894,
+      "thread_cpu_mean_us": 449.141,
+      "thread_cpu_median_us": 479.232
+    },
+    "target.process": {
+      "count": 290,
+      "wall_mean_us": 3275.849,
+      "wall_median_us": 1281.634,
+      "thread_cpu_mean_us": 2813.26,
+      "thread_cpu_median_us": 1087.232
+    },
+    "target.process_to_ubatch": {
+      "count": 290,
+      "wall_mean_us": 53.909,
+      "wall_median_us": 51.761,
+      "thread_cpu_mean_us": 54.129,
+      "thread_cpu_median_us": 51.936
+    },
+    "target.stream_sync": {
+      "count": 870,
+      "wall_mean_us": 10.82,
+      "wall_median_us": 4.672,
+      "thread_cpu_mean_us": 7.73,
+      "thread_cpu_median_us": 4.704
+    },
+    "target.ubatch": {
+      "count": 290,
+      "wall_mean_us": 3201.718,
+      "wall_median_us": 1211.168,
+      "thread_cpu_mean_us": 2738.77,
+      "thread_cpu_median_us": 1016.064
+    },
+    "target.ubatch_to_inputs": {
+      "count": 290,
+      "wall_mean_us": 142.228,
+      "wall_median_us": 22.625,
+      "thread_cpu_mean_us": 141.715,
+      "thread_cpu_median_us": 22.4
+    },
+    "target.up": {
+      "count": 580,
+      "wall_mean_us": 12.765,
+      "wall_median_us": 15.921,
+      "thread_cpu_mean_us": 12.458,
+      "thread_cpu_median_us": 14.048
+    },
+    "target.up1.after_graph": {
+      "count": 286,
+      "wall_mean_us": 7931.082,
+      "wall_median_us": 7632.794,
+      "thread_cpu_mean_us": 950.826,
+      "thread_cpu_median_us": 945.632
+    },
+    "target.up1.after_readback_submission": {
+      "count": 290,
+      "wall_mean_us": 7965.431,
+      "wall_median_us": 7612.858,
+      "thread_cpu_mean_us": 1001.153,
+      "thread_cpu_median_us": 925.344
+    },
+    "target.up1.after_sync": {
+      "count": 290,
+      "wall_mean_us": 1379.001,
+      "wall_median_us": 1024.235,
+      "thread_cpu_mean_us": 913.135,
+      "thread_cpu_median_us": 837.296
+    },
+    "target.up1.from_process": {
+      "count": 290,
+      "wall_mean_us": 1308.116,
+      "wall_median_us": 961.625,
+      "thread_cpu_mean_us": 862.226,
+      "thread_cpu_median_us": 784.544
+    },
+    "target.up2.after_graph": {
+      "count": 286,
+      "wall_mean_us": 8007.762,
+      "wall_median_us": 7706.812,
+      "thread_cpu_mean_us": 1026.804,
+      "thread_cpu_median_us": 1019.2
+    },
+    "target.up2.after_sync": {
+      "count": 290,
+      "wall_mean_us": 25.37,
+      "wall_median_us": 24.737,
+      "thread_cpu_mean_us": 25.498,
+      "thread_cpu_median_us": 24.992
+    },
+    "target.up2.from_process": {
+      "count": 290,
+      "wall_mean_us": 1385.498,
+      "wall_median_us": 1040.38,
+      "thread_cpu_mean_us": 938.91,
+      "thread_cpu_median_us": 862.784
+    },
+    "unwind": {
+      "count": 1160,
+      "wall_mean_us": 20.858,
+      "wall_median_us": 19.936,
+      "thread_cpu_mean_us": 20.74,
+      "thread_cpu_median_us": 19.792
+    }
+  }
+}

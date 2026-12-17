@@ -1229,3 +1229,7 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 18 December 2026 · Round 127 · Matched thinking and draft acceptance
 
 [Six matched prompts](quality/ista127/README.md) at R124 depth four showed 81.46% Off vs 60.34% with specialist 512. The five complete phase streams measured 53.50% reasoning and 88.89% visible. Excluded one incomplete phase trace only from the phase comparison. All six thinking answers matched. Retain the accuracy setting and measure host preparation. Restored the original awake service and gateway.
+
+## 18 December 2026 · Round 128 · Host timing at the uploads
+
+[Private R124 host instrumentation](jetson/ista128/README.md) showed the draft upload, draft readback and two target uploads on all 290 complete cycles. Draft and injection each rebuilt their graph on every pass, 0.768 ms combined. Just 4.8 µs from selector return to draft return. Preserve the selector, test graph reuse separately. Full parity and owner recovery passed.
