@@ -26,9 +26,9 @@ def visible(case, row, answer):
                 verdict=status, seconds=round(monotonic()-start,5))
 
 
-def review(root,private,first_arms=LOCK):
+def review(root,private,first_arms=LOCK,stage='confirm'):
     # Caller checks and grades.json never enter this dispatch decision.
-    cases,variants=verified('confirm')
+    cases,variants=verified(stage)
     by_name={c.id:c for c in cases}
     result={}
     for i,model in enumerate(MODELS):
@@ -47,8 +47,8 @@ def choose(first,public):
     return first['arm'] if public['verdict']=='pass' else RETRY
 
 
-def replay(root,first_arms=LOCK,filename="visible.json"):
-    full=report(root,'confirm')
+def replay(root,first_arms=LOCK,filename="visible.json",stage='confirm'):
+    full=report(root,stage)
     gates=json.loads((root/filename).read_text())
     grades=json.loads((root/'grades.json').read_text())
     result={}
@@ -84,11 +84,15 @@ if __name__=='__main__':
     parser.add_argument('root',type=Path)
     parser.add_argument('--reviewed-private',type=Path)
     parser.add_argument('--matched-direct',action='store_true')
+    parser.add_argument('--challenge',action='store_true')
     args=parser.parse_args()
+    if args.challenge and not args.matched_direct:
+        parser.error('Challenge uses matched direct starts')
+    stage='challenge' if args.challenge else 'confirm'
     first_arms={m:'direct' for m in MODELS} if args.matched_direct else LOCK
     filename='direct_visible.json' if args.matched_direct else 'visible.json'
     if args.reviewed_private:
-        checks=review(args.root,args.reviewed_private,first_arms)
+        checks=review(args.root,args.reviewed_private,first_arms,stage)
         with (args.root/filename).open('x') as f:
             print(json.dumps(checks,indent=2),file=f)
-    print(json.dumps(replay(args.root,first_arms,filename),indent=2))
+    print(json.dumps(replay(args.root,first_arms,filename,stage),indent=2))

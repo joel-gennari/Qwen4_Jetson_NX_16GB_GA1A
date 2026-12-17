@@ -2,11 +2,15 @@
 from hashlib import sha256
 import json
 from portability.workflows import guided
+from ista.repair import focused
 
 LIMIT = 1024
 BUDGETS = {'direct':0, 'guided0':0, 'repair0':0, 'guided256':256,
            'repair256':256, 'guided512':512, 'repair512':512}
 ARMS = tuple(BUDGETS)
+CHALLENGE = ('direct','focused0','focused256','focused512','guided512')
+FOCUSED = {'focused0':0,'focused256':256,'focused512':512}
+ALL_BUDGETS = BUDGETS | FOCUSED
 REPAIR = """Treat the written contract as authoritative. Trace what the caller passes in and what it does with the result. Find a small counterexample to the existing implementation. Check the new logic against that case and a different boundary before answering. Preserve working cases. Return only the complete corrected helper in one Python code fence."""
 
 
@@ -24,14 +28,16 @@ def jobs(c, arms):
             prompt = base
         elif arm.startswith('guided'):
             prompt = specialist
+        elif arm in FOCUSED:
+            prompt = focused(base)
         else:
             prompt = base+'\n\n'+REPAIR
-        yield dict(name=c.id, kind='repair', arm=arm, budget=BUDGETS[arm],
+        yield dict(name=c.id, kind='repair', arm=arm, budget=ALL_BUDGETS[arm],
                    limit=LIMIT, prompt=prompt)
 
 
 def schedule(cases, arms):
-    if not arms or len(set(arms))!=len(arms) or not set(arms)<=BUDGETS.keys():
+    if not arms or len(set(arms))!=len(arms) or not set(arms)<=ALL_BUDGETS.keys():
         raise ValueError('Invalid study arms')
     output = []
     for i,c in enumerate(cases):
@@ -53,4 +59,7 @@ def resolve(stage):
     if stage=='confirm':
         from quality.ista110.selection import CONFIRM
         return HOLDOUT, CONFIRM
+    if stage=='challenge':
+        from quality.ista112.repairs import CASES
+        return CASES, CHALLENGE
     raise ValueError('Unknown stage')

@@ -141,6 +141,9 @@ def report(root, stage):
         stats = {a:summarize(group(rows,a),group(grades[model],a)) for a in variants}
         if stage=='dev':
             winner=select(stats)
+        elif stage=='challenge':
+            winner='focused256'
+            require(not any(s['signal_errors'] for s in stats.values()),'Check challenge signal')
         else:
             from quality.ista110.selection import LOCK
             winner=LOCK[model]
@@ -156,7 +159,7 @@ def report(root, stage):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
-    parser.add_argument('stage',choices=['dev','confirm'])
+    parser.add_argument('stage',choices=['dev','confirm','challenge'])
     parser.add_argument('--private',type=Path)
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument('--inspect',type=int,choices=[0,1])

@@ -1,0 +1,13 @@
+{
+  "arms": [
+    "direct",
+    "focused0",
+    "focused256",
+    "focused512",
+    "guided512"
+  ],
+  "prompts": "545e5fefe98f77717ccf27ff58c6215f6a184ae738d3250a1c8d7326be6cf858",
+  "bank": "6b8edbc6f55d8752b44891ed4c7181eeccae6ffd2a8bc0e17a98c418677692db",
+  "unit": 5347,
+  "caller": 1784
+}
