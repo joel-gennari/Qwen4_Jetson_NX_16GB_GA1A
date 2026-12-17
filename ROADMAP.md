@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 100 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 102 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -309,6 +309,8 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · Owner requested a speed-first detour. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 102 · IQ3_S gate/up screen](dot-experiment/ista102/README.md) · 17 December.** [Mode 1](results/2026-12-17/lab-102/probe/summary.json) passed 1,802,240 comparisons with a 49% mixed reduction on both seeds. Qualify for the isolated Round 101 comparison only.
+- [x] **[Round 101 · IQ2_XS gate/up](jetson/ista101/README.md) · 17 December.** [Three pairs](results/2026-12-17/lab-101/ista101/pairs/summary.json) increased long generation 36.84 → 38.54 tokens/s, preserving every answer. Retain for ISTA only. Screen IQ3_S gate/up next.
 - [x] **[Round 100 · Gate/up screen](dot-experiment/ista100/README.md) · 17 December.** [IQ2_XS mode 5](results/2026-12-17/lab-100/probe/summary.json) passed 1,802,240 comparisons, cutting mixed time by about 57% on both seeds. Qualify for a private link against Round 99 and a full paired ISTA run only.
 - [x] **[Round 99 · ISTA model test](jetson/ista99/README.md) · 17 December.** [Three pairs](results/2026-12-17/lab-99/ista99/pairs/summary.json) improved long generation from 32.46 to 36.85 tokens/s with identical outputs, three passing edits and 1,543 MiB available at minimum. Retain only as the next isolated ISTA control. Test IQ2_XS gate/up before prompt changes.
 - [x] **[Round 98 · IQ3_S down](dot-experiment/ista98/README.md) · 17 December.** The first standalone link missed a host assertion symbol. Using the exact divisor-eight constants, mode 7 passed 7,208,960 comparisons across the [screen](results/2026-12-17/lab-98/probe/summary.json) and reduced mixed-route time by 72% on both seeds. Qualify only for a private paired model test.

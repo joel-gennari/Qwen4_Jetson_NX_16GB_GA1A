@@ -1113,3 +1113,11 @@ The first [standalone link](results/2026-12-17/lab-98/first/exit) failed on ggml
 ## 17 December 2026 · Round 100 · ISTA IQ2_XS gate/up
 
 The project agent prepared a [standalone SwiGLU comparison](dot-experiment/ista100/README.md) after identifying nine pairs taking 7.56 ms per traced pass. The pinned sign and magnitude tables matched all 65,536 selectors. On the Orin NX, all 1,802,240 finite bitwise comparisons passed. [Mode 5](results/2026-12-17/lab-100/probe/summary.json) cut mixed time by 56.87% and 57.31% across seeds. Distinct layouts improved about 45%. Peak 49.843 °C with 12,628 MiB available at minimum. Restored and verified boost72, r88, the free lock and port, and the attached gateway. Its credentials rotated on restart. Next compare just this branch to the isolated Round 99 engine before counting a model gain. Leave the harness study pending.
+
+## 17 December 2026 · Round 101 · ISTA IQ2_XS gate/up
+
+Added [mode 5](jetson/ista101/README.md) to the isolated IQ3_S down winner. Preserved all unsupported paths. The [three 2K pairs](results/2026-12-17/lab-101/ista101/pairs/summary.json) used batch 128, r6, Q8 depth four, Off and cold prompts. The new kernel won all three, raising generation from 36.84 to 38.54 tokens/s. Request throughput rose 4.50%. Output, draft and route parity held against both the paired and original ISTA controls. Both passed all edits. Minimum 1,485 MiB, peak 49.437 °C. Restored the original 32K r88 service and attached gateway. Keep the candidate isolated and test IQ3_S gate/up.
+
+## 17 December 2026 · Round 102 · IQ3_S fused gate and up
+
+The [standalone replay](dot-experiment/ista102/README.md) reused the pinned IQ3_S decoder. All 1,802,240 output comparisons on two new seeds matched the native fused kernel bitwise. [Mode 1](results/2026-12-17/lab-102/probe/summary.json) reduced mixed time by 49.33% and 49.41% and all-distinct time by 32.74% and 27.07%. No compiler spills, 49.25 °C peak and 12,633 MiB available at minimum. Confirmed original model, lock, router and gateway after the run. Compare just this branch against Round 101.
