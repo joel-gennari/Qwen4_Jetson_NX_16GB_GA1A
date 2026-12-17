@@ -413,6 +413,10 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ## Further experiments
 
+### Mistral 5 Nano
+
+- [x] **18 December · [NemoChonk feasibility](portability/NEMOCHONK.md).** AtomicChat IQ2_S stores 24.70 GiB of routed experts alone. Keep the Jetson on GA1A. Before considering SSD streaming, measure expert cache misses on synthetic coding prompts on a larger host. No live trial or change to ISTA priorities.
+
 ### Lessons from DeepSeek V4.1 Flash
 
 [DeepSeek’s 14 December update](https://api-docs.deepseek.com/news/news261214/) credits fewer waits between tool calls for faster tasks at similar output length. A [comparison of the two releases](quality/tool_reads/README.md#what-changed-in-deepseek) found matching model configuration and inference code, plus a change to prompt encoding. These are separate leads for GA1A. Keep the existing Jetson engine and one inference slot.
