@@ -1165,3 +1165,7 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 17 December 2026 · Round 112 · Harder repairs with weak visible examples
 
 [Six new projects](quality/ista112/README.md) with all broken versions passing the public example. Same matched 2K, MAXN, r6 coding, depth four, 128 batch and 1,024 total tokens. Focused 256 missed the primary criterion, 2/6 ISTA vs 3/6 GA1A. With the existing research specialist and 512, ISTA reached 6/6 vs 3/6. The sandbox blocked one set method per model in other conditions. No signal failures or cutoffs, minimum available 1,567 MiB, peak 49.593 °C. Verified boost72 with r88, ports, lock, SSH and gateway after restoration. Across 14 unseen tasks specialist 512 scored 14/14 vs 9/14 at 187 vs 144 verified fixes/hour. Keep this as an opt-in lab request. Direct had higher throughput. Test multi-file work separately. All 20 repairs across the three rounds are used.
+
+## 17 December 2026 · Round 113 · CPU repair branches
+
+[Replayed 14 used projects](quality/ista113/README.md) with reviewed proposals, an immutable parent and two new caller probes per task. ISTA direct → alternate Off → specialist 512 matched 14/14 at 121.6 estimated seconds vs 269.8 for specialist and 422.8 for eager generation. GA1A reached 12/14 with two abstentions. Example-only screening missed an incorrect fill calculation. Three shared branches took under two microseconds at the median on this Mac. Keep conditional attempts for a fresh comparison. No model or service changes.

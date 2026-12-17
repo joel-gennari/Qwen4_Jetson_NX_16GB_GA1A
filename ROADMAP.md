@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 112 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 113 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -309,6 +309,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · After Round 107 the owner prioritised [quality comparisons](quality/ista108/README.md) ahead of the speed target. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 113 · CPU repair branches](quality/ista113/README.md) · 17 December.** [Conditional alternatives](results/2026-12-17/lab-113/summary.json) recovered 14/14 ISTA solves in an estimated 122 seconds vs 270 for specialist 512. Eager generation took 423 seconds. Confirm on unseen projects with disjoint checks.
 - [x] **[Round 112 · Harder repair harness](quality/ista112/README.md) · 17 December.** [Focused 256](results/2026-12-17/lab-112/repairs/summary.json) lost 2/6 to 3/6. Specialist 512 won 6/6 vs 3/6. Across [14 unseen projects](results/2026-12-17/lab-112/matched.json) specialist 512 solved 14 vs 9. Keep this ISTA option isolated. Try fresh multi-file repairs and stronger caller checks before broadening use.
 - [x] **[Round 111 · Unseen repair comparison](quality/ista110/README.md#round-111--frozen-confirmation) · 17 December.** [Selected settings](results/2026-12-17/lab-111/repairs/summary.json) favoured ISTA 7/8 over 5/8. Both solved 7 direct and reached 8 in a [matched retry replay](results/2026-12-17/lab-111/repairs/direct_retry.json) with GA1A faster. Test harder edge cases with a code-only prompt and matched reasoning budgets.
 - [x] **[Round 110 · ISTA written repairs](quality/ista110/README.md) · 17 December.** [Seven conditions per model](results/2026-12-17/lab-110/repairs/summary.json) selected direct Off for ISTA and counterexample Off for GA1A. Both solved all six in their selected settings. Run the frozen confirmation with both winners and both common guided controls.

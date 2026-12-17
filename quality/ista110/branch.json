@@ -1,0 +1,12 @@
+{
+  "probes": "8ea99b24cec66aaaf030fa4422469d0277a5708ae2327992456e8bd3bac1810d",
+  "arms": [
+    "direct",
+    "focused0",
+    "guided512"
+  ],
+  "prompts": "743fa4cf7d6d8c3c58d091cab5bf19bdf1f8255116c8ca679ea91a5f2a230a1c",
+  "bank": "dd1f948a7759f9a6e4fde62c0671bfdb9bc57d1b7c85339f0fba6e8bb26be947",
+  "unit": 7174,
+  "caller": 2397
+}

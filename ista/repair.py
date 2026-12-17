@@ -28,3 +28,25 @@ def repair_request(question, *, style="guided", budget=512):
     else:
         raise ValueError("Choose guided, focused, or direct with budget 0")
     return request(dict(prompt=prompt,budget=budget,limit=1024))
+
+
+def repair_branches(question, *, include_focused):
+    """Yield one isolated request at a time for a supervised lab comparison.
+
+    Send a trusted host screen's bool after each reviewed attempt. Return the
+    first passing style for independent verification, or None on exhaustion.
+    This iterator neither dispatches requests nor accepts candidate code.
+    """
+    if type(include_focused) is not bool:
+        raise ValueError('Choose whether to try a second Off prompt')
+    order = [('direct', 0)]
+    if include_focused:
+        order.append(('focused', 0))
+    order.append(('guided', 512))
+    for style, budget in order:
+        passed = yield repair_request(question, style=style, budget=budget)
+        if type(passed) is not bool:
+            raise ValueError('Expected a checked host verdict')
+        if passed:
+            return style
+    return None

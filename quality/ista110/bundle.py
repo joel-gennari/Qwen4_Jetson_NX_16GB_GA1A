@@ -16,6 +16,9 @@ def freeze(stage):
     if stage=='dev':
         from quality.ista110.repairs import HOLDOUT
         extra['reserved']=signature(HOLDOUT)
+    if stage=='branch':
+        from quality.ista114.repairs import PROBES
+        extra['probes']=digest(json.dumps(PROBES))
     return dict(**extra,arms=list(arms), prompts=digest(json.dumps(schedule(cases,arms))),
                 bank=signature(cases), unit=sum(len(c.checks) for c in cases),
                 caller=sum(len(c.caller_checks) for c in cases))
