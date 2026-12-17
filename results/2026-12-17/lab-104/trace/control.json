@@ -1,0 +1,9 @@
+{
+  "commands": "3e83c36c95f5cbe6dc40c58f8a12ceefcb725575e7f28f979a107de5eac8ab96",
+  "control": "ista103",
+  "gates": {
+    "IQ2_XS": 5,
+    "IQ3_S": 1
+  },
+  "receipt": "b962ba1686767e51db3c0118415170e5f5e99452fe269c3e14c87c54c748e155"
+}

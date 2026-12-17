@@ -1125,3 +1125,15 @@ The [standalone replay](dot-experiment/ista102/README.md) reused the pinned IQ3_
 ## 17 December 2026 · Round 103 · ISTA with both gate additions
 
 [Added IQ3_S mode 1](jetson/ista103/README.md) to the isolated Round 101 winner. The same 2K, batch 128, Q8 depth four, Off and r6 settings held. [All three pairs](results/2026-12-17/lab-103/ista103/pairs/summary.json) favoured the new library. Generation rose from 38.49 to 39.70 tokens/s with unchanged answers, draft counts and 3/3 exact edits. Median first text rose 7 ms. Minimum RAM was 1,495 MiB and peak temperature 49.437 °C. Restored the original gateway, 32K r88 owner and lock. Keep both gate kernels for the lab and profile the remaining time.
+
+## 17 December 2026 · Round 104 · First preflight
+
+The [first diagnostic preflight](jetson/ista104/README.md) deferred on a busy owner slot after weight verification. It left the active service and gateway running and released the experiment lock. Added an early owner check and retained the second check immediately before cutover. The owner requested continuation and the active sessions cleared. Retry only in a new isolated directory.
+
+## 17 December 2026 · Round 104 · Dense count on the retry
+
+At unchanged MAXN, SM87 and 2K Round 103 settings, the [profile](jetson/ista104/README.md) lacked one reduction marker in every pass. Reject the primary breakdown. A [secondary count](results/2026-12-17/lab-104/trace/dense.json) matched all dense launches to host dimensions across 20 intervals. The 80 Q8_0 up projections took 11.091 ms per pass. Test this shape separately. Peak 47.218 °C, minimum 1,496 MiB. Verified owner recovery.
+
+## 17 December 2026 · Round 105 · IQ2_S gate/up
+
+The [SM87 comparison](dot-experiment/ista105/README.md) on the same pinned llama.cpp revision found mode 7 saved 51.8% and 51.6% on the two mixed layouts and 30.5% and 31.1% on distinct assignments. All 1,802,240 comparisons matched. No spills. Peak 48.625 °C, minimum 12,654 MiB. Confirmed restored 32K boost72, gateway and lock. Compare this kernel alone against Round 103 while preparing the dense probe offline.

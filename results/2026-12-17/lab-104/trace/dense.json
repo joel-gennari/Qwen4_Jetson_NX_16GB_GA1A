@@ -1,0 +1,220 @@
+{
+  "sqlite_sha256": "44b11b789d691f9f38ae5b1d7d00c4577cd1c927c970464d604f5ac3b1471353",
+  "control": "ista103",
+  "guards": {
+    "verify": {
+      "max_C": 44.906,
+      "min_MiB": 2168
+    },
+    "link": {
+      "max_C": 45.156,
+      "min_MiB": 12386
+    },
+    "0": {
+      "max_C": 47.218,
+      "min_MiB": 1496
+    }
+  },
+  "analysis": "secondary dense only",
+  "passes": 20,
+  "missing_reductions": {
+    "2": 20
+  },
+  "dense": [
+    {
+      "format": "Q8_0",
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "block": [
+        32,
+        2,
+        1
+      ],
+      "match": "unique",
+      "host_shapes": [
+        {
+          "type": 8,
+          "k": 256,
+          "rows": 8192,
+          "positions": 5,
+          "weight_stride": 8,
+          "activation_stride": 16,
+          "output_stride": 8192,
+          "channels_x": 1,
+          "channels_y": 1,
+          "channels_dst": 1,
+          "samples_x": 1,
+          "samples_dst": 1,
+          "gx": 4096,
+          "gy": 1,
+          "gz": 1,
+          "bx": 32,
+          "by": 2,
+          "bz": 1
+        }
+      ],
+      "recorded_calls": 1600,
+      "calls_per_pass": 80.0,
+      "ms_per_pass": 11.091
+    },
+    {
+      "format": "IQ4_XS",
+      "grid": [
+        6144,
+        1,
+        1
+      ],
+      "block": [
+        32,
+        2,
+        1
+      ],
+      "match": "unique",
+      "host_shapes": [
+        {
+          "type": 23,
+          "k": 2048,
+          "rows": 12288,
+          "positions": 5,
+          "weight_stride": 8,
+          "activation_stride": 64,
+          "output_stride": 12288,
+          "channels_x": 1,
+          "channels_y": 1,
+          "channels_dst": 1,
+          "samples_x": 1,
+          "samples_dst": 1,
+          "gx": 6144,
+          "gy": 1,
+          "gz": 1,
+          "bx": 32,
+          "by": 2,
+          "bz": 1
+        }
+      ],
+      "recorded_calls": 360,
+      "calls_per_pass": 18.0,
+      "ms_per_pass": 7.1207
+    },
+    {
+      "format": "IQ4_XS",
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "block": [
+        32,
+        2,
+        1
+      ],
+      "match": "unique",
+      "host_shapes": [
+        {
+          "type": 23,
+          "k": 2048,
+          "rows": 8192,
+          "positions": 5,
+          "weight_stride": 8,
+          "activation_stride": 64,
+          "output_stride": 8192,
+          "channels_x": 1,
+          "channels_y": 1,
+          "channels_dst": 1,
+          "samples_x": 1,
+          "samples_dst": 1,
+          "gx": 4096,
+          "gy": 1,
+          "gz": 1,
+          "bx": 32,
+          "by": 2,
+          "bz": 1
+        }
+      ],
+      "recorded_calls": 120,
+      "calls_per_pass": 6.0,
+      "ms_per_pass": 1.5903
+    },
+    {
+      "format": "Q8_0",
+      "grid": [
+        1024,
+        1,
+        1
+      ],
+      "block": [
+        32,
+        2,
+        1
+      ],
+      "match": "unique",
+      "host_shapes": [
+        {
+          "type": 8,
+          "k": 512,
+          "rows": 2048,
+          "positions": 5,
+          "weight_stride": 16,
+          "activation_stride": 16,
+          "output_stride": 2048,
+          "channels_x": 1,
+          "channels_y": 1,
+          "channels_dst": 1,
+          "samples_x": 1,
+          "samples_dst": 1,
+          "gx": 1024,
+          "gy": 1,
+          "gz": 1,
+          "bx": 32,
+          "by": 2,
+          "bz": 1
+        }
+      ],
+      "recorded_calls": 800,
+      "calls_per_pass": 40.0,
+      "ms_per_pass": 1.4855
+    },
+    {
+      "format": "IQ4_XS",
+      "grid": [
+        1024,
+        1,
+        1
+      ],
+      "block": [
+        32,
+        2,
+        1
+      ],
+      "match": "unique",
+      "host_shapes": [
+        {
+          "type": 23,
+          "k": 4096,
+          "rows": 2048,
+          "positions": 5,
+          "weight_stride": 16,
+          "activation_stride": 128,
+          "output_stride": 2048,
+          "channels_x": 1,
+          "channels_y": 1,
+          "channels_dst": 1,
+          "samples_x": 1,
+          "samples_dst": 1,
+          "gx": 1024,
+          "gy": 1,
+          "gz": 1,
+          "bx": 32,
+          "by": 2,
+          "bz": 1
+        }
+      ],
+      "recorded_calls": 240,
+      "calls_per_pass": 12.0,
+      "ms_per_pass": 1.3928
+    }
+  ]
+}

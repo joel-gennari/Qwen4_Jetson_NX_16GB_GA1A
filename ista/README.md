@@ -19,6 +19,8 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 For the next paired trial the ISTA control is the [Round 103 build](../results/2026-12-17/lab-103/ista103/pairs/qualification.txt). Keep the original [Round 96 evidence](../results/2026-12-17/lab-96/pairs/summary.json) and the production service unchanged. At current acceptance, another 15.35 ms/pass must be saved before harness trials.
 
+Run `python3 -B -m ista.progress` to rescore the [retained steps](progress.py), verify control manifests and compare with the two reference rates. The original measurement and the latest results are separate runs. Use the paired gains to attribute a change to an individual kernel.
+
 ## Starting point
 
 Frozen source commit `f5df44513bce6c091401337696d94e42a12b10ae`. The [installed baseline](BASELINE.md) and [Round 96 evidence](../jetson/ista96/README.md) are the controls. Preserve both. All Round 96 quality tasks are used.
@@ -57,7 +59,7 @@ The [profile](../jetson/ista97/README.md) puts 23.59 ms of the 42.96 ms traced g
 - The 80 Q8_0 launches per pass at grid X 4,096 took 11.10 ms. Check whether they are the 40 attention and 40 feed-forward HC up weights, each 256 to 8,192.
 - The 18 IQ4_XS launches at grid X 6,144 took 7.12 ms. Check the 18 QKV gate weights at 2,048 to 12,288.
 
-Those matches assume two output rows per block. Confirm dimensions, activation layout and launch count with bounded dispatch counters before developing kernels. Compare equivalent work on the control, where the kernel name can differ. A total measured cost is an upper bound on what removing that operation entirely could save.
+The [Round 104 secondary analysis](../jetson/ista104/README.md) confirmed these dimensions and counts with bounded host counters and a second trace. The primary expert timing failed because all 20 intervals lacked one reduction marker. Compare equivalent work on the control, where the kernel name can differ. A total measured cost is an upper bound on what removing that operation entirely could save.
 
 ## Qualification
 
@@ -78,3 +80,4 @@ Freeze fresh tasks, disjoint development and confirmation sets, tool permissions
 - **17 December 2026** — [Round 100](../dot-experiment/ista100/README.md) passed the standalone IQ2_XS gate/up screen. The roughly 57% mixed-layout saving applies to this operation. Round 101 measures the effect on full replies.
 - **17 December 2026** — [Round 101](../jetson/ista101/README.md) added 4.63% generation throughput with unchanged results. [Round 102](../dot-experiment/ista102/README.md) cut IQ3_S gate/up mixed replay time by 49%.
 - **17 December 2026** — [Round 103](../jetson/ista103/README.md) won all three pairs, adding 3.13% generation throughput. Six remaining generic gate/up pairs are IQ1_S or IQ2_S.
+- **17 December 2026** — [Round 105](../dot-experiment/ista105/README.md) qualified IQ2_S gate/up mode 7 on synthetic projections. Check all three layers in the model.

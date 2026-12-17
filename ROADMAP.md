@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 17 December 2026 · Orin NX 16 GB · single user · through round 103 · round 47 paused
+Updated 17 December 2026 · Orin NX 16 GB · single user · through round 105 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -309,6 +309,8 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · Owner requested a speed-first detour. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
+- [x] **[Round 105 · IQ2_S gate screen](dot-experiment/ista105/README.md) · 17 December.** [Mode 7](results/2026-12-17/lab-105/probe/summary.json) saved 51.8% and 51.6% on mixed layouts and over 30% on distinct assignments. All outputs matched. Compare this change alone against Round 103 while preparing the Q8_0 dense screen.
+- [x] **[Round 104 · Dense diagnostics](jetson/ista104/README.md) · 17 December.** A busy preflight deferred safely. The retry missed a reduction in every interval, so reject full expert timing. A [secondary count](results/2026-12-17/lab-104/trace/dense.json) verified 80 Q8_0 calls at 256 → 8,192 and 18 IQ4_XS calls at 2,048 → 12,288 per pass. Test the largest dense shape after the pending IQ2_S screen.
 - [x] **[Round 103 · Both gate paths](jetson/ista103/README.md) · 17 December.** [Three IQ3_S pairs](results/2026-12-17/lab-103/ista103/pairs/summary.json) won 38.49 → 39.70 tokens/s with all answers preserved. Keep both additions in the lab. Measure remaining dense costs next.
 - [x] **[Round 102 · IQ3_S gate/up screen](dot-experiment/ista102/README.md) · 17 December.** [Mode 1](results/2026-12-17/lab-102/probe/summary.json) passed 1,802,240 comparisons with a 49% mixed reduction on both seeds. Qualify for the isolated Round 101 comparison only.
 - [x] **[Round 101 · IQ2_XS gate/up](jetson/ista101/README.md) · 17 December.** [Three pairs](results/2026-12-17/lab-101/ista101/pairs/summary.json) increased long generation 36.84 → 38.54 tokens/s, preserving every answer. Retain for ISTA only. Screen IQ3_S gate/up next.
