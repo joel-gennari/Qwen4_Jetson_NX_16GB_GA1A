@@ -307,7 +307,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 ### Model, drafting and routing
 
-**[ISTA side project](ista/README.md)** · Owner requested a speed-first detour. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
+**[ISTA side project](ista/README.md)** · After Round 107 the owner prioritised [quality comparisons](quality/ista108/README.md) ahead of the speed target. Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
 - [x] **[Round 107 · IQ2_S gate/up integration](jetson/ista107/README.md) · 17 December.** [All three pairs](results/2026-12-17/lab-107/ista107/pairs/summary.json) improved with identical answers. Generation rose from 39.65 to 40.20 tokens/s, including request overhead from 37.98 to 38.49. Keep at 2K and follow the owner’s request for an isolated harness study before further speed work.
 - [x] **[Round 106 · Q8_0 probe preparation](dot-experiment/ista106/README.md) · 17 December.** The agent prepared eleven variants for the 80 projections. Host and pinned source checks passed. Owner requested moving to quality after the in-flight gate comparison. Park CUDA compilation and timing. No GPU or model gain claimed.

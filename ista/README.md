@@ -71,7 +71,7 @@ The [Round 104 secondary analysis](../jetson/ista104/README.md) confirmed these 
 
 ## Later harness study
 
-Start with Round 108 on both models. Keep the original acceptance criteria for speed.
+Start with [Round 108](../quality/ista108/README.md) on both models. Keep the original acceptance criteria for speed.
 
 Freeze fresh tasks, disjoint development and confirmation sets, tool permissions, scoring and wall/token budgets before inference. Compare both models with the same direct control and unchanged GA1A harness first. Then change one factor at a time within each model. Check the native template on multi-turn and tool messages, output instructions, specialist prompts, caller evidence, reasoning Off versus 512 and 1,536 tokens where the context permits, sampling and one feedback-based retry. Allow enough space for the visible answer. Validate actual reasoning signals without saving reasoning. Separate first-pass behaviour, delivery failures, cutoffs, verified corrections and tool costs. Use independent hidden helper and caller checks, supervised restricted grading and synthetic projects only. Include maths and logic alongside coding. Confirm any winning settings on untouched tasks and compare verified fixes per hour with the frozen GA1A reference.
 
