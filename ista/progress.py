@@ -9,7 +9,10 @@ from jetson.ista101.report import report as xs
 from jetson.ista103.variant import RECEIPT as xs_manifest
 from jetson.ista103.report import report as iq3
 
-STEPS = ((99, down, down_manifest), (101, xs, xs_manifest), (103, iq3, None))
+from jetson.ista107.variant import RECEIPT as iq3_manifest
+from jetson.ista107.report import report as iq2
+
+STEPS = ((99, down, down_manifest), (101, xs, xs_manifest), (103, iq3, iq3_manifest), (107, iq2, None))
 
 
 def verify(root, score, pin):

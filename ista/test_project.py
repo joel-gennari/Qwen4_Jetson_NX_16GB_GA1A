@@ -32,7 +32,7 @@ class Project(unittest.TestCase):
     def test_retained_trials(self):
         from ista.progress import progress, verify
         result = progress()
-        self.assertEqual([r['candidate_tps'] for r in result['steps']], [36.8529,38.5414,39.7014])
+        self.assertEqual([r['candidate_tps'] for r in result['steps']], [36.8529,38.5414,39.7014,40.1974])
         self.assertFalse(result['speed_target_reached'])
         with self.assertRaisesRegex(ValueError,'different control'):
             verify(check.LAB.parent/'lab-101/ista101/pairs',None,'0'*64)

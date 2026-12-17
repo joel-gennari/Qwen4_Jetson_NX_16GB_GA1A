@@ -1141,3 +1141,7 @@ The [SM87 comparison](dot-experiment/ista105/README.md) on the same pinned llama
 ## 17 December 2026 · Round 106 · Offline dense candidate, deferred
 
 The agent prepared [eleven Q8_0 variants](dot-experiment/ista106/README.md) for the 256 → 8,192 shape. The host fixture checked packing, geometry and arithmetic on representative tiles. Pinned-source checks reproduced the bundle digest. During the IQ2_S model comparison, the owner redirected work to harness quality after the current update. Defer GPU compilation, bitwise checks, timing and integration. No measured speed change for Q8_0. Preserve the 47.37 target as an unmet speed milestone independent of this quality study.
+
+## 17 December 2026 · Round 107 · IQ2_S gate/up integration
+
+[Mode 7 on the Round 103 build](jetson/ista107/README.md) increased pooled generation 1.38% to 40.20 tokens/s and request throughput 1.35% to 38.49 across three winning pairs at unchanged 2K, batch 128, r6 and Q8 depth four, Off. All hashes and counts matched, all edits passed. The median first text rose 3.5 ms. Minimum available 1,597 MiB, peak 49.062 °C. The attached gateway and boost72 with r88 recovered and passed smoke. Keep this lab winner. The owner requested quality work next. Pause remaining GPU and capacity work without lowering the speed milestone.
