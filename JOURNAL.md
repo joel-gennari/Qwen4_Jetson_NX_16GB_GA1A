@@ -1233,3 +1233,7 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 18 December 2026 · Round 128 · Host timing at the uploads
 
 [Private R124 host instrumentation](jetson/ista128/README.md) showed the draft upload, draft readback and two target uploads on all 290 complete cycles. Draft and injection each rebuilt their graph on every pass, 0.768 ms combined. Just 4.8 µs from selector return to draft return. Preserve the selector, test graph reuse separately. Full parity and owner recovery passed.
+
+## 18 December 2026 · Round 129 · Four-row ISTA gate/up
+
+[Isolated IQ2_XXS integration](jetson/ista129/README.md) improved 45.06 → 45.32 long and 40.01 → 40.29 specialist 512 tokens/s. All three pairs won. The long, edit and specialist controls matched, with no cutoffs. Verified original service recovery. Keep this 2K CUDA library for the next paired engine experiment.
