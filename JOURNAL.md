@@ -1137,3 +1137,7 @@ At unchanged MAXN, SM87 and 2K Round 103 settings, the [profile](jetson/ista104/
 ## 17 December 2026 · Round 105 · IQ2_S gate/up
 
 The [SM87 comparison](dot-experiment/ista105/README.md) on the same pinned llama.cpp revision found mode 7 saved 51.8% and 51.6% on the two mixed layouts and 30.5% and 31.1% on distinct assignments. All 1,802,240 comparisons matched. No spills. Peak 48.625 °C, minimum 12,654 MiB. Confirmed restored 32K boost72, gateway and lock. Compare this kernel alone against Round 103 while preparing the dense probe offline.
+
+## 17 December 2026 · Round 106 · Offline dense candidate, deferred
+
+The agent prepared [eleven Q8_0 variants](dot-experiment/ista106/README.md) for the 256 → 8,192 shape. The host fixture checked packing, geometry and arithmetic on representative tiles. Pinned-source checks reproduced the bundle digest. During the IQ2_S model comparison, the owner redirected work to harness quality after the current update. Defer GPU compilation, bitwise checks, timing and integration. No measured speed change for Q8_0. Preserve the 47.37 target as an unmet speed milestone independent of this quality study.
