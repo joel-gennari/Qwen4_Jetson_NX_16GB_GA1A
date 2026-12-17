@@ -1145,3 +1145,7 @@ The agent prepared [eleven Q8_0 variants](dot-experiment/ista106/README.md) for 
 ## 17 December 2026 · Round 107 · IQ2_S gate/up integration
 
 [Mode 7 on the Round 103 build](jetson/ista107/README.md) increased pooled generation 1.38% to 40.20 tokens/s and request throughput 1.35% to 38.49 across three winning pairs at unchanged 2K, batch 128, r6 and Q8 depth four, Off. All hashes and counts matched, all edits passed. The median first text rose 3.5 ms. Minimum available 1,597 MiB, peak 49.062 °C. The attached gateway and boost72 with r88 recovered and passed smoke. Keep this lab winner. The owner requested quality work next. Pause remaining GPU and capacity work without lowering the speed milestone.
+
+## 17 December 2026 · Round 108 · Matched GA1A and ISTA harnesses
+
+With the owner’s revised priority, compared [12 new questions](quality/ista108/README.md) at unchanged MAXN, depth four, batch 128, 2K and r6 coding route, greedy with 768 total tokens. GA1A and Round 107 ISTA scored 3/12 and 2/12 direct, 4 and 3 guided, 7 and 8 guided with Short. All signals matched. ISTA Short took 121.59 seconds vs 21.69 guided. Three added format failures miss the declared acceptance rule. Peak 49.656 °C and minimum available 1,587 MiB. Verified owner and gateway restoration. Test a shorter prompt with the same thinking budget, especially on logic.

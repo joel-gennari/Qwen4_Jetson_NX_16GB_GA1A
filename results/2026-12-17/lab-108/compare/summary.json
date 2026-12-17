@@ -1,0 +1,226 @@
+{
+  "verify": {
+    "min_MiB": 2697,
+    "max_C": 45.343
+  },
+  "gaia": {
+    "startup_s": 20.063,
+    "guard": {
+      "min_MiB": 3445,
+      "max_C": 49.468
+    },
+    "conditions": {
+      "direct": {
+        "solved": 3,
+        "passed": [
+          "splice",
+          "streak",
+          "cache"
+        ],
+        "incorrect": [
+          "rack",
+          "dye",
+          "beads",
+          "locks"
+        ],
+        "format_errors": [
+          "mean",
+          "ferry",
+          "tickets",
+          "boundary",
+          "taxi"
+        ],
+        "cutoffs": [],
+        "signal_mismatches": [],
+        "generated": 1226,
+        "seconds": 39.605,
+        "by_kind": {
+          "patch": 3,
+          "math": 0,
+          "logic": 0
+        }
+      },
+      "guided": {
+        "solved": 4,
+        "passed": [
+          "splice",
+          "streak",
+          "cache",
+          "boundary"
+        ],
+        "incorrect": [
+          "rack",
+          "ferry",
+          "tickets",
+          "beads",
+          "taxi",
+          "locks"
+        ],
+        "format_errors": [
+          "mean",
+          "dye"
+        ],
+        "cutoffs": [],
+        "signal_mismatches": [],
+        "generated": 320,
+        "seconds": 28.176,
+        "by_kind": {
+          "patch": 4,
+          "math": 0,
+          "logic": 0
+        },
+        "gained": [
+          "boundary"
+        ],
+        "lost": []
+      },
+      "short": {
+        "solved": 7,
+        "passed": [
+          "splice",
+          "mean",
+          "streak",
+          "cache",
+          "tickets",
+          "boundary",
+          "taxi"
+        ],
+        "incorrect": [
+          "rack",
+          "ferry",
+          "beads",
+          "locks"
+        ],
+        "format_errors": [
+          "dye"
+        ],
+        "cutoffs": [],
+        "signal_mismatches": [],
+        "generated": 3640,
+        "seconds": 110.684,
+        "by_kind": {
+          "patch": 4,
+          "math": 3,
+          "logic": 0
+        },
+        "gained": [
+          "mean",
+          "taxi",
+          "tickets"
+        ],
+        "lost": []
+      }
+    }
+  },
+  "ista": {
+    "startup_s": 25.0783,
+    "guard": {
+      "min_MiB": 1587,
+      "max_C": 49.656
+    },
+    "conditions": {
+      "direct": {
+        "solved": 2,
+        "passed": [
+          "streak",
+          "cache"
+        ],
+        "incorrect": [
+          "splice",
+          "mean",
+          "rack",
+          "ferry"
+        ],
+        "format_errors": [
+          "dye",
+          "tickets",
+          "boundary",
+          "taxi"
+        ],
+        "cutoffs": [
+          "beads",
+          "locks"
+        ],
+        "signal_mismatches": [],
+        "generated": 1719,
+        "seconds": 63.887,
+        "by_kind": {
+          "patch": 2,
+          "math": 0,
+          "logic": 0
+        }
+      },
+      "guided": {
+        "solved": 3,
+        "passed": [
+          "streak",
+          "cache",
+          "boundary"
+        ],
+        "incorrect": [
+          "splice",
+          "mean",
+          "rack",
+          "dye",
+          "ferry",
+          "tickets",
+          "beads",
+          "taxi",
+          "locks"
+        ],
+        "format_errors": [],
+        "cutoffs": [],
+        "signal_mismatches": [],
+        "generated": 30,
+        "seconds": 21.69,
+        "by_kind": {
+          "patch": 3,
+          "math": 0,
+          "logic": 0
+        },
+        "gained": [
+          "boundary"
+        ],
+        "lost": []
+      },
+      "short": {
+        "solved": 8,
+        "passed": [
+          "splice",
+          "mean",
+          "streak",
+          "dye",
+          "cache",
+          "tickets",
+          "boundary",
+          "taxi"
+        ],
+        "incorrect": [
+          "locks"
+        ],
+        "format_errors": [
+          "rack",
+          "ferry",
+          "beads"
+        ],
+        "cutoffs": [],
+        "signal_mismatches": [],
+        "generated": 3224,
+        "seconds": 121.589,
+        "by_kind": {
+          "patch": 4,
+          "math": 4,
+          "logic": 0
+        },
+        "gained": [
+          "dye",
+          "mean",
+          "splice",
+          "taxi",
+          "tickets"
+        ],
+        "lost": []
+      }
+    }
+  }
+}
