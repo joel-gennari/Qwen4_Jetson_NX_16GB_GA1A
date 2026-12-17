@@ -44,3 +44,7 @@ dense106<warps,resident,tile,aligned,stage>
 ## 17 December 2026 · Paused before the device run
 
 The owner requested a switch to quality after the running gate/up experiment. The local suite and pinned-input generation passed. No CUDA build, GPU parity, timing or model integration was attempted for this shape. Resume with a guarded standalone replay only if speed work resumes.
+
+## 17 December 2026 · Resumed after the harness trials
+
+[Two-seed device replay](../../results/2026-12-17/lab-106/probe/summary.json) passed 43,253,760 bit comparisons, 31,680 zero cases, 57,984 guard cells and immutable inputs. Mode 9 used four warps, four resident blocks, four rows per warp, aligned reads and no activation staging. Native medians of 134.535 and 134.526 µs fell to 58.474 and 58.495 µs. Both savings exceeded 56%. No reported spills or probe errors. Minimum available 12,645 MiB, peak 46.625 °C. The awake original owner, lock, mappings and gateway were verified on recovery. Proceed to [Round 116](../../jetson/ista116/README.md) in isolation.

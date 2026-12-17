@@ -1177,3 +1177,23 @@ At the [same settings](quality/ista109/README.md) as Round 108 ISTA Short, compa
 ## 17 December 2026 · Round 115 · Two more examples in the prompt
 
 [Reused all six Round 114 repairs](quality/ista115/README.md) with the former probes visible. ISTA specialist 512 fell from five solves to three. GA1A stayed at two. With the original prompt, a revised host check caught the ranking failure and recovered five ISTA solves but took longer than specialist alone. Keep one visible example. Verified owner recovery. Resume speed work at the paused Q8_0 replay.
+
+## 17 December 2026 · Round 106 resumed · Dense Q8_0
+
+[Device replay](dot-experiment/ista106/README.md) passed every comparison. Mode 9 saved 56.54% and 56.52% on 256 → 8,192 at five positions. Verified owner recovery and selected it for Round 116.
+
+## 17 December 2026 · Round 116 · Dense Q8_0 integration
+
+[Private paired model run](jetson/ista116/README.md) won all three pairs at unchanged 2K settings. 40.20 → 43.03 generation and 38.48 → 41.09 request tokens/s. No changes to answers, draft counts or edits. Minimum 1,495 MiB, peak 48.843 °C. Restored boost72, r88 and the gateway. Keep the isolated candidate.
+
+## 17 December 2026 · Round 117 · IQ4_XS
+
+[Standalone replay](dot-experiment/ista117/README.md) preserved the three shapes across two seeds. Mode 8 took 6.2% longer than native. Verified recovery. Reject and test reuse across rows.
+
+## 17 December 2026 · Round 118 · Share activation loads
+
+[Two rows per warp](dot-experiment/ista118/README.md) passed and saved 21.11% and 21.05% on the three IQ4_XS shapes. Original service verified. Check the tensor core alternative next. Take only the faster qualifying candidate to the paired model test.
+
+## 17 December 2026 · Round 119 · Tensor core trial
+
+[Matching integer MMA](dot-experiment/ista119/README.md) passed parity. Best weighted savings 2.36% and 2.35% fell short of 10%. Owner recovered. Reject and advance the two-row path.

@@ -1,4 +1,6 @@
 # Results guide · 2026-12-17
+**ISTA dense Q8_0 · 17 December 2026.** [Round 116](jetson/ista116/README.md) won all three paired blocks, raising 2K long generation to 43.03 tokens/s, with identical answer hashes and three passing edits. The [two-row IQ4_XS design](dot-experiment/ista118/README.md) qualified for model testing.
+
 **ISTA repair branches · 17 December 2026.** [Shared CPU snapshots](quality/ista113/README.md) cost under two microseconds for three branches at the median on the Mac. On [six new tasks](quality/ista114/README.md), ISTA specialist 512 solved 5 vs 2 for GA1A. Branching with up to three attempts solved 4 each. Both models passed the initial checks with a wrong ranking fix. [Two more visible examples](quality/ista115/README.md) dropped ISTA specialist to 3. Keep the one-example specialist in the isolated lab. All six tasks are used.
 
 **ISTA written repairs · 17 December 2026.** [Development and confirmation](quality/ista110/README.md) plus [six harder repairs](quality/ista112/README.md) gave 208 attempts on 20 synthetic projects. Excluding development, [matched specialist 512](results/2026-12-17/lab-112/matched.json) solved 14/14 on ISTA and 9/14 on GA1A, an estimated 187 vs 144 verified fixes/hour. ISTA took longer overall. Direct Off solved 11 vs 9. A separate direct-first retry replay solved 13 vs 10. Preserve the 32K owner service.

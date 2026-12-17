@@ -27,7 +27,7 @@ def parity(a, b):
                     ('cache_n','prompt_n','predicted_n','draft_n','draft_n_accepted')))
 
 
-def arm(root, i, mode, *, control=None, gates=None):
+def arm(root, i, mode, *, control=None, gates=None, dense=None):
     require((root/f'{i}.exit').read_text().strip() == '0', 'Incomplete arm')
     cfg = json.loads((root/f'{i}.json').read_text())
     original = LAB/'pairs'/str((1,2,5)[i//2])
@@ -40,6 +40,8 @@ def arm(root, i, mode, *, control=None, gates=None):
         expected.update(extra=['iq3s mode=7'], gates=gates[mode == 'new'])
         if mode == 'tuned':
             expected['loaded'][0] = control+'/full/candidate.so'
+    if dense is not None:
+        expected['dense'] = dense[mode == 'new']
     startup = cfg.pop('startup_s')
     require(cfg == expected and 0 < startup <= 181, 'Check libraries or configuration')
     old = list(map(json.loads, original.with_suffix('.jsonl').read_text().splitlines()[:4]))
@@ -71,14 +73,14 @@ def aggregate(rows, edits):
     return dict(long=speed, edit=dict(stats(short),passed=passed))
 
 
-def report(root, *, control=None, gates=None):
+def report(root, *, control=None, gates=None, dense=None):
     require((root/'exit').read_text().strip() == '0', 'Restoration incomplete')
     require('1310d9fe9e24fad639333b6314cef5fee4678a7da1f8aa89049b6544fcf91f46  iq3.cuh'
             in (root/'qualification.txt').read_text().splitlines(), 'Unqualified IQ3_S header')
     edits = {t[0]:edit_hash(ref) for t,ref in requests(1,False,True) if ref}
     samples, configs, changed = {'tuned': [],'new': []}, [], []
     for i, mode in enumerate(MODES):
-        rows, diff, cfg = arm(root,i,mode,control=control,gates=gates)
+        rows, diff, cfg = arm(root,i,mode,control=control,gates=gates,dense=dense)
         configs.append(cfg)
         changed.append(diff)
         samples[mode].extend(rows)
