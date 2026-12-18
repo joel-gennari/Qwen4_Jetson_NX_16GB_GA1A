@@ -1,0 +1,37 @@
+{
+  "fast8": {
+    "fast_repair": true,
+    "fast_recall": true,
+    "guard_rejected": true,
+    "max_c": 48.593,
+    "min_mib": 1573,
+    "samples": 87
+  },
+  "long32": {
+    "after_resize": {
+      "max_c": 48.25,
+      "min_mib": 1966,
+      "resize_recall": true,
+      "samples": 69
+    },
+    "after_project": {
+      "long_repair_tokens": 10795,
+      "max_c": 48.437,
+      "min_mib": 1886,
+      "samples": 147,
+      "sha256": "44f75561cb40edbfca436ee40620d2a7970cc712a8f180ae9693fc387a3bd088"
+    },
+    "reviewed_grade": {
+      "caller": {
+        "pass": 95
+      },
+      "delivery": "fenced",
+      "example": true,
+      "grading_seconds": 0.0824,
+      "solved": true,
+      "unit": {
+        "pass": 288
+      }
+    }
+  }
+}

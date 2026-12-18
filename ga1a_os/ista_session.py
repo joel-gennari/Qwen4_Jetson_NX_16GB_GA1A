@@ -1,5 +1,5 @@
 """Workstation SSH peer extension. The reference installation stays unchanged."""
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, ExitStack
 from http.client import HTTPConnection
 import json
 import os
@@ -143,19 +143,29 @@ def verify_weights(runtime, weights, work):
     return before
 
 
-def ista_command(work):
+# File-backed experts on three large layers free room for the full-precision
+# cache. The long profile always sends cold prompts, so skip prompt snapshots.
+ISTA_REPLY = 1024
+ISTA_PROFILES = {
+    'ista': (8192, ('--ctx-checkpoints', '1')),
+    'ista32': (32768, ('-ot', r'^blk[.](33|38|39)[.]ffn_(up|down|gate|gate_up)_exps[.]weight$=CPU',
+                       '--ctx-checkpoints', '0')),
+}
+
+
+def ista_command(work, context, options=()):
     model, ple = WEIGHTS
     binary = ROOT/'llama.cpp/build/bin'
     cmd = [sys.executable, '-IB', MONITOR, str(work/'monitor.csv'), str(binary/'llama-server'),
            '-m', str(ROOT/model), '--ple', str(ROOT/ple), '-lm', 'mmap', '-lzm', 'on',
-           '-ngl', '999', '-fit', 'off', '-fa', 'on', '-c', '2048', '-np', '1',
+           '-ngl', '999', '-fit', 'off', '-fa', 'on', '-c', str(context), '-np', '1',
            '-b', '128', '-ub', '128', '--jinja', '--reasoning', 'off', '--cache-ram', '0',
            '--alias', 'qwen4', '--host', '127.0.0.1', '--port', str(PORT),
            '--api-key-file', str(work/'key'), '--temp', '0', '--min-p', '0.01',
            '--presence-penalty', '1.5', '--chat-template-file', str(ROOT/'contracts16/contract.jinja'),
            '--spec-ngram-simple-size-n', '8', '--spec-ngram-simple-size-m', '48',
            '-md', str(ROOT/DRAFT), '--spec-type', 'ngram-simple,draft-dflash2',
-           '--spec-draft-n-max', '4']
+           '--spec-draft-n-max', '4', *options]
     paths = [str((ROOT/lib).parent) for lib in LIBS] + ['/usr/local/cuda/lib64', str(binary)]
     env = dict(HOME=str(Path.home()), LANG='C.UTF-8', PATH='/usr/local/cuda/bin:/usr/bin:/bin',
                GGML_CUDA_GRAPH_CHUNK_SIZE='512', LD_LIBRARY_PATH=':'.join(paths))
@@ -163,14 +173,15 @@ def ista_command(work):
 
 
 class Ista:
-    def __init__(self, child, key, terminal):
+    def __init__(self, child, key, terminal, context=ISTA_PROFILES['ista'][0]):
+        self.context = context
         self.child, self.key, self.terminal = child, key, terminal
 
     @contextmanager
     def http(self, path, body=None):
         if self.child.poll() is not None:
             raise SwitchError('ISTA stopped. Return to Qwen4.')
-        with closing(HTTPConnection('127.0.0.1', PORT, timeout=180 if body else 3)) as conn:
+        with closing(HTTPConnection('127.0.0.1', PORT, timeout=480 if body else 3)) as conn:
             headers = {'Authorization':'Bearer '+self.key, 'Content-Type':'application/json'}
             conn.request('POST' if body else 'GET', path, json.dumps(body) if body else None, headers)
             with conn.getresponse() as reply:
@@ -202,7 +213,7 @@ class Ista:
             raise SwitchError('Unexpected ISTA process or libraries.')
         with self.http('/slots') as response:
             slot, = json.load(response)
-        if slot['n_ctx'] != 2048 or slot['is_processing'] is not False:
+        if slot['n_ctx'] != self.context or slot['is_processing'] is not False:
             raise SwitchError('Unexpected ISTA slot.')
         history = []
         self.answer(history, 'What is 3 plus 4? Reply with the digit only.', 'short', quiet=True)
@@ -214,15 +225,22 @@ class Ista:
         if mode not in ('off', 'short'):
             raise SwitchError('ISTA supports /think short or /think off.')
         payload = dict(model='qwen4', messages=body['messages'], temperature=0, seed=1,
-                       presence_penalty=1.5, max_tokens=1024, cache_prompt=False, stream=True,
+                       presence_penalty=1.5, max_tokens=ISTA_REPLY, cache_prompt=False, stream=True,
                        qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=mode == 'short'))
         if mode == 'short':
             payload['reasoning_budget_tokens'] = 512
         endpoint = '/v1/chat/completions'
         with self.http(endpoint+'/input_tokens', dict(payload, stream=False)) as response:
             count = json.load(response)['input_tokens']
-        if not 0 < count <= 2048 - payload['max_tokens']:
-            raise SwitchError('ISTA reserves 1,024 tokens for replies. Use /new, shorten the input or /model qwen4.')
+        limit = self.context - payload['max_tokens']
+        if type(count) is not int or count <= 0:
+            raise SwitchError('Could not verify the ISTA input size.')
+        if count > limit:
+            hint = 'Please shorten the input or use /new.'
+            if count <= ISTA_PROFILES['ista32'][0] - ISTA_REPLY:
+                hint = 'Use /model ista32 to keep this chat, shorten the input or use /new.'
+            raise SwitchError(f'ISTA input uses {count:,} tokens. Limit {limit:,} with '
+                              f'{ISTA_REPLY:,} reserved for replies. {hint}')
         with self.http(endpoint, payload) as response:
             yield from response
 
@@ -231,14 +249,14 @@ class Ista:
 
 
 @contextmanager
-def running_ista(work, terminal):
+def running_ista(work, terminal, context, options=(), *, log=subprocess.DEVNULL):
     key = secrets.token_hex(32)
     (work/'key').write_text(key+'\n')
-    cmd, env = ista_command(work)
+    cmd, env = ista_command(work, context, options)
     child = subprocess.Popen(cmd, cwd=ROOT, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                             stdout=log, stderr=log)
     try:
-        model = Ista(child, key, terminal)
+        model = Ista(child, key, terminal, context)
         from contextlib import redirect_stdout
         from io import StringIO
         with redirect_stdout(StringIO()):
@@ -273,7 +291,7 @@ def restore_owner(runtime, lock):
 
 
 @contextmanager
-def ista_session(runtime, terminal):
+def pause_owner(runtime):
     import fcntl
     from ga1a_os import engine, smoke
     runtime.check_board()
@@ -295,11 +313,27 @@ def ista_session(runtime, terminal):
             service('stop')
             check_idle(runtime, pid, gateway=False)
             checked('./qwen4', 'stop')
-            if (subprocess.run(['pgrep','-x','llama-server'], stdout=subprocess.DEVNULL).returncode != 1
-                    or identity(weights) != before):
-                raise SwitchError('Another model started or weights changed.')
-            verify_files(engine)
-            with running_ista(Path(folder), terminal) as model:
-                yield model
+
+            def check_stopped():
+                if (subprocess.run(['pgrep','-x','llama-server'], stdout=subprocess.DEVNULL).returncode != 1
+                        or identity(weights) != before or checked('ss', '-lntH', 'sport = :18094')):
+                    raise SwitchError('Another model started or weights changed.')
+                verify_files(engine)
+
+            yield Path(folder), check_stopped
         finally:
             restore_owner(runtime, lock)
+
+
+@contextmanager
+def ista_session(runtime, terminal):
+    """Keep the exclusive owner lease while changing the size of an ISTA chat."""
+    with pause_owner(runtime) as (folder, check_stopped), ExitStack() as active:
+        def load(profile):
+            context, options = ISTA_PROFILES[profile]
+            active.close()
+            check_stopped()
+            work = active.enter_context(tempfile.TemporaryDirectory(dir=folder))
+            return active.enter_context(running_ista(Path(work), terminal, context, options))
+
+        yield load

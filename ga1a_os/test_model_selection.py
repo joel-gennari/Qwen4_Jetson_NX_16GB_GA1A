@@ -87,7 +87,7 @@ class Choice(unittest.TestCase):
         @contextmanager
         def start(*args):
             try:
-                yield active
+                yield lambda profile: active
             finally:
                 lease.close()
         events = [('chat', ['original', True, 'off']), ('model', 'ista'),
@@ -107,7 +107,7 @@ class Choice(unittest.TestCase):
         from quality.ista131.bundle import tasks, STAGES
         from quality.ista108.client import request
         calls = []
-        size = 1024
+        size = 7168
         @contextmanager
         def http(path, body):
             calls.append(body)
@@ -119,12 +119,96 @@ class Choice(unittest.TestCase):
             text = harness.ista_message(question)
             list(model.transport(None, '', terminal.request_body([], text, False, 'short')))
             self.assertEqual(calls[-1], request(job))
-        size = 1025
+        size = 7169
         with self.assertRaisesRegex(remote.SwitchError, 'shorten'):
             list(model.transport(None, '', terminal.request_body([], 'abc', False, 'off')))
         self.assertEqual(len(calls), 41)
         self.assertFalse(calls[-1]['chat_template_kwargs']['enable_thinking'])
         self.assertNotIn('reasoning_budget_tokens', calls[-1])
+
+    def test_grow_preserves_modes_and_protections(self):
+        self.app.turn('/think full')
+        self.app.turn('/model ista')
+        self.app.turn('/think off')
+        self.app.turn(r'\model 3')
+        self.assertEqual(self.app.model, 'ista32')
+        self.assertEqual(self.app.thinking, 'off')
+        self.assertFalse(self.app.live or self.app.direct)
+        for command in ('/think full', '/play', '/live fast', '/doctor'):
+            with self.assertRaises(ValueError):
+                self.app.turn(command)
+        self.app.turn('/model ista')
+        self.assertEqual(self.app.thinking, 'off')
+        self.app.turn('/model qwen4')
+        self.assertEqual(self.app.thinking, 'full')
+        self.assertTrue(self.app.live and self.app.direct)
+
+    def test_resize_preserves_only_ista_history(self):
+        calls = []
+        seen = []
+        def answer(history, text, *args, **kwargs):
+            seen.append([msg['content'] for msg in history])
+            history.extend([dict(content=text),dict(content='ok')])
+        def load(profile):
+            calls.append(profile)
+            model = Mock(context=remote.ISTA_PROFILES[profile][0])
+            model.child.poll.return_value = None
+            model.answer.side_effect = answer
+            return model
+        @contextmanager
+        def session(*args):
+            yield load
+            calls.append('restore')
+        events = [('model','ista'),('chat',['first',False,'short']),
+                  ('model','ista32'),('chat',['more',False,'short']),
+                  ('new',None),('model','ista'),('chat',['last',False,'short'])]
+        with patch.object(desktop_peer, 'ista_session', session), patch.object(desktop_peer, 'send'):
+            desktop_peer.run(events, Mock(), terminal, Mock(), Mock())
+        self.assertEqual(calls, ['ista','ista32','ista','restore'])
+        self.assertEqual(seen, [[], ['first','ok'], []])
+
+    def test_resize_failure_restores_and_stops(self):
+        active = Mock(context=8192)
+        active.child.poll.return_value = None
+        restored = Mock()
+        @contextmanager
+        def session(*args):
+            yield Mock(side_effect=[active, remote.SwitchError('busy')])
+            restored()
+        with patch.object(desktop_peer, 'ista_session', session), patch.object(desktop_peer, 'send') as send:
+            desktop_peer.run([('model','ista'),('model','ista32'),('chat',['Hi',False,'off'])],
+                             Mock(),terminal,Mock(),Mock())
+        restored.assert_called_once()
+        active.answer.assert_not_called()
+        self.assertIn('fatal', [c.args[0] for c in send.call_args_list])
+        self.assertNotIn(('selected','ista32'), [c.args for c in send.call_args_list])
+
+    def test_profile_limits_and_launch(self):
+        for name, size in [('ista',8192),('ista32',32768)]:
+            ctx, options = remote.ISTA_PROFILES[name]
+            self.assertEqual(ctx, size)
+            command, _ = remote.ista_command(self.root, ctx, options)
+            self.assertEqual(command[command.index('-c')+1], str(size))
+            self.assertEqual('-ot' in command, name == 'ista32')
+            self.assertIn(str(remote.ROOT/remote.DRAFT), command)
+            model = remote.Ista(None, None, terminal, ctx)
+            requests = []
+            @contextmanager
+            def http(path, body):
+                requests.append(path)
+                yield BytesIO(json.dumps({'input_tokens':tokens}).encode() if path.endswith('tokens') else b'')
+            model.http = http
+            body = terminal.request_body([dict(role='user',content='earlier')], 'more', False, 'short')
+            tokens = size - 1024
+            list(model.transport(None, '', body))
+            for tokens in (tokens+1, 0, True, '123'):
+                with self.assertRaises(remote.SwitchError):
+                    list(model.transport(None, '', body))
+            tokens = 31745
+            with self.assertRaises(remote.SwitchError) as exc:
+                list(model.transport(None, '', body))
+            self.assertNotIn('/model ista32', str(exc.exception))
+            self.assertEqual(requests.count('/v1/chat/completions'), 1)
 
     def test_busy_and_failed_load(self):
         (self.root/'logs').mkdir()
@@ -134,7 +218,7 @@ class Choice(unittest.TestCase):
         with (patch.object(remote, 'ROOT', self.root), patch.object(remote, 'check_idle') as idle,
               patch.object(remote, 'verify_files'), patch.object(remote, 'verify_weights', return_value={}),
               patch.object(remote, 'identity', return_value={}), patch.object(remote, 'service') as svc,
-              patch.object(remote, 'restore_owner') as restore, patch.object(remote, 'checked'),
+              patch.object(remote, 'restore_owner') as restore, patch.object(remote, 'checked', return_value=''),
               patch('ga1a_os.smoke.check'), patch('ga1a_os.engine.entries', return_value={}),
               patch.object(remote.subprocess, 'run', return_value=Mock(returncode=1)),
               patch.object(remote, 'running_ista', side_effect=OSError)):
@@ -144,8 +228,8 @@ class Choice(unittest.TestCase):
             svc.assert_not_called()
             restore.assert_not_called()
             idle.side_effect = None
-            with self.assertRaises(OSError), remote.ista_session(runtime, terminal):
-                self.fail()
+            with self.assertRaises(OSError), remote.ista_session(runtime, terminal) as load:
+                load('ista')
             svc.assert_called_once_with('stop')
             restore.assert_called_once()
 
@@ -188,7 +272,7 @@ class Choice(unittest.TestCase):
         def session(*args):
             active = Mock()
             active.child.poll.return_value = None
-            yield active
+            yield lambda profile: active
             raise remote.RecoveryError('Unconfirmed')
         with patch.object(desktop_peer, 'ista_session', session), patch.object(desktop_peer, 'send') as send:
             desktop_peer.run([('model','ista'),('model','qwen4'),('chat',['Hi',False,'off'])],
@@ -219,7 +303,7 @@ class Choice(unittest.TestCase):
         model = remote.Ista(monitor, 'unused', Mock())
         @contextmanager
         def http(path):
-            yield BytesIO(b'{"status":"ok"}' if path=='/health' else b'[{"n_ctx":2048,"is_processing":false}]')
+            yield BytesIO(b'{"status":"ok"}' if path=='/health' else b'[{"n_ctx":8192,"is_processing":false}]')
         model.http = http
         model.answer = lambda history, *a, **kw: history.append({'content':'7'})
         parent = 123

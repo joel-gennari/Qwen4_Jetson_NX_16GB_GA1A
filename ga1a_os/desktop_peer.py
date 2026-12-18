@@ -12,7 +12,7 @@ import sys
 
 # SSH prepends this module's source so that older installed gateways need no upgrade.
 if __name__ != '__main__':
-    from ga1a_os.ista_session import SwitchError, RecoveryError, ista_session
+    from ga1a_os.ista_session import SwitchError, RecoveryError, ista_session, ISTA_PROFILES, ISTA_REPLY
 
 
 def messages():
@@ -51,10 +51,11 @@ class Stream:
 
 
 def run(events, runtime, terminal, typing_preview, notices):
-    histories = {'qwen4': [], 'ista': []}
+    # Resizing keeps the same ISTA conversation, never the Qwen4 history.
+    histories = {'qwen4': [], **dict.fromkeys(ISTA_PROFILES, [])}
     history = histories['qwen4']
     lease = ExitStack()
-    ista = None
+    ista = load = None
     preview = pending = last = None
     revision = 0
     try:
@@ -97,11 +98,23 @@ def run(events, runtime, terminal, typing_preview, notices):
                         if preview:
                             preview.close()
                             preview = None
-                        if data == 'ista' and ista is None:
-                            ista = lease.enter_context(ista_session(runtime, terminal))
-                        elif data == 'qwen4' and ista:
+                        if data == 'qwen4':
                             lease.close()
-                            ista = None
+                            ista = load = None
+                        elif ista is None:
+                            with ExitStack() as incoming:
+                                load = incoming.enter_context(ista_session(runtime, terminal))
+                                ista = load(data)
+                                lease = incoming.pop_all()
+                        elif ista.context != ISTA_PROFILES[data][0]:
+                            try:
+                                ista = load(data)
+                            except Exception:
+                                # The old instance has already stopped. Do not
+                                # accept another turn under its former identity.
+                                lease.close()
+                                send('fatal', 'ISTA resize failed. Qwen4 was restored. Reopen ga1a.')
+                                return
                         history = histories[data]
                         send('selected', data)
                     elif op == 'chat':
@@ -139,7 +152,8 @@ def run(events, runtime, terminal, typing_preview, notices):
                             with ista.http('/health') as response:
                                 if json.load(response)['status'] != 'ok':
                                     raise SwitchError('ISTA is not ready.')
-                            print(f'  Ready   /   2,048 context   /   Thinking {data}')
+                            print(f'  Ready   /   {ista.context:,} context   /   '
+                                  f'{ista.context - ISTA_REPLY:,} input   /   Thinking {data}')
                         else:
                             terminal.status(runtime, data)
                             notices.show()

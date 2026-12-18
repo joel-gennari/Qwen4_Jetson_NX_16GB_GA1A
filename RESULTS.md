@@ -1,6 +1,6 @@
 # Results guide · 2026-12-18
 
-**Model selection (experimental) · 18 December 2026.** Type `\model` or `/model` in the [workstation terminal](ga1a_os/PROJECT.md#model-selection-experimental). The 32K Qwen4 service remains the default. ISTA uses a separate 2K session on a prepared Jetson. The switch check repeated one previously graded repair. It adds no new task to the 20-task comparison.
+**Model selection (experimental) · 18 December 2026.** Type `\model` or `/model` in the [workstation terminal](ga1a_os/PROJECT.md#model-selection-experimental). The 32K Qwen4 service remains the default. ISTA now has an 8K coding option and [32K long context](jetson/ista132/README.md). At 32K, two 31,721-token prompts returned all three codes and distinguished the changed ending. They took 179.10 and 181.65 seconds. The revised repair passed all 384 checks on one previously used problem. The 19/20 result below belongs to the original 2K study.
 
 **ISTA speed and thinking · 18 December 2026.** The [host trace](jetson/ista128/README.md) found repeated draft graph setup. [Four-row gate/up](jetson/ista129/README.md) and [separate draft scheduling](jetson/ista130/README.md) raised 2K long generation from 45.14 to **45.94 tokens/s**, 43.72 including requests. The six specialist 512 repairs reached 40.74. [All 20 specialist answers matched](quality/ista131/README.md), retaining 19 earlier solves. Draft acceptance was 54.09% during reasoning and 87.64% during visible output. The [Off comparison](quality/ista127/README.md) was ungraded. Keep the 32K owner unchanged.
 
