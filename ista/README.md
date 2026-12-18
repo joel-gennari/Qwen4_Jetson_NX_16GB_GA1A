@@ -10,6 +10,8 @@ On the prepared reference board, use [experimental model selection](../ga1a_os/P
 
 ## Current result
 
+**[Independent verification at 32K](../jetson/ista137/README.md).** Giving ISTA a specific failed check fixed both missed projects on a six-project replay. A generic retry fixed neither. The harder confirmation stayed at 0/3. Checking one module’s output directly later exposed an ordering error that every caller check missed. In the [workstation](../ga1a_os/PROJECT.md#correct-a-failed-pair), use `f` during review or `/pair-fix` after saving to give one concrete failure. Check the revised pair independently before relying on it.
+
 **[Larger projects at 32K](../jetson/ista136/README.md).** The dedicated ISTA harness solved 5/6 after tuning and 1/2 on fresh projects. The first request averaged 37 seconds per project across the six replays. The model selector automatically picks the ISTA harness for either size. Use an explicit `/pair` or accept the one-turn offer when naming both targets. Review both changes and check the caller before relying on a repair.
 
 **[Two-file repairs at 32K](../jetson/ista135/README.md).** The standard project prompt solved 1/6 on ISTA and 5/6 on IQ1_M. Using the short-repair settings on separate ISTA edits solved 3/6. With all three files present, one coordinated request for both exact edits and an explicit statement that the inputs were complete gave 6/6 on the same projects and 4/4 on new ones. The lab applies only reviewed changes on disposable projects. The [ISTA workstation harness](../ga1a_os/PROJECT.md#working-across-files-with-ista) now supports reviewed pairs. Qwen4 retains its original single-edit harness.

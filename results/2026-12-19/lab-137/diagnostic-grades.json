@@ -1,0 +1,89 @@
+[
+  {
+    "index": 0,
+    "name": "courier",
+    "arm": "retry",
+    "sha256": "79c9bdee689333e8fb4eb20ebaf1c67d850e0210fbeda9053cccc2b4c984e9e1",
+    "delivery": "applied",
+    "visible": null,
+    "verify_ms": 5.333,
+    "issue_sha256": "",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 497,
+        "total": 497
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 878,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 777,
+        "total": 1137
+      }
+    },
+    "grade_ms": 125.151
+  },
+  {
+    "index": 1,
+    "name": "ferry",
+    "arm": "blind",
+    "sha256": "dde2b179b89ddbe39cd65bb92e5e268ce882a51d0510707d250892582ebb4dff",
+    "delivery": "applied",
+    "visible": null,
+    "verify_ms": 4.697,
+    "issue_sha256": "",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 508,
+        "total": 508
+      },
+      "second": {
+        "status": "format",
+        "passed": 0,
+        "total": 1364
+      },
+      "caller": {
+        "status": "incomplete",
+        "passed": 0,
+        "total": 1093
+      }
+    },
+    "grade_ms": 40.261
+  },
+  {
+    "index": 2,
+    "name": "ferry",
+    "arm": "retry",
+    "sha256": "735ecd5654e0b309fabcc3c1fdd4430d0c8dbc1defd87d94d8fb4d9a71d62a88",
+    "delivery": "applied",
+    "visible": null,
+    "verify_ms": 5.044,
+    "issue_sha256": "",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 508,
+        "total": 508
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1093,
+        "total": 1093
+      }
+    },
+    "grade_ms": 115.341
+  }
+]

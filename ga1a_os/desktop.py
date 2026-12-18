@@ -298,13 +298,16 @@ class Session:
             raise ValueError('No complete project reply.')
         return result
 
-    def pair(self, targets, question, *, explicit=False):
+    def check_pair(self):
         if self.link.paired is not True:
             raise ValueError('Paired edits need the verified ISTA build. Try /model ista or request one edit.')
         if self.link.pending:
             raise ValueError('Resolve the pending clarification before sharing project files.')
         if self.mode != 'short':
             raise ValueError('Use /think short for an ISTA pair or request one edit at a time.')
+
+    def pair(self, targets, question, *, explicit=False):
+        self.check_pair()
         if not explicit:
             names = clean(' and '.join(targets))
             if input(f'  Use experimental ISTA /pair for {names}? [y/N] ').strip().lower() not in ('y','yes'):
@@ -451,10 +454,17 @@ class Session:
         if cmd in ('/model', r'\model'):
             self.models(arg)
             return
-        if cmd == '/pair':
+        if cmd in ('/pair', '/pair-fix'):
             if self.harness is not ista_harness:
                 raise ValueError('Two-file proposals require /model ista or /model ista32.')
             self.check_permission()
+            if cmd == '/pair-fix':
+                self.check_pair()
+                self.link.page = None
+                if self.project.fix_saved_pair(arg, lambda p: self.infer(p, operation='pair'),
+                                               self.check_permission):
+                    self.focused = True
+                return
             targets, question = ista_harness.explicit_pair(arg)
             self.pair(targets, question, explicit=True)
             return
@@ -591,6 +601,7 @@ class Session:
                 self.model_menu()
                 if self.project and self.link.paired is True:
                     print('  /pair first.py second.py TASK   ·   Include supporting paths in the task.')
+                    print('  /pair-fix FAILURE   ·   Report a failing case after saving a pair')
                 if self.model == 'ista32':
                     print('  /repair   Paste a standalone function and requirements · Short · no file access')
                 print('  /new   Clear ISTA chat    /think short|off    /status    /exit')

@@ -233,11 +233,15 @@ def review(parts, previous):
             print(clean(p.text))
 
 
-def confirm_change(file, revised, *, undo=False):
+def show_diff(file, revised, *, undo=False):
     print(blue('  Review before undoing' if undo else '  Review before saving'))
     for line in unified_diff(file.text.split('\n'), revised.split('\n'), file.name, file.name, lineterm=''):
         shade = {'+': 114, '-': 210, '@': 81}.get(line[:1])
         print(colour(clean(line), shade) if shade else clean(line))
+
+
+def confirm_change(file, revised, *, undo=False):
+    show_diff(file, revised, undo=undo)
     action = 'Undo the last change to ' if undo else 'Save this change to '
     return input('  ' + action + clean(file.name) + '? [y/N] ').strip().lower() in ('y', 'yes')
 

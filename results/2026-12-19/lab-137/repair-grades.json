@@ -1,0 +1,110 @@
+[
+  {
+    "index": 0,
+    "name": "orchard",
+    "arm": "retry",
+    "sha256": "4c2f8e983cc0e74c0e2bc91085a222f2b2cfab0254a4bd9414f93f6301f2c478",
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 56.839,
+    "issue_sha256": "",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 511,
+        "total": 511
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1080,
+        "total": 1080
+      }
+    },
+    "grade_ms": 122.437
+  },
+  {
+    "index": 1,
+    "name": "orchard",
+    "arm": "blind",
+    "sha256": "fa84d94867ccdca0e23842158598a3c4eae954ad25ea631edee1b54057547cbf",
+    "delivery": "applied",
+    "visible": {
+      "passed": 160,
+      "total": 162
+    },
+    "verify_ms": 80.16,
+    "issue_sha256": "d17128d05085a0c34c3f74df9ec03075df46ecd5e64925c87ebeb2b6d4afa269",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 511,
+        "total": 511
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 1124,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 1002,
+        "total": 1080
+      }
+    },
+    "grade_ms": 118.883
+  },
+  {
+    "index": 2,
+    "name": "antenna",
+    "arm": "retry",
+    "sha256": "cb58a845d25648371df56d28e34da7680ba5c582c8d8e0868bc5b0ca95fc5f56",
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 50.591,
+    "issue_sha256": "",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 524,
+        "total": 524
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1028,
+        "total": 1028
+      }
+    },
+    "grade_ms": 120.142
+  },
+  {
+    "index": 3,
+    "name": "antenna",
+    "arm": "blind",
+    "sha256": "52bebd4375d9457a151c27fbd6bdd03894de45c8f91c59a59a4dbe989d5b8057",
+    "delivery": "format",
+    "visible": null,
+    "verify_ms": 0.128,
+    "issue_sha256": "6f5374620969ba7052fd87a82681ac15d391a982903b9bf102846037239fc00e",
+    "result": null,
+    "grade_ms": 0.0
+  }
+]

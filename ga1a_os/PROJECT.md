@@ -44,6 +44,17 @@ ISTA must return two unique literal edits in order. Review both diffs separately
 
 See the [larger package study](../jetson/ista136/README.md) for results and limitations. Qwen4 retains its usual one-file approach. In the [earlier trial](../jetson/ista135/README.md), Qwen4 handled individual edits more reliably than ISTA.
 
+#### Correct a failed pair
+
+ISTA checks that both Python files compile locally before saving. It never runs project code. This checks syntax against the workstation Python version. It cannot establish correct behavior. If the edit format or syntax fails, type `r` to request one new pair from the original sources. Enter discards the proposal.
+
+When a behavior check fails, give ISTA one concrete input and both the expected and observed results. Remove secrets from the diagnostic and keep it within 1,024 bytes.
+
+- **During review**, type `f` at either save question and enter the failing case. Check the proposed edits and diagnostic before sending again. Both save decisions start over.
+- **After saving**, run your own tests. If a test fails, report it in the same session. For example, type `/pair-fix process([[11,4],[12,3],[13,2],[14,1]], 5) expected 2, observed 3.` Review the original inputs, prior proposal and failure before sending. ISTA can correct one of the two files. The new diff is against the version on disk. Saving the correction gives `/undo` to that last change. Keep the original pair backup paths.
+
+Each pair allows one correction request. A failed request consumes the attempt. A new project turn, model change, `/new`, undo or exit clears the correction context. A change to either file or any shared supporting file stops a retry. After a correction, rerun the failing check and the wider suite yourself. The [independent caller tests](../quality/ista137/README.md) run only on reviewed synthetic projects.
+
 ### Performance and setup
 
 **ISTA is still in development.** In the original 2K trials with identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.

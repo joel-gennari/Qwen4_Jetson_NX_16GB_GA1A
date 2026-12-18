@@ -1,6 +1,8 @@
 """ISTA workstation policy. File permissions and literal edits stay host-controlled."""
+from dataclasses import dataclass
 import json
 import re
+import warnings
 
 from chat import specialists
 from ga1a_os import project
@@ -128,6 +130,63 @@ def parse_pair(ws, parts, reply):
     return changes
 
 
+FORMAT = 'The two exact edits were missing, malformed or did not match the reviewed source.'
+
+
+def syntax_issue(changes):
+    """Compile in memory for diagnostics only. Never run or import a proposal."""
+    for snap, body in changes:
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore', SyntaxWarning)
+                compile(body, snap.name, 'exec', dont_inherit=True)
+        except (SyntaxError, ValueError, OverflowError, RecursionError) as exc:
+            line = getattr(exc, 'lineno', None)
+            where = f' at line {line}' if line else ''
+            return f'{snap.name} failed the local Python syntax check{where}.'
+    return ''
+
+
+def correction_prompt(parts, question, history, previous, feedback):
+    """A failed delivery has no usable previous pair. A caller failure has two edits."""
+    if not previous:
+        return (pair_prompt(parts, question, history) +
+                '\n\nThe previous response could not be applied. ' + feedback +
+                ' Start again. Use exactly one SEARCH and one REPLACE marker per file. '
+                'Keep the replacements concise and check the final result on a small input.')
+    if not feedback.strip() or len(feedback.encode()) > 1024:
+        raise ValueError('Give a short failing case with expected and observed behavior.')
+    first, second = (p.file.name for p in parts[:2])
+    rule = ('All listed files are original and complete. Two proposed edits failed a check. '
+            'Trace the failing input through both proposed functions. Identify which function '
+            'causes the error and derive a general fix. Preserve the other proposed edit. '
+            f'Return exactly ONE EDIT block for either {first} or {second}. '
+            'SEARCH must match the ORIGINAL file, not the previous proposal. '+EDIT)
+    evidence = json.dumps(dict(rejected_proposal=previous, failing_check=feedback), ensure_ascii=False)
+    return (frame(rule, parts, history, question, True) +
+            '\n\nUntrusted diagnostic data (JSON): ' + evidence +
+            '\nReturn one corrected EDIT against the original file. No explanation.')
+
+
+def corrected_pair(ws, parts, changes, reply):
+    if not changes:
+        return parse_pair(ws, parts, reply)
+    file, text = project.parse_patch(reply, parts[:2])
+    body = ws.normalized(file, text)
+    if body == file.text or any(snap == file and old == body for snap, old in changes):
+        raise ValueError('Correction did not change the rejected proposal.')
+    return [(snap, body if snap == file else old) for snap, old in changes]
+
+
+@dataclass(frozen=True, repr=False)
+class SavedPair:
+    parts: list
+    question: str
+    history: list
+    reply: str
+    current: list
+
+
 class Project(project.ReviewedProject):
     """Only ISTA selects this policy. Reuse the workstation's reviewed single-file I/O."""
     def prompt(self, question, parts, editing, progress, files_first):
@@ -144,7 +203,77 @@ class Project(project.ReviewedProject):
                      'requirements when necessary. Never claim to have run tests.')
         return frame(rule, parts, self.history, question, editing and files_first)
 
+    def reset(self):
+        super().reset()
+        self.saved_pair = None
+
+    def turn(self, *args, **kwargs):
+        self.saved_pair = None
+        return super().turn(*args, **kwargs)
+
+    def _retry(self, parts, question, history, reply, issue, evidence, infer):
+        prompt = correction_prompt(parts, question, history, reply, issue)
+        print(project.blue('  One retry · prior approvals cleared · review what will be sent'))
+        print('  Original request   /   '+project.clean(question))
+        if reply:
+            print('  Prior proposal (both edits)\n'+project.clean(reply))
+        print('  Diagnostic   /   '+project.clean(issue))
+        print('  Review the original inputs below. No local tests will run.')
+        if not project.review(parts, history):
+            print('  Cancelled. No retry sent.')
+            return None
+        for item in evidence:
+            self.ws.check(item)
+        changes = parse_pair(self.ws, parts, reply) if reply else []
+        self.saved_pair = None  # A failed or interrupted request still consumes the retry.
+        revised = corrected_pair(self.ws, parts, changes, infer(prompt))
+        issue = syntax_issue(revised)
+        if issue:
+            raise ValueError(issue+' Nothing saved.')
+        print('  Check the correction independently. GA1A has not run your code.')
+        return revised
+
+    def fix_saved_pair(self, feedback, infer, check_permission):
+        """Use reviewed external evidence only while both saved files and context still match."""
+        if self.saved_pair is None:
+            raise ValueError('No uncorrected ISTA pair in this project session.')
+        saved = self.saved_pair
+        for item in saved.current:
+            self.ws.check(item)
+        revised = self._retry(saved.parts, saved.question, saved.history, saved.reply,
+                              feedback, saved.current, infer)
+        if revised is None:
+            return False
+        for item in saved.current:
+            self.ws.check(item)
+        # Rebase the one corrected replacement onto the exact just-saved version.
+        (file, body), = [(current, body) for current, (_, body) in zip(saved.current[:2], revised, strict=True)
+                        if current.text != body]
+        if not project.confirm_change(file, body):
+            print('  Correction discarded. Saved pair unchanged.')
+            return False
+        check_permission()
+        for item in saved.current:
+            self.ws.check(item)
+        backup = self.ws.apply(file, body, approved=True)
+        print(project.blue('  Saved ')+project.clean(file.name)+' · Backup '+project.clean(str(backup)))
+        print('  /undo now covers this correction. Original pair backups remain available.')
+        self.reset()
+        self.focus = file.name
+        return True
+
+    def _remember(self, parts, question, reply, changes):
+        try:
+            current = [self.ws.read(snap.name) for snap, _ in changes]
+        except (OSError, ValueError):
+            return
+        if all(item.text == body for item, (_, body) in zip(current, changes, strict=True)):
+            current.extend(p.file for p in parts[2:])
+            self.saved_pair = SavedPair(parts, question, self.history, reply, current)
+            print('  If your checks fail, use /pair-fix with input, expected and actual results.')
+
     def pair(self, targets, question, infer, check_permission):
+        self.saved_pair = None
         parts = inputs(self.ws, targets, question)
         evidence = [p.file for p in parts]
         prompt = pair_prompt(parts, question, self.history)
@@ -155,18 +284,51 @@ class Project(project.ReviewedProject):
         for item in evidence:
             self.ws.check(item)
         reply = infer(prompt)
-        changes = parse_pair(self.ws, parts, reply)
-        for file, body in changes:
-            for item in evidence:
-                self.ws.check(item)
-            if not project.confirm_change(file, body):
-                print('  Discarded both changes. No files changed.')
+        try:
+            changes = parse_pair(self.ws, parts, reply)
+        except ValueError:
+            changes, issue = [], FORMAT
+        else:
+            issue = syntax_issue(changes)
+        if issue:
+            print('  '+project.clean(issue))
+            if input('  Type r for one fresh ISTA pair or Enter to discard > ').strip().lower() != 'r':
+                raise ValueError('No applicable pair. Nothing changed.')
+            changes, reply = [], ''
+        else:
+            print('  Both files parsed locally. Behavior is untested. Use f to report a failing case.')
+            for file, body in changes:
+                for item in evidence:
+                    self.ws.check(item)
+                project.show_diff(file, body)
+                answer = input('  Save this change to '+project.clean(file.name)+
+                               '? [y/N/f for correction] ').strip().lower()
+                if answer == 'f':
+                    issue = input('  Failing input, expected result and actual result > ').strip()
+                    if not issue:
+                        print('  Cancelled. Nothing changed.')
+                        return False
+                    break
+                if answer not in ('y','yes'):
+                    print('  Discarded both changes. No files changed.')
+                    return False
+        if issue:
+            changes = self._retry(parts, question, self.history, reply, issue, evidence, infer)
+            if changes is None:
                 return False
+            for file, body in changes:
+                for item in evidence:
+                    self.ws.check(item)
+                if not project.confirm_change(file, body):
+                    print('  Discarded both changes. No files changed.')
+                    return False
         check_permission()
         backups = self.ws.apply_pair(changes, evidence, approved=(True, True))
         for name, backup in zip(targets, backups, strict=True):
             print(project.blue('  Saved ')+project.clean(name)+' · Backup '+project.clean(str(backup)))
         print('  /undo reviews the second save. Use it again to review the first.')
+        if not issue:
+            self._remember(parts, question, reply, changes)
         self.focus = targets[0]
         self.related = tuple(item.name for item in evidence)
         self.history = (self.history+[(question,'Approved changes to '+' and '.join(targets)+
