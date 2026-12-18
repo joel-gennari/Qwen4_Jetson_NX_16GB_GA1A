@@ -10,6 +10,8 @@ On the prepared reference board, use [experimental model selection](../ga1a_os/P
 
 ## Current result
 
+**[Two-file repairs at 32K](../jetson/ista135/README.md).** The standard project prompt solved 1/6 on ISTA and 5/6 on IQ1_M. Using the short-repair settings on separate ISTA edits solved 3/6. With all three files present, one coordinated request for both exact edits and an explicit statement that the inputs were complete gave 6/6 on the same projects and 4/4 on new ones. The lab applies only reviewed changes on disposable projects. The terminal still proposes one edit at a time.
+
 **45.94 tokens/s on six long coding requests.** The [four-row CUDA kernel](../jetson/ista129/README.md) and [separate draft scheduler](../jetson/ista130/README.md) each won three paired blocks. The latest build delivered 43.72 tokens/s with request overhead. Its six specialist 512 repairs reached 40.74 generation and 34.81 including requests. Three exact edits reached 57.48 generation. All answers matched. These 2K timing results apply to the original control. Measure the workstation profiles separately.
 
 The [thinking comparison](../quality/ista127/README.md) held six prompts fixed. Acceptance fell from 81.5% Off to 60.3% at 512. In the five streams with complete counters, the reasoning phase accepted 53.5% versus 88.9% on the visible answer. Keep the 512 accuracy control. The [host profile](../jetson/ista128/README.md) identified repeated graph setup before uploads. The new scheduler reused 2,570 of 2,624 eligible draft graphs without bypassing topology checks.

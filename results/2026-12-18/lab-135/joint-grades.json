@@ -1,0 +1,508 @@
+[
+  {
+    "name": "seat_queue",
+    "arm": "joint",
+    "edits": [
+      "redundant_read",
+      "redundant_read"
+    ],
+    "answers": [
+      "2f8421405354808561800c0fa54bcbf4d1a268bae06fa47063dd4086e5a88aca"
+    ],
+    "result": null,
+    "verify_ms": 0.001
+  },
+  {
+    "name": "seat_queue",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "53a6d9e25132fcf13370d516ac72133b2d302d8eccc2314012980ef6b98f44f8"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 1009,
+        "total": 1009
+      },
+      "second": {
+        "status": "pass",
+        "passed": 512,
+        "total": 512
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 2185,
+        "total": 2185
+      }
+    },
+    "verify_ms": 129.6
+  },
+  {
+    "name": "seat_queue",
+    "arm": "functions",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "9f91b11287323294901bfd59d910993ebaea28341fdfb9fb5fd4ed818aa791f3"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 1009,
+        "total": 1009
+      },
+      "second": {
+        "status": "pass",
+        "passed": 512,
+        "total": 512
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 2185,
+        "total": 2185
+      }
+    },
+    "verify_ms": 115.687
+  },
+  {
+    "name": "sensor_noise",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "daa1b957a38bb91b11467d2dddb9b6d1afe8df423fecded38d0bef3be2ef56a7"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 956,
+        "total": 956
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1365,
+        "total": 1365
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 499,
+        "total": 499
+      }
+    },
+    "verify_ms": 114.995
+  },
+  {
+    "name": "sensor_noise",
+    "arm": "joint",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "6710a577858c95d60f2e72fb3379421b7bbbbb444750364fd42b8ce81d20cdb9"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 956,
+        "total": 956
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1365,
+        "total": 1365
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 499,
+        "total": 499
+      }
+    },
+    "verify_ms": 115.135
+  },
+  {
+    "name": "sensor_noise",
+    "arm": "functions",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "b8887b57e4bbeea382aea4331158a1b4201e8f2a61378600dcb77588f11ad5fa"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 956,
+        "total": 956
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1365,
+        "total": 1365
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 499,
+        "total": 499
+      }
+    },
+    "verify_ms": 113.653
+  },
+  {
+    "name": "bundle_sales",
+    "arm": "joint",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "5ebdeedc2f090308144662b276ec56137239ba65337d00d68b66c0a20db59e4c"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 505,
+        "total": 505
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1092,
+        "total": 1092
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 829,
+        "total": 829
+      }
+    },
+    "verify_ms": 115.346
+  },
+  {
+    "name": "bundle_sales",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "23772162badb8478f3dd0d7e5eabb31d6eccc09c1b68e1fe698beed8948a4d93"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 505,
+        "total": 505
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1092,
+        "total": 1092
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 829,
+        "total": 829
+      }
+    },
+    "verify_ms": 113.748
+  },
+  {
+    "name": "bundle_sales",
+    "arm": "functions",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "910335de5f2c087da97e5c4dba3e51a55fdfab54fbd35d34cbe481bddc59d36c"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 505,
+        "total": 505
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1092,
+        "total": 1092
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 829,
+        "total": 829
+      }
+    },
+    "verify_ms": 120.743
+  },
+  {
+    "name": "clock_batch",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "04d6f99d7108e25b3223c6663ddbf5e090e40057565f30ce45f1c9cfa3d945bb"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 1036,
+        "total": 1036
+      },
+      "second": {
+        "status": "pass",
+        "passed": 513,
+        "total": 513
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 520,
+        "total": 520
+      }
+    },
+    "verify_ms": 120.469
+  },
+  {
+    "name": "clock_batch",
+    "arm": "joint",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "d0ea42569cc2bee52d0de10b2f1466c02429351e08b479e233c34bf99bab287c"
+    ],
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 1036,
+        "total": 1036
+      },
+      "second": {
+        "status": "resource-limit",
+        "passed": 0,
+        "total": 513
+      },
+      "caller": {
+        "status": "resource-limit",
+        "passed": 0,
+        "total": 520
+      }
+    },
+    "verify_ms": 4077.577
+  },
+  {
+    "name": "clock_batch",
+    "arm": "functions",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "2fe77a94c35cae789da71a4b383c2f62411a66cc8517c184cc53f9fe42a37589"
+    ],
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 1036,
+        "total": 1036
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 512,
+        "total": 513
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 518,
+        "total": 520
+      }
+    },
+    "verify_ms": 128.795
+  },
+  {
+    "name": "wire_fields",
+    "arm": "joint",
+    "edits": [
+      "redundant_read",
+      "redundant_read"
+    ],
+    "answers": [
+      "b5dd49a56413392863410eb24f572d9b7f409f8529c876186de16b9aaf69f033"
+    ],
+    "result": null,
+    "verify_ms": 0.001
+  },
+  {
+    "name": "wire_fields",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "d8bad3ef5dfdb9a186fefa8c94de091de2dbc6bcee8dac1661d991c67740c8ab"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 917,
+        "total": 917
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1365,
+        "total": 1365
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 449,
+        "total": 449
+      }
+    },
+    "verify_ms": 122.928
+  },
+  {
+    "name": "wire_fields",
+    "arm": "functions",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "a0c73b70df4dae9c4424af7f5bfac1143f53dadf533d82ec9a6514f2d44f5839"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 917,
+        "total": 917
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1365,
+        "total": 1365
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 449,
+        "total": 449
+      }
+    },
+    "verify_ms": 122.548
+  },
+  {
+    "name": "robot_path",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "0b30f0a9796eed540cf38c4d07b9603f63edf18bc8ad9002cefbbc03a22148ea"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 526,
+        "total": 526
+      },
+      "second": {
+        "status": "pass",
+        "passed": 508,
+        "total": 508
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1021,
+        "total": 1021
+      }
+    },
+    "verify_ms": 122.488
+  },
+  {
+    "name": "robot_path",
+    "arm": "joint",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "5f3ea8ac2b23a0ec58f32fd55dd1067c87587ea93554aa3cb71a864f09717998"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 526,
+        "total": 526
+      },
+      "second": {
+        "status": "pass",
+        "passed": 508,
+        "total": 508
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1021,
+        "total": 1021
+      }
+    },
+    "verify_ms": 122.556
+  },
+  {
+    "name": "robot_path",
+    "arm": "functions",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "6366912ade65a5d28f7cb1a8834b403da8ba14711706bf16edaa38f6d531b300"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 526,
+        "total": 526
+      },
+      "second": {
+        "status": "pass",
+        "passed": 508,
+        "total": 508
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1021,
+        "total": 1021
+      }
+    },
+    "verify_ms": 122.574
+  }
+]

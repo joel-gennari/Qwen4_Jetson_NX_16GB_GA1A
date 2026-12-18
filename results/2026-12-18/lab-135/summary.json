@@ -1,0 +1,242 @@
+{
+  "runs": {
+    "current": {
+      "requests": 12,
+      "solves": 1,
+      "passed": [
+        "robot_path"
+      ],
+      "delivery": {
+        "applicable": 8,
+        "redundant_read": 3,
+        "search": 1
+      },
+      "redundant_requests": 3,
+      "checks_passed": 5547,
+      "checks_available": 15807,
+      "applied_pairs": 3,
+      "cutoffs": 0,
+      "seconds": 230.773,
+      "verify_seconds": 6.28,
+      "fixes_per_hour": 15.19,
+      "generated": 6446,
+      "generation_tps": 32.85,
+      "request_tps": 27.93
+    },
+    "repair": {
+      "requests": 12,
+      "solves": 3,
+      "passed": [
+        "sensor_noise",
+        "clock_batch",
+        "robot_path"
+      ],
+      "delivery": {
+        "applicable": 9,
+        "redundant_read": 2,
+        "format": 1
+      },
+      "redundant_requests": 2,
+      "checks_passed": 6944,
+      "checks_available": 15807,
+      "applied_pairs": 3,
+      "cutoffs": 0,
+      "seconds": 209.142,
+      "verify_seconds": 1.327,
+      "fixes_per_hour": 51.31,
+      "generated": 6290,
+      "generation_tps": 36.5,
+      "request_tps": 30.08
+    },
+    "iq1": {
+      "requests": 12,
+      "solves": 5,
+      "passed": [
+        "seat_queue",
+        "sensor_noise",
+        "bundle_sales",
+        "wire_fields",
+        "robot_path"
+      ],
+      "delivery": {
+        "applicable": 12
+      },
+      "redundant_requests": 0,
+      "checks_passed": 15725,
+      "checks_available": 15807,
+      "applied_pairs": 6,
+      "cutoffs": 0,
+      "seconds": 172.176,
+      "verify_seconds": 2.93,
+      "fixes_per_hour": 102.79,
+      "generated": 6414,
+      "generation_tps": 43.6,
+      "request_tps": 37.25
+    },
+    "joint": {
+      "requests": 6,
+      "solves": 3,
+      "passed": [
+        "sensor_noise",
+        "bundle_sales",
+        "robot_path"
+      ],
+      "delivery": {
+        "redundant_read": 4,
+        "applicable": 8
+      },
+      "redundant_requests": 2,
+      "checks_passed": 8337,
+      "checks_available": 15807,
+      "applied_pairs": 4,
+      "cutoffs": 0,
+      "seconds": 126.844,
+      "verify_seconds": 4.431,
+      "fixes_per_hour": 82.27,
+      "generated": 3991,
+      "generation_tps": 37.1,
+      "request_tps": 31.46
+    },
+    "complete": {
+      "requests": 6,
+      "solves": 6,
+      "passed": [
+        "seat_queue",
+        "sensor_noise",
+        "bundle_sales",
+        "clock_batch",
+        "wire_fields",
+        "robot_path"
+      ],
+      "delivery": {
+        "applicable": 12
+      },
+      "redundant_requests": 0,
+      "checks_passed": 15807,
+      "checks_available": 15807,
+      "applied_pairs": 6,
+      "cutoffs": 0,
+      "seconds": 132.932,
+      "verify_seconds": 0.724,
+      "fixes_per_hour": 161.61,
+      "generated": 4501,
+      "generation_tps": 39.4,
+      "request_tps": 33.86
+    },
+    "functions": {
+      "requests": 6,
+      "solves": 5,
+      "passed": [
+        "seat_queue",
+        "sensor_noise",
+        "bundle_sales",
+        "wire_fields",
+        "robot_path"
+      ],
+      "delivery": {
+        "applicable": 12
+      },
+      "redundant_requests": 0,
+      "checks_passed": 15804,
+      "checks_available": 15807,
+      "applied_pairs": 6,
+      "cutoffs": 0,
+      "seconds": 130.842,
+      "verify_seconds": 0.724,
+      "fixes_per_hour": 136.81,
+      "generated": 4163,
+      "generation_tps": 36.57,
+      "request_tps": 31.82
+    }
+  },
+  "guard": {
+    "paired": {
+      "min_mib": 1603,
+      "max_c": 48.437,
+      "samples": 466
+    },
+    "iq1": {
+      "min_mib": 2111,
+      "max_c": 48.437,
+      "samples": 196
+    },
+    "joint": {
+      "min_mib": 1600,
+      "max_c": 48.812,
+      "samples": 418
+    },
+    "confirm": {
+      "min_mib": 1705,
+      "max_c": 47.937,
+      "samples": 107
+    },
+    "matched": {
+      "min_mib": 2123,
+      "max_c": 48.125,
+      "samples": 91
+    }
+  },
+  "gained": [
+    "sensor_noise",
+    "clock_batch"
+  ],
+  "lost": [],
+  "selected": "complete",
+  "advance": false,
+  "joint_advance": {
+    "joint": false,
+    "complete": true,
+    "functions": false
+  },
+  "confirmation": {
+    "arm": "complete",
+    "ista": {
+      "requests": 4,
+      "solves": 4,
+      "passed": [
+        "stock_log",
+        "relative_route",
+        "race_times",
+        "timecards"
+      ],
+      "delivery": {
+        "applicable": 8
+      },
+      "redundant_requests": 0,
+      "checks_passed": 10846,
+      "checks_available": 10846,
+      "applied_pairs": 4,
+      "cutoffs": 0,
+      "seconds": 79.828,
+      "verify_seconds": 0.51,
+      "fixes_per_hour": 179.24,
+      "generated": 2456,
+      "generation_tps": 36.66,
+      "request_tps": 30.77
+    },
+    "iq1": {
+      "requests": 4,
+      "solves": 3,
+      "passed": [
+        "stock_log",
+        "race_times",
+        "timecards"
+      ],
+      "delivery": {
+        "applicable": 8
+      },
+      "redundant_requests": 0,
+      "checks_passed": 10375,
+      "checks_available": 10846,
+      "applied_pairs": 4,
+      "cutoffs": 0,
+      "seconds": 66.618,
+      "verify_seconds": 0.529,
+      "fixes_per_hour": 160.84,
+      "generated": 2839,
+      "generation_tps": 48.88,
+      "request_tps": 42.62
+    },
+    "confirmed": true
+  }
+}

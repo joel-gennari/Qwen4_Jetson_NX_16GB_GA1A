@@ -1,0 +1,122 @@
+[
+  {
+    "name": "stock_log",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "8a7c72ab4709bc8f7a9bf45fb1953aa3335f63fbc96fe870019a31515cdb71c8"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 540,
+        "total": 540
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1023,
+        "total": 1023
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 724,
+        "total": 724
+      }
+    },
+    "verify_ms": 128.83
+  },
+  {
+    "name": "relative_route",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "dbdeee3fb367879a5bf1afeb59b3aa3ef3ec89992c0f2a100b140f95d77be46c"
+    ],
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 515,
+        "total": 515
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 241,
+        "total": 484
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 837,
+        "total": 1065
+      }
+    },
+    "verify_ms": 128.959
+  },
+  {
+    "name": "race_times",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "6bac1352834c0ada142e6df19fec5ba0905272567d7fcb972f5a0e545d06c116"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 1062,
+        "total": 1062
+      },
+      "second": {
+        "status": "pass",
+        "passed": 484,
+        "total": 484
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1973,
+        "total": 1973
+      }
+    },
+    "verify_ms": 143.78
+  },
+  {
+    "name": "timecards",
+    "arm": "complete",
+    "edits": [
+      "applicable",
+      "applicable"
+    ],
+    "answers": [
+      "8ab60a87ac36b45e407665f300d0f66bd1aaaf53c0b2f89027055b594907c3ea"
+    ],
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 519,
+        "total": 519
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1093,
+        "total": 1093
+      }
+    },
+    "verify_ms": 127.332
+  }
+]
