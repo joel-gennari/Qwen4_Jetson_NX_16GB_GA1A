@@ -57,13 +57,36 @@ Use `python3 -IB setup_ga1a.py --check` for checks alone. Once installed, run `g
 
 ## Model selection (experimental)
 
-Type `\model` or `/model` in the **GA1A workstation terminal**. Choose **1** for the original **Qwen4** (faster, 32K), **2** for **ISTA** (8K) or **3** for [**ISTA with 32K**](jetson/ista132/README.md). Use `/model ista32` to expand an ISTA chat. On the prepared Jetson, a [31,721-token test](jetson/ista133/README.md) took **115 seconds** on the first read and **2.4 seconds** after changing the ending. Reuse depends on an unchanged beginning.
+**For faster replies, stay with Qwen4. For Python repairs, try ISTA.** Both run Qwen4-35B-A3B on the same Jetson. The original uses IQ1_M and an IQ4_NL lookup table. [ISTA](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) uses GSQ-RCO IQ2_S and a BF16 lookup table. ISTA is still experimental.
 
-Both choices use **Qwen4-35B-A3B**. The original uses IQ1_M and an IQ4_NL lookup table. [ISTA](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) uses GSQ-RCO IQ2_S and a BF16 lookup table. ISTA is still in development. It did much better on our [early 2K Python repair tests](quality/ista131/README.md). With the same specialist guidance and 512 thinking tokens, **ISTA solved 19 of 20 on the first try**, compared with **11 of 20 for Qwen4**. The [latest 32K repair tuning](jetson/ista134/README.md) recovered **19/20** from 15/20 and solved six of six new tasks. For a standalone Python function, choose `/model ista32`, enable `/think short` and type `/repair` followed by the problem and code.
+### Switch models
 
-For [two-file fixes](jetson/ista135/README.md), the original build did better with the current one-edit prompt. In a separate experiment with both edits requested together and complete files supplied, ISTA solved four of four new projects and the original solved three. The terminal now selects a separate harness with each model. In a trusted folder, choose `/model ista32` and use [`/pair`](ga1a_os/PROJECT.md#working-across-files-with-ista) with Short thinking to propose two Python edits. On [larger synthetic projects](jetson/ista136/README.md), ISTA solved 5/6 after tuning and 1/2 on new cases. The two-file option remains experimental. Review both diffs before saving. If a check fails after saving, [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) accepts a failing input and the expected and actual results for one correction. Use `/model qwen4` to return to the original harness.
+Run `ga1a` on your computer, then type `\model` or `/model` in the GA1A terminal. Choose a number or enter a direct command. **The coding harness switches with the model.** Type `/status` to check the active harness and context size.
 
-ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection-experimental) on the Jetson. Either ISTA profile pauses live typing, the browser and API. Use `/model qwen4` or exit to restore Qwen4. Browser and API credentials renew on restart.
+| Choice | Direct command | When to use it |
+| --- | --- | --- |
+| **1 · Qwen4 32K** | `/model qwen4` | Default at startup. Faster replies, live typing and single-file edits. |
+| **2 · ISTA 8K** | `/model ista` | Short coding tasks with small inputs. |
+| **3 · ISTA 32K** | `/model ista32` | Larger files, two-file repairs or a growing ISTA chat. |
+
+Both ISTA sizes share one chat. Qwen4 keeps its own history. ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection-experimental) on the Jetson and pauses live typing, browser and API access. Use `/model qwen4` or exit to restore them. Browser and API credentials renew on restart.
+
+### How ISTA performed
+
+In a [matched 32K test](jetson/ista135/README.md#fresh-results) on four new Python projects, **ISTA solved one more project and took about three seconds longer per project**. Both models received the same files, two-edit prompt and thinking budget.
+
+| Synthetic benchmark | Original Qwen4 | ISTA |
+| --- | ---: | ---: |
+| [Short Python repairs, first attempt at 2K](quality/ista131/README.md) | 11/20 | **19/20** |
+| Two-file projects, first attempt at 32K | 3/4 | **4/4** |
+| Generation on those four projects | **48.88 tokens/s** | 36.66 tokens/s |
+| Average request time per project | **16.65 s** | 19.96 s |
+
+The [tuned 32K repair mode](jetson/ista134/README.md) also scored 19/20 and solved six new tasks. For [long prompts](jetson/ista133/README.md), a 31,721-token request took 115 seconds on the first read and 2.4 seconds when only the ending changed.
+
+**Larger projects remain challenging.** On [six eight-file projects](jetson/ista137/README.md), ISTA solved 4/6 initially and 6/6 on replay when given a concrete failing case for each miss. On three harder unseen projects it solved 0/3 even with feedback. Checking an intermediate result later helped it fix one on replay.
+
+To try it in a trusted folder, use `/model ista32` and `/think short`. Use `/repair` for a short pasted Python function or [`/pair first.py second.py TASK`](ga1a_os/PROJECT.md#working-across-files-with-ista) for two edits. Review both diffs and run your checks. If a check fails, use [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) with the input, expected result and actual result for one supervised correction.
 
 ## Work in a folder
 

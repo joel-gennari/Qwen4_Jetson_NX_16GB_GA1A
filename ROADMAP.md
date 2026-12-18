@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 18 December 2026 · Orin NX 16 GB · single user · through round 131 · round 47 paused
+Updated 19 December 2026 · Orin NX 16 GB · single user · through round 137 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -130,6 +130,14 @@ Follow the [numbered priorities](#harness-priorities). Each step starts with loc
 For [stable releases](ga1a_os/UPDATES.md), compare the previous and candidate versions against the same published tag. Only the older version should prompt. Check opt-out, offline launch and rollback in disposable homes before any supervised device test.
 
 For [GA1A OS](GA1A_OS.md), use the [performance budget](BARE_METAL.md) and [reversible profiling tests](#reversible-profiling-and-implementation) on the current IQ1_M model. Keep the different IQ2_XXS checkpoint, Super, paused trials and reserved prompts separate. Offline staging can proceed while the board is unavailable. Record live evidence separately.
+
+### ISTA · Intermediate reasoning verification
+
+- [ ] **Show ISTA the first step where its algorithm goes wrong.** Compare the actual program state with an independently calculated expected state at that step. For example, if a trading algorithm starts with stock it never bought, show the incorrect opening balance before asking for a repair. [Round 137](jetson/ista137/README.md#what-checking-one-module-changed) found an ordering bug that every caller check missed.
+
+Use fresh multi-file projects with known intermediate results, including initialization and final-step boundaries. Give the same failed first attempt one retry in each condition. The control gets the failing input and final output mismatch. The alternative also gets the first incorrect intermediate value and its expected value. Keep files, 32K context and thinking budget fixed. Use only visible checks for feedback and keep hidden tests independent.
+
+Count verified fixes, regressions and time per fix. Require more verified fixes on unseen projects with no lost solves before changing the [supervised correction workflow](ga1a_os/PROJECT.md#correct-a-failed-pair). Keep execution confined to reviewed synthetic fixtures.
 
 ### What counts as progress on coding
 
@@ -309,7 +317,7 @@ All entries below are from 12 December 2026. Early medians, standalone kernel ti
 
 **[ISTA side project](ista/README.md)** · After the [repair harness comparison](quality/ista114/README.md) the owner resumed speed work towards 50 generation tokens/s. Continue from the [45.94 control](jetson/ista130/README.md). Use the [frozen controls](ista/BASELINE.md) and independent checklist. Keep the default 32K service, harness priorities and unrelated tests unchanged.
 
-- [x] **[Round 137 · Independent ISTA verification](jetson/ista137/README.md) · 19 December.** Expanded caller checks and targeted feedback raised 4/6 to 6/6 on replay. Generic feedback stayed at 4/6. All strategies scored 0/3 on the harder confirmation. Direct intermediate checks then recovered one project, with the same result from reconstruction. Keep [corrections supervised](ga1a_os/PROJECT.md#correct-a-failed-pair). All nine projects are used. Next compare a single failing output with the first wrong intermediate state on fresh multi-module layouts, including initialization and terminal boundaries. Keep file selection fixed.
+- [x] **[Round 137 · Independent ISTA verification](jetson/ista137/README.md) · 19 December.** Expanded caller checks and targeted feedback raised 4/6 to 6/6 on replay. Generic feedback stayed at 4/6. All strategies scored 0/3 on the harder confirmation. Direct intermediate checks then recovered one project, with the same result from reconstruction. Keep [corrections supervised](ga1a_os/PROJECT.md#correct-a-failed-pair). All nine projects are used. Next test [intermediate reasoning verification](#ista--intermediate-reasoning-verification).
 - [x] **[Round 136 · Dedicated ISTA workstation harness](jetson/ista136/README.md) · 19 December.** Complete files solved 3/4 against 2/4 with a shortened supporting file, then 1/2 on confirmation. Asking for a direct implementation and an edge-case check retained all four successes and raised the score to 5/6 on replay. [Fresh checks](results/2026-12-19/lab-136/fresh-grades.json) gave 1/2. Keep the ISTA harness tied to model selection and paired proposals opt-in. Qwen4 keeps its own harness. Next test independent caller evidence on new layouts and keep file discovery separate from repair quality. All eight projects are used.
 - [x] **[Round 135 · Two-file repairs](jetson/ista135/README.md) · 18 December.** Individual project edits solved 5/6 with IQ1_M, 1/6 with ISTA and 3/6 with ISTA repair tuning. Joint ISTA requests solved 3/6, or 6/6 with an explicit complete-file instruction. Two full functions solved 5/6. The exact pair passed 4/4 fresh projects with ISTA and 3/4 with IQ1_M. Keep the current approval flow. All ten projects are used. Next test larger modules with partial excerpts, independent caller regressions and stale inputs between two approvals before offering paired proposals in the workstation.
 - [x] **[Round 134 · Recover ISTA short repairs at 32K](jetson/ista134/README.md) · 18 December.** Matched 8K placement and 32K splitting tests explained the four net lost scores on this bank. Splitting alone scored 17/20 and lost a prior solve. Zero penalty alone and a new instruction solved 4 and 2 of six selected cases. Combining native short splits and zero penalty restored 19/20 and gave 6/6 fresh with no losses. Keep the long profile. All six independent repairs are used. Next test new multi-file repairs with actual approved edits and caller checks before extending the tuning to project mode.
