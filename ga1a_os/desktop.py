@@ -12,7 +12,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from ga1a_os import doctor, folder_trust, harness, project_memory, terminal
+from ga1a_os import doctor, folder_trust, harness, ista_harness, project_memory, terminal
 from ga1a_os.project import Project, HELP, blue, clean, wants_edit
 from ga1a_os.typing_preview import IDEAS, THINKING
 
@@ -47,7 +47,7 @@ class Link:
         self.writer = writer
         self.events = Queue()
         self.pending = self.page = None
-        self.prefix = False
+        self.prefix = self.paired = False
 
         def receive():
             try:
@@ -96,9 +96,11 @@ class Link:
                 error = value
             elif kind == 'selected' and op == 'model':
                 result = value
+            elif kind == 'paired' and op == 'model':
+                self.paired = value is True
             elif kind == 'prefix' and op == 'model':
                 self.prefix = value is True
-            elif kind == 'result' and op == 'project':
+            elif kind == 'result' and op in ('project','pair'):
                 result = value
             elif kind == 'page' and op == 'chat':
                 self.page = value
@@ -249,6 +251,7 @@ class Session:
         self.link, self.save, self.capable = link, save, capable
         self.live = self.direct = capable and link.live
         self.model = 'qwen4'
+        self.harness = harness
         self.thinking = self.mode = 'off'
         self.ista_thinking = 'short'
         self.idea = self.revision = 0
@@ -286,14 +289,32 @@ class Session:
             self.reason = 'Saved folder trust removed.'
         self.permissions()
 
-    def infer(self, prompt):
+    def infer(self, prompt, *, operation='project'):
         self.check_permission()
         if len(prompt.encode()) > 65536:
             raise ValueError('Too much context. Try /new and name a specific file.')
-        result = self.link.request('project', [prompt, self.mode])
+        result = self.link.request(operation, [prompt, self.mode])
         if not result:
             raise ValueError('No complete project reply.')
         return result
+
+    def pair(self, targets, question, *, explicit=False):
+        if self.link.paired is not True:
+            raise ValueError('Paired edits need the verified ISTA build. Try /model ista or request one edit.')
+        if self.link.pending:
+            raise ValueError('Resolve the pending clarification before sharing project files.')
+        if self.mode != 'short':
+            raise ValueError('Use /think short for an ISTA pair or request one edit at a time.')
+        if not explicit:
+            names = clean(' and '.join(targets))
+            if input(f'  Use experimental ISTA /pair for {names}? [y/N] ').strip().lower() not in ('y','yes'):
+                print('  Cancelled. Nothing sent. Name one target for a single edit.')
+                return
+            self.check_permission()
+        self.link.page = None
+        if self.project.pair(targets, question, lambda prompt: self.infer(prompt, operation='pair'),
+                             self.check_permission):
+            self.focused = True
 
     def intent(self, text):
         prefix, text = harness.split(text)
@@ -339,6 +360,7 @@ class Session:
         print('  1  Qwen4   32K · Faster replies            /model qwen4')
         print('  2  ISTA     8K · Fast coding profile       /model ista')
         print('  3  ISTA    32K · Longer inputs, slower     /model ista32')
+        print('  Switching models also switches between the Qwen4 and ISTA harnesses.')
         print('  Tuned ISTA 32K solved 19 of 20 short Python repairs with Short thinking.')
         print('  Earlier 2K tests gave ISTA 19 and Qwen4 11. Use /status to check tuning.')
         print('  Both ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
@@ -375,15 +397,21 @@ class Session:
             self.live, self.direct, self.thinking = self.original
             print('  Browser and API keys renewed.')
         self.model = target
+        self.harness = harness if target == 'qwen4' else ista_harness
         self.link.page = None
         self.focused = False
         if self.project:
-            self.project.reset()
+            # Discard the outgoing project context. Preserve the trusted file boundary and backups.
+            session = Project if self.harness is harness else ista_harness.Project
+            self.project = session(self.project.ws, self.infer)
         self.status()
 
     def status(self):
         print(blue('  ISTA · Coding · /model qwen4 to return' if self.model != 'qwen4' else
                    '  Qwen4 · Faster replies · /model for coding options'))
+        print('  Harness   /   '+self.harness.NAME)
+        if self.harness is ista_harness and self.project and self.link.paired is True:
+            print('  /pair first.py second.py TASK   ·   Experimental   ·   Short   ·   review both edits')
         self.link.request('status', self.thinking)
         if self.model == 'ista32':
             print('  Reading new text can take several minutes. Keep unchanged material at the start.')
@@ -423,12 +451,19 @@ class Session:
         if cmd in ('/model', r'\model'):
             self.models(arg)
             return
+        if cmd == '/pair':
+            if self.harness is not ista_harness:
+                raise ValueError('Two-file proposals require /model ista or /model ista32.')
+            self.check_permission()
+            targets, question = ista_harness.explicit_pair(arg)
+            self.pair(targets, question, explicit=True)
+            return
         if cmd == '/repair':
             if self.model != 'ista32' or self.mode != 'short':
                 raise ValueError('Use /model ista32 and /think short for /repair.')
             if self.link.pending:
                 raise ValueError('Resolve the pending question before a standalone repair.')
-            prompt, signature = harness.ista_turn(arg)
+            prompt, signature = ista_harness.ista_turn(arg)
             if not signature:
                 raise ValueError('Paste the function signature, its code and the requirements after /repair.')
             self.link.page = None
@@ -539,11 +574,12 @@ class Session:
                             r"(?i)^(?:do not|don['’]t|no|never|why|where|how|can|explain|show|read|what|which)\b",question)
                         and not re.search(r'(?i)\b(?:without|read.only|never|unchanged only)\b',question)
                         and (re.search(r'#[0-9a-fA-F]{3,8}\b', question) or CODE.search(question)))
-            guide = harness.guidance(prefix, question)
-            if self.model != 'qwen4' and not prefix:
-                guide = harness.ista_guidance(question)
-                if guide:
-                    guide += '\n\n'
+            if self.harness is ista_harness and not prefix:
+                targets = ista_harness.requested_pair(question)
+                if targets:
+                    self.pair(targets,question)
+                    return
+            guide = self.harness.guidance(prefix, question)
             self.project.turn(question, choice=bool(replying), guidance=guide,
                               files_first=self.model == 'ista32' and self.link.prefix is True)
             self.focused = self.project.focus is not None
@@ -553,6 +589,8 @@ class Session:
                 return
             if self.model != 'qwen4' and q in ('/help','/about'):
                 self.model_menu()
+                if self.project and self.link.paired is True:
+                    print('  /pair first.py second.py TASK   ·   Include supporting paths in the task.')
                 if self.model == 'ista32':
                     print('  /repair   Paste a standalone function and requirements · Short · no file access')
                 print('  /new   Clear ISTA chat    /think short|off    /status    /exit')
@@ -573,10 +611,14 @@ class Session:
                     print('  '+self.explanation()[1])
         else:
             self.link.page = None
-            data = [harness.message(q), self.direct, self.mode]
-            signature = False
-            if self.model != 'qwen4' and not prefix:
-                data[0], signature = harness.ista_turn(q)
+            if self.harness is ista_harness:
+                if prefix:
+                    message, signature = ista_harness.guidance(prefix, task) + task, False
+                else:
+                    message, signature = ista_harness.ista_turn(q)
+            else:
+                message, signature = harness.message(q), False
+            data = [message, self.direct, self.mode]
             if prefix or data[0] != q:
                 data.append(task if prefix else q)
                 if signature and self.model == 'ista32' and self.mode == 'short':

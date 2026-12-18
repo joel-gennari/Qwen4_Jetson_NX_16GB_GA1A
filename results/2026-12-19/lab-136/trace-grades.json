@@ -1,0 +1,141 @@
+[
+  {
+    "index": 0,
+    "name": "freight",
+    "arm": "trace",
+    "sha256": "e764723a13ee1323f277525f5d371b9b5d1b516cec8d0b48c3f4d2403a15b38d",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1025,
+        "total": 1025
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 142.934
+  },
+  {
+    "index": 1,
+    "name": "outages",
+    "arm": "trace",
+    "sha256": "4312267c4dce34fd01e6430e4c0a75250d7bf0f3ad31d3149df78cc802442eac",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 515,
+        "total": 515
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1023,
+        "total": 1023
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 799,
+        "total": 799
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 106.934
+  },
+  {
+    "index": 2,
+    "name": "royalties",
+    "arm": "trace",
+    "sha256": "47c0ef025ec3f0edd355195f4b8f30d205713c8f8d00ce65990c64ac03ced7eb",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 521,
+        "total": 521
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1705,
+        "total": 1705
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1301,
+        "total": 1301
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 111.943
+  },
+  {
+    "index": 3,
+    "name": "courier",
+    "arm": "trace",
+    "sha256": "b7336444117b5fdc80e775bc81775e4046b304595cfd09714fdc2c5673c34663",
+    "result": null,
+    "delivery": "format",
+    "verify_ms": 0.0
+  },
+  {
+    "index": 4,
+    "name": "metering",
+    "arm": "trace",
+    "sha256": "4aad23810a46e655716fe244cfe6ade2a8b6484454ab012a456e54bf4d7e0353",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 503,
+        "total": 503
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1113,
+        "total": 1113
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 105.653
+  },
+  {
+    "index": 5,
+    "name": "invoices",
+    "arm": "trace",
+    "sha256": "4829fbfc8c2e209fb1043a8562ff590c7195d8cd86ab4d0f73339bf2fdc9ac0b",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1023,
+        "total": 1023
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 769,
+        "total": 769
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 105.075
+  }
+]

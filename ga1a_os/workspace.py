@@ -1,6 +1,6 @@
 """Bounded workstation-only file access. No shell, subprocess, model or project imports."""
 from contextlib import ExitStack, contextmanager, suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fnmatch import fnmatchcase
 from hashlib import sha256
 import os
@@ -70,6 +70,7 @@ class _Save:
     digest: str
     backup: Path
     original_digest: str
+    previous: '_Save | None' = None
 
 
 @dataclass(frozen=True)
@@ -308,6 +309,33 @@ class Workspace:
         _require(len(data) <= MAX_FILE and data != source, 'No change or revision too large.')
         return self._replace(snapshot, data, remember=True)
 
+    def apply_pair(self, changes, evidence, *, approved):
+        """Stage both decisions first. Restore our own first save on a failed second write."""
+        _require(approved == (True, True) and all(a is True for a in approved),
+                 'Approve both diffs first.')
+        (first, body), (second, other) = changes
+        _require(first.name != second.name and first in evidence and second in evidence)
+        for item in evidence:
+            self.check(item)
+        original = self.apply(first, body, approved=True)
+        saved = self._last_save
+        try:
+            _require(saved is not None, 'Could not verify the first save.')
+            current, _ = self.undo_preview()
+            for item in evidence:
+                self.check(current if item == first else item)
+            other_backup = self.apply(second, other, approved=True)
+        except (OSError, ValueError, KeyboardInterrupt) as exc:
+            try:
+                _require(saved is not None and self._last_save == saved)
+                self.undo(self.undo_preview(), approved=True)
+            except (OSError, ValueError):
+                raise ValueError(f'Pair interrupted. Inspect both files. First backup: {original}') from exc
+            raise ValueError('Second save failed. Restored the first file.') from exc
+        if self._last_save is not None:
+            self._last_save = replace(self._last_save, previous=saved)
+        return original, other_backup
+
     def undo_preview(self):
         """Return the current file and verified original bytes for local review."""
         save = self._last_save
@@ -332,7 +360,10 @@ class Workspace:
         _require(approved is True, 'Review and approve the undo first.')
         pair = self.undo_preview()
         _require(pair is not None and pair == reviewed, 'Review this change again.')
-        return self._replace(*pair, remember=False)
+        previous = self._last_save.previous
+        backup = self._replace(*pair, remember=False)
+        self._last_save = previous
+        return backup
 
     def _replace(self, snapshot, data, *, remember):
         self.check(snapshot)

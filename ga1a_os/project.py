@@ -242,7 +242,8 @@ def confirm_change(file, revised, *, undo=False):
     return input('  ' + action + clean(file.name) + '? [y/N] ').strip().lower() in ('y', 'yes')
 
 
-class Project:
+class ReviewedProject:
+    """Local evidence review, file access and single-edit safeguards for workstation clients."""
     def __init__(self, workspace, infer):
         self.ws, self.infer = workspace, infer
         self.reset()
@@ -284,8 +285,7 @@ class Project:
             for p in parts:
                 self.ws.check(p.file)
             print(blue('  GA1A · '+('Preparing an edit…' if editing else 'Reading…')),flush=True)
-            prompt = prompt_for(question, parts, self.history, editing, progress=read_only,
-                                files_first=files_first)
+            prompt = self.prompt(question, parts, editing, read_only, files_first)
             reply = self.infer(guidance + prompt)
             for p in parts:
                 self.ws.check(p.file)
@@ -339,3 +339,10 @@ class Project:
         self.history = (self.history+[(question,reply)])[-3:]
         if len(json.dumps(self.history,ensure_ascii=False).encode())>12000:
             self.history = []
+
+
+class Project(ReviewedProject):
+    """Original Qwen4 project prompt."""
+    def prompt(self, question, parts, editing, progress, files_first):
+        return prompt_for(question, parts, self.history, editing, progress=progress,
+                          files_first=files_first)

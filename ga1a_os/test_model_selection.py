@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from ga1a_os import desktop, desktop_peer, harness, ista_session as remote, terminal
+from ga1a_os import desktop, desktop_peer, ista_harness, ista_session as remote, terminal
 from ga1a_os.workspace import Workspace
 
 
@@ -116,7 +116,7 @@ class Choice(unittest.TestCase):
         model.http = http
         questions = [q.prompt for _, stage in STAGES for q in resolve(stage)[0]]
         for question, job in zip(questions, tasks(), strict=True):
-            text = harness.ista_message(question)
+            text = ista_harness.ista_message(question)
             list(model.transport(None, '', terminal.request_body([], text, False, 'short')))
             self.assertEqual(calls[-1], request(job))
         size = 7169
@@ -277,11 +277,11 @@ class Choice(unittest.TestCase):
             return calls[-1]
         bank = historical() | fresh()
         for job in tasks()+fresh_tasks():
-            prompt, selected = harness.ista_turn(bank[job['name']].prompt)
+            prompt, selected = ista_harness.ista_turn(bank[job['name']].prompt)
             self.assertTrue(selected)
             for policy in ('standalone','auto'):
                 self.assertEqual(submit(prompt,repair=policy),dict(request(job),presence_penalty=0.0))
-        self.assertFalse(harness.ista_turn('Explain the color blue.')[1])
+        self.assertFalse(ista_harness.ista_turn('Explain the color blue.')[1])
         for extra in [dict(scope='project'),dict(mode='off'),
                       dict(history=[dict(role='assistant',content='old')]),dict(lib=remote.LONG_ROUTER)]:
             with self.assertRaises(remote.SwitchError):
@@ -298,7 +298,7 @@ class Choice(unittest.TestCase):
         self.app.project = None
         self.app.turn(prompt)
         self.assertEqual(self.link.request.call_args.args,
-                         ('chat',[harness.ista_message(prompt),False,'short',prompt,'signature']))
+                         ('chat',[ista_harness.ista_message(prompt),False,'short',prompt,'signature']))
         self.app.turn('/plain '+prompt)
         self.assertEqual(len(self.link.request.call_args.args[1]),4)
 
@@ -312,7 +312,7 @@ class Choice(unittest.TestCase):
             self.app.turn('/repair '+question)
             project.assert_not_called()
         frame = self.link.request.call_args.args
-        self.assertEqual(frame, ('repair',harness.ista_message(question)))
+        self.assertEqual(frame, ('repair',ista_harness.ista_message(question)))
         with self.assertRaises(ValueError):
             self.app.turn('/repair Explain the color blue.')
         active = Mock(context=32768, can_reuse=True, can_repair=True)

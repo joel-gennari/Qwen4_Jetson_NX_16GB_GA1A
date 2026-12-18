@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from ga1a_os import harness, project
+from ga1a_os import ista_harness, project
 from ga1a_os.workspace import Workspace
 from quality.ista110.report import require
 
@@ -35,7 +35,7 @@ def fixtures():
                 parts = project.gather(ws, ws.files(), question)
                 require(len(parts) == 1 and parts[0].text.rstrip() == text.rstrip(), 'Check excerpt')
                 revised = text[:text.rfind('\n', 0, -1)+1]+replacement+'\n'
-                guide = harness.ista_guidance(question)
+                guide = ista_harness.ista_guidance(question)
                 for arm in 'AB':
                     prompt = project.prompt_for(question, parts, history, True, files_first=arm=='B')
                     frames[f'{i}{arm}{turn}'] = ((guide+'\n\n' if guide else '')+prompt, parts, revised)

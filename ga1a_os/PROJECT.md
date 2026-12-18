@@ -16,17 +16,35 @@ Type `\model` or `/model` in the workstation terminal. Press Enter to keep your 
 | **2** · `/model ista` | Short coding repairs on the optimised IQ2_S build | 8K context. Up to 7,168 input tokens. |
 | **3** · `/model ista32` | Larger files or a growing ISTA conversation | 32K context. Up to 31,744 input tokens. Slower on long inputs. |
 
+The model selector also switches the harness after the Jetson confirms the change. Check the **Harness** line in `/status`. The [original Qwen4 harness](harness.py) keeps its live and single-edit behavior. The [ISTA harness](ista_harness.py) controls its own prompts and two-file repairs. Both use the workstation’s existing folder permissions, local diffs and backup storage.
+
 Both ISTA profiles reserve 1,024 tokens for output including thinking. The input count includes instructions, chat history and supplied files. Send on Enter. If the 8K profile rejects a turn, switch to `/model ista32` and resend it. Both sizes share the same in-memory chat and thinking mode. Switching down keeps that chat too. If it no longer fits, switch back or clear it with `/new`. Use `/status` to check the current limit.
 
 The [32K profile](../jetson/ista132/README.md) keeps full cache precision by mapping three layers’ expert weights to CPU memory. Placement can change answers. With the [optional long prompt router](../jetson/ista133/README.md), `/status` shows **Exact prefix reuse**. Keep large, unchanged blocks at the beginning and ask new questions at the end. The complete prompt still counts toward the limit. Changes near the start can cost a full read.
 
-Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat or project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Every project excerpt still requires review.
+Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Every project excerpt still requires review.
 
 **Pasted Python repairs.** On the prepared device, choose `/model ista32` and `/think short`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
 
-For ordinary first-turn chat, the same tuning applies automatically when the function specialist recognizes a Python signature, Short is enabled and the rendered input fits 2,048 tokens. Follow-ups, explicit `/code` or `/plain` prompts and reviewed project edits keep their existing behavior. The [repair trial](../jetson/ista134/README.md) improved the earlier 32K result from **15/20 to 19/20** with no lost solves. On six new tasks, the tuned profile passed six and the earlier profile passed five.
+For ordinary first-turn chat, the same tuning applies automatically when the function specialist recognizes a Python signature, Short is enabled and the rendered input fits 2,048 tokens. Follow-ups, explicit `/code` or `/plain` prompts and single-file edits keep their existing behavior. The [repair trial](../jetson/ista134/README.md) improved the earlier 32K result from **15/20 to 19/20** with no lost solves. On six new tasks, the tuned profile passed six and the earlier profile passed five.
 
-**Working across files.** Name both modules and their caller, explain the contract between them and give a checked example. Ask for a specific file in each edit. Check the proposed diff and run your own caller tests after both saves. In the [two-file study](../jetson/ista135/README.md), the original IQ1_M build handled separate edits more reliably. The coordinated ISTA experiment required all three files in full. It remains outside the workstation.
+### Working across files with ISTA
+
+Start in **Project** mode with `/model ista32` and `/think short`. Check for `/pair` in `/status`. For example, to repair two modules in one response, type
+
+```text
+/pair src/parse.py src/fees.py Apply docs/rules.md and preserve the behavior of src/service.py. A batch with no rows must cost zero.
+```
+
+You can also start with `Fix src/parse.py and src/fees.py together.` and include the same instructions. The ISTA harness offers the experimental pair. Type `y` to opt in for that turn or press Enter to cancel before any file is sent. The separate sharing and save decisions still follow. Switching models selects the harness automatically.
+
+Name exactly two existing Python targets by relative path, then describe the contract and name the caller or supporting documents. Use forward slashes and target paths without spaces. ISTA receives up to six complete files totaling 20,000 bytes, including root `AGENTS.md` when present. Check all suggested paths and use `v` to review the text before sending. If it is too large, select fewer supporting files or ask for one file per turn. An explicit `/plain` or `/code` keeps the single-file workflow.
+
+ISTA must return two unique literal edits in order. Review both diffs separately. Declining either leaves both originals in place. The launcher rechecks the inputs and saves one file at a time. If the second write fails it tries to restore the first from its verified backup. A conflicting edit stops restoration. Inspect both files after an interruption. Run the project's own checks after saving. GA1A does not run the proposed code. Use `/undo` twice to review the two reversals in reverse order.
+
+See the [larger package study](../jetson/ista136/README.md) for results and limitations. Qwen4 retains its usual one-file approach. In the [earlier trial](../jetson/ista135/README.md), Qwen4 handled individual edits more reliably than ISTA.
+
+### Performance and setup
 
 **ISTA is still in development.** In the original 2K trials with identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.
 
@@ -83,7 +101,7 @@ Use `/files` to list eligible files. The launcher uses the wording of your reque
 
 ## Undo and reminders
 
-**Undo a save.** Use `/undo` after an approved project edit. Check the reverse diff and type `y` to restore the original bytes. Enter cancels. GA1A checks the backup and the saved file again after approval, keeps a backup of the replaced version and clears stale project context. A manual edit stops the restore. This covers one save in the current session, even after `/new`. Closing GA1A or using `/untrust` drops the undo shortcut. Older backups remain available manually. Desktop HTML exports are separate.
+**Undo a save.** Use `/undo` after an approved project edit. Check the reverse diff and type `y` to restore the original bytes. Enter cancels. GA1A checks the backup and the saved file again after approval, keeps a backup of the replaced version and clears stale project context. A manual edit stops the restore. This covers the last save or both saves from the latest ISTA pair in this session, even after `/new`. Closing GA1A or using `/untrust` drops the undo shortcut. Older backups remain available manually. Desktop HTML exports are separate.
 
 **Leave yourself a note.** Type `/remember Check the heading in index.html`, or `/remember` alone to review your last project request. Confirm with `y`. A new note replaces the previous one. Keep it to one line of up to 512 UTF-8 bytes. Notes are plain text on your computer, outside the checkout. Leave out secrets.
 
@@ -118,7 +136,7 @@ Add the printed directory to your user PATH if needed and reopen your terminal. 
 
 ## Verification
 
-From a source checkout run `python3 -B -m unittest ga1a_os.test_model_selection ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
+From a source checkout run `python3 -B -m unittest ga1a_os.test_ista_harness ga1a_os.test_model_selection ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
 
 Six requests in each cell below used the same three prompts in both orders. Times start at Enter, after connection. The longer poem could keep streaming after the first word.
 

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from ga1a_os.harness import ista_message
+from ga1a_os.ista_harness import ista_message
 from quality.ista110.test_repairs import helper_inputs
 from quality.ista134 import cases, tasks
 from quality.repair62.evaluate import check

@@ -160,7 +160,7 @@ class Portal(unittest.TestCase):
         install(dest,windows=True)
         with zipfile.ZipFile(dest/'ga1a') as z:
             self.assertEqual(set(z.namelist()),{'__main__.py','ga1a_os/__init__.py',
-                                                'chat/__init__.py','chat/specialists.py','ga1a_os/harness.py',
+                                                'chat/__init__.py','chat/specialists.py','ga1a_os/harness.py', 'ga1a_os/ista_harness.py',
                                                 'ga1a_os/doctor.py','ga1a_os/project_memory.py',
                                                 'ga1a_os/moon.py','ga1a_os/moon_audio.py','ga1a_os/moon_pilot.py',
                                                 'ga1a_os/project.py','ga1a_os/workspace.py',

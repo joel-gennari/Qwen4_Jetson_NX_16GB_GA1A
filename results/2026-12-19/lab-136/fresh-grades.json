@@ -1,0 +1,54 @@
+[
+  {
+    "index": 0,
+    "name": "helpdesk",
+    "arm": "trace",
+    "sha256": "eb4e0859a43ec256bd14eeedf42cb4dbaac575d1c19dcd85efa464031bcb7996",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 540,
+        "total": 540
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1705,
+        "total": 1705
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1206,
+        "total": 1206
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 114.906
+  },
+  {
+    "index": 1,
+    "name": "ferry",
+    "arm": "trace",
+    "sha256": "ac195b2c5ea03949742652256036e802e8b9ad95ce3779a9b86b4f65c53a2e0c",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 508,
+        "total": 508
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 1256,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 1083,
+        "total": 1093
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 108.986
+  }
+]

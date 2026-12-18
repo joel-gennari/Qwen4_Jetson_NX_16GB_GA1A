@@ -1,9 +1,9 @@
-"""Explicit one-turn workstation prompts, using the same profiles as the gateway."""
-import re
+"""Original Qwen4 workstation harness and explicit prompt commands."""
 
 from chat import specialists
 
 
+NAME = 'Qwen4'
 ALIASES = {'code': 'algorithm', 'coding': 'algorithm'}
 NAMES = specialists.COMMANDS.keys() | ALIASES.keys()
 HELP = """  Start a message with one prompt and a space. It lasts for one turn.
@@ -38,20 +38,3 @@ def guidance(prefix, task):
 def message(text):
     prefix, task = split(text)
     return guidance(prefix, task) + task if prefix else text
-
-
-def ista_guidance(question):
-    """Use the one-turn specialist from the matched ISTA repair study."""
-    return (specialists.select(question, format_hint=True, trial=True) or {}).get('guidance', '')
-
-
-def ista_turn(question):
-    profile = specialists.select(question, format_hint=True, trial=True) or {}
-    guidance = profile.get('guidance', '')
-    message = question + ('\n\n' + guidance if guidance else '')
-    python_function = re.search(r'\bdef\s+\w+\s*\(', question)
-    return message, profile.get('variant') == 'signature' and bool(python_function)
-
-
-def ista_message(question):
-    return ista_turn(question)[0]

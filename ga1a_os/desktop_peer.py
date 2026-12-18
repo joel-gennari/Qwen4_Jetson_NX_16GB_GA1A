@@ -118,6 +118,7 @@ def run(events, runtime, terminal, typing_preview, notices):
                         history = histories[data]
                         send('selected', data)
                         send('prefix', bool(ista and ista.can_reuse))
+                        send('paired', bool(ista and ista.can_pair))
                     elif op == 'chat':
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
@@ -144,6 +145,13 @@ def run(events, runtime, terminal, typing_preview, notices):
                         if not ista or not ista.can_repair or pending:
                             raise SwitchError('Standalone repair requires the verified ISTA 32K repair router.')
                         ista.answer([], data, 'short', repair='standalone')
+                    elif op == 'pair':
+                        prompt, thinking = data
+                        if not ista or not ista.can_pair or pending or thinking != 'short':
+                            raise SwitchError('Paired edits require ISTA and Short thinking.')
+                        with redirect_stdout(StringIO()) as output:
+                            ista.answer([], prompt, thinking, quiet=True, repair='pair')
+                        send('result', output.getvalue().strip())
                     elif op == 'project' and pending is None:
                         # Never mix approved excerpts into subsequent live drafts.
                         prompt, thinking = data

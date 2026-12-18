@@ -1,0 +1,54 @@
+[
+  {
+    "index": 0,
+    "name": "metering",
+    "arm": "full",
+    "sha256": "f0d86959946f07a13e9fe3122b1d2a0b9e247b4b65f5103679425980732f8305",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 503,
+        "total": 503
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1364
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1113
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 118.108
+  },
+  {
+    "index": 1,
+    "name": "invoices",
+    "arm": "full",
+    "sha256": "6994e266241e5bfdd4f015b94fd290d1b953ccba067778136a12b3263b72a9a1",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1023,
+        "total": 1023
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 769,
+        "total": 769
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 110.122
+  }
+]

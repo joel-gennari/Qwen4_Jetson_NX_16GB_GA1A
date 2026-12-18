@@ -1,0 +1,210 @@
+[
+  {
+    "index": 0,
+    "name": "freight",
+    "arm": "excerpt",
+    "sha256": "87490af9b64eb23e9d03e5fdbc8e0666ef312a78e7ec0659e7ef30bcd0079e17",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1025,
+        "total": 1025
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 122.262
+  },
+  {
+    "index": 1,
+    "name": "freight",
+    "arm": "full",
+    "sha256": "694025a65780e17cd01123a16b918b8422eb8fb45d081474abe6e27ba40802df",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1025,
+        "total": 1025
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 114.82
+  },
+  {
+    "index": 2,
+    "name": "outages",
+    "arm": "full",
+    "sha256": "04916e59865c04563030291da0f155ae96a6e6934943e8cfcbc9b29004ff9337",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 515,
+        "total": 515
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1023,
+        "total": 1023
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 799,
+        "total": 799
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 113.017
+  },
+  {
+    "index": 3,
+    "name": "outages",
+    "arm": "excerpt",
+    "sha256": "cd8b8444630963a9067f3a4afd18dc322ea6880c88999ca0c5a79886151b79cf",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 515,
+        "total": 515
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 183,
+        "total": 1023
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 420,
+        "total": 799
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 111.375
+  },
+  {
+    "index": 4,
+    "name": "royalties",
+    "arm": "excerpt",
+    "sha256": "e4747583750cf9ee0292bfa3884b7829f270f8c0e51bad1e3a8597812074366e",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 521,
+        "total": 521
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1705,
+        "total": 1705
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1301,
+        "total": 1301
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 119.048
+  },
+  {
+    "index": 5,
+    "name": "royalties",
+    "arm": "full",
+    "sha256": "f85cd39114197be0a1dbd0d29157ce9546bf6eb413b3753828d43f371f0a73c8",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 521,
+        "total": 521
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1705,
+        "total": 1705
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1301,
+        "total": 1301
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 117.025
+  },
+  {
+    "index": 6,
+    "name": "courier",
+    "arm": "full",
+    "sha256": "f3a0efd9bf83173cccfb9ffb5d627dec75576a50295e3b6022f25b72065e105c",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 497,
+        "total": 497
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 429,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 290,
+        "total": 1137
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 115.219
+  },
+  {
+    "index": 7,
+    "name": "courier",
+    "arm": "excerpt",
+    "sha256": "dc110f90560562ee1c973d80b3864aa54587116b93e385b4a750367669676cc4",
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 497,
+        "total": 497
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 939,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 855,
+        "total": 1137
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 115.748
+  }
+]

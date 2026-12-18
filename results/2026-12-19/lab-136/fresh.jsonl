@@ -1,0 +1,6 @@
+{"router": "68777b893447df3a6637e03aed063523b9b5cf8df82f3629ce72e9f1d9b834b1"}
+{"batch": 512, "checkpoints": 2, "label": "fresh", "max_c": 44.656, "min_mib": 1919, "samples": 27}
+{"accepted": 527, "arm": "trace", "cached": 0, "files": 6, "finish": "stop", "gen_ms": 21399.076, "generated": 729, "index": 0, "name": "helpdesk", "partial": 0, "penalty": 0.0, "prompt_ms": 15269.39, "prompt_sha256": "82a138ae092da84cdeb1bc20229d87128ba641dbd2074eb09c36290c774330be", "proposed": 804, "seconds": 36.682, "sha256": "eb4e0859a43ec256bd14eeedf42cb4dbaac575d1c19dcd85efa464031bcb7996", "tokens": 3710}
+{"accepted": 571, "arm": "trace", "cached": 0, "files": 6, "finish": "stop", "gen_ms": 23398.083, "generated": 794, "index": 1, "name": "ferry", "partial": 0, "penalty": 0.0, "prompt_ms": 14704.19, "prompt_sha256": "23f61033f8104280f1a8298824ea03131afa6b7f458bcdead44f30362d807789", "proposed": 888, "seconds": 38.118, "sha256": "ac195b2c5ea03949742652256036e802e8b9ad95ce3779a9b86b4f65c53a2e0c", "tokens": 3648}
+{"coding": 3, "cuda_mib": [10359.55, 400.71], "four_rows": true, "graph_hits": 428, "label": "fresh", "max_c": 47.531, "min_mib": 1439, "restores": 0, "routes": 3, "samples": 102, "saves": 8}
+{"restored": true}

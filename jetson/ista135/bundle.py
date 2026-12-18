@@ -7,7 +7,7 @@ import shutil
 import sys
 import tempfile
 
-from ga1a_os import harness, ista_session, project, workspace
+from ga1a_os import ista_harness, ista_session, project, workspace
 from jetson.ista132 import probe
 
 TARGETS = ('first.py', 'second.py')
@@ -33,7 +33,7 @@ def render(ws, job, name):
     if (not project.wants_edit(question) or len(question.encode()) > 4096
             or {p.file.name:p.text for p in parts} != job['files']):
         raise ValueError('Missing or truncated source')
-    guide = harness.ista_guidance(question)
+    guide = ista_harness.ista_guidance(question)
     prefix = guide+'\n\n' if guide else ''
     return prefix+project.prompt_for(question, parts, [], True, files_first=True), parts
 
@@ -66,7 +66,7 @@ def coordinated(jobs):
                     'Start the second EDIT on the next line after the first >>>>>>> REPLACE.')
             if prompt.count(single) != 1:
                 raise ValueError('Review project prompt')
-            guide = harness.ista_guidance(question)
+            guide = ista_harness.ista_guidance(question)
             prompt = (guide+'\n\n' if guide else '')+prompt.replace(single,both)
             yield dict(name=job['name'], target='both', arm='joint', penalty=PENALTY['repair'],
                        prompt=prompt, prompt_sha256=sha256(prompt.encode()).hexdigest())

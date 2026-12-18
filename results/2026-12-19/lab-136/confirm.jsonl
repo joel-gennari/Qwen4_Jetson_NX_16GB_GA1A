@@ -1,0 +1,6 @@
+{"router": "68777b893447df3a6637e03aed063523b9b5cf8df82f3629ce72e9f1d9b834b1"}
+{"batch": 512, "checkpoints": 2, "label": "confirm", "max_c": 44.593, "min_mib": 1913, "samples": 28}
+{"accepted": 594, "arm": "full", "cached": 0, "files": 6, "finish": "stop", "gen_ms": 24705.881, "generated": 828, "index": 0, "name": "metering", "partial": 0, "penalty": 0.0, "prompt_ms": 14973.443, "prompt_sha256": "f0f4b30468aaa48b84c67f1afd9a25c60c4425c6d814761aa23eb09c79b79147", "proposed": 932, "seconds": 39.693, "sha256": "f0d86959946f07a13e9fe3122b1d2a0b9e247b4b65f5103679425980732f8305", "tokens": 3630}
+{"accepted": 571, "arm": "full", "cached": 0, "files": 6, "finish": "stop", "gen_ms": 22671.251, "generated": 790, "index": 1, "name": "invoices", "partial": 0, "penalty": 0.0, "prompt_ms": 14617.678, "prompt_sha256": "a99dd0a25d4c2c9c6579ddea45d12436bb8d9caa3eb751e3bef440c0c651d912", "proposed": 872, "seconds": 37.305, "sha256": "6994e266241e5bfdd4f015b94fd290d1b953ccba067778136a12b3263b72a9a1", "tokens": 3621}
+{"coding": 3, "cuda_mib": [10359.55, 400.71], "four_rows": true, "graph_hits": 456, "label": "confirm", "max_c": 47.375, "min_mib": 1440, "restores": 0, "routes": 3, "samples": 105, "saves": 8}
+{"restored": true}

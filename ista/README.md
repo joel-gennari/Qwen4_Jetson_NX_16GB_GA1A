@@ -10,7 +10,9 @@ On the prepared reference board, use [experimental model selection](../ga1a_os/P
 
 ## Current result
 
-**[Two-file repairs at 32K](../jetson/ista135/README.md).** The standard project prompt solved 1/6 on ISTA and 5/6 on IQ1_M. Using the short-repair settings on separate ISTA edits solved 3/6. With all three files present, one coordinated request for both exact edits and an explicit statement that the inputs were complete gave 6/6 on the same projects and 4/4 on new ones. The lab applies only reviewed changes on disposable projects. The terminal still proposes one edit at a time.
+**[Larger projects at 32K](../jetson/ista136/README.md).** The dedicated ISTA harness solved 5/6 after tuning and 1/2 on fresh projects. The first request averaged 37 seconds per project across the six replays. The model selector automatically picks the ISTA harness for either size. Use an explicit `/pair` or accept the one-turn offer when naming both targets. Review both changes and check the caller before relying on a repair.
+
+**[Two-file repairs at 32K](../jetson/ista135/README.md).** The standard project prompt solved 1/6 on ISTA and 5/6 on IQ1_M. Using the short-repair settings on separate ISTA edits solved 3/6. With all three files present, one coordinated request for both exact edits and an explicit statement that the inputs were complete gave 6/6 on the same projects and 4/4 on new ones. The lab applies only reviewed changes on disposable projects. The [ISTA workstation harness](../ga1a_os/PROJECT.md#working-across-files-with-ista) now supports reviewed pairs. Qwen4 retains its original single-edit harness.
 
 **45.94 tokens/s on six long coding requests.** The [four-row CUDA kernel](../jetson/ista129/README.md) and [separate draft scheduler](../jetson/ista130/README.md) each won three paired blocks. The latest build delivered 43.72 tokens/s with request overhead. Its six specialist 512 repairs reached 40.74 generation and 34.81 including requests. Three exact edits reached 57.48 generation. All answers matched. These 2K timing results apply to the original control. Measure the workstation profiles separately.
 

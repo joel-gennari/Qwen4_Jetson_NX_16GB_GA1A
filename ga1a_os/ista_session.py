@@ -194,6 +194,7 @@ class Ista:
         self.libraries = libraries
         self.can_reuse = context == 32768 and libraries[-1] in (LONG_ROUTER, REPAIR_ROUTER)
         self.can_repair = context == 32768 and libraries[-1] == REPAIR_ROUTER
+        self.can_pair = self.can_repair or (context == 8192 and libraries == LIBS)
         self.last_scope = None
         self.context = context
         self.child, self.key, self.terminal = child, key, terminal
@@ -262,9 +263,13 @@ class Ista:
                 hint = 'Use /model ista32 to keep this chat, shorten the input or use /new.'
             raise SwitchError(f'ISTA input uses {count:,} tokens. Limit {limit:,} with '
                               f'{ISTA_REPLY:,} reserved for replies. {hint}')
-        # Only a cold, single-turn function specialist matches the tested setup.
-        # A normal chat keeps its full budget and replay policy beyond that scope.
-        if repair in ('auto', 'standalone'):
+        # Pair and standalone requests have separate limits and cache scopes.
+        if repair == 'pair':
+            if (scope != 'pair' or mode != 'short' or len(body['messages']) != 1
+                    or not self.can_pair):
+                raise SwitchError('Pair requires the verified ISTA 8K or 32K repair build and Short.')
+            payload['presence_penalty'] = 0.0
+        elif repair in ('auto', 'standalone'):
             if (self.can_repair and scope == 'chat' and mode == 'short'
                     and count <= 2048 and len(body['messages']) == 1):
                 payload['presence_penalty'] = 0.0
@@ -281,7 +286,10 @@ class Ista:
 
     def answer(self, history, prompt, thinking, *, quiet=False, repair=None):
         def send(info, path, body):
-            return self.transport(info, path, body, scope='project' if quiet else 'chat', repair=repair)
+            scope = 'project' if quiet else 'chat'
+            if quiet and repair == 'pair':
+                scope = 'pair'
+            return self.transport(info, path, body, scope=scope, repair=repair)
         self.pending_scope = None
         self.terminal.answer(None, history, prompt, thinking=thinking, transport=send, plain=quiet)
         # terminal.answer returns on [DONE] without exhausting the generator.

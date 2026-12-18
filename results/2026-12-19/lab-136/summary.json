@@ -1,0 +1,139 @@
+{
+  "screen": {
+    "excerpt": {
+      "solved": [
+        "freight",
+        "royalties"
+      ],
+      "projects": 4,
+      "applied": 4,
+      "cutoffs": 0,
+      "input_range": [
+        3493,
+        3510
+      ],
+      "request_s": 143.605,
+      "verify_s": 0.468,
+      "fixes_per_hour": 49.97,
+      "generation_tps": 35.26
+    },
+    "full": {
+      "solved": [
+        "freight",
+        "outages",
+        "royalties"
+      ],
+      "projects": 4,
+      "applied": 4,
+      "cutoffs": 0,
+      "input_range": [
+        3599,
+        3616
+      ],
+      "request_s": 148.199,
+      "verify_s": 0.46,
+      "fixes_per_hour": 72.65,
+      "generation_tps": 34.03
+    },
+    "guard": {
+      "min_mib": 1409,
+      "max_c": 47.843,
+      "samples": 319
+    },
+    "lost": [],
+    "advance": true
+  },
+  "confirm": {
+    "full": {
+      "solved": [
+        "invoices"
+      ],
+      "projects": 2,
+      "applied": 2,
+      "cutoffs": 0,
+      "input_range": [
+        3621,
+        3630
+      ],
+      "request_s": 76.998,
+      "verify_s": 0.228,
+      "fixes_per_hour": 46.62,
+      "generation_tps": 34.15
+    },
+    "guard": {
+      "min_mib": 1440,
+      "max_c": 47.375,
+      "samples": 105
+    }
+  },
+  "initial_qualified": false,
+  "revision": {
+    "trace": {
+      "solved": [
+        "freight",
+        "outages",
+        "royalties",
+        "metering",
+        "invoices"
+      ],
+      "projects": 6,
+      "applied": 5,
+      "cutoffs": 0,
+      "input_range": [
+        3643,
+        3674
+      ],
+      "request_s": 221.832,
+      "verify_s": 0.573,
+      "fixes_per_hour": 80.93,
+      "generation_tps": 35.05
+    },
+    "guard": {
+      "min_mib": 1397,
+      "max_c": 48.156,
+      "samples": 248
+    },
+    "lost": [],
+    "advance": true
+  },
+  "fresh": {
+    "trace": {
+      "solved": [
+        "helpdesk"
+      ],
+      "projects": 2,
+      "applied": 2,
+      "cutoffs": 0,
+      "input_range": [
+        3648,
+        3710
+      ],
+      "request_s": 74.8,
+      "verify_s": 0.224,
+      "fixes_per_hour": 47.98,
+      "generation_tps": 34.0
+    },
+    "guard": {
+      "min_mib": 1439,
+      "max_c": 47.531,
+      "samples": 102
+    }
+  },
+  "workstation": {
+    "ista": {
+      "solved": true,
+      "identical": false,
+      "seconds": 38.274,
+      "min_mib": 1530,
+      "max_c": 47.562
+    },
+    "ista32": {
+      "solved": true,
+      "identical": true,
+      "seconds": 35.661,
+      "min_mib": 1467,
+      "max_c": 46.906
+    }
+  },
+  "qualified": false
+}

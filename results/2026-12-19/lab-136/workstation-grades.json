@@ -1,0 +1,54 @@
+[
+  {
+    "index": 0,
+    "name": "freight",
+    "arm": "trace",
+    "sha256": "4bfc4f42ef9ce707627174957f853e67f78044d07c48ecd1998f29aa0b1378d0",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1025,
+        "total": 1025
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 442.771
+  },
+  {
+    "index": 1,
+    "name": "freight",
+    "arm": "trace",
+    "sha256": "e764723a13ee1323f277525f5d371b9b5d1b516cec8d0b48c3f4d2403a15b38d",
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 525,
+        "total": 525
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1025,
+        "total": 1025
+      }
+    },
+    "delivery": "applied",
+    "verify_ms": 665.033
+  }
+]
