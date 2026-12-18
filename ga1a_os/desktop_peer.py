@@ -122,7 +122,9 @@ def run(events, runtime, terminal, typing_preview, notices):
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
                         local = preview.local_answer(text) if preview else None
-                        if ista:
+                        if ista and len(data) == 5 and data[4] == 'signature':
+                            ista.answer(history, text, mode, repair='auto')
+                        elif ista:
                             ista.answer(history, text, mode)
                         elif local is not None:
                             print('  GA1A  ' + local)
@@ -133,11 +135,15 @@ def run(events, runtime, terminal, typing_preview, notices):
                                             ticket=ticket, direct=direct, thinking=mode)
                         answer = history[-1]['content']
                         pending = mode if not ista and answer.startswith('GA1A decision ') else None
-                        if len(data) == 4 and pending is None:
+                        if len(data) in (4,5) and pending is None:
                             # Keep the actual question, without repeating one-turn
                             # instructions. A pending decision needs the exact input.
                             history[-2] = dict(role='user', content=data[3])
                         send('page', terminal.html_page(answer) if pending is None else None)
+                    elif op == 'repair':
+                        if not ista or not ista.can_repair or pending:
+                            raise SwitchError('Standalone repair requires the verified ISTA 32K repair router.')
+                        ista.answer([], data, 'short', repair='standalone')
                     elif op == 'project' and pending is None:
                         # Never mix approved excerpts into subsequent live drafts.
                         prompt, thinking = data
@@ -157,6 +163,8 @@ def run(events, runtime, terminal, typing_preview, notices):
                                   f'{ista.context - ISTA_REPLY:,} input   /   Thinking {data}')
                             if ista.context == 32768:
                                 print('  Long prompts   /   ' + ('Exact prefix reuse' if ista.can_reuse else 'Full replay'))
+                                if ista.can_repair:
+                                    print('  /repair   Paste a standalone function and requirements · Short · up to 2,048 input tokens')
                         else:
                             terminal.status(runtime, data)
                             notices.show()

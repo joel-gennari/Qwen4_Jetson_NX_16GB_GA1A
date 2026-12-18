@@ -19,16 +19,16 @@ def require(ok, why):
         raise ValueError(why)
 
 
-def ask(model, messages, private=None, reuse=False, transcript=None):
+def ask(model, messages, private=None, reuse=False, transcript=None, *, penalty=1.5):
     payload = dict(model='qwen4', messages=messages, temperature=0, seed=1,
-                   presence_penalty=1.5, max_tokens=1024, cache_prompt=reuse, stream=True,
+                   presence_penalty=penalty, max_tokens=1024, cache_prompt=reuse, stream=True,
                    qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=True),
                    reasoning_budget_tokens=512)
     path = '/v1/chat/completions'
     start = time.monotonic()
     with model.http(path+'/input_tokens',dict(payload,stream=False)) as resp:
         size = json.load(resp)['input_tokens']
-    require(0 < size <= 31744, 'Input limit')
+    require(0 < size <= model.context-payload['max_tokens'], 'Input limit')
     answer = ''
     thought = done = False
     timing = finish = None
@@ -115,6 +115,10 @@ def qualification(model, out):
     result = ask(model,[user(task)],out/'long.private')
     record(dict(project=True,**result))
     require(result['tokens']==10795 and result['finish']=='stop','Long repair delivery')
+    return count+1+capacity(model)
+
+
+def capacity(model):
     n = fit(model)
     for kind,code in [('fresh','BLUE'),('edit','GOLD'),('repeat','GOLD')]:
         row = ask(model,[user(source(n,code))],reuse=kind!='fresh')
@@ -122,7 +126,7 @@ def qualification(model, out):
         record(dict(kind=kind,match=match,**row))
         require(row['tokens']==31721 and match,'Near-limit recall')
         require(kind=='fresh' or row['cached']>=31000,'Missed prefix')
-    return count+4
+    return 3
 
 
 def compare(folder,check,out,batch,router):
@@ -134,7 +138,8 @@ def compare(folder,check,out,batch,router):
             launch(folder,check,out,label,batch,2,trace(i//2,True),router)
 
 
-def launch(folder, check, out, label, batch, checkpoints, workload, router=None):
+def launch(folder, check, out, label, batch, checkpoints, workload, router=None, *,
+           context=32768, mapping=MAP):
     libraries = ORIGINAL
     if router:
         lib, digest = router
@@ -144,9 +149,9 @@ def launch(folder, check, out, label, batch, checkpoints, workload, router=None)
     work.mkdir()
     check()
     path = work/'server.log'
-    flags = (*MAP, '--ctx-checkpoints',str(checkpoints),'-lv','4')
+    flags = (*mapping, '--ctx-checkpoints',str(checkpoints),'-lv','4')
     with path.open('xb') as log, peer.running_ista(
-            work,terminal,32768,flags,log=log,batch=batch,libraries=libraries) as model:
+            work,terminal,context,flags,log=log,batch=batch,libraries=libraries) as model:
         log_text = path.read_text()
         require(set(re.findall(r' n_(?:u)?batch += (\d+)',log_text))=={str(batch)},'Batch mismatch')
         record(dict(label=label, batch=batch, checkpoints=checkpoints,**stats(work)))

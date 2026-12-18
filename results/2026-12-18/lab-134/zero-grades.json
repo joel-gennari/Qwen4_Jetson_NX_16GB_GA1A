@@ -1,0 +1,90 @@
+[
+  {
+    "name": "dispatch_wait",
+    "sha256": "129db2a42a359dc0818f8251c7b3e2f0aa176f63dbfd2e533d4c196f71dc188f",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 283
+    },
+    "caller": {
+      "pass": 95
+    },
+    "solved": true,
+    "grading_seconds": 0.0722
+  },
+  {
+    "name": "stock_batches",
+    "sha256": "c180442da100aa73db7681de558a7b92425d1a86ec99a4fd861fdf89f7ffbba1",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "wrong": 133,
+      "pass": 305
+    },
+    "caller": {
+      "pass": 114,
+      "wrong": 33
+    },
+    "solved": false,
+    "grading_seconds": 0.0618
+  },
+  {
+    "name": "highlight",
+    "sha256": "3f6e8d9e3e605d1ff51c23967cb13199913d5545c3642dbb56b3709b7aa7f179",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 792,
+      "wrong": 387
+    },
+    "caller": {
+      "wrong": 153,
+      "pass": 241
+    },
+    "solved": false,
+    "grading_seconds": 0.0714
+  },
+  {
+    "name": "migration_order",
+    "sha256": "4ca5797cf49d6c22a2129281faeff453b767fd7016e06e553ff855fa16f224fe",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 887
+    },
+    "caller": {
+      "pass": 295
+    },
+    "solved": true,
+    "grading_seconds": 0.066
+  },
+  {
+    "name": "choose_jobs",
+    "sha256": "53f15e16801b639078c246c08fee638d93597722b8926601744b93b1aa3edc26",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 2100
+    },
+    "caller": {
+      "pass": 701
+    },
+    "solved": true,
+    "grading_seconds": 0.1008
+  },
+  {
+    "name": "rain_units",
+    "sha256": "c0a51cba90fea6b88064ff754efc848bf718bde59b85659f8b8bc7c9ade653d8",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1023
+    },
+    "caller": {
+      "pass": 342
+    },
+    "solved": true,
+    "grading_seconds": 0.0647
+  }
+]

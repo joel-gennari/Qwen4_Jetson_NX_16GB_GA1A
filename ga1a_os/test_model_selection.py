@@ -237,6 +237,104 @@ class Choice(unittest.TestCase):
             with self.assertRaises(remote.SwitchError):
                 remote.launch_settings('ista32',engine)
 
+    def test_repair_router_requires_own_pin(self):
+        engine = Mock()
+        with patch.object(remote, 'ROOT', self.root):
+            for name in (remote.LONG_ROUTER,remote.REPAIR_ROUTER):
+                router = self.root/name
+                router.parent.mkdir(parents=True)
+                router.touch()
+            engine.digest.return_value = remote.LONG_SHA
+            with self.assertRaises(remote.SwitchError):
+                remote.launch_settings('ista32',engine)
+            engine.digest.return_value = remote.REPAIR_SHA
+            ctx,opts,batch,libs = remote.launch_settings('ista32',engine)
+            self.assertEqual((ctx,opts[-1],batch,libs[-1]),(32768,'2',512,remote.REPAIR_ROUTER))
+            self.assertEqual(remote.launch_settings('ista',engine)[3],remote.LIBS)
+            model = remote.Ista(None,None,terminal,ctx,libs)
+            self.assertTrue(model.can_reuse and model.can_repair)
+
+    def test_repair_sampling_guard(self):
+        from jetson.ista133.grade import cases as historical
+        from quality.ista134 import cases as fresh
+        from quality.ista131.bundle import tasks
+        from quality.ista134 import tasks as fresh_tasks
+        from quality.ista108.client import request
+        calls = []
+        count = 2048
+        @contextmanager
+        def http(path, body):
+            if path.endswith('tokens'):
+                yield BytesIO(json.dumps(dict(input_tokens=count)).encode())
+            else:
+                calls.append(body)
+                yield BytesIO()
+        def submit(text, *, mode='short', scope='chat', repair='standalone', history=(), lib=remote.REPAIR_ROUTER):
+            model = remote.Ista(None,None,terminal,32768,(*remote.LIBS[:-1],lib))
+            model.http = http
+            body = terminal.request_body(history,text,False,mode)
+            list(model.transport(None,'',body,scope=scope,repair=repair))
+            return calls[-1]
+        bank = historical() | fresh()
+        for job in tasks()+fresh_tasks():
+            prompt, selected = harness.ista_turn(bank[job['name']].prompt)
+            self.assertTrue(selected)
+            for policy in ('standalone','auto'):
+                self.assertEqual(submit(prompt,repair=policy),dict(request(job),presence_penalty=0.0))
+        self.assertFalse(harness.ista_turn('Explain the color blue.')[1])
+        for extra in [dict(scope='project'),dict(mode='off'),
+                      dict(history=[dict(role='assistant',content='old')]),dict(lib=remote.LONG_ROUTER)]:
+            with self.assertRaises(remote.SwitchError):
+                submit(prompt,**extra)
+            self.assertEqual(submit(prompt,repair='auto',**extra)['presence_penalty'],1.5)
+        for count in (2049,31744):
+            with self.assertRaises(remote.SwitchError):
+                submit(prompt)
+            self.assertEqual(submit(prompt,repair='auto')['presence_penalty'],1.5)
+
+    def test_auto_signature_chat_only(self):
+        prompt = 'Implement a Python function. def sum_items(xs): return 0'
+        self.app.turn('/model ista32')
+        self.app.project = None
+        self.app.turn(prompt)
+        self.assertEqual(self.link.request.call_args.args,
+                         ('chat',[harness.ista_message(prompt),False,'short',prompt,'signature']))
+        self.app.turn('/plain '+prompt)
+        self.assertEqual(len(self.link.request.call_args.args[1]),4)
+
+    def test_repair_does_not_read_files_or_enter_history(self):
+        from quality.ista134 import cases
+        question = next(iter(cases().values())).prompt
+        with self.assertRaises(ValueError):
+            self.app.turn('/repair '+question)
+        self.app.turn('/model ista32')
+        with patch.object(self.app.project,'turn') as project:
+            self.app.turn('/repair '+question)
+            project.assert_not_called()
+        frame = self.link.request.call_args.args
+        self.assertEqual(frame, ('repair',harness.ista_message(question)))
+        with self.assertRaises(ValueError):
+            self.app.turn('/repair Explain the color blue.')
+        active = Mock(context=32768, can_reuse=True, can_repair=True)
+        active.child.poll.return_value = None
+        def answer(history,text,mode,*,repair=False):
+            self.assertEqual(mode,'short')
+            if repair:
+                self.assertFalse(history)
+                self.assertEqual(text,frame[1])
+            elif text == 'next':
+                self.assertEqual([r['content'] for r in history],['first','ok'])
+            history.extend([dict(content=text),dict(content='ok')])
+        active.answer.side_effect = answer
+        @contextmanager
+        def session(*args):
+            yield lambda profile: active
+        events = [('model','ista32'),('chat',['first',False,'short']),frame,('chat',['next',False,'short'])]
+        with patch.object(desktop_peer,'ista_session',session), patch.object(desktop_peer,'send'):
+            desktop_peer.run(events,Mock(),terminal,Mock(),Mock())
+        self.assertEqual(active.answer.call_count,3)
+        self.assertEqual(active.answer.call_args_list[1].kwargs,dict(repair='standalone'))
+
     def test_prefix_capability_in_model_handshake(self):
         frames = [['ready', True], ['selected','ista32'], ['prefix',True], ['done',None],
                   ['selected','qwen4'], ['prefix',False], ['done',None]]

@@ -339,8 +339,8 @@ class Session:
         print('  1  Qwen4   32K · Faster replies            /model qwen4')
         print('  2  ISTA     8K · Fast coding profile       /model ista')
         print('  3  ISTA    32K · Longer inputs, slower     /model ista32')
-        print('  On 20 Python repairs with Short thinking and specialist guidance, ISTA')
-        print('  solved 15 at 32K. In the earlier 2K tests ISTA solved 19 and Qwen4 solved 11.')
+        print('  Tuned ISTA 32K solved 19 of 20 short Python repairs with Short thinking.')
+        print('  Earlier 2K tests gave ISTA 19 and Qwen4 11. Use /status to check tuning.')
         print('  Both ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
         print('  ISTA pauses the browser and API. Returning to Qwen4 renews their keys.')
 
@@ -422,6 +422,17 @@ class Session:
             raise ValueError('Resolve the pending question before choosing a prompt.')
         if cmd in ('/model', r'\model'):
             self.models(arg)
+            return
+        if cmd == '/repair':
+            if self.model != 'ista32' or self.mode != 'short':
+                raise ValueError('Use /model ista32 and /think short for /repair.')
+            if self.link.pending:
+                raise ValueError('Resolve the pending question before a standalone repair.')
+            prompt, signature = harness.ista_turn(arg)
+            if not signature:
+                raise ValueError('Paste the function signature, its code and the requirements after /repair.')
+            self.link.page = None
+            self.link.request('repair',prompt)
             return
         if self.model != 'qwen4' and cmd in ('/play', '/doctor'):
             raise ValueError('Use /model qwen4 first. ISTA has exclusive use of the Jetson.')
@@ -542,6 +553,8 @@ class Session:
                 return
             if self.model != 'qwen4' and q in ('/help','/about'):
                 self.model_menu()
+                if self.model == 'ista32':
+                    print('  /repair   Paste a standalone function and requirements · Short · no file access')
                 print('  /new   Clear ISTA chat    /think short|off    /status    /exit')
             else:
                 self.link.request('guide',q)
@@ -561,10 +574,13 @@ class Session:
         else:
             self.link.page = None
             data = [harness.message(q), self.direct, self.mode]
+            signature = False
             if self.model != 'qwen4' and not prefix:
-                data[0] = harness.ista_message(q)
+                data[0], signature = harness.ista_turn(q)
             if prefix or data[0] != q:
                 data.append(task if prefix else q)
+                if signature and self.model == 'ista32' and self.mode == 'short':
+                    data.append('signature')
             self.link.request('chat',data)
             self.focused = False
             if self.project:

@@ -29,6 +29,8 @@ PINS = {
     MONITOR: '5b674a45e8acf6aba3e11f3ff7991b6c18cc49229bf8d6bf11ce5343f3a143a9',
 }
 DRAFT = 'models/dflash-Qwen4-35B-A3B-Q8_0.gguf'
+REPAIR_ROUTER = 'ista134/candidate/libllama-server-impl.so'
+REPAIR_SHA = '68777b893447df3a6637e03aed063523b9b5cf8df82f3629ce72e9f1d9b834b1'
 LONG_ROUTER = 'ista133/candidate/libllama-server-impl.so'
 LONG_SHA = 'a5c4779c7e2c31408e065a17934c3ca000d3460a40cea450660454dd935515c9'
 LIBS = (CUDA, ENGINE, 'tune/compact/libllama-common.so.1', 'router/r6/libllama-server-impl.so')
@@ -157,15 +159,15 @@ ISTA_PROFILES = {
 
 def launch_settings(profile, engine):
     context, options = ISTA_PROFILES[profile]
-    router = ROOT/LONG_ROUTER
-    if profile != 'ista32' or not os.path.lexists(router):
-        return context, options, 128, LIBS
-    if (not router.is_file() or router.resolve(strict=True) != router or engine.digest(router) != LONG_SHA):
-        raise SwitchError('Unverified ISTA long-context router. Check the installation.')
-    # The private router retains 128-token fills without snapshots for short
-    # prompts. Larger prompts get a pair of in-memory checkpoints.
-    options = (*options[:-1], '2')
-    return context, options, 512, (*LIBS[:-1], LONG_ROUTER)
+    if profile == 'ista32':
+        for name, pin in ((REPAIR_ROUTER, REPAIR_SHA), (LONG_ROUTER, LONG_SHA)):
+            router = ROOT/name
+            if not os.path.lexists(router):
+                continue
+            if not router.is_file() or router.resolve(strict=True) != router or engine.digest(router) != pin:
+                raise SwitchError('Unverified ISTA long-context router. Check the installation.')
+            return context, (*options[:-1], '2'), 512, (*LIBS[:-1], name)
+    return context, options, 128, LIBS
 
 
 def ista_command(work, context, options=(), *, batch=128, libraries=LIBS):
@@ -190,7 +192,8 @@ def ista_command(work, context, options=(), *, batch=128, libraries=LIBS):
 class Ista:
     def __init__(self, child, key, terminal, context=ISTA_PROFILES['ista'][0], libraries=LIBS):
         self.libraries = libraries
-        self.can_reuse = context == 32768 and libraries[-1] == LONG_ROUTER
+        self.can_reuse = context == 32768 and libraries[-1] in (LONG_ROUTER, REPAIR_ROUTER)
+        self.can_repair = context == 32768 and libraries[-1] == REPAIR_ROUTER
         self.last_scope = None
         self.context = context
         self.child, self.key, self.terminal = child, key, terminal
@@ -238,7 +241,7 @@ class Ista:
         if history[-1]['content'].strip() != '7':
             raise SwitchError('ISTA failed its startup check.')
 
-    def transport(self, info, path, body, *, scope=None):
+    def transport(self, info, path, body, *, scope=None, repair=None):
         mode = body.get('ga1a_thinking', 'off')
         if mode not in ('off', 'short'):
             raise SwitchError('ISTA supports /think short or /think off.')
@@ -259,6 +262,14 @@ class Ista:
                 hint = 'Use /model ista32 to keep this chat, shorten the input or use /new.'
             raise SwitchError(f'ISTA input uses {count:,} tokens. Limit {limit:,} with '
                               f'{ISTA_REPLY:,} reserved for replies. {hint}')
+        # Only a cold, single-turn function specialist matches the tested setup.
+        # A normal chat keeps its full budget and replay policy beyond that scope.
+        if repair in ('auto', 'standalone'):
+            if (self.can_repair and scope == 'chat' and mode == 'short'
+                    and count <= 2048 and len(body['messages']) == 1):
+                payload['presence_penalty'] = 0.0
+            elif repair == 'standalone':
+                raise SwitchError('Use /repair with Short on ISTA 32K and up to 2,048 input tokens.')
         # Always send the complete verified request. The engine alone decides
         # which rendered tokens match. Never share a slot prefix across tools.
         eligible = self.can_reuse and count > 2048 and scope is not None
@@ -268,9 +279,9 @@ class Ista:
         with self.http(endpoint, payload) as response:
             yield from response
 
-    def answer(self, history, prompt, thinking, *, quiet=False):
+    def answer(self, history, prompt, thinking, *, quiet=False, repair=None):
         def send(info, path, body):
-            return self.transport(info, path, body, scope='project' if quiet else 'chat')
+            return self.transport(info, path, body, scope='project' if quiet else 'chat', repair=repair)
         self.pending_scope = None
         self.terminal.answer(None, history, prompt, thinking=thinking, transport=send, plain=quiet)
         # terminal.answer returns on [DONE] without exhausting the generator.

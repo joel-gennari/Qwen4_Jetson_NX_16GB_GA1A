@@ -1,4 +1,6 @@
 """Explicit one-turn workstation prompts, using the same profiles as the gateway."""
+import re
+
 from chat import specialists
 
 
@@ -43,6 +45,13 @@ def ista_guidance(question):
     return (specialists.select(question, format_hint=True, trial=True) or {}).get('guidance', '')
 
 
+def ista_turn(question):
+    profile = specialists.select(question, format_hint=True, trial=True) or {}
+    guidance = profile.get('guidance', '')
+    message = question + ('\n\n' + guidance if guidance else '')
+    python_function = re.search(r'\bdef\s+\w+\s*\(', question)
+    return message, profile.get('variant') == 'signature' and bool(python_function)
+
+
 def ista_message(question):
-    guidance = ista_guidance(question)
-    return question + ('\n\n' + guidance if guidance else '')
+    return ista_turn(question)[0]

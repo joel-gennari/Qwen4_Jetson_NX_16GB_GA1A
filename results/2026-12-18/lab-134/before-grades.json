@@ -1,0 +1,88 @@
+[
+  {
+    "name": "pulse_ring",
+    "sha256": "d040131fd2ccda3649e6d44123499914f635baf0485da6eda582917895e1f925",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1091
+    },
+    "caller": {
+      "pass": 364
+    },
+    "solved": true,
+    "grading_seconds": 0.0764
+  },
+  {
+    "name": "divide_cents",
+    "sha256": "04683af2ec3e9e9003f036525a3f0cc5c183804bcf9891d6ba74464a64bb3ee7",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1260
+    },
+    "caller": {
+      "pass": 420
+    },
+    "solved": true,
+    "grading_seconds": 0.0711
+  },
+  {
+    "name": "pass_price",
+    "sha256": "fe527b7c977bc66be80a118e766b0bf7b03f8109d7ca2302687ea8fc4043f340",
+    "delivery": "fenced",
+    "example": false,
+    "unit": {
+      "pass": 951,
+      "wrong": 214
+    },
+    "caller": {
+      "pass": 310,
+      "wrong": 79
+    },
+    "solved": false,
+    "grading_seconds": 0.0687
+  },
+  {
+    "name": "dial_target",
+    "sha256": "ef9ca5129e5756880dc2c4392062406337ba0a923de91bdadf25080923c18827",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 771
+    },
+    "caller": {
+      "pass": 257
+    },
+    "solved": true,
+    "grading_seconds": 0.0781
+  },
+  {
+    "name": "relay_ends",
+    "sha256": "88f96d1d745c405b756674699e2eae640687c00452d40bcc72dbb9b649e08876",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 970
+    },
+    "caller": {
+      "pass": 324
+    },
+    "solved": true,
+    "grading_seconds": 0.0849
+  },
+  {
+    "name": "roll_count",
+    "sha256": "ce395339dd7be48951eb1d4c00b8f5ad7a367c88bb5d6d5e1718492d048069ea",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 2457
+    },
+    "caller": {
+      "pass": 819
+    },
+    "solved": true,
+    "grading_seconds": 0.0897
+  }
+]

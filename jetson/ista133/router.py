@@ -28,9 +28,9 @@ def patch(text):
     return text
 
 
-if __name__ == '__main__':
+def build(transform=patch):
     import subprocess
-    compiler.build(patch)
+    compiler.build(transform)
     root = compiler.ROOT
     test = root/'router/test.cpp'
     compiler.verify(test,'9c92612db02a15d816c01b4fb43f1066d839234020c86e48cc92026ece286d84')
@@ -40,3 +40,7 @@ if __name__ == '__main__':
                     test,'-L'+str(lib),'-Wl,-rpath,'+str(lib),'-lllama-common','-o',binary],check=True)
     if subprocess.check_output([binary],text=True).strip()!='33 routing tests passed':
         raise ValueError('Routing test mismatch')
+
+
+if __name__ == '__main__':
+    build()

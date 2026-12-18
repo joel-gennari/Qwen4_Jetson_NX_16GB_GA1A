@@ -1,0 +1,17 @@
+{
+  "original_sha256": "6d581c391b322090ab665201930e9952b74f24af3e6134408eecd3552358bc60",
+  "equivalent_sha256": "d859907cd759316616a8f1db0baf1b45224f8a9d8c2d15c67cac20e1852c3e80",
+  "counted": false,
+  "diagnostic": {
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 887
+    },
+    "caller": {
+      "pass": 295
+    },
+    "solved": true,
+    "grading_seconds": 0.0831
+  }
+}

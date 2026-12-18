@@ -6,7 +6,7 @@ Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16
 
 ## Try ISTA in the terminal
 
-On the prepared reference board, use [experimental model selection](../ga1a_os/PROJECT.md#model-selection-experimental) in the workstation launcher. Type `\model` and choose **2** for 8K or **3** for [32K](../jetson/ista132/README.md). The profiles share one ISTA chat. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. Both 32K schedules solved the same 15/20 short Python repairs. This temporarily replaces the running Qwen4 process with the isolated ISTA build. The installed profile and defaults stay intact.
+On the prepared reference board, use [experimental model selection](../ga1a_os/PROJECT.md#model-selection-experimental) in the workstation launcher. Type `\model` and choose **2** for 8K or **3** for [32K](../jetson/ista132/README.md). The profiles share one ISTA chat. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. The [short repair treatment](../jetson/ista134/README.md) recovered 19/20 from the earlier 15/20 and solved 6/6 fresh cases. Use `/repair` with Short for a self-contained pasted Python function. This temporarily replaces the running Qwen4 process with the isolated ISTA build. The installed profile and defaults stay intact.
 
 ## Current result
 

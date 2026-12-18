@@ -1,0 +1,284 @@
+[
+  {
+    "name": "page_chunks",
+    "sha256": "e6648e1d6b60eed3f2afb0b0db1e9a54d7e798734e99af6ccc74cfab561df0aa",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 288
+    },
+    "caller": {
+      "pass": 95
+    },
+    "solved": true,
+    "grading_seconds": 0.0672
+  },
+  {
+    "name": "fill_samples",
+    "sha256": "89fb38a7cea0e3f78a8e5cf300b1ac1f4865254dfd370dbf58fcd0e9d2ea46d9",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 255
+    },
+    "caller": {
+      "pass": 86
+    },
+    "solved": true,
+    "grading_seconds": 0.0586
+  },
+  {
+    "name": "icon_bytes",
+    "sha256": "7622dfa46e4a4234fd3e512b2074f4d9c0e6d60922f8a3a8629e49f45c2a15e7",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 410
+    },
+    "caller": {
+      "pass": 137
+    },
+    "solved": true,
+    "grading_seconds": 0.0599
+  },
+  {
+    "name": "pixel_border",
+    "sha256": "0f98e62d848d54f56fdb7c7f511e804748c28dd0d2da76f6fc520629c32cca4c",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 437
+    },
+    "caller": {
+      "pass": 147
+    },
+    "solved": true,
+    "grading_seconds": 0.0674
+  },
+  {
+    "name": "lock_depth",
+    "sha256": "7622308de1cf0eeb023aacd6da5caed3d132acb29ef73225be38f95ea1f90408",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1023
+    },
+    "caller": {
+      "pass": 342
+    },
+    "solved": true,
+    "grading_seconds": 0.0649
+  },
+  {
+    "name": "field_rows",
+    "sha256": "15fcbd8db96ee8d05f75e0a0cc5483cc7e75896280216c6a7bc0f2f02f3a5b7f",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 300
+    },
+    "caller": {
+      "pass": 100
+    },
+    "solved": true,
+    "grading_seconds": 0.0593
+  },
+  {
+    "name": "dispatch_wait",
+    "sha256": "e8d4edf9a2ba67ec54d496825307169380ea5156067aa592b90428d4dd77ecd6",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 283
+    },
+    "caller": {
+      "pass": 95
+    },
+    "solved": true,
+    "grading_seconds": 0.0591
+  },
+  {
+    "name": "trace_columns",
+    "sha256": "04d29df37f210860a3486d16b60a834221418a3352f3fda4dface42df4c860fb",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 194
+    },
+    "caller": {
+      "pass": 65
+    },
+    "solved": true,
+    "grading_seconds": 0.0581
+  },
+  {
+    "name": "cache_misses",
+    "sha256": "891fdb3ac911cded46eded32aac6ac4e11ea4230ee1da87abdaad1501a387b1d",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 900
+    },
+    "caller": {
+      "pass": 300
+    },
+    "solved": true,
+    "grading_seconds": 0.0673
+  },
+  {
+    "name": "stock_batches",
+    "sha256": "ab6e52302d6363245657f6dc051daba3f15a7cec6812a36ae7d06b2b39ac2899",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 438
+    },
+    "caller": {
+      "pass": 147
+    },
+    "solved": true,
+    "grading_seconds": 0.063
+  },
+  {
+    "name": "led_strip",
+    "sha256": "a91900a9de2c9af0932f51707fff5ca0a720a4a3861aec7e6c14e27bb78c0b12",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 777
+    },
+    "caller": {
+      "pass": 259
+    },
+    "solved": true,
+    "grading_seconds": 0.0641
+  },
+  {
+    "name": "highlight",
+    "sha256": "a259d8f002b0927bbcd2ea09bcf6afc49391fc72f174ad6cd386880285e21d47",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 756,
+      "wrong": 423
+    },
+    "caller": {
+      "wrong": 141,
+      "pass": 253
+    },
+    "solved": false,
+    "grading_seconds": 0.0714
+  },
+  {
+    "name": "migration_order",
+    "sha256": "bdf5c866213e15de224bff0a1bba26b070a2cddadda208528c375e5cbb725681",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 887
+    },
+    "caller": {
+      "pass": 295
+    },
+    "solved": true,
+    "grading_seconds": 0.0663
+  },
+  {
+    "name": "offer_fills",
+    "sha256": "d1807692cc91fd2ce3843ec284417fa197f4f1c0f13221c0fcd36bad22d44103",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1166
+    },
+    "caller": {
+      "pass": 389
+    },
+    "solved": true,
+    "grading_seconds": 0.0691
+  },
+  {
+    "name": "slot_ids",
+    "sha256": "31e4fad6794e20ffa037f7559e3e596fa9712dede6146652ba6ec1acdd998aa1",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 454
+    },
+    "caller": {
+      "pass": 152
+    },
+    "solved": true,
+    "grading_seconds": 0.0634
+  },
+  {
+    "name": "edit_log",
+    "sha256": "e14edd3880ff92998857e341a9b5f8e072ed07ee046b8567e6e8cf389e50e659",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1022
+    },
+    "caller": {
+      "pass": 342
+    },
+    "solved": true,
+    "grading_seconds": 0.0653
+  },
+  {
+    "name": "choose_jobs",
+    "sha256": "427198fa2368629f9a136073bedaaec69b9e555e7b9f9d4dbb67d76baefeca9b",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 2100
+    },
+    "caller": {
+      "pass": 701
+    },
+    "solved": true,
+    "grading_seconds": 0.111
+  },
+  {
+    "name": "rewrite",
+    "sha256": "9a22fc1e54908759d6256607806f57a1b5623ff9c69cffd4594688de388a5d6a",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 818
+    },
+    "caller": {
+      "pass": 274
+    },
+    "solved": true,
+    "grading_seconds": 0.0671
+  },
+  {
+    "name": "standings",
+    "sha256": "845f8943014a282060f674eaa8deb3817986bd8eda5aad229d1fd6fac978b1e2",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1757
+    },
+    "caller": {
+      "pass": 586
+    },
+    "solved": true,
+    "grading_seconds": 0.0841
+  },
+  {
+    "name": "rain_units",
+    "sha256": "6162ea2717b1285c317480f5dbd8f85b4f0455260e3f6477f942eed55d54e36a",
+    "delivery": "fenced",
+    "example": true,
+    "unit": {
+      "pass": 1023
+    },
+    "caller": {
+      "pass": 342
+    },
+    "solved": true,
+    "grading_seconds": 0.0696
+  }
+]

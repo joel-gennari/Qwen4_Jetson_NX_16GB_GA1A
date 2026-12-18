@@ -15,11 +15,14 @@ def cases():
     return {case.id:case for _,stage in STAGES for case in verified(stage)[0]}
 
 
-def review(root, grade=False):
-    bank = cases()
+def review(root, grade=False, *, jobs=None, bank=None):
+    if jobs is None:
+        jobs = tasks()
+    if bank is None:
+        bank = cases()
     results = []
     rows = [json.loads(line) for line in (root/'records.jsonl').read_text().splitlines()]
-    for job,row in zip(tasks(),rows,strict=True):
+    for job,row in zip(jobs,rows,strict=True):
         name = job['name']
         text = (root/(name+'.private')).read_text()
         if (row['name'] != name or row['finish'] not in ('stop','length')
@@ -35,7 +38,7 @@ def review(root, grade=False):
             if src and row['finish']=='stop':
                 print(ast.unparse(ast.parse(src)))
     if grade:
-        if len(results)!=20:
+        if not jobs or len(results)!=len(jobs):
             raise ValueError('Missing cases')
         print(json.dumps(results,indent=2))
 

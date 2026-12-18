@@ -1,0 +1,4 @@
+{"max_c": 47.125, "min_mib": 1752, "name": "dispatch_wait", "samples": 47, "seconds": 19.738, "sha256": "e8d4edf9a2ba67ec54d496825307169380ea5156067aa592b90428d4dd77ecd6"}
+{"kind": "first", "match": true, "max_c": 48.437, "min_mib": 1492, "samples": 63, "seconds": 16.438}
+{"kind": "follow", "match": true, "max_c": 48.437, "min_mib": 1492, "samples": 65, "seconds": 1.502}
+{"restored": true}
