@@ -1,0 +1,14 @@
+{"router": "a5c4779c7e2c31408e065a17934c3ca000d3460a40cea450660454dd935515c9"}
+{"batch": 256, "checkpoints": 2, "label": "batch256", "max_c": 45.312, "min_mib": 2063, "samples": 26}
+{"accepted": 14, "cached": 0, "finish": "stop", "gen_ms": 1153.036, "generated": 25, "kind": "fresh", "match": true, "prompt_ms": 20113.502, "proposed": 40, "seconds": 21.274, "sha256": "1a6954ff4f310ff5c9d8a8721165c19cfde5cac95c75d5c13e53a84ff54ab886", "tokens": 4135}
+{"accepted": 7, "cached": 3879, "finish": "stop", "gen_ms": 661.646, "generated": 14, "kind": "edit", "match": true, "prompt_ms": 1498.782, "proposed": 24, "seconds": 2.168, "sha256": "125f9ad174996f0bd6bb7f74c8a1ad70760d3fbebfba91bf45fecfcd269bfbe3", "tokens": 4135}
+{"accepted": 11, "cached": 4131, "finish": "stop", "gen_ms": 877.203, "generated": 20, "kind": "follow", "match": true, "prompt_ms": 809.322, "proposed": 32, "seconds": 1.695, "sha256": "125f9ad174996f0bd6bb7f74c8a1ad70760d3fbebfba91bf45fecfcd269bfbe3", "tokens": 4169}
+{"accepted": 74, "cached": 0, "finish": "stop", "gen_ms": 4245.412, "generated": 115, "kind": "replace", "match": true, "prompt_ms": 19699.263, "proposed": 160, "seconds": 23.952, "sha256": "4611b32cf2f9d34b03f88b7734297dfad713dc24581e21104d4334597b509c5e", "tokens": 4136}
+{"coding": 5, "cuda_mib": [10359.55, 400.71], "four_rows": true, "graph_hits": 69, "label": "batch256", "max_c": 47.593, "min_mib": 1726, "restores": 2, "routes": 5, "samples": 75, "saves": 11}
+{"batch": 512, "checkpoints": 2, "label": "batch512", "max_c": 46.093, "min_mib": 1835, "samples": 28}
+{"accepted": 24, "cached": 0, "finish": "stop", "gen_ms": 1150.566, "generated": 35, "kind": "fresh", "match": true, "prompt_ms": 15617.637, "proposed": 40, "seconds": 16.777, "sha256": "1a6954ff4f310ff5c9d8a8721165c19cfde5cac95c75d5c13e53a84ff54ab886", "tokens": 4135}
+{"accepted": 20, "cached": 3879, "finish": "stop", "gen_ms": 1400.493, "generated": 34, "kind": "edit", "match": true, "prompt_ms": 1531.781, "proposed": 52, "seconds": 2.94, "sha256": "125f9ad174996f0bd6bb7f74c8a1ad70760d3fbebfba91bf45fecfcd269bfbe3", "tokens": 4135}
+{"accepted": 12, "cached": 4131, "finish": "stop", "gen_ms": 768.535, "generated": 20, "kind": "follow", "match": true, "prompt_ms": 848.046, "proposed": 28, "seconds": 1.625, "sha256": "125f9ad174996f0bd6bb7f74c8a1ad70760d3fbebfba91bf45fecfcd269bfbe3", "tokens": 4169}
+{"accepted": 83, "cached": 0, "finish": "stop", "gen_ms": 4032.0, "generated": 122, "kind": "replace", "match": true, "prompt_ms": 15136.295, "proposed": 152, "seconds": 19.176, "sha256": "4611b32cf2f9d34b03f88b7734297dfad713dc24581e21104d4334597b509c5e", "tokens": 4136}
+{"coding": 5, "cuda_mib": [10359.55, 400.71], "four_rows": true, "graph_hits": 71, "label": "batch512", "max_c": 48.031, "min_mib": 1475, "restores": 2, "routes": 5, "samples": 69, "saves": 13}
+{"restored": true}

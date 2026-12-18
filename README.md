@@ -57,9 +57,9 @@ Use `python3 -IB setup_ga1a.py --check` for checks alone. Once installed, run `g
 
 ## Model selection (experimental)
 
-Type `\model` or `/model` in the **GA1A workstation terminal**. Choose **1** for the original **Qwen4** (faster, 32K), **2** for **ISTA** (8K) or **3** for [**ISTA with 32K**](jetson/ista132/README.md). Use `/model ista32` to expand an ISTA chat. Large inputs can take several minutes.
+Type `\model` or `/model` in the **GA1A workstation terminal**. Choose **1** for the original **Qwen4** (faster, 32K), **2** for **ISTA** (8K) or **3** for [**ISTA with 32K**](jetson/ista132/README.md). Use `/model ista32` to expand an ISTA chat. On the prepared Jetson, a [31,721-token test](jetson/ista133/README.md) took **115 seconds** on the first read and **2.4 seconds** after changing the ending. Reuse depends on an unchanged beginning.
 
-ISTA is still in development. It did much better on our [early 2K Python repair tests](quality/ista131/README.md). With the same specialist guidance and 512 thinking tokens, **ISTA solved 19 of 20 on the first try**, compared with **11 of 20 for Qwen4**. These were short synthetic tasks.
+ISTA is still in development. It did much better on our [early 2K Python repair tests](quality/ista131/README.md). With the same specialist guidance and 512 thinking tokens, **ISTA solved 19 of 20 on the first try**, compared with **11 of 20 for Qwen4**. The 32K ISTA profile solved **15 of 20** on the same short synthetic tasks before and after the speed changes.
 
 ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection-experimental) on the Jetson. Either ISTA profile pauses live typing, the browser and API. Use `/model qwen4` or exit to restore Qwen4. Browser and API credentials renew on restart.
 

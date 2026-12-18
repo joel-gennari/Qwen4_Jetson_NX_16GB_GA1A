@@ -117,6 +117,7 @@ def run(events, runtime, terminal, typing_preview, notices):
                                 return
                         history = histories[data]
                         send('selected', data)
+                        send('prefix', bool(ista and ista.can_reuse))
                     elif op == 'chat':
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
@@ -154,11 +155,15 @@ def run(events, runtime, terminal, typing_preview, notices):
                                     raise SwitchError('ISTA is not ready.')
                             print(f'  Ready   /   {ista.context:,} context   /   '
                                   f'{ista.context - ISTA_REPLY:,} input   /   Thinking {data}')
+                            if ista.context == 32768:
+                                print('  Long prompts   /   ' + ('Exact prefix reuse' if ista.can_reuse else 'Full replay'))
                         else:
                             terminal.status(runtime, data)
                             notices.show()
                     elif op == 'new':
                         history.clear()
+                        if ista:
+                            ista.last_scope = None
                         pending = None
                     elif op == 'guide':
                         if data in ('/help', '/about'):

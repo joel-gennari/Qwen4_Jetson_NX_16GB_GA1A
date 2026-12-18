@@ -210,6 +210,94 @@ class Choice(unittest.TestCase):
             self.assertNotIn('/model ista32', str(exc.exception))
             self.assertEqual(requests.count('/v1/chat/completions'), 1)
 
+    def test_verified_optional_long_router(self):
+        router = self.root/remote.LONG_ROUTER
+        engine = Mock()
+        with patch.object(remote, 'ROOT', self.root):
+            ctx, options, batch, libs = remote.launch_settings('ista32',engine)
+            self.assertEqual((ctx,options), remote.ISTA_PROFILES['ista32'])
+            self.assertEqual((batch,libs), (128,remote.LIBS))
+            router.parent.mkdir(parents=True)
+            router.touch()
+            engine.digest.return_value = 'changed'
+            with self.assertRaises(remote.SwitchError):
+                remote.launch_settings('ista32',engine)
+            self.assertEqual(remote.launch_settings('ista',engine)[2:],(128,remote.LIBS))
+            engine.digest.return_value = remote.LONG_SHA
+            ctx,options,batch,libs = remote.launch_settings('ista32',engine)
+            self.assertEqual((ctx,batch,libs[-1]), (32768,512,remote.LONG_ROUTER))
+            cmd,env = remote.ista_command(self.root,ctx,options,batch=batch,libraries=libs)
+            for key,value in [('-b','512'),('-ub','512'),('--ctx-checkpoints','2'),('--cache-ram','0')]:
+                self.assertEqual(cmd.count(key),1)
+                self.assertEqual(cmd[cmd.index(key)+1],value)
+            self.assertNotIn('router/r6',env['LD_LIBRARY_PATH'])
+            self.assertIn(str(router.parent),env['LD_LIBRARY_PATH'])
+            router.unlink()
+            router.symlink_to(self.root/'missing')
+            with self.assertRaises(remote.SwitchError):
+                remote.launch_settings('ista32',engine)
+
+    def test_prefix_capability_in_model_handshake(self):
+        frames = [['ready', True], ['selected','ista32'], ['prefix',True], ['done',None],
+                  ['selected','qwen4'], ['prefix',False], ['done',None]]
+        link = desktop.Link(BytesIO(),BytesIO(b''.join(json.dumps(f).encode()+b'\n' for f in frames)))
+        self.assertFalse(link.prefix)
+        self.assertEqual(link.request('model','ista32'),'ista32')
+        self.assertTrue(link.prefix)
+        self.assertEqual(link.request('model','qwen4'),'qwen4')
+        self.assertFalse(link.prefix)
+
+    def test_clear_discards_prefix(self):
+        active = Mock(context=32768, last_scope='project', can_reuse=True)
+        active.child.poll.return_value = None
+        @contextmanager
+        def session(*args):
+            yield lambda profile: active
+        with patch.object(desktop_peer,'ista_session',session), patch.object(desktop_peer,'send') as send:
+            desktop_peer.run([('model','ista32'),('new',None)],Mock(),terminal,Mock(),Mock())
+        send.assert_any_call('prefix',True)
+        self.assertIsNone(active.last_scope)
+
+    def test_reuse_after_complete_stream_only(self):
+        model = remote.Ista(None,None,terminal,32768,(*remote.LIBS[:-1],remote.LONG_ROUTER))
+        history = []
+        requests = []
+        size = 2049
+        finish = 'stop'
+        @contextmanager
+        def http(path, body):
+            if path.endswith('tokens'):
+                yield BytesIO(json.dumps({'input_tokens':size}).encode())
+            else:
+                requests.append(body)
+                choice = dict(delta=dict(content='value'),finish_reason=finish)
+                event = json.dumps(dict(choices=[choice]))
+                yield BytesIO(('data: '+event+'\n\ndata: [DONE]\n').encode())
+        model.http = http
+        model.answer(history,'first','short')
+        size = 31745
+        with self.assertRaises(remote.SwitchError):
+            model.answer(history,'over','short')
+        size = 31744
+        model.answer(history,'next','short')
+        self.assertEqual(requests[-1]['messages'],history[:-1])
+        self.assertEqual(len(history),4)
+        model.answer([], 'project', 'short', quiet=True)
+        model.answer([], 'project again', 'short', quiet=True)
+        model.answer(history, 'chat again','short')
+        finish = 'length'
+        with self.assertRaises(terminal.Unavailable):
+            model.answer(history, 'incomplete','short')
+        finish = 'stop'
+        model.answer(history, 'after cutoff','short')
+        size = 2048
+        model.answer(history, 'small','off')
+        size = 2049
+        model.answer(history, 'after short','off')
+        self.assertEqual([body['cache_prompt'] for body in requests],
+                         [False,True,False,True,False,True,False,False,False])
+        self.assertNotIn('incomplete', [m['content'] for m in history])
+
     def test_busy_and_failed_load(self):
         (self.root/'logs').mkdir()
         (self.root/'logs/server.pid').write_text('12')

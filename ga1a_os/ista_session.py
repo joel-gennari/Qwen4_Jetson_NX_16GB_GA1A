@@ -29,6 +29,8 @@ PINS = {
     MONITOR: '5b674a45e8acf6aba3e11f3ff7991b6c18cc49229bf8d6bf11ce5343f3a143a9',
 }
 DRAFT = 'models/dflash-Qwen4-35B-A3B-Q8_0.gguf'
+LONG_ROUTER = 'ista133/candidate/libllama-server-impl.so'
+LONG_SHA = 'a5c4779c7e2c31408e065a17934c3ca000d3460a40cea450660454dd935515c9'
 LIBS = (CUDA, ENGINE, 'tune/compact/libllama-common.so.1', 'router/r6/libllama-server-impl.so')
 
 
@@ -144,7 +146,7 @@ def verify_weights(runtime, weights, work):
 
 
 # File-backed experts on three large layers free room for the full-precision
-# cache. The long profile always sends cold prompts, so skip prompt snapshots.
+# cache. These original settings are also the fallback on older installations.
 ISTA_REPLY = 1024
 ISTA_PROFILES = {
     'ista': (8192, ('--ctx-checkpoints', '1')),
@@ -153,27 +155,43 @@ ISTA_PROFILES = {
 }
 
 
-def ista_command(work, context, options=()):
+def launch_settings(profile, engine):
+    context, options = ISTA_PROFILES[profile]
+    router = ROOT/LONG_ROUTER
+    if profile != 'ista32' or not os.path.lexists(router):
+        return context, options, 128, LIBS
+    if (not router.is_file() or router.resolve(strict=True) != router or engine.digest(router) != LONG_SHA):
+        raise SwitchError('Unverified ISTA long-context router. Check the installation.')
+    # The private router retains 128-token fills without snapshots for short
+    # prompts. Larger prompts get a pair of in-memory checkpoints.
+    options = (*options[:-1], '2')
+    return context, options, 512, (*LIBS[:-1], LONG_ROUTER)
+
+
+def ista_command(work, context, options=(), *, batch=128, libraries=LIBS):
     model, ple = WEIGHTS
     binary = ROOT/'llama.cpp/build/bin'
     cmd = [sys.executable, '-IB', MONITOR, str(work/'monitor.csv'), str(binary/'llama-server'),
            '-m', str(ROOT/model), '--ple', str(ROOT/ple), '-lm', 'mmap', '-lzm', 'on',
            '-ngl', '999', '-fit', 'off', '-fa', 'on', '-c', str(context), '-np', '1',
-           '-b', '128', '-ub', '128', '--jinja', '--reasoning', 'off', '--cache-ram', '0',
+           '-b', str(batch), '-ub', str(batch), '--jinja', '--reasoning', 'off', '--cache-ram', '0',
            '--alias', 'qwen4', '--host', '127.0.0.1', '--port', str(PORT),
            '--api-key-file', str(work/'key'), '--temp', '0', '--min-p', '0.01',
            '--presence-penalty', '1.5', '--chat-template-file', str(ROOT/'contracts16/contract.jinja'),
            '--spec-ngram-simple-size-n', '8', '--spec-ngram-simple-size-m', '48',
            '-md', str(ROOT/DRAFT), '--spec-type', 'ngram-simple,draft-dflash2',
            '--spec-draft-n-max', '4', *options]
-    paths = [str((ROOT/lib).parent) for lib in LIBS] + ['/usr/local/cuda/lib64', str(binary)]
+    paths = [str((ROOT/lib).parent) for lib in libraries] + ['/usr/local/cuda/lib64', str(binary)]
     env = dict(HOME=str(Path.home()), LANG='C.UTF-8', PATH='/usr/local/cuda/bin:/usr/bin:/bin',
                GGML_CUDA_GRAPH_CHUNK_SIZE='512', LD_LIBRARY_PATH=':'.join(paths))
     return cmd, env
 
 
 class Ista:
-    def __init__(self, child, key, terminal, context=ISTA_PROFILES['ista'][0]):
+    def __init__(self, child, key, terminal, context=ISTA_PROFILES['ista'][0], libraries=LIBS):
+        self.libraries = libraries
+        self.can_reuse = context == 32768 and libraries[-1] == LONG_ROUTER
+        self.last_scope = None
         self.context = context
         self.child, self.key, self.terminal = child, key, terminal
 
@@ -209,7 +227,7 @@ class Ista:
         parent = next(line.split()[1] for line in (proc/'status').read_text().splitlines()
                       if line.startswith('PPid:'))
         if (int(parent) != self.child.pid
-                or any(str((ROOT/name).resolve())+'\n' not in maps for name in (*LIBS, *WEIGHTS, DRAFT))):
+                or any(str((ROOT/name).resolve())+'\n' not in maps for name in (*self.libraries, *WEIGHTS, DRAFT))):
             raise SwitchError('Unexpected ISTA process or libraries.')
         with self.http('/slots') as response:
             slot, = json.load(response)
@@ -220,7 +238,7 @@ class Ista:
         if history[-1]['content'].strip() != '7':
             raise SwitchError('ISTA failed its startup check.')
 
-    def transport(self, info, path, body):
+    def transport(self, info, path, body, *, scope=None):
         mode = body.get('ga1a_thinking', 'off')
         if mode not in ('off', 'short'):
             raise SwitchError('ISTA supports /think short or /think off.')
@@ -241,22 +259,34 @@ class Ista:
                 hint = 'Use /model ista32 to keep this chat, shorten the input or use /new.'
             raise SwitchError(f'ISTA input uses {count:,} tokens. Limit {limit:,} with '
                               f'{ISTA_REPLY:,} reserved for replies. {hint}')
+        # Always send the complete verified request. The engine alone decides
+        # which rendered tokens match. Never share a slot prefix across tools.
+        eligible = self.can_reuse and count > 2048 and scope is not None
+        payload['cache_prompt'] = eligible and self.last_scope == scope
+        self.last_scope = None
+        self.pending_scope = scope if eligible else None
         with self.http(endpoint, payload) as response:
             yield from response
 
     def answer(self, history, prompt, thinking, *, quiet=False):
-        self.terminal.answer(None, history, prompt, thinking=thinking, transport=self.transport, plain=quiet)
+        def send(info, path, body):
+            return self.transport(info, path, body, scope='project' if quiet else 'chat')
+        self.pending_scope = None
+        self.terminal.answer(None, history, prompt, thinking=thinking, transport=send, plain=quiet)
+        # terminal.answer returns on [DONE] without exhausting the generator.
+        # Only a complete visible reply can become a reuse candidate.
+        self.last_scope = self.pending_scope
 
 
 @contextmanager
-def running_ista(work, terminal, context, options=(), *, log=subprocess.DEVNULL):
+def running_ista(work, terminal, context, options=(), *, log=subprocess.DEVNULL, batch=128, libraries=LIBS):
     key = secrets.token_hex(32)
     (work/'key').write_text(key+'\n')
-    cmd, env = ista_command(work, context, options)
+    cmd, env = ista_command(work, context, options, batch=batch, libraries=libraries)
     child = subprocess.Popen(cmd, cwd=ROOT, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
                              stdout=log, stderr=log)
     try:
-        model = Ista(child, key, terminal, context)
+        model = Ista(child, key, terminal, context, libraries)
         from contextlib import redirect_stdout
         from io import StringIO
         with redirect_stdout(StringIO()):
@@ -328,12 +358,14 @@ def pause_owner(runtime):
 @contextmanager
 def ista_session(runtime, terminal):
     """Keep the exclusive owner lease while changing the size of an ISTA chat."""
+    from ga1a_os import engine
     with pause_owner(runtime) as (folder, check_stopped), ExitStack() as active:
         def load(profile):
-            context, options = ISTA_PROFILES[profile]
             active.close()
             check_stopped()
+            context, options, batch, libraries = launch_settings(profile, engine)
             work = active.enter_context(tempfile.TemporaryDirectory(dir=folder))
-            return active.enter_context(running_ista(Path(work), terminal, context, options))
+            return active.enter_context(running_ista(Path(work), terminal, context, options,
+                                                     batch=batch, libraries=libraries))
 
         yield load

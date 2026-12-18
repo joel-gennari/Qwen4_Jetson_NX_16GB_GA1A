@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
-from ga1a_os.project import Project, gather, named_files, parse_patch, excerpt
+from ga1a_os.project import Project, gather, named_files, parse_patch, excerpt, prompt_for
 from tools.install_desktop import install
 from ga1a_os.workspace import Workspace
 
@@ -90,6 +90,26 @@ class Portal(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_patch(edit('big.txt','another line','incorrect'),[part])
         self.turn('Change AGENTS.md','v','n')
+        self.remote.assert_not_called()
+
+    def test_approved_long_edits_can_keep_the_file_first(self):
+        (self.root/'sample.py').write_text('rate = 2\n' + '# near the end\n'*320)
+        question = 'Update sample.py'
+        parts = gather(self.ws,self.ws.files(),question)
+        previous = [('earlier','answer')]
+        args = question,parts,previous,True
+        old = prompt_for(*args)
+        new = prompt_for(*args,files_first=True)
+        self.assertLess(old.index('Previous conversation'),old.index('Current file'))
+        self.assertLess(new.index('Current file'),new.index('Previous conversation'))
+        self.assertCountEqual(old.splitlines(),new.splitlines())
+        self.assertTrue(new.endswith('User request: '+question))
+        for files, editing in [(parts,False),(parts[1:],True)]:
+            args = question,files,previous,editing
+            self.assertEqual(prompt_for(*args),prompt_for(*args,files_first=True))
+        self.chat.history = previous
+        with patch('builtins.input',return_value='n'), redirect_stdout(self.out):
+            self.chat.turn(question,files_first=True)
         self.remote.assert_not_called()
 
     def test_approval(self):

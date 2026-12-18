@@ -47,6 +47,7 @@ class Link:
         self.writer = writer
         self.events = Queue()
         self.pending = self.page = None
+        self.prefix = False
 
         def receive():
             try:
@@ -95,6 +96,8 @@ class Link:
                 error = value
             elif kind == 'selected' and op == 'model':
                 result = value
+            elif kind == 'prefix' and op == 'model':
+                self.prefix = value is True
             elif kind == 'result' and op == 'project':
                 result = value
             elif kind == 'page' and op == 'chat':
@@ -336,8 +339,8 @@ class Session:
         print('  1  Qwen4   32K · Faster replies            /model qwen4')
         print('  2  ISTA     8K · Fast coding profile       /model ista')
         print('  3  ISTA    32K · Longer inputs, slower     /model ista32')
-        print('  In early 2K tests with Short thinking and specialist guidance, ISTA solved')
-        print('  19 of 20 Python repairs on the first try. Qwen4 solved 11.')
+        print('  On 20 Python repairs with Short thinking and specialist guidance, ISTA')
+        print('  solved 15 at 32K. In the earlier 2K tests ISTA solved 19 and Qwen4 solved 11.')
         print('  Both ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
         print('  ISTA pauses the browser and API. Returning to Qwen4 renews their keys.')
 
@@ -383,7 +386,7 @@ class Session:
                    '  Qwen4 · Faster replies · /model for coding options'))
         self.link.request('status', self.thinking)
         if self.model == 'ista32':
-            print('  ISTA reads the chat again each turn. Long inputs can take several minutes.')
+            print('  Reading new text can take several minutes. Keep unchanged material at the start.')
         self.permissions()
         controls = '/files    /find words    ' if self.project else ''
         if self.model == 'qwen4':
@@ -530,7 +533,8 @@ class Session:
                 guide = harness.ista_guidance(question)
                 if guide:
                     guide += '\n\n'
-            self.project.turn(question, choice=bool(replying), guidance=guide)
+            self.project.turn(question, choice=bool(replying), guidance=guide,
+                              files_first=self.model == 'ista32' and self.link.prefix is True)
             self.focused = self.project.focus is not None
         elif kind == 'command':
             if q not in ('/help', '/about', '/update', '/update on', '/update off', '/changelog'):

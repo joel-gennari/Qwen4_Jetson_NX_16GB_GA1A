@@ -1,0 +1,143 @@
+{
+  "workstation": {
+    "probes": {
+      "chat": 16.553,
+      "follow": 2.879,
+      "reset": 16.378,
+      "project": 16.27,
+      "edit": 2.91
+    },
+    "old_exact": 4,
+    "new_exact": 4,
+    "follow_s": [
+      [
+        14.871,
+        4.138
+      ],
+      [
+        16.785,
+        5.26
+      ]
+    ],
+    "accept": true
+  },
+  "traces": {
+    "fresh": {
+      "A": {
+        "correct": 3,
+        "seconds": 78.493,
+        "prompt_s": 75.521,
+        "tokens": 13232,
+        "cached": 0,
+        "processed_per_s": 175.21
+      },
+      "B": {
+        "correct": 3,
+        "seconds": 52.721,
+        "prompt_s": 49.803,
+        "tokens": 13232,
+        "cached": 0,
+        "processed_per_s": 265.69
+      }
+    },
+    "edit": {
+      "A": {
+        "correct": 3,
+        "seconds": 77.075,
+        "prompt_s": 74.305,
+        "tokens": 13232,
+        "cached": 0,
+        "processed_per_s": 178.08
+      },
+      "B": {
+        "correct": 3,
+        "seconds": 7.237,
+        "prompt_s": 4.474,
+        "tokens": 13232,
+        "cached": 12464,
+        "processed_per_s": 171.68
+      }
+    },
+    "follow": {
+      "A": {
+        "correct": 3,
+        "seconds": 77.936,
+        "prompt_s": 75.073,
+        "tokens": 13338,
+        "cached": 0,
+        "processed_per_s": 177.67
+      },
+      "B": {
+        "correct": 3,
+        "seconds": 5.326,
+        "prompt_s": 2.45,
+        "tokens": 13338,
+        "cached": 13220,
+        "processed_per_s": 48.17
+      }
+    }
+  },
+  "control": {
+    "passed": [
+      "page_chunks",
+      "fill_samples",
+      "icon_bytes",
+      "pixel_border",
+      "lock_depth",
+      "field_rows",
+      "trace_columns",
+      "cache_misses",
+      "led_strip",
+      "offer_fills",
+      "slot_ids",
+      "edit_log",
+      "choose_jobs",
+      "rewrite",
+      "standings"
+    ],
+    "solves": 15,
+    "seconds": 412.842,
+    "cutoffs": 0
+  },
+  "candidate": {
+    "passed": [
+      "page_chunks",
+      "fill_samples",
+      "icon_bytes",
+      "pixel_border",
+      "lock_depth",
+      "field_rows",
+      "trace_columns",
+      "cache_misses",
+      "led_strip",
+      "offer_fills",
+      "slot_ids",
+      "edit_log",
+      "choose_jobs",
+      "rewrite",
+      "standings"
+    ],
+    "solves": 15,
+    "seconds": 412.951,
+    "cutoffs": 0
+  },
+  "identical_repairs": 20,
+  "long_repair_seconds": 53.896,
+  "near_limit": {
+    "fresh": {
+      "seconds": 114.903,
+      "cached": 0,
+      "prompt_ms": 113790.381
+    },
+    "edit": {
+      "seconds": 2.383,
+      "cached": 31465,
+      "prompt_ms": 1577.307
+    },
+    "repeat": {
+      "seconds": 1.046,
+      "cached": 31717,
+      "prompt_ms": 237.78
+    }
+  }
+}
