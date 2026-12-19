@@ -22,7 +22,7 @@ HELP = """Ask about a bug, name a file, or describe an edit. Try
   Change the heading in the main HTML file to Welcome.
 
   /open PATH   Read locally       /find WORDS   Search locally
-  /undo        Review and undo the last project save in this session
+  /undo        Review and undo the last edit to an existing file
   /new         Clear context      /exit         Quit
 Only approved text goes to the Jetson. Review each diff before writing.
 No shell commands, background uploads or automatic changes."""

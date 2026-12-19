@@ -167,10 +167,11 @@ class Unified(unittest.TestCase):
 
     def test_wire(self):
         writer = BytesIO()
-        rows = [['ready',True],['text','Hello'],['page',None],['done',None],
+        rows = [['ready',True],['text','Hello'],['result','<html>Hello</html>'],['done',None],
                 ['error','Busy'],['done',None],['result','Exactly'],['done',None]]
         link = desktop.Link(writer,BytesIO(b''.join(json.dumps(r).encode()+b'\n' for r in rows)))
-        link.request('chat',['Hey',True,'off'])
+        self.assertEqual(link.request('chat',['Hey',True,'off']), '<html>Hello</html>')
+        self.assertEqual(link.page, '<html>Hello</html>\n')
         self.assertIn('Hello',self.output.getvalue())
         with self.assertRaisesRegex(ValueError,'Busy'):
             link.request('project',['test','off'])

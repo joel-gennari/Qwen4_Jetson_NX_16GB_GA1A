@@ -6,6 +6,30 @@ Open a terminal **on your computer** in a project you trust. With the [workstati
 ga1a
 ```
 
+## Create a file
+
+Start in a folder with project access. Try “Create an HTML file of a sailboat”
+or “Write a Python file named tides.py that converts feet to metres”.
+The workstation suggests a filename when you omit one. It displays the full
+destination and checks folder access before requesting the file. Only the
+request and generation instructions go to the model. Review the contents
+and type `y` to create the file. Enter declines. Use `/save other.html` to
+review the same proposal under a different name.
+
+- `/save NAME` also works on a completed chat reply. Use a single code block
+  or plain text. HTML requires one complete page. A new conversation or
+  model switch clears the reply. Bare `/save` still exports a complete page
+  to the Desktop.
+- The destination is always the launch folder. Choose one supported text
+  filename without directories. Ignored files, links and existing names are
+  refused. Each approved creation is checked on disk. It has no previous
+  version for `/undo`. Ask for an edit to change an existing file.
+- ISTA Quick uses Standard thinking for creation. ISTA reserves 8,192 output
+  tokens at 32K or 3,072 at 8K in addition to the thinking budget. Large
+  requests can take several minutes. Original Qwen4 reserves 8,192 output
+  tokens through the owner's local 32K model endpoint for this one request.
+  The SSH helper checks the active port, idle slot and rendered input size. A cut-off stream cannot be saved.
+
 ## Tor project mode
 
 With folder access enabled, type `/tor` to use the checkout's local

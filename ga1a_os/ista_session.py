@@ -267,6 +267,8 @@ class Ista:
     def transport(self, info, path, body, *, scope=None, repair=None, preview=None):
         mode = body.get('ga1a_thinking', 'off')
         budget, reply = ista_limits(self.context, mode)
+        if scope == 'create':
+            reply = budget + (8192 if self.context == 32768 else 3072)
         payload = dict(model='qwen4', messages=body['messages'], temperature=0, seed=1,
                        presence_penalty=1.5, max_tokens=reply, cache_prompt=False, stream=True,
                        qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=bool(budget)))
@@ -308,7 +310,7 @@ class Ista:
         with self.http(endpoint, payload, **options) as response:
             yield from response
 
-    def answer(self, history, prompt, thinking, *, quiet=False, repair=None):
+    def answer(self, history, prompt, thinking, *, quiet=False, repair=None, create=False):
         budget, _ = ista_limits(self.context, thinking)
 
         def send(info, path, body):
@@ -316,7 +318,9 @@ class Ista:
             # selected ISTA mode to our own transport without changing Qwen4.
             body['ga1a_thinking'] = thinking
             scope = 'project' if quiet else 'chat'
-            if quiet and repair == 'pair':
+            if create:
+                scope = 'create'
+            elif quiet and repair == 'pair':
                 scope = 'pair'
             return self.transport(info, path, body, scope=scope, repair=repair)
         self.pending_scope = None

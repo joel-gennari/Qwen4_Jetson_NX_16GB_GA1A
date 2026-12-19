@@ -127,6 +127,8 @@ ga1a
 
 **Check the mode above your reply.** Starting from home gives you **Chat only**. Inside a project, choose **1** to trust that folder on this computer, **2** for this session or **3** for chat only. Enter defaults to chat only. **Project** shows the folder at startup. File sharing and each save still need approval. No special file is required. [How folder trust works](ga1a_os/PROJECT.md#folder-trust)
 
+**Create a file.** Try “Create an HTML file of a sailboat in this folder” or “Create hello.py that prints hello”. GA1A checks the destination, shows the proposed contents and asks before saving. You can also use `/save NAME` to [save a completed reply in this folder](ga1a_os/PROJECT.md#create-a-file).
+
 **One prompt handles conversation and files.** Ask “How are you?” or “Write me a poem” and the live reply can start during a pause. Ordinary chat skips project search. On the [reference Mac and Jetson](ga1a_os/PROJECT.md#verification), median time to the first word after Enter was **29 ms** with a 750 ms typing pause, or **349 ms** when sent immediately. Ask “Can you edit the files in this folder?” or use `/files` to list eligible files locally.
 
 Here’s what happened in a [Mac and Jetson test](ga1a_os/PROJECT.md#verification) on a small website.
@@ -159,6 +161,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first (Qwen4 only) or wait for Enter |
 | **Ctrl-T** | Change thinking for one message. Qwen4 offers Off, Short and Full. See [ISTA modes](#ista-thinking-modes). |
 | **Ctrl-G** or **Fn+Ctrl-G** on Mac | Load an editable starter or cycle ideas |
+| `/save NAME` | Review and create a text file in the trusted folder |
 | `/save` | Export a complete HTML page from chat to your Desktop |
 | `/new`, `/help`, `/exit` | Clear context, see controls or quit |
 

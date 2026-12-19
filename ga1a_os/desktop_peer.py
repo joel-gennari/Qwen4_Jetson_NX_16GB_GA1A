@@ -1,6 +1,6 @@
 """Run from trusted client source over owner SSH. No workspace or local credentials."""
-from contextlib import redirect_stdout, ExitStack
-from http.client import HTTPException
+from contextlib import closing, redirect_stdout, ExitStack
+from http.client import HTTPConnection, HTTPException
 from io import StringIO
 import json
 import os
@@ -58,6 +58,40 @@ class Stream:
 
     def isatty(self):
         return False
+
+
+def qwen_file(runtime, terminal, prompt, thinking):
+    """One isolated creation on the owner's local 32K slot. Editor replies cap at 3072."""
+    info = runtime.session(runtime.STATE)
+    if info['model_port'] != 8094:
+        raise SwitchError('Select Qwen4 before creating a file with Qwen4.')
+    slot, = runtime.get(8094, 'slots', timeout=2)
+    if slot['is_processing'] is not False or slot['n_ctx'] != 32768:
+        raise SwitchError('File creation requires an idle Qwen4 32K slot.')
+
+    def transport(_, path, body):
+        budget = {'off': 0, 'short': 512, 'full': 1536}[thinking]
+        payload = dict(model='qwen4', messages=body['messages'], temperature=0, seed=1,
+                       presence_penalty=1.5, max_tokens=8192 + budget, cache_prompt=False,
+                       qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=bool(budget)))
+        if budget:
+            payload['reasoning_budget_tokens'] = budget
+        for stream in (False, True):
+            endpoint = '/v1' + path + ('' if stream else '/input_tokens')
+            with closing(HTTPConnection('127.0.0.1', 8094, timeout=480)) as conn:
+                conn.request('POST', endpoint, json.dumps(dict(payload, stream=stream)),
+                             {'Content-Type': 'application/json'})
+                with conn.getresponse() as response:
+                    if response.status != 200:
+                        raise SwitchError('Qwen4 rejected file generation. Check /status.')
+                    if stream:
+                        yield from response
+                    else:
+                        count = json.load(response)['input_tokens']
+                        if type(count) is not int or not 0 < count <= slot['n_ctx'] - payload['max_tokens']:
+                            raise SwitchError('Shorten the request to leave room for the file.')
+
+    terminal.answer(info, [], prompt, plain=True, thinking=thinking, transport=transport)
 
 
 def run(events, runtime, terminal, typing_preview, notices, controller=None):
@@ -173,7 +207,8 @@ def run(events, runtime, terminal, typing_preview, notices, controller=None):
                             # Keep the actual question, without repeating one-turn
                             # instructions. A pending decision needs the exact input.
                             history[-2] = dict(role='user', content=data[3])
-                        send('page', terminal.html_page(answer) if pending is None else None)
+                        if pending is None:
+                            send('result', answer)
                     elif op == 'move':
                         if not ista or pending:
                             raise SwitchError('Moon Duel requires an idle ISTA session.')
@@ -195,16 +230,21 @@ def run(events, runtime, terminal, typing_preview, notices, controller=None):
                         with redirect_stdout(StringIO()) as output:
                             ista.answer([], prompt, thinking, quiet=True, repair='pair')
                         send('result', output.getvalue().strip())
-                    elif op == 'project' and pending is None:
+                    elif op in ('project', 'create') and pending is None:
                         # Never mix approved excerpts into subsequent live drafts.
                         prompt, thinking = data
                         with redirect_stdout(StringIO()) as output:
-                            if ista:
+                            if ista and op == 'create':
+                                ista.answer([], prompt, thinking, quiet=True, create=True)
+                            elif ista:
                                 ista.answer([], prompt, thinking, quiet=True)
+                            elif op == 'create':
+                                qwen_file(runtime, terminal, prompt, thinking)
                             else:
                                 terminal.answer(runtime.session(runtime.STATE), [], prompt, plain=True,
                                                 direct=True, thinking=thinking)
-                        send('result', output.getvalue().strip())
+                        reply = output.getvalue()
+                        send('result', reply if op == 'create' else reply.strip())
                     elif op == 'status':
                         if ista:
                             with ista.http('/health') as response:

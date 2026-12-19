@@ -198,6 +198,42 @@ class Workspace:
                 _require(not _ignored(rules, parts))
             yield folder, rules
 
+    @contextmanager
+    def new_target(self, name):
+        _require(_allowed(name) and _file(name) and len(name.encode()) <= 255,
+                 'Choose a supported text filename in this folder, without a path.')
+        with self._directory((name,)) as (folder, _):
+            try:
+                folder.info(name)
+            except FileNotFoundError:
+                pass
+            else:
+                raise ValueError(f'{name} already exists. Choose another name or request an edit.')
+            _require(os.access(folder.path, os.W_OK | os.X_OK), 'Folder is not writable.')
+            yield folder
+
+    def create(self, name, text, *, approved=False):
+        _require(approved is True, 'Save requires approval.')
+        data = text.encode()
+        _require(0 < len(data) <= MAX_FILE and b'\0' not in data, 'Expected text up to 256 KiB.')
+        with self.new_target(name) as folder:
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+            fd = os.open(folder.at(name), flags, 0o600, dir_fd=folder.fd)
+            with os.fdopen(fd, 'wb') as stream:
+                opened = os.fstat(fd)
+                try:
+                    stream.write(data)
+                    stream.flush()
+                    os.fsync(fd)
+                except OSError:
+                    with suppress(OSError):
+                        if os.path.samestat(opened, folder.info(name)):
+                            os.unlink(folder.at(name), dir_fd=folder.fd)
+                    raise
+            info, saved = folder.data(name)
+            _require(os.path.samestat(opened, info) and saved == data, 'File changed during save.')
+            return self.root / name
+
     def files(self):
         """List bounded relative source candidates. read() rechecks every path and text."""
         return sorted(self._listing())

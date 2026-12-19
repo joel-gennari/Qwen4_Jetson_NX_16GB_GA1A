@@ -1371,3 +1371,15 @@ excerpts and keep confirmations for edits, paired saves and undo. See the
 [mode guide](ga1a_os/PROJECT.md#tor-project-mode). A live question sent
 its two excerpts without pausing. The disposable-home GA1A OS suite ran
 363 tests with one skip. Baseline passed. No device changes.
+
+## 2026-12-19 · Reviewed workstation file creation
+
+New-file requests used to search existing files or return chat text.
+The [workstation](ga1a_os/PROJECT.md#create-a-file) now checks a single
+local filename before generation, shows the contents and requires approval.
+A live resident ISTA 32K Quick request used Standard thinking and the new
+8,192 output allowance. It saved a complete HTML page and refused a repeat
+at the same path. The inline script passed a syntax check without execution.
+A separate live chat exported text with `/save NAME`. Original Qwen4 and
+ISTA 8K used scripted tests only. The disposable-home GA1A OS suite ran
+372 tests with one skip. The offline baseline passed. No owner changes.

@@ -129,6 +129,18 @@ class Transport(unittest.TestCase):
         model.http = http
         return model
 
+    def test_creation_budget_and_input_guard(self):
+        for size, output in ((8192, 3072), (32768, 8192)):
+            model = self.model(size)
+            for mode, budget in [('off', 0), ('short', 512), ('deep', 4096)]:
+                self.count = size - budget - output
+                with redirect_stdout(StringIO()):
+                    model.answer([], 'task', mode, quiet=True, create=True)
+                    self.count += 1
+                    with self.assertRaisesRegex(remote.SwitchError, 'reserved'):
+                        model.answer([], 'task', mode, quiet=True, create=True)
+                self.assertEqual(self.calls[-1]['max_tokens'], budget + output)
+
     def test_boundaries_and_no_silent_downgrade(self):
         for size in (8192,32768):
             model = self.model(size)

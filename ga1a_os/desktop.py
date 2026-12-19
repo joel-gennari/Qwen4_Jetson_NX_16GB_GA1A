@@ -13,7 +13,7 @@ import sys
 from threading import Thread
 
 from chat import specialists
-from ga1a_os import doctor, folder_trust, harness, ista_harness, project_memory, terminal
+from ga1a_os import creation, doctor, folder_trust, harness, ista_harness, project_memory, terminal
 from ga1a_os.ista_session import ISTA_BUDGETS, ISTA_PROFILES, ista_limits, thinking_label
 from ga1a_os.project import Project, HELP, blue, clean, wants_edit
 from ga1a_os.typing_preview import IDEAS, THINKING
@@ -92,7 +92,7 @@ class Link:
         self.send(op, data)
         result = error = None
         # Quiet edits can spend the entire reasoning and answer window without an SSH frame.
-        extended = (op in ('chat', 'project', 'pair', 'repair') and isinstance(data, list)
+        extended = op == 'create' or (op in ('chat', 'project', 'pair', 'repair') and isinstance(data, list)
                     and data[2 if op == 'chat' else 1] in ('deep', 'ultra'))
         while True:
             kind, value = self.read(8 if op == 'move' else 1200 if extended else 500)
@@ -111,10 +111,10 @@ class Link:
                 self.paired = value is True
             elif kind == 'prefix' and op == 'model':
                 self.prefix = value is True
-            elif kind == 'result' and op in ('project','pair','move'):
+            elif kind == 'result' and op in ('chat','create','project','pair','move'):
                 result = value
-            elif kind == 'page' and op == 'chat':
-                self.page = value
+                if op == 'chat':
+                    self.page = terminal.html_page(value)
 
 
 FILE = re.compile(r'\b(?:[\w.-]+\.(?:mdx?|txt|[cm]?[jt]sx?|py|css|scss|html?|jsonc?|vue|go|rs|'
@@ -259,6 +259,8 @@ class Draft:
                 self.frame = ('Prompts', harness.HELP.splitlines())
             elif kind == 'blocked':
                 self.frame = ('Chat only', self.app.explanation())
+            elif kind == 'create':
+                self.frame = ('New file', ['Enter to check this folder. Review before saving.'])
             elif kind == 'project':
                 self.frame = (('Tor', ['Enter shares relevant excerpts with Jetson. Review edits before saving.'])
                               if self.app.tor else ('Project', ['Enter to find relevant files. Review before sending.']))
@@ -309,6 +311,7 @@ class Draft:
 
 class Session:
     def __init__(self, workspace, link, save, capable, *, grant=None, reason=''):
+        self.last_reply = None
         self.link, self.save, self.capable = link, save, capable
         self.resident = getattr(link, "resident", False) is True
         self.live = self.direct = capable and link.live
@@ -408,7 +411,7 @@ class Session:
                 print('  Cancelled. Nothing sent. Name one target for a single edit.')
                 return
             self.check_permission()
-        self.link.page = None
+        self.last_reply = self.link.page = None
         if self.project.pair(targets, question, lambda prompt: self.infer(prompt, operation='pair'),
                              self.check_permission, tor=self.tor):
             self.focused = True
@@ -417,6 +420,8 @@ class Session:
         prefix, text = harness.split(text)
         if prefix and (not text or text.startswith('/')):
             return 'harness'
+        if self.project and creation.target(text):
+            return 'create'
         kind = route(text, self.focused)
         if self.tor and text.strip() and not text.lstrip().startswith('/'):
             return 'project'
@@ -507,7 +512,7 @@ class Session:
             print('  Ultra needs 32K. Using Standard on ISTA 8K.')
         self.model = target
         self.harness = harness if target == 'qwen4' else ista_harness
-        self.link.page = None
+        self.last_reply = self.link.page = None
         self.focused = False
         if self.project:
             # Discard the outgoing project context. Preserve the trusted file boundary and backups.
@@ -547,6 +552,33 @@ class Session:
         else:
             print('  Preview off · Send on Enter.')
 
+    def new_file(self, name, task=None, prefix=''):
+        self.check_permission()
+        if self.link.pending:
+            raise ValueError('Resolve the pending clarification first.')
+        ws = self.project.ws
+        with ws.new_target(name):
+            print(blue('  New file · ')+clean(str(ws.root / name))+' · Folder writable', flush=True)
+        if task is not None:
+            self.last_reply = self.link.page = None
+            limit = '3,072' if self.model == 'ista' else '8,192'
+            print(blue('  Generating '+clean(name)+' · up to '+limit+' output tokens…'), flush=True)
+            prompt = self.harness.guidance(prefix, task) + creation.prompt(name, task)
+            self.last_reply = self.infer(prompt, operation='create')
+            self.link.page = terminal.html_page(self.last_reply)
+        content = creation.contents(name, self.last_reply or self.link.page)
+        print(blue('  Review before saving'))
+        for line in content.splitlines():
+            print('  + '+clean(line))
+        if input('  Create '+clean(name)+' in this folder? [y/N] ').strip().lower() not in ('y','yes'):
+            print('  Cancelled. No file created. Use /save NAME to review another filename.')
+            return
+        path = ws.create(name, content, approved=True)
+        self.project.reset()
+        self.project.focus = name
+        self.focused = True
+        print(blue('  Created ')+clean(str(path)))
+
     def turn(self, text, draft=None):
         q = text.strip()
         kind = self.intent(q)
@@ -574,7 +606,7 @@ class Session:
             if not draft or not draft.hint_shown:
                 print(blue('  '+CODING_HINT), flush=True)
             self.suggested = True
-        if self.mode == 'quick' and (kind == 'project' or cmd in ('/tor','/project','/pair','/pair-fix','/repair')):
+        if self.mode == 'quick' and (kind in ('project', 'create') or cmd in ('/tor','/project','/pair','/pair-fix','/repair')):
             # Preserve the measured repair budget. Explicit Off remains an opt-out.
             self.mode = 'short'
         if cmd in ('/pair', '/pair-fix'):
@@ -583,7 +615,7 @@ class Session:
             self.check_permission()
             if cmd == '/pair-fix':
                 self.check_pair()
-                self.link.page = None
+                self.last_reply = self.link.page = None
                 if self.project.fix_saved_pair(arg, lambda p: self.infer(p, operation='pair'),
                                                self.check_permission, tor=self.tor):
                     self.focused = True
@@ -599,7 +631,7 @@ class Session:
             prompt, signature = ista_harness.ista_turn(arg)
             if not signature:
                 raise ValueError('Paste the function signature, its code and the requirements after /repair.')
-            self.link.page = None
+            self.last_reply = self.link.page = None
             self.link.request('repair', [prompt, self.mode])
             return
         if self.model != 'qwen4' and cmd == '/doctor' and not (self.model == 'ista32' and self.resident):
@@ -656,7 +688,7 @@ class Session:
             question = project_memory.resume(self.project)
             if question:
                 self.check_permission()
-                self.link.page = None
+                self.last_reply = self.link.page = None
                 self.project.turn(question, read_only=True)
                 self.focused = self.project.focus is not None
         elif cmd in ('/undo', '/forget', '/resume', '/doctor'):
@@ -664,7 +696,7 @@ class Session:
         elif q == '/new':
             self.tor = False
             self.link.request('new')
-            self.link.page = None
+            self.last_reply = self.link.page = None
             if self.project:
                 self.project.reset()
             self.focused = False
@@ -672,6 +704,10 @@ class Session:
             print('  Conversation and file context cleared.')
         elif q == '/status':
             self.status()
+        elif kind == 'create':
+            self.new_file(creation.target(task), task, prefix)
+        elif cmd == '/save' and arg:
+            self.new_file(arg)
         elif q == '/save':
             if self.link.page:
                 path = self.save(base64.b64encode(self.link.page.encode()))
@@ -707,7 +743,7 @@ class Session:
             self.direct = self.live and arg != 'checked'
             self.show_mode()
         elif kind == 'capability':
-            print(blue('  Yes. ')+ 'I can search this folder and propose edits to existing text files.')
+            print(blue('  Yes. ')+ 'I can search this folder, create text files and propose edits to existing text files.')
             print('  You review what goes to the Jetson and approve each change. Try /files.')
         elif q == '/files' or kind == 'list':
             names = ws.files()
@@ -733,7 +769,7 @@ class Session:
             question = arg if cmd == '/project' else task
             if not question:
                 raise ValueError('Try /project followed by your question.')
-            self.link.page = None
+            self.last_reply = self.link.page = None
             # A short answer to a project clarification can specify a requested value.
             replying = (self.focused and self.project.history and '?' in self.project.history[-1][1]
                         and '?' not in question and not re.match(
@@ -774,6 +810,7 @@ class Session:
                     print('  /doctor   Check connection, model and device health')
                 self.permissions()
                 if self.project:
+                    print('  Create a Python file named hello.py · /save NAME   Save the last reply here')
                     print(blue('  /files   /project question   /untrust to switch to chat only'))
                     print('  /tor [task]   Auto-share relevant excerpts with Jetson   /tor off   Leave')
                     print('  /remember [note]   Save a local reminder   /resume   Review it   /forget   Delete it')
@@ -781,8 +818,8 @@ class Session:
                 else:
                     print('  '+self.explanation()[1])
         else:
-            self.link.page = None
-            self.link.request('chat', self.chat_data(q, self.mode))
+            self.last_reply = self.link.page = None
+            self.last_reply = self.link.request('chat', self.chat_data(q, self.mode))
             self.focused = False
             if self.project:
                 self.project.focus = None
@@ -790,6 +827,8 @@ class Session:
             self.idea += 1
             if self.link.page:
                 print(blue('  Type /save to save this page to your Desktop.'))
+                if self.project:
+                    print('  /save NAME.html   Review and create a file in this folder.')
 
 
 def main(save, *, chat_only=False, original=False):
