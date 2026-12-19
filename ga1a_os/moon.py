@@ -1,4 +1,5 @@
 """Moon Duel. Fixed-step arcade physics in an inline terminal panel."""
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
@@ -509,9 +510,46 @@ class PilotProblem(ConnectionError):
     """A fixed, player-facing status from the game's protocol."""
 
 
+class IstaPilot:
+    """One move at a time on the workstation's existing session."""
+    def __init__(self, link):
+        self.link = link
+        self.pending = None
+
+    def __enter__(self):
+        self.worker = ThreadPoolExecutor(max_workers=1)
+        return self
+
+    def __exit__(self, *exc):
+        # Drain the last move, including its done frame, before returning the
+        # channel to chat. Propagate connection errors even on an early exit.
+        self.worker.shutdown()
+        if self.pending is not None:
+            self.receive()
+
+    def submit(self, state):
+        if self.pending is not None:
+            raise RuntimeError('Move already pending')
+        self.pending = self.worker.submit(self.link.request, 'move', state)
+
+    def receive(self):
+        if not self.pending.done():
+            return None
+        future, self.pending = self.pending, None
+        try:
+            reply = future.result()
+        except ValueError:
+            return '!'  # The peer rejected this request and sent its done frame.
+        except OSError as exc:
+            raise ConnectionError('ISTA game link lost. Reopen ga1a.') from exc
+        return reply if isinstance(reply, str) and len(reply) == 1 and reply in MOVES+'~-!' else '-'
+
+
 class Arcade:
-    def __init__(self, sound=None):
+    def __init__(self, sound=None, *, link=None):
         self.sound = sound
+        self.link = link
+        self.model = 'ISTA' if link is not None else 'Qwen4'
         self.match = Match(sound=self.sound)
         self.intro = True
         self.paused = False
@@ -519,7 +557,7 @@ class Arcade:
         self.proc = None
         self.problem = ''
         self.reconnecting = False
-        self.pilot = ''
+        self.pilot = self.model+'  ·  Jetson'
         self.sent = None
         self.failures = 0
         self.next_call = 0
@@ -580,24 +618,26 @@ class Arcade:
         return True
 
     def connected_frame(self, peers, local, now, small):
-        # Close only this game's child. Never restart a service or take over a
-        # busy slot. A fresh child must earn its first move from the live state.
+        # Never restart a service or take over a busy slot.
         if not self.problem:
             if self.proc is None and now < self.next_call:
                 return 'RECONNECTING'
             try:
                 if self.proc is None:
-                    self.proc = peers.enter_context(pilot(local))
+                    self.proc = peers.enter_context(IstaPilot(self.link) if self.link is not None else pilot(local))
                 return self.update(self.proc, now, small)
             except OSError as exc:
                 peers.close()
                 self.proc = self.sent = None
-                self.pilot = ''
+                self.pilot = self.model+'  ·  Jetson'
                 self.first = True
                 self.discard = False
                 self.failures = self.busy_checks = 0
                 if isinstance(exc, PilotProblem):
                     self.problem = str(exc)
+                elif self.link is not None:
+                    # A lost or timed-out shared channel cannot be safely reused.
+                    raise ConnectionError('ISTA game link lost. Reopen ga1a.') from exc
                 elif not self.reconnecting:
                     self.reconnecting = True
                     self.next_call = now + .5
@@ -612,23 +652,29 @@ class Arcade:
             self.paused = True
         if self.paused or self.entry or small:
             return 'PAUSED   ·   P TO RESUME' if self.paused else 'PAUSED'
-        if self.sent is not None and select.select([proc.stdout],[],[],0)[0]:
-            reply = proc.stdout.readline(4)
-            if not reply:
-                raise ConnectionError
+        reply = None
+        if self.sent is not None:
+            if self.link is not None:
+                reply = proc.receive()
+            elif select.select([proc.stdout],[],[],0)[0]:
+                line = proc.stdout.readline(4)
+                if not line:
+                    raise ConnectionError
+                reply = chr(line[0]) if len(line) == 2 and line.endswith(b'\n') else '!'
+        if reply is not None:
             elapsed = now-self.sent
             self.sent = None
             if not self.discard and not game.hold and game.lives:
-                if len(reply) == 2 and reply.endswith(b'\n') and chr(reply[0]) in MOVES:
+                if reply in MOVES:
                     if not self.first and .1 < elapsed < 1.2:
                         self.delay = .7*self.delay + .3*elapsed
-                    game.combo(chr(reply[0]))
+                    game.combo(reply)
                     self.first = self.reconnecting = False
                     self.failures = 0
                     self.busy_checks = 0
                     self.next_call = now+.06
-                    self.pilot = f'Qwen4  ·  {round(elapsed*1000)} ms'
-                elif reply == b'~\n':
+                    self.pilot = f'{self.model}  ·  {round(elapsed*1000)} ms'
+                elif reply == '~':
                     # A slot check is cheap. Re-sample the live arena next time
                     # instead of queuing another generation against a busy slot.
                     self.busy_checks += 1
@@ -636,13 +682,13 @@ class Arcade:
                 else:
                     self.failures += 1
                     if self.failures >= 4:
-                        raise PilotProblem('NO VALID MOVE' if reply == b'-\n' else 'GATEWAY UNAVAILABLE')
+                        raise PilotProblem('NO VALID MOVE' if reply == '-' else 'GATEWAY UNAVAILABLE')
                     self.next_call = now+.12
             self.discard = False
-        if proc.poll() is not None:
+        if self.link is None and proc.poll() is not None:
             raise ConnectionError
         if self.busy_checks >= 15:
-            raise PilotProblem('QWEN4 BUSY')
+            raise PilotProblem(self.model.upper()+' BUSY')
         if self.sent is not None and now-self.sent > 8:
             raise TimeoutError
         if self.intro:
@@ -654,20 +700,23 @@ class Arcade:
             return 'play'
         if self.sent is None and now >= self.next_call:
             state = game.forecast(self.delay)
-            proc.stdin.write(json.dumps(state).encode()+b'\n')
+            if self.link is not None:
+                proc.submit(state)
+            else:
+                proc.stdin.write(json.dumps(state).encode()+b'\n')
             self.sent = now
         if self.busy_checks >= 6 or (self.first and self.busy_checks):
-            return 'QWEN4 BUSY  ·  RETRYING'
+            return self.model.upper()+' BUSY  ·  RETRYING'
         if self.reconnecting:
             return 'RECONNECTING'
         if self.failures >= 2 or (self.first and self.failures):
-            return 'WAITING FOR QWEN4'
+            return 'WAITING FOR '+self.model.upper()
         if self.sent is not None and now-self.sent > FLIGHT:
-            return 'LINKING TO QWEN4'
+            return 'LINKING TO '+self.model.upper()
         return 'play'
 
 
-def play(*, local=False):
+def play(*, local=False, link=None):
     """Own the input area until exit. No alternate screen or scrollback flood."""
     if os.name != 'posix' or not sys.stdin.isatty() or os.environ.get('TERM','dumb') == 'dumb':
         print('  Moon Duel needs a Mac or Linux terminal.')
@@ -681,7 +730,7 @@ def play(*, local=False):
     saved = termios.tcgetattr(fd)
     screen = composer.Screen()
     sound = Sounds(local)
-    arcade = Arcade(sound)
+    arcade = Arcade(sound, link=link)
     pending = []
     failed = False
     try:
@@ -711,6 +760,8 @@ def play(*, local=False):
                         break
     except (EOFError, KeyboardInterrupt):
         pass
+    except ConnectionError:
+        raise
     except OSError:
         failed = True
     finally:

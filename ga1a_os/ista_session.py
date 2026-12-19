@@ -158,8 +158,10 @@ def thinking_label(mode):
 
 
 def ista_limits(context, mode):
+    if mode == 'quick':
+        mode = 'off'
     if mode not in ISTA_BUDGETS:
-        raise SwitchError('Use /think standard, deep, ultra or off for ISTA.')
+        raise SwitchError('Use /think quick, standard, deep, ultra or off for ISTA.')
     budget = ISTA_BUDGETS[mode]
     # Standard retains its original answer cap. Deep matches the 32K study.
     reply = 1024 if budget <= 512 else budget + 1024
@@ -217,11 +219,14 @@ class Ista:
         self.child, self.key, self.terminal = child, key, terminal
 
     @contextmanager
-    def http(self, path, body=None):
+    def http(self, path, body=None, *, preview=None):
         if self.child.poll() is not None:
             raise SwitchError('ISTA stopped. Return to Qwen4.')
         with closing(HTTPConnection('127.0.0.1', PORT, timeout=480 if body else 3)) as conn:
             headers = {'Authorization':'Bearer '+self.key, 'Content-Type':'application/json'}
+            if preview is not None:
+                conn.connect()
+                preview.attach(conn.sock)
             conn.request('POST' if body else 'GET', path, json.dumps(body) if body else None, headers)
             with conn.getresponse() as reply:
                 if path == '/health' and reply.status == 503:
@@ -259,7 +264,7 @@ class Ista:
         if history[-1]['content'].strip() != '7':
             raise SwitchError('ISTA failed its startup check.')
 
-    def transport(self, info, path, body, *, scope=None, repair=None):
+    def transport(self, info, path, body, *, scope=None, repair=None, preview=None):
         mode = body.get('ga1a_thinking', 'off')
         budget, reply = ista_limits(self.context, mode)
         payload = dict(model='qwen4', messages=body['messages'], temperature=0, seed=1,
@@ -268,7 +273,8 @@ class Ista:
         if budget:
             payload['reasoning_budget_tokens'] = budget
         endpoint = '/v1/chat/completions'
-        with self.http(endpoint+'/input_tokens', dict(payload, stream=False)) as response:
+        options = {'preview': preview} if preview is not None else {}
+        with self.http(endpoint+'/input_tokens', dict(payload, stream=False), **options) as response:
             count = json.load(response)['input_tokens']
         limit = self.context - payload['max_tokens']
         if type(count) is not int or count <= 0:
@@ -299,7 +305,7 @@ class Ista:
         payload['cache_prompt'] = eligible and self.last_scope == scope
         self.last_scope = None
         self.pending_scope = scope if eligible else None
-        with self.http(endpoint, payload) as response:
+        with self.http(endpoint, payload, **options) as response:
             yield from response
 
     def answer(self, history, prompt, thinking, *, quiet=False, repair=None):

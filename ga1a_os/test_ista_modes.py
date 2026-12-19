@@ -69,7 +69,7 @@ class Controls(unittest.TestCase):
             self.app.turn('/think deep')
         self.app.turn('/think full')
         self.app.turn('/model ista32')
-        self.assertEqual(self.app.thinking, 'short')
+        self.assertEqual(self.app.thinking, 'quick')
         self.app.turn('/think standard')
         draft = desktop.Draft(self.app)
         draft.update('Hello')

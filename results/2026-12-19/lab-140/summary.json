@@ -1,0 +1,62 @@
+{
+  "seconds": {
+    "replay": {
+      "previous": {
+        "n": 12,
+        "median_first": 0.4011,
+        "median_complete": 0.5513,
+        "max_complete": 4.3514,
+        "exact": 8
+      },
+      "format_cue": {
+        "n": 12,
+        "median_first": 0.46735,
+        "median_complete": 0.58385,
+        "max_complete": 0.7079,
+        "exact": 11
+      }
+    },
+    "everyday": {
+      "previous": {
+        "n": 4,
+        "median_first": 0.3677,
+        "median_complete": 1.68055,
+        "max_complete": 2.5798
+      },
+      "format_cue": {
+        "n": 4,
+        "median_first": 0.41835,
+        "median_complete": 1.5831,
+        "max_complete": 1.8766
+      }
+    },
+    "fresh": {
+      "previous": {
+        "n": 12,
+        "median_first": 0.3814,
+        "median_complete": 0.55185,
+        "max_complete": 0.8786,
+        "exact": 6
+      },
+      "format_cue": {
+        "n": 12,
+        "median_first": 0.44775,
+        "median_complete": 0.5686,
+        "max_complete": 0.7272,
+        "exact": 12
+      }
+    }
+  },
+  "profile": {
+    "profile": "ista32",
+    "min_mib": 1770,
+    "max_c": 44.968
+  },
+  "game": {
+    "n": 12,
+    "valid": 12,
+    "cue_match": 11,
+    "median_seconds": 0.62075,
+    "max_seconds": 0.6468
+  }
+}

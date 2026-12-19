@@ -4,6 +4,7 @@ import sys
 
 
 MOVES = 'BJSAR'
+STRICT_MOVE = ' Return only the capital letter of one available move.'
 
 
 def prompt(state):
@@ -29,7 +30,7 @@ def prompt(state):
 def decide(runtime, terminal, state, *, retry=False):
     question = prompt(state)
     if retry:
-        question += ' Return only the capital letter of one available move.'
+        question += STRICT_MOVE
     info = runtime.session(runtime.STATE)
     if info['model_port'] != 8094:
         return '!'
@@ -38,7 +39,21 @@ def decide(runtime, terminal, state, *, retry=False):
         return '~'  # Still draining the last reply, or another client is active.
     # Separate direct request through the owner gateway. No chat, drafts or tools.
     body = terminal.request_body([], question, True, 'off')
-    stream = terminal.request(info, '/chat/completions', body)
+    return first_move(terminal.request(info, '/chat/completions', body))
+
+
+def ista_decide(model, state):
+    """Use the active private slot. The move never becomes a chat turn."""
+    question = prompt(state) + STRICT_MOVE
+    with model.http('/slots') as response:
+        slot, = json.load(response)
+    if slot['is_processing']:
+        return '~'
+    body = model.terminal.request_body([], question, True, 'off')
+    return first_move(model.transport(None, '/chat/completions', body, scope=None))
+
+
+def first_move(stream):
     try:
         for row in stream:
             if not row.startswith(b'data:'):

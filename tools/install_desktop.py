@@ -21,7 +21,7 @@ def archive():
                      'ga1a_os/harness.py', 'ga1a_os/ista_harness.py', 'chat/specialists.py',
                      'ga1a_os/doctor.py', 'ga1a_os/project_memory.py',
                      'ga1a_os/moon.py', 'ga1a_os/moon_audio.py', 'ga1a_os/moon_pilot.py',
-                     'ga1a_os/folder_trust.py', 'ga1a_os/desktop.py', 'ga1a_os/desktop_peer.py', 'ga1a_os/ista_session.py', 'ga1a_os/terminal.py',
+                     'ga1a_os/folder_trust.py', 'ga1a_os/desktop.py', 'ga1a_os/desktop_peer.py', 'ga1a_os/ista_preview.py', 'ga1a_os/ista_session.py', 'ga1a_os/terminal.py',
                      'ga1a_os/composer.py', 'ga1a_os/typing_preview.py', 'ga1a_os/running_sum.py'):
             src = ROOT / name
             if src.is_symlink() or not src.is_file():

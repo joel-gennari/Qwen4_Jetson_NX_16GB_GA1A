@@ -37,6 +37,56 @@ def ista_message(question):
     return ista_turn(question)[0]
 
 
+# In Quick, longer specialist prompts can outweigh a one-word answer. Match
+# the requested form outside literals, without inspecting earlier turns.
+_EXACT = re.compile(
+    r'(?:^|[.?!,]\s+)(?:only|just) (?:the|a|an)\b|'
+    r'\b(?:reply|return|answer|respond|give|output|say|print|write) '
+    r'(?:with |me )?(?:only|just|exactly)\b|\bonly\s*[.!]?\s*$|'
+    r'\b(?:one|a single) (?:word|digit|number|letter|character)\b|'
+    r'\b(?:no (?:extra text|explanation|commentary)|yes or no)\b')
+_BRIEF = re.compile(r'\b(?:briefly|in brief|keep it short|(?:one|a single) (?:short )?sentence|'
+                    r'(?:under|at most|fewer than|no more than) \d+ words)\b')
+_CUSTOM = re.compile(r'\b(?:markdown|html|css|json|xml|csv|yaml|code|script|function|'
+                     r'bold|italics?|table|headings?|bullets?|step by step|in detail|in depth)\b')
+
+
+_SLICE = re.compile(
+    r'(?:please )?(?:reply with|return|give me|output|print) (?:only|just) the '
+    r'(first|last) ([1-9]|one|two|three|four|five|six|seven|eight|nine) '
+    r'(characters?|digits?) of ([A-Za-z0-9_-]{2,80})[.!]?', re.I | re.ASCII)
+
+
+def slice_hint(question):
+    """Provide literal evidence only for an unambiguous standalone ASCII slice."""
+    match = _SLICE.fullmatch(question)
+    if not match:
+        return ''
+    direction, count, unit, literal = match.groups()
+    words = 'one two three four five six seven eight nine'.split()
+    size = int(count) if count.isdigit() else words.index(count.lower()) + 1
+    part = literal[:size] if direction.lower() == 'first' else literal[-size:]
+    if len(part) != size or (unit.lower().startswith('digit') and not part.isdigit()):
+        return ''
+    return f'Checked {size}-character slice: {part}. Copy only that exact slice in plain text.'
+
+
+def quick_turn(question):
+    """One short formatting cue for implicit Quick chat. Keep the original input intact."""
+    profile = specialists.select(question, format_hint=True, trial=True) or {}
+    guidance = profile.get('guidance', '')
+    if (len(question) <= 512 and '\n' not in question and not question.lstrip().startswith('/')
+            and profile.get('key') in (None, 'math', 'exact-text', 'constraints')):
+        prose = specialists.LITERAL.sub(' ', question).strip().casefold()
+        if not _CUSTOM.search(prose):
+            if _EXACT.search(prose):
+                guidance = (slice_hint(question) or
+                            'Return only the requested answer in plain text. No Markdown or extra words.')
+            elif _BRIEF.search(prose):
+                guidance = 'Answer directly and briefly in the requested format.'
+    return question + ('\n\n' + guidance if guidance else ''), False
+
+
 def guidance(prefix, question):
     """Respect explicit specialist commands and keep them out of automatic repair tuning."""
     if prefix:

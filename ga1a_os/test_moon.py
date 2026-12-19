@@ -1,11 +1,13 @@
 """Synthetic arena checks, without a running model or access to user files."""
 from contextlib import ExitStack, nullcontext
+from io import BytesIO
 import json
 import os
 import random
 import re
 import struct
 from pathlib import Path
+from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
@@ -560,6 +562,91 @@ class Audio(unittest.TestCase):
 
 
 class Pilot(unittest.TestCase):
+    def test_ista_direct_move_uses_strict_prompt_from_start(self):
+        model = Mock(terminal=terminal)
+        state = [2, 0, 0, 10, 9]
+        for text, expected in [(' J', 'J'), ('JUMP', '-'), ('#', '-'), ('\x1b', '-')]:
+            stream = BytesIO(b'data: '+json.dumps({'choices':[{'delta':{'content':text}}]}).encode()+b'\n')
+            model.http.return_value = BytesIO(b'[{"is_processing":false}]')
+            model.transport.return_value = stream
+            self.assertEqual(moon_pilot.ista_decide(model, state), expected)
+            self.assertTrue(stream.closed)
+            model.http.assert_called_with('/slots')
+            question = moon_pilot.prompt(state)+' Return only the capital letter of one available move.'
+            model.transport.assert_called_with(None, '/chat/completions',
+                                               terminal.request_body([], question, True, 'off'), scope=None)
+        model.transport.reset_mock()
+        model.http.return_value = BytesIO(b'[{"is_processing":true}]')
+        self.assertEqual(moon_pilot.ista_decide(model, state), '~')
+        model.transport.assert_not_called()
+        model.http.reset_mock()
+        with self.assertRaises(ValueError):
+            moon_pilot.ista_decide(model, ['text'] * 5)
+        model.http.assert_not_called()
+
+    def test_ista_game_keeps_running_during_move_then_drains_on_exit(self):
+        started, release = Event(), Event()
+        def move(*args):
+            started.set()
+            if not release.wait(3):
+                raise TimeoutError
+            return 'J'
+
+        link = Mock()
+        link.request.side_effect = move
+        a = moon.Arcade(link=link)
+        a.key(' ')
+        with patch.object(moon, 'pilot') as ssh, ExitStack() as peers:
+            try:
+                self.assertEqual(a.connected_frame(peers, False, 0, False), 'play')
+                self.assertTrue(started.wait(2))
+                link.request.assert_called_once_with('move', a.match.forecast(a.delay))
+                a.key('d')
+                self.assertEqual(a.connected_frame(peers, False, .2, False), 'play')
+                self.assertEqual(link.request.call_count, 1)
+                self.assertFalse(a.key('q'))
+            finally:
+                release.set()
+        ssh.assert_not_called()
+        self.assertIsNone(a.proc.pending)
+        self.assertEqual(a.match.red.jump, 0)
+
+    def test_ista_busy_resamples_then_updates_pilot_name(self):
+        link = Mock()
+        link.request.side_effect = ['~', 'J']
+        a = moon.Arcade(link=link)
+        a.key(' ')
+        with ExitStack() as peers:
+            a.connected_frame(peers, False, 1, False)
+            a.proc.pending.result(timeout=2)
+            self.assertIn('ISTA BUSY', a.connected_frame(peers, False, 1.01, False))
+            a.key(' ')
+            a.connected_frame(peers, False, 1.10, False)
+            a.proc.pending.result(timeout=2)
+            self.assertEqual(link.request.call_args.args[1][1], 0)
+            self.assertEqual(a.connected_frame(peers, False, 1.65, False), 'play')
+            self.assertEqual(a.pilot, 'ISTA  ·  550 ms')
+            self.assertEqual(a.match.red.jump, 1)
+
+    def test_ista_link_failure_is_fatal_even_during_exit(self):
+        link = Mock()
+        link.request.side_effect = ConnectionError('Lost SSH')
+        with self.assertRaisesRegex(ConnectionError, 'Reopen ga1a'), moon.IstaPilot(link) as pilot:
+            pilot.submit([2, 0, 0, 10, 9])
+        link.request.assert_called_once()
+
+    def test_ista_rejects_malformed_moves_and_consumes_peer_errors(self):
+        link = Mock()
+        link.request.side_effect = ['JUMP', '', None, 'JS', ValueError('rejected')]
+        with moon.IstaPilot(link) as pilot:
+            for expected in ['-', '-', '-', '-', '!']:
+                pilot.submit([2, 0, 0, 10, 9])
+                with self.assertRaises(RuntimeError):
+                    pilot.submit([2, 0, 0, 10, 9])
+                with self.assertRaises(ValueError) if expected == '!' else nullcontext():
+                    pilot.pending.result(timeout=2)
+                self.assertEqual(pilot.receive(), expected)
+
     def test_pilot_advice_tracks_flight_time_and_available_slides(self):
         prompt = moon_pilot.prompt
         self.assertIn('Jump over',prompt([2,0,0,13,25]))

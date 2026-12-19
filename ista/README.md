@@ -6,8 +6,9 @@ Started 17 December 2026. ISTA is the recommended coding option on the prepared 
 
 ## Try ISTA in the terminal
 
-GA1A starts with Qwen4. Type `\model` and choose **3** for [ISTA 32K](../ga1a_os/PROJECT.md#model-selection), or use `/model ista32`. Choose **2** for 8K. The coding suggestion appears only on Qwen4. Switching selects the dedicated ISTA harness and temporarily pauses Qwen4 and its gateway. Use `/model qwen4` or exit to restore them.
+The interactive workstation defaults to [ISTA 32K](../ga1a_os/PROJECT.md#model-selection) on the prepared Jetson. Use `\model` to change models or launch `ga1a --qwen4` to stay on the original service. The coding suggestion appears only on Qwen4. Switching selects the dedicated ISTA harness and temporarily pauses Qwen4 and its gateway. Use `/model qwen4` or exit to restore them.
 
+- **Quick** · `/think quick` is the default for direct replies, with Standard thinking for project work and recognised Python repairs. [Live typing and Moon Duel](../ga1a_os/LIVE.md) use the active model.
 - **Standard** · `/think standard` starts with 512 thinking tokens. Use `/repair` on 32K for a self-contained Python function.
 - **Deep** · `/think deep` allows 4,096. We recommend this for difficult [paired edits](../ga1a_os/PROJECT.md#working-across-files-with-ista).
 - **Ultra** · `/think ultra` allows 8,192 on 32K only. Its effect on coding accuracy and speed is unknown.
@@ -15,6 +16,8 @@ GA1A starts with Qwen4. Type `\model` and choose **3** for [ISTA 32K](../ga1a_os
 Both sizes share one ISTA chat. See [input limits](../ga1a_os/PROJECT.md#ista-thinking-modes) before choosing a larger budget. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. The [short repair treatment](../jetson/ista134/README.md) recovered 19/20 from the earlier 15/20 and solved 6/6 fresh cases.
 
 ## Current result
+
+**[Quick chat and Moon Duel](../results/2026-12-19/lab-140/README.md).** A short format cue improved exact replies on 12 new questions from 6 to 12. A character extraction regression on an earlier question led to a separate, narrowly scoped literal check. The pilot returned 12 valid moves on fresh states and matched 11 cues.
 
 **[Thinking budgets at 32K](../jetson/ista138/README.md).** On nine previously used eight-file Python projects, ISTA solved 4/9 at 512, 7/9 at 2,048 and 8/9 at 4,096. Qwen4 solved 2/9, 4/9 and 4/9 respectively. At 4,096, ISTA solved two of the hardest three and Qwen4 had no verified hard solves. ISTA generated 32.33 tokens/s against Qwen4’s 37.72 but took 86.63 seconds per project against 111.88. Each model used its own harness. A supervised ISTA replay starting at 2,048 solved all nine with two extra requests. These small replays informed the recommendation for Deep.
 

@@ -12,6 +12,8 @@ import sys
 
 # SSH prepends this module's source so that older installed gateways need no upgrade.
 if __name__ != '__main__':
+    from ga1a_os.ista_preview import IstaPreview
+    from ga1a_os.moon_pilot import ista_decide
     from ga1a_os.ista_session import (SwitchError, RecoveryError, ista_session, ISTA_PROFILES,
                                       ista_limits, thinking_label)
 
@@ -44,7 +46,7 @@ class Stream:
 
     def write(self, text):
         if self.ista_mode:
-            if text == '  GA1A · Short  ':
+            if text in ('  GA1A · Short  ', '  GA1A  '):
                 text = f'  ISTA · {thinking_label(self.ista_mode)}  '
             self.ista_mode = None
         if text:
@@ -69,6 +71,9 @@ def run(events, runtime, terminal, typing_preview, notices):
     try:
         for event in events:
             if ista and ista.child.poll() is not None:
+                if preview:
+                    preview.close()
+                    preview = None
                 lease.close()
                 send('fatal', 'ISTA stopped. Qwen4 was restored. Reopen ga1a.')
                 return
@@ -81,6 +86,13 @@ def run(events, runtime, terminal, typing_preview, notices):
                 continue
             op, data = event
             if op == 'draft' and ista:
+                revision, *draft = data
+                if preview and preview.data != draft:
+                    preview.close()
+                    preview = None
+                if preview is None:
+                    preview = IstaPreview(ista, history, draft)
+                last = None
                 continue
             if op == 'draft':
                 revision, text, direct, thinking = data
@@ -98,6 +110,9 @@ def run(events, runtime, terminal, typing_preview, notices):
                     preview.close()
                     preview = None
                 continue
+            if ista and preview and op != 'chat':
+                preview.close()
+                preview = None
             try:
                 with redirect_stdout(Stream()) as stream:
                     if op == 'model':
@@ -131,13 +146,16 @@ def run(events, runtime, terminal, typing_preview, notices):
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
                         if ista:
-                            stream.ista_mode = mode
-                        local = preview.local_answer(text) if preview else None
-                        if ista and len(data) == 5 and data[4] == 'signature':
-                            ista.answer(history, text, mode, repair='auto')
-                        elif ista:
-                            ista.answer(history, text, mode)
-                        elif local is not None:
+                            if not (preview and preview.submit(history, data)):
+                                if preview:
+                                    preview.close()
+                                    preview = None
+                                stream.ista_mode = mode
+                                if data[4:] == ['signature']:
+                                    ista.answer(history, text, mode, repair='auto')
+                                else:
+                                    ista.answer(history, text, mode)
+                        elif preview and (local := preview.local_answer(text)) is not None:
                             print('  GA1A  ' + local)
                             history.extend([dict(role='user', content=text), dict(role='assistant', content=local)])
                         else:
@@ -151,6 +169,10 @@ def run(events, runtime, terminal, typing_preview, notices):
                             # instructions. A pending decision needs the exact input.
                             history[-2] = dict(role='user', content=data[3])
                         send('page', terminal.html_page(answer) if pending is None else None)
+                    elif op == 'move':
+                        if not ista or pending:
+                            raise SwitchError('Moon Duel requires an idle ISTA session.')
+                        send('result', ista_decide(ista, data))
                     elif op == 'repair':
                         if not ista or not ista.can_repair or pending:
                             raise SwitchError('Standalone repair requires the verified ISTA 32K repair router.')
@@ -224,9 +246,11 @@ def run(events, runtime, terminal, typing_preview, notices):
                     preview = None
                 send('done', pending)
     finally:
-        lease.close()
-        if preview:
-            preview.close()
+        try:
+            if preview:
+                preview.close()
+        finally:
+            lease.close()
 
 
 if __name__ == '__main__':

@@ -12,7 +12,9 @@ GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a headless **Jetson Orin NX 16 GB**
 
 ## Coding performance
 
-**We recommend ISTA 32K for coding.** GA1A starts on the original Qwen4 for faster replies. In the workstation, type `\model` and choose **3** to switch to ISTA and its dedicated coding harness. For difficult multi-file work, use `/think deep`.
+**The workstation starts on ISTA 32K Quick.** On the prepared Jetson, `ga1a` uses direct replies for everyday chat and gives project work 512 thinking tokens. For difficult multi-file work, use `/think deep`. Live typing and [Moon Duel](#moon-duel) work with both models.
+
+**Need the browser or API?** Start with `ga1a --qwen4` to keep the original service online. ISTA takes exclusive use of the board until you [switch back or exit](#model-selection).
 
 In a [32K replay of nine eight-file Python projects](jetson/ista138/README.md), ISTA passed independent checks on **eight projects** on the first attempt. Qwen4 passed on **four**. ISTA generated tokens a little more slowly but finished sooner on average because its harness requested both edits together. Qwen4 made two separate requests.
 
@@ -72,7 +74,7 @@ Use `python3 -IB setup_ga1a.py --check` for checks alone. Once installed, run `g
 
 ## Model selection
 
-Both run Qwen4-35B-A3B on the same Jetson. The original uses IQ1_M and an IQ4_NL lookup table. [ISTA](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) uses GSQ-RCO IQ2_S and a BF16 lookup table.
+Both models run Qwen4-35B-A3B on the same Jetson. The original uses IQ1_M and an IQ4_NL lookup table. [ISTA](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) uses GSQ-RCO IQ2_S and a BF16 lookup table.
 
 ### Switch models
 
@@ -80,21 +82,24 @@ Run `ga1a` on your computer, then type `\model` or `/model` in the GA1A terminal
 
 | Choice | Direct command | When to use it |
 | --- | --- | --- |
-| **1 · Qwen4 32K** | `/model qwen4` | Default at startup. Faster replies, live typing and single-file edits. |
+| **1 · Qwen4 32K** | `/model qwen4` | Keep the original gateway, browser, API and checked previews available. |
 | **2 · ISTA 8K** | `/model ista` | Short coding tasks with small inputs. |
-| **3 · ISTA 32K** | `/model ista32` | **Recommended for coding.** Larger files, two-file repairs and Ultra thinking. |
+| **3 · ISTA 32K** | `/model ista32` | **Workstation default.** Quick chat, larger files, two-file repairs and Ultra thinking. |
 
-Both ISTA sizes share one chat. Qwen4 keeps its own history. ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection) on the Jetson and pauses live typing, browser and API access. Use `/model qwen4` or exit to restore them. Browser and API credentials renew on restart.
+Both ISTA sizes share one chat. Qwen4 keeps its own history. ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection) on the Jetson and pauses browser and API access. If the installation is missing or busy, the launcher tries to stay on Qwen4. Use `/model qwen4` or exit to restore them. Browser and API credentials renew on restart.
 
-When Qwen4 recognises a coding request, the blue panel suggests ISTA once per session. Switching is always your choice. The suggestion stays hidden on both ISTA profiles.
+When Qwen4 recognises a coding request, the blue panel suggests ISTA once per session. The suggestion stays hidden on ISTA and never changes the active model.
 
 ### ISTA thinking modes
 
 | Mode | Command | Thinking tokens | When to use it |
 | --- | --- | ---: | --- |
-| Standard | `/think standard` | 512 | Default for quick repairs and the most room for input |
+| **Quick** | `/think quick` | 0 for chat | Default. Uses Standard for project work, recognised Python repairs and repair commands. |
+| Standard | `/think standard` | 512 | Short reasoning and repairs |
 | Deep | `/think deep` | 4,096 | Difficult logic and coordinated edits |
 | Ultra | `/think ultra` | 8,192 | 32K only. Coding performance at this budget is unmeasured. |
+
+On [12 fresh short questions](results/2026-12-19/lab-140/README.md), Quick’s new formatting instruction improved exact replies from 6/12 to 12/12. Median time to a complete reply rose from 0.55 to 0.57 seconds.
 
 Use **Ctrl-T** to change one draft or `/think` with a mode name to set the session preference. Larger budgets leave [less room for input](ga1a_os/PROJECT.md#ista-thinking-modes). Check `/status` before sending a long prompt.
 
@@ -135,15 +140,15 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | At the prompt | What it does |
 | --- | --- |
 | `/` or `/prompts` | See [one-message prompts](ga1a_os/PROJECT.md#one-message-prompts). Try `/code Write a Python palindrome test` or `/math What is 15% of 240?` |
-| `/play` | Challenge Qwen4 to [Moon Duel](#moon-duel) in the terminal. Esc returns to chat. |
+| `/play` | Challenge the active model to [Moon Duel](#moon-duel) in the terminal. Esc returns to chat. |
 | `/status`, `/untrust` | Check the mode or forget the active project and switch to chat only |
 | `/undo` | Review and restore the last approved project save in this session. Stops if the file has changed. |
 | `/remember Check the mobile menu` | Review and save one local note for this folder |
 | `/resume`, `/forget` | Check current files against the note with your approval, or delete the note |
-| `/doctor` | Check the connection, gateway, model, versions, RAM, temperature and folder access |
+| `/doctor` | On Qwen4, check the connection, gateway, hardware and folder access. Use `/status` on ISTA. |
 | `/files`, `/find reset`, `/open AGENTS.md` | List, search or inspect locally |
 | `/project` followed by a question | Explicitly ask about this folder |
-| `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first or wait for Enter |
+| `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first (Qwen4 only) or wait for Enter |
 | **Ctrl-T** | Change thinking for one message. Qwen4 offers Off, Short and Full. See [ISTA modes](#ista-thinking-modes). |
 | **Ctrl-G** or **Fn+Ctrl-G** on Mac | Load an editable starter or cycle ideas |
 | `/save` | Export a complete HTML page from chat to your Desktop |
@@ -155,15 +160,15 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 
 ## Moon Duel
 
-**How many times can you hit Qwen4 before you lose five lives?** You're the blue astronaut. The same model that helps you code on the Jetson plays the red one.
+**How many times can you hit the red astronaut before you lose five lives?** You're the blue astronaut. The same model that helps you code on the Jetson plays the red one.
 
 ![Moon Duel in the GA1A terminal. The blue astronaut jumps over a red shot as a low blue shot heads towards Qwen4 on the opposite ledge.](ga1a_os/moon-duel.svg)
 
 On Mac or Linux, run `ga1a` with your Jetson connected. Type `/play`, press Enter, then press **Space** to start. Both astronauts fire automatically.
 
-**Shots at the same height cancel in midair.** Standing fires through the middle, jumping fires high and sliding fires low. Try sliding just before the next volley to sneak a shot under Qwen4’s return fire.
+**Shots at the same height cancel in midair.** Standing fires through the middle, jumping fires high and sliding fires low. Try sliding just before the next volley to sneak a shot under the opponent’s return fire.
 
-Move with **A/D**, jump with **W** and slide with **Space**. Double-tap Space to chain slides, or jump straight out of one. At the ledge, reverse direction. If the game loses its connection, it tries to reconnect once. Press **R** if prompted to retry. **Esc** brings you back to the same chat. [Controls and how Qwen4 plays](ga1a_os/LIVE.md#moon-duel)
+Move with **A/D**, jump with **W** and slide with **Space**. Double-tap Space to chain slides, or jump straight out of one. At the ledge, reverse direction. Qwen4 can reconnect its game channel once. If the shared ISTA connection drops, reopen the workstation. Press **R** if prompted to retry. **Esc** brings you back to the same chat. [Controls and how the opponent plays](ga1a_os/LIVE.md#moon-duel)
 
 ## Connect to a headless Jetson
 

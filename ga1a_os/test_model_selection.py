@@ -40,18 +40,21 @@ class Choice(unittest.TestCase):
             self.assertNotIn('experimental', self.output.getvalue().casefold())
             self.assertIn('Recommended for coding', self.output.getvalue())
             self.assertEqual(self.app.model, 'ista')
-            self.assertFalse(self.app.live)
-            self.assertEqual(self.app.thinking, 'short')
+            self.assertTrue(self.app.live)
+            self.assertEqual(self.app.thinking, 'quick')
             self.assertIsNone(self.link.page)
             self.assertEqual(self.app.project.history, [])
             draft = desktop.Draft(self.app)
             draft.update('A draft')
             draft.cycle_thinking()
+            self.assertEqual(draft.thinking, 'short')
+            draft.cycle_thinking()
             self.assertEqual(draft.thinking, 'deep')
             draft.cycle_thinking()
-            self.assertEqual(draft.thinking, 'off')
-            self.link.send.assert_not_called()
-            for command in ('/think full', '/play', '/live fast'):
+            self.assertEqual(draft.thinking, 'quick')
+            self.assertEqual(self.link.send.call_args.args[0], 'draft')
+            self.app.turn('/think standard')
+            for command in ('/think full', '/live checked'):
                 with self.assertRaises(ValueError):
                     self.app.turn(command)
             self.app.turn('/plain Hello')
@@ -136,8 +139,9 @@ class Choice(unittest.TestCase):
         self.app.turn(r'\model 3')
         self.assertEqual(self.app.model, 'ista32')
         self.assertEqual(self.app.thinking, 'off')
-        self.assertFalse(self.app.live or self.app.direct)
-        for command in ('/think full', '/play', '/live fast', '/doctor'):
+        self.assertTrue(self.app.live and self.app.direct)
+        self.app.turn('/live off')
+        for command in ('/think full', '/live checked', '/doctor'):
             with self.assertRaises(ValueError):
                 self.app.turn(command)
         self.app.turn('/model ista')

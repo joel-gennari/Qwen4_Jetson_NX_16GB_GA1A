@@ -107,6 +107,11 @@ def main(args):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from ga1a_os import doctor
         return doctor.run()
+    original = '--qwen4' in args
+    if original:
+        args = [arg for arg in args if arg != '--qwen4']
+        if args not in ([], ['.'], ['project'], ['chat']):
+            raise SystemExit('Use ga1a [chat|project|.] --qwen4')
     if args in ([], ['.'], ['project'], ['chat']):
         if not sys.stdin.isatty() or not sys.stdout.isatty():
             raise SystemExit('Open GA1A in an interactive terminal.')
@@ -114,21 +119,22 @@ def main(args):
         if base.is_file() or (base / 'ga1a_os/desktop.py').is_file():
             sys.path.insert(0, str(base))
             from ga1a_os import desktop as workstation
-            return workstation.main(save, chat_only=args == ['chat'])
+            return workstation.main(save, chat_only=args == ['chat'], original=original)
         # Older standalone copies have no local project modules.
         if args in (['.'], ['project']):
             raise SystemExit('Install the workstation launcher to enable folder access.')
         print('  Chat only  ·  No project access. Install the workstation launcher for files.', flush=True)
         args = []
     if args in (['--help'], ['help']):
-        print('  ga1a         Chat or work on files from the same prompt')
+        print('  ga1a         ISTA 32K Quick · chat or work on files')
+        print('  ga1a --qwen4 Keep the original gateway and Qwen4 active')
         print('  ga1a .       Review access to the current folder')
         print('  /files       List eligible files locally    /project   Ask about this folder')
         print('  ga1a chat    Open quick chat without project access', flush=True)
         print('  /untrust     Forget this folder and switch to chat only', flush=True)
         print('  ga1a doctor  Check your connection and Jetson health')
         print('  /model       Choose Qwen4 for faster replies or ISTA for coding repairs')
-        print('  /play        Moon Duel against Qwen4    Esc    Return to chat')
+        print('  /play        Moon Duel against the active model    Esc    Return to chat')
         print('  /undo        Review the last project save')
         print('  /remember    Save a local note    /resume    Review it    /forget    Delete it', flush=True)
     if args:
