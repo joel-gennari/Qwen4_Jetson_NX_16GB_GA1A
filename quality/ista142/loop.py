@@ -1,5 +1,6 @@
 """One private, time-limited resident ISTA prompt experiment. No proposal execution."""
 import json
+import os
 from pathlib import Path
 import random
 import re
@@ -74,14 +75,24 @@ def bank(goal, split):
     return rows, answers
 
 
-def score(reply, answers):
+def grade(reply, answers):
     try:
         values = json.loads(reply)
     except (ValueError, RecursionError):
-        return None
-    if type(values) != list or len(values) != len(answers) or any(type(v) != int for v in values):
-        return None
-    return [i+1 for i, (v, a) in enumerate(zip(values, answers)) if v == a]
+        if not reply.strip():
+            return None, 'empty'
+        return None, 'fenced' if reply.strip().startswith('```') else 'invalid JSON'
+    if type(values) != list:
+        return None, 'not array'
+    if len(values) != len(answers):
+        return None, 'wrong length'
+    if any(type(v) != int for v in values):
+        return None, 'non-integer'
+    return [i+1 for i, (v, a) in enumerate(zip(values, answers)) if v == a], 'valid'
+
+
+def score(reply, answers):
+    return grade(reply, answers)[0]
 
 
 def improves(old, new):
@@ -118,8 +129,9 @@ def experiment(goal, ask, log, remaining):
         start = time.monotonic()
         reply, stop = ask(prompt)
         valid = stop == 'stop'
-        hits = score(reply, expected) if expected and valid else None
-        log(stage=stage, seconds=round(time.monotonic()-start, 2), stop=stop, hits=hits)
+        hits, delivery = grade(reply, expected) if expected and valid else (None, None)
+        log(stage=stage, seconds=round(time.monotonic()-start, 2), stop=stop, hits=hits,
+            delivery=delivery, characters=len(reply))
         return (reply if valid else ''), hits
 
     def solve(split, hint, stage):
@@ -128,6 +140,8 @@ def experiment(goal, ask, log, remaining):
                   'integers in row order.\n' + json.dumps(rows))
         if hint:
             prompt += '\nMethod suggestion: ' + hint
+        prompt += ('\nYour entire final answer must be one bare JSON array of eight integers. '
+                   'Start with [ and end with ]. No Markdown, code fences or explanation.')
         return call(stage, prompt, expected)
 
     reply, baseline = solve(0, '', 'control')
@@ -136,18 +150,28 @@ def experiment(goal, ask, log, remaining):
         return
     rows, answers = bank(goal, 0)
     best, hint, history = baseline or [], '', []
+    failures = []
     for i in range(1, 21):
         if remaining() < (1280 if hint else 560) or len(best) == 8:
             break
         proposal, _ = call(f'revise{i}', RULES[goal] + '\nDevelopment rows: ' + json.dumps(rows)
                            + '\nControl output: ' + reply[:150] + '\nCorrect: ' + json.dumps(answers)
                            + '\nBest method: ' + hint + '\nRecent attempts and correct row numbers: '
-                           + json.dumps(history[-4:]) + '\nImprove your own solving method based on errors. '
+                           + json.dumps(history[-4:]) + f'\nAttempt {i}. Recent rejection reasons: '
+                           + json.dumps(failures[-3:]) + '\nImprove your own solving method based on errors. '
                            'Give one new reusable plain English instruction under two hundred characters. '
                            'No digits, examples, answers, formatting or tools. Output only that instruction.')
         proposal = proposal.strip()
-        if not re.fullmatch(r"[A-Za-z][A-Za-z ,.'():;/-]{5,199}", proposal) or proposal in [h[0] for h in history]:
-            log(rejected=i)
+        reason = None
+        if not 6 <= len(proposal) <= 200:
+            reason = 'Use six to two hundred characters.'
+        elif not re.fullmatch(r"[A-Za-z][A-Za-z ,.'():;/-]{5,199}", proposal):
+            reason = 'Start with a letter and use only English words and simple punctuation.'
+        elif proposal in [h[0] for h in history]:
+            reason = 'Duplicate method. Try a different approach.'
+        if reason:
+            failures.append(reason)
+            log(rejected=i, reason=reason)
             continue
         output, hits = solve(0, proposal, f'test{i}')
         history.append((proposal, hits, output[:100]))
@@ -173,6 +197,13 @@ def experiment(goal, ask, log, remaining):
 def main(goal):
     start = time.monotonic()
     def log(**fields):
+        # The resident guard truncates hourly. Keep only point samples with events.
+        try:
+            path = Path('/run/user')/str(os.getuid())/'ga1a-ista/monitor.csv'
+            stamp, _, _, _, peak, ram = path.read_text().splitlines()[-1].split(',')
+            fields.update(sample=stamp, max_C=float(peak), available_MiB=int(ram))
+        except (OSError, ValueError, IndexError):
+            pass
         print(json.dumps(dict(elapsed=round(time.monotonic()-start, 1), **fields)), flush=True)
     def timeout(*_):
         raise TimeoutError

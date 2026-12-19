@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from quality.ista142.loop import RULES, bank, experiment, improves, score
+from quality.ista142.loop import RULES, bank, experiment, grade, improves, score
 
 
 class TestLoop(unittest.TestCase):
@@ -21,11 +21,25 @@ class TestLoop(unittest.TestCase):
                             if all((a*x+b) % 11+c == y for x, y in row['pairs'])])
 
     def test_grading(self):
+        self.assertEqual(grade('```json\n[1]\n```', [1]), (None, 'fenced'))
+        self.assertEqual(grade('', [1]), (None, 'empty'))
+        self.assertEqual(grade('[1]', [1, 2]), (None, 'wrong length'))
         for reply in ('[true]', '[1.0]', '1', '[]', 'text'):
             self.assertIsNone(score(reply, [1]))
         self.assertFalse(improves([1], [2, 3]))
         self.assertFalse(improves(None, [1]))
         self.assertFalse(improves([1], [1]))
+
+    def test_rejections_change_feedback(self):
+        prompts, events = [], []
+        def ask(prompt):
+            prompts.append(prompt)
+            return ('[]' if len(prompts) == 1 else 'Use 7 steps.'), 'stop'
+        experiment(2, ask, lambda **kw: events.append(kw), lambda: 3600)
+        self.assertEqual(len(set(prompts)), 21)
+        self.assertIn(events[2]['reason'], prompts[2])
+        self.assertEqual(events[0]['delivery'], 'wrong length')
+        self.assertEqual(events[-1]['result'], 'invalid control, diagnostic only')
 
     def test_confirmation(self):
         def answer(split, miss):

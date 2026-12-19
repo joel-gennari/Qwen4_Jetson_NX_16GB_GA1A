@@ -1403,3 +1403,13 @@ The detached client uses the authenticated gateway and the existing guard.
 One SSH poll timed out. Two subsequent checks connected, with the client
 waiting on the first request and 1,607 MiB available at 43.75 °C. No
 performance claim or default change. Review each window before advancing.
+
+### 20:44 · Round 142 window one review
+
+[Trace diagnosis](quality/ista142/README.md#window-1--trace-diagnosis)
+ended after 1,019.5 s. All three solver replies failed strict delivery.
+Eighteen of 20 revision requests repeated an unchanged prompt after
+rejection. No accuracy comparison or promotion. Guard rotation prevented
+full telemetry recovery. The same ISTA owner remained ready. For signed
+ranges, give rejection feedback, clarify output equally for both arms
+and record delivery categories and sampled guard readings. Retain Ultra.

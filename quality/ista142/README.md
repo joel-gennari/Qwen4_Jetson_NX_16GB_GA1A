@@ -59,3 +59,29 @@ is active. Stop after reviewing window five. If a check fails, investigate
 before continuing. Keep the installed service and all settings intact.
 
 Run `python3 -B -m unittest discover -s quality/ista142` offline.
+
+## Window 1 · Trace diagnosis
+
+On 19 December 2026 the [original runner](loop.py) at commit `30936f0`
+finished in 1,019.5 seconds with exit 0 and empty dispatch. All 23 calls
+ended normally. The control (110.30 s) and both candidate solves (145.24
+and 88.18 s) failed strict delivery. The original events distinguish
+neither the exact formatting defect nor the underlying accuracy. No
+confirmation calls, measurable wins or losses, or adopted instruction.
+
+Of 20 revision requests, two produced testable methods. Requests 3–20
+were rejected by the method filter and used identical prompts because
+rejection left the history unchanged. The specific rejection reasons
+were not recorded. Retire the development batch. The hourly guard file
+had reset at 20:15 before review. Early live samples reached 44.5 °C
+and went as low as 1,607 MiB available. Full-run extremes are unknown.
+
+### Protocol from window 2
+
+Keep the frozen tasks, strict scores, Ultra and adoption rule. Append the
+same explicit bare-array requirement to both solver arms. Record delivery
+categories and lengths without saving raw replies. Include the attempt
+number and recent rejection reasons in revision requests so a failed
+filter changes the next prompt. Record guard point samples at events
+to retain partial coverage across hourly truncation. Do not pool these
+windows with the original trial as a matched comparison.

@@ -126,8 +126,10 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 ## Next tests
 
 **In progress · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
-trials test model-written solving instructions, starting with the first
-incorrect state in a synthetic trace. Require gains without losses on
+trials test model-written solving instructions. [Trace diagnosis](quality/ista142/README.md#window-1--trace-diagnosis)
+had three invalid deliveries and no measurable gain. Keep the control.
+Next test signed ranges with rejection feedback and explicit JSON
+instructions for both arms. Require gains without losses on
 two unseen batches before adoption. This tests diagnosis separately from
 the program repair comparison below.
 
