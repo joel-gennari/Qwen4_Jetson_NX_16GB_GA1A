@@ -103,10 +103,10 @@ def relay(source, output, tag):
 
 
 def main(args):
-    if args == ['doctor']:
+    if args in (['doctor'], ['ready']):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from ga1a_os import doctor
-        return doctor.run()
+        return doctor.ready() if args == ['ready'] else doctor.run()
     original = '--qwen4' in args
     if original:
         args = [arg for arg in args if arg != '--qwen4']
@@ -133,6 +133,7 @@ def main(args):
         print('  ga1a chat    Open quick chat without project access', flush=True)
         print('  /untrust     Forget this folder and switch to chat only', flush=True)
         print('  ga1a doctor  Check your connection and Jetson health')
+        print('  ga1a ready   Quickly check resident ISTA 32K availability')
         print('  /model       Choose Qwen4 for faster replies or ISTA for coding repairs')
         print('  /play        Moon Duel against the active model    Esc    Return to chat')
         print('  /undo        Review the last project save')

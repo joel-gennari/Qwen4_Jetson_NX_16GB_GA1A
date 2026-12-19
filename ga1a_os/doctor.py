@@ -92,9 +92,23 @@ def _ssh():
             'jetson', 'exec python3 -IB -']
 
 
-def _check(local):
+def ready():
+    """Bounded, authenticated presence check for optional workstation tasks."""
+    try:
+        report = _check(False, timeout=1.2)
+        if (report.get('ista') is True and report.get('gateway') is True
+                and report.get('sleeping') is False and report.get('context') == 32768):
+            print('ready')
+            return 0
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    print('unavailable')
+    return 1
+
+
+def _check(local, *, timeout=15):
     args = [sys.executable, '-IB', '-'] if local else _ssh()
-    result = subprocess.run(args, input=_PROBE, cwd=Path.home(), timeout=15,
+    result = subprocess.run(args, input=_PROBE, cwd=Path.home(), timeout=timeout,
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True)
     report = json.loads(result.stdout)
     if not isinstance(report, dict):

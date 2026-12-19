@@ -120,7 +120,46 @@ def named_files(names, request):
     return [name for pos, weight, name in sorted(hits) if weight == 0 or pos not in full_paths]
 
 
-def gather(ws, names, request, focus=None, *, pull=False, related=()):
+def tor_profile(ws):
+    try:
+        profile = ws.read('TOR.md')
+        if profile.text.startswith('# Tor\n') and len(profile.text.encode()) <= 4000:
+            return profile
+    except (OSError, ValueError):
+        pass
+    raise ValueError('Open the Tor project root with a valid TOR.md guide (up to 4000 bytes).')
+
+
+def tor_context(ws, request, focus, related):
+    profile = tor_profile(ws)
+    routes = re.findall(r'^- ([^:\n]+): (\S+)$', profile.text, re.M)
+    paths = [path for _, path in routes]
+    explicit = re.findall(r'(?<![\w./-])(?:[\w.-]+/)+[\w.-]+\.\w+', request)
+    selected = list(dict.fromkeys(explicit + named_files(paths, request)))
+    if not selected:
+        selected = [path for words, path in routes if any(
+            re.search(r'\b'+re.escape(term.strip())+r'\b', request, re.I)
+            for term in words.split(','))]
+    if not selected and focus:
+        selected = list(dict.fromkeys([focus, *related]))
+    # Read exact paths through the normal workspace guards even if a large
+    # checkout exceeds the general directory listing budget.
+    if selected:
+        names = list(dict.fromkeys(paths + selected))
+        parts = gather(ws, names, request, preferred=selected[:3])
+    else:
+        names = ws.files()
+        parts = gather(ws, names, request)
+    parts = [part for part in parts if part.file.name not in ('AGENTS.md', 'TOR.md')]
+    parts = parts[:MAX_FILES-1]
+    while parts and sum(len(p.text.encode()) for p in parts)+len(profile.text.encode()) > MAX_BYTES:
+        parts.pop()
+    if not parts:
+        raise ValueError('No matching Tor source. Name a relative source path.')
+    return names, parts + [excerpt(profile, 1, 4000)]
+
+
+def gather(ws, names, request, focus=None, *, pull=False, related=(), preferred=None):
     found = {}
     def add(name, line=None, snap=None):
         if name in found or len(found) >= MAX_FILES:
@@ -139,9 +178,11 @@ def gather(ws, names, request, focus=None, *, pull=False, related=()):
         if part.text.strip():
             found[name] = part
 
-    direct = [] if pull else named_files(names, request)
+    direct = preferred or ([] if pull else named_files(names, request))
     for name in direct:
         add(name)
+    if preferred:
+        return list(found.values())
     if not direct and focus and focus in names:
         add(focus)
         for name in related:
@@ -272,11 +313,14 @@ class ReviewedProject:
         print(blue('  Restored ')+clean(current.name)+'\n  Replaced version backed up to '+clean(str(backup)))
         return True
 
-    def turn(self, question, *, choice=False, guidance='', read_only=False, files_first=False):
+    def turn(self, question, *, choice=False, guidance='', read_only=False, files_first=False, tor=False):
         if len(question.encode()) > 4096:
             raise ValueError('Use a shorter question.')
-        names = self.ws.files()
-        parts = gather(self.ws, names, question, self.focus, related=self.related)
+        if tor:
+            names, parts = tor_context(self.ws, question, self.focus, self.related)
+        else:
+            names = self.ws.files()
+            parts = gather(self.ws, names, question, self.focus, related=self.related)
         editing = not read_only and (wants_edit(question) or choice)
         if self.ws.truncated:
             print('  Search limited. Name a file or try a smaller folder.')
@@ -302,7 +346,7 @@ class ReviewedProject:
             print('  Requested '+clean(reply))
             if op == 'READ':
                 name, _, number = arg.partition(':')
-                if name not in names or (number and not number.isdecimal()):
+                if (not tor and name not in names) or (number and not number.isdecimal()):
                     raise ValueError('Requested file unavailable in this folder.')
                 extra = [excerpt(self.ws.read(name), int(number or '1'), 4000)]
             else:
@@ -317,6 +361,8 @@ class ReviewedProject:
                 raise ValueError('No new matching text within budget. Narrow your question.')
         if editing and reply.startswith('EDIT '):
             file, revised = parse_patch(reply, parts)
+            if tor and file.name == 'TOR.md':
+                raise ValueError('The Tor context guide is read-only in Tor mode.')
             targets = named_files(names, question)
             if targets and file.name not in targets:
                 raise ValueError('Proposed a different file. Name the file you want to change.')

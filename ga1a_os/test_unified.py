@@ -277,3 +277,32 @@ class Unified(unittest.TestCase):
                 app.turn(text)
         self.link.request.assert_not_called()
         self.assertIn('Chat only', self.output.getvalue())
+
+    def test_tor_profile(self):
+        with self.assertRaisesRegex(ValueError,'TOR.md'):
+            self.app.turn('/tor')
+        (self.root/'TOR.md').write_text('# Tor\n- startup, launch: index.html\n')
+        self.app.turn('/tor')
+        self.assertEqual(self.app.intent('Explain startup'), 'project')
+        self.assertFalse(self.link.mock_calls)
+        self.link.request.return_value = 'OK'
+        with patch('builtins.input',return_value='n'):
+            self.app.turn('Explain startup')
+        self.assertFalse(self.link.mock_calls)
+        with patch('builtins.input',return_value='y'):
+            self.app.turn('/tor Explain launch')
+        sent = self.link.request.call_args.args[1][0]
+        self.assertIn('Harbor',sent)
+        self.assertIn('TOR.md',sent)
+        self.app.turn('/tor off')
+        self.assertFalse(self.app.tor)
+        self.app.untrust()
+        self.assertEqual(self.app.intent('/tor'), 'blocked')
+
+    def test_optional_ready(self):
+        import subprocess
+        with patch.object(desktop.doctor,'_check',side_effect=subprocess.TimeoutExpired('probe',1)):
+            self.assertEqual(desktop.doctor.ready(),1)
+        with patch.object(desktop.doctor,'_check',return_value=dict(ista=True, gateway=True,
+                                                                   sleeping=False,context=32768)):
+            self.assertEqual(desktop.doctor.ready(),0)

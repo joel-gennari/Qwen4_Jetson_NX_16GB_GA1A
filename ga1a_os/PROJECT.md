@@ -6,6 +6,21 @@ Open a terminal **on your computer** in a project you trust. With the [workstati
 ga1a
 ```
 
+## Tor project mode
+
+With folder access enabled, type `/tor` to use the checkout's local
+`TOR.md` guide. Type a request next or enter `/tor TASK` in one line.
+This mode routes ordinary questions through reviewed project work until
+`/tor off`, `/new` or revocation. The guide starts with `# Tor`, fits in
+4000 bytes and can contain lines like `- topic, synonym: src/example.cpp`.
+An explicit relative file path takes priority. The workstation selects
+matching files locally and asks before sharing or saving. No project
+scripts are executed. The guide is read-only in this mode.
+
+Run `ga1a ready` in a shell to check resident ISTA 32K with a 1.2-second
+SSH budget. Exit zero means ready at probe time. A request can still find
+the slot busy. No folder contents or model prompt are sent.
+
 ## Model selection
 
 **ISTA 32K Quick is the default.** On the [resident Jetson](ISTA_RESIDENT.md), `ga1a` joins the loaded model and `ga1a ask` uses its text API. Five of six [warm launches](../results/2026-12-19/lab-141/README.md) reached the prompt in under a second. Type `\model` or `/model` to choose a configuration. Press Enter to keep your selection. Use `ga1a --qwen4` for the original Qwen4 model and browser.

@@ -127,7 +127,7 @@ CODE = re.compile(r'\b(?:css|html|spa|component|button|page|route|stylesheet|sid
                   r'function|class|module|header|footer|app|site|website|webpage|homepage|reset|screen|menu|link)\b', re.I)
 
 
-PROJECT_COMMANDS = {'/files', '/open', '/find', '/project', '/undo', '/remember', '/resume', '/forget'}
+PROJECT_COMMANDS = {'/files', '/open', '/find', '/project', '/tor', '/undo', '/remember', '/resume', '/forget'}
 
 
 def route(text, focused=False):
@@ -321,10 +321,12 @@ class Session:
         self.focused = False
         self.project = Project(workspace, self.infer) if workspace is not None else None
         self.grant, self.reason = grant, reason
+        self.tor = False
         if grant is not None:
             workspace.check_permission = self.check_permission
 
     def disable(self, reason):
+        self.tor = False
         self.project = self.grant = None
         self.focused = False
         self.reason = reason
@@ -415,6 +417,8 @@ class Session:
         if prefix and (not text or text.startswith('/')):
             return 'harness'
         kind = route(text, self.focused)
+        if self.tor and text.strip() and not text.lstrip().startswith('/'):
+            return 'project'
         q = text.strip().lower()
         if self.project is None:
             if kind in ('capability', 'list') or (q and q.split(maxsplit=1)[0] in PROJECT_COMMANDS):
@@ -568,7 +572,7 @@ class Session:
             if not draft or not draft.hint_shown:
                 print(blue('  '+CODING_HINT), flush=True)
             self.suggested = True
-        if self.mode == 'quick' and (kind == 'project' or cmd in ('/project','/pair','/pair-fix','/repair')):
+        if self.mode == 'quick' and (kind == 'project' or cmd in ('/tor','/project','/pair','/pair-fix','/repair')):
             # Preserve the measured repair budget. Explicit Off remains an opt-out.
             self.mode = 'short'
         if cmd in ('/pair', '/pair-fix'):
@@ -607,6 +611,23 @@ class Session:
         if self.project is not None and kind != 'chat':
             self.check_permission()
         ws = self.project.ws if self.project else None
+        if cmd == '/tor':
+            if self.link.pending:
+                raise ValueError('Resolve the pending question first.')
+            if arg == 'off':
+                self.tor = self.focused = False
+                self.project.reset()
+                print('  Tor mode off.')
+                return
+            from ga1a_os.project import tor_profile
+            tor_profile(ws)
+            if not self.tor:
+                self.project.reset()
+            self.tor = True
+            print(blue('  Tor · TOR.md loaded locally. Ask about a feature or name a file. /tor off to leave.'))
+            if not arg:
+                return
+            cmd = '/project'
         if q == '/play':
             if self.link.pending:
                 raise ValueError('Answer the pending clarification before starting Moon Duel.')
@@ -638,6 +659,7 @@ class Session:
         elif cmd in ('/undo', '/forget', '/resume', '/doctor'):
             print('  Use '+cmd+' on its own.')
         elif q == '/new':
+            self.tor = False
             self.link.request('new')
             self.link.page = None
             if self.project:
@@ -722,7 +744,8 @@ class Session:
                     return
             guide = self.harness.guidance(prefix, question)
             self.project.turn(question, choice=bool(replying), guidance=guide,
-                              files_first=self.model == 'ista32' and self.link.prefix is True)
+                              files_first=self.model == 'ista32' and self.link.prefix is True,
+                              tor=self.tor)
             self.focused = self.project.focus is not None
         elif kind == 'command':
             if q not in ('/help', '/about', '/update', '/update on', '/update off', '/changelog'):
@@ -749,6 +772,7 @@ class Session:
                 self.permissions()
                 if self.project:
                     print(blue('  /files   /project question   /untrust to switch to chat only'))
+                    print('  /tor [task]   Use the local TOR.md project guide   /tor off   Leave')
                     print('  /remember [note]   Save a local reminder   /resume   Review it   /forget   Delete it')
                     print(HELP)
                 else:

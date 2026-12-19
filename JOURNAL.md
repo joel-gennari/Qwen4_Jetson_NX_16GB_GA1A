@@ -1351,3 +1351,14 @@ The owner requested a permanent ISTA model and native gateway without browser wo
 [Six warm launches](results/2026-12-19/lab-141/README.md) took 0.53–1.65 s, median 0.61 s. The prior single on-demand load took 33.6 s. The first terminal driver timed out on exit. Draining the terminal and waiting for input readiness fixed the test. The first return from Qwen4 rolled back when systemd had unloaded the inactive service. Making restart-counter reset optional fixed that path. Both Qwen4 and ISTA 8K then returned to 32K successfully. Authentication, slot exclusion, streaming, live typing, one-turn Standard, game moves and history passed. Boot and prolonged mixed use remain untested.
 
 The 15 offline suites ran 763 tests with two skips. ISTA checks, the GA1A baseline and the Round 133–138 reports passed. The [README](README.md#coding-performance) distinguishes stock timings from matched coding results and the nine-project workflow replay.
+
+## 19 December 2026 · Workstation Tor mode and availability
+
+The workstation now reads a local topic guide on explicit /tor entry and
+checks resident ISTA 32K with a bounded ready command. No serving changes.
+The [workstation guide](ga1a_os/PROJECT.md#tor-project-mode) describes the
+review boundary. The first live proposal rejected a valid finite input.
+One supervised correction passed the owner's focused checks. A separate
+topic selected the intended source and cancellation prevented sharing.
+The offline GA1A OS suite ran 361 tests with one skip. Baseline passed.
+Keep human approval and test edge cases before accepting future changes.
