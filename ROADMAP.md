@@ -125,6 +125,8 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 
 ## Next tests
 
+**[Round 143 · ISTA 64K](jetson/ista143/README.md).** Q8 passed 32K, 40K, 48K and 64K with the same five of six repairs as FP16. The first 48K run was interrupted and the repeat passed. Keep 64K batch 256 opt-in and 32K FP16 resident. Next compare unseen long multi-file repairs and repeat memory checks across warm sessions.
+
 **Completed · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
 trials test model-written solving instructions. [Trace diagnosis](quality/ista142/README.md#window-1--trace-diagnosis)
 had three invalid deliveries and no measurable gain. Keep the control.

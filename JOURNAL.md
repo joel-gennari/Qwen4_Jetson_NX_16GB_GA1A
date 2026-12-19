@@ -1457,3 +1457,9 @@ for 1,702.3 s with 32 completed calls. Only the caller trial yielded
 a measurable development gain. It tied on fresh cases. No adoption
 or change to serving settings. Keep the feedback and delivery diagnostics
 in the lab. Calibrate harder cases separately before another experiment.
+
+## 2026-12-20 · Round 143 · ISTA 64K Q8
+
+On Orin NX 16 GB, MAXN, kept IQ2_S, the BF16 lookup table, Q8 draft depth four, three mapped layers and the verified CUDA 129, engine 130 and router 134 builds. [Six completed screens](results/2026-12-20/lab-143/screens.json) used the same six short repairs and cold, edited and repeated recall near each ceiling. Q8 at 32K recovered 375 MiB against the new FP16 control. All retained the same five solves. The [first 48K attempt](results/2026-12-20/lab-143/interrupted.json) lost power or connectivity during the long read. A new boot restored resident ISTA. The workstation also switched to battery. No confirmed cause. Rechecked the installation and repeated 48K from scratch.
+
+[64K](jetson/ista143/README.md) read and answered 64,481 tokens in 240.73 s at batch 512 with 1,319 MiB minimum available. Batch 256 took 322.82 s but left 1,551 MiB. Use 256 for the experimental one-shot command. Its 41,677-token trace returned the expected 68. Verified resident 32K FP16, gateway, lock, profile and manifests afterward. Keep deployment unchanged pending fresh long projects and sustained memory checks.

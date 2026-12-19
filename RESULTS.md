@@ -1,5 +1,7 @@
 # Results guide · 2026-12-20
 
+**[ISTA 64K Q8](jetson/ista143/README.md) · 20 December 2026.** Both batches recalled three codes across 64,481 tokens and retained the same five of six short repairs. The one-shot launcher uses batch 256 for its larger RAM margin. Resident 32K FP16 remains the default.
+
 **[ISTA Ultra self-improvement](quality/ista142/README.md) · 20 December 2026.** After seeing the expected answers, ISTA wrote an instruction that raised its caller score from 7/8 to 8/8. Both versions scored 8/8 on new cases. The range, cache and patch tasks had perfect initial scores, including a harder patch batch. Trace replies failed the required format. No method qualified for adoption across the five synthetic trials. The model and serving defaults remain unchanged.
 
 **[Resident ISTA Qwen4 32K](results/2026-12-19/lab-141/README.md) is the default.** Six workstation launches with the model loaded reached the prompt in 0.53–1.65 seconds, median **0.61 s**. The earlier 33.6-second observation included loading ISTA. The new [text API](ga1a_os/ISTA_RESIDENT.md#connect) and live typing share a single slot. Both temporary model choices restored resident ISTA. The original Qwen4 gateway is retained for browser and editor use. [Compare coding accuracy and speed](README.md#coding-performance).

@@ -17,6 +17,8 @@ Both sizes share one ISTA chat. See [input limits](../ga1a_os/PROJECT.md#ista-th
 
 ## Current result
 
+**[Experimental 64K Q8](../jetson/ista143/README.md).** On the prepared workstation use `python3 -B -m jetson.ista143.ask < prompt.txt` for one large question on an idle Jetson. This pauses the gateway and restores resident 32K with a new key.
+
 **[Quick chat and Moon Duel](../results/2026-12-19/lab-140/README.md).** A short format cue improved exact replies on 12 new questions from 6 to 12. A character extraction regression on an earlier question led to a separate, narrowly scoped literal check. The pilot returned 12 valid moves on fresh states and matched 11 cues.
 
 **[Thinking budgets at 32K](../jetson/ista138/README.md).** On nine previously used eight-file Python projects, ISTA solved 4/9 at 512, 7/9 at 2,048 and 8/9 at 4,096. Qwen4 solved 2/9, 4/9 and 4/9 respectively. At 4,096, ISTA solved two of the hardest three and Qwen4 had no verified hard solves. ISTA generated 32.33 tokens/s against Qwen4’s 37.72 but took 86.63 seconds per project against 111.88. Each model used its own harness. A supervised ISTA replay starting at 2,048 solved all nine with two extra requests. These small replays informed the recommendation for Deep.
