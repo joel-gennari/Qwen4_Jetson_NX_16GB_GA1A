@@ -1,8 +1,10 @@
 # GA1A OS
 
-17 December 2026 · Signed release and qualification · [Active checklist](ROADMAP.md#ga1a-os)
+19 December 2026 · Reference installation and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
-**Running on the reference board** · The [1.13.0 release](ga1a_os/UPDATES.md) runs the terminal and gateway. [Project Chat](chat/README.md#edit-one-document) can edit one document and save a copy. The terminal supports a one-message thinking override with Ctrl-T, [longer prefix reuse](jetson/prefix88/README.md) during live typing, local arithmetic and direct Desktop saves over SSH. The owner services run on existing JetPack with boost72 kept in memory. Clean installation and recovery on a separate minimal Linux system remain open.
+**Running on the reference board** · [Resident ISTA Qwen4 32K](ga1a_os/ISTA_RESIDENT.md) is the default model for the workstation and its private text gateway. The Jetson loads it once and keeps it ready across terminal sessions. [Six launches](results/2026-12-19/lab-141/README.md) took a median 0.61 seconds to reach the prompt. The [coding comparison](README.md#coding-performance) shows where ISTA improved first-pass repairs and where original Qwen4 generated faster.
+
+**Original Qwen4** · Use `ga1a --qwen4` for the signed [1.13.0 gateway](ga1a_os/UPDATES.md), boost72, [browser document editing](chat/README.md#edit-one-document) and editor tools. The resident add-on is installed separately. Clean installation and recovery on a separate minimal Linux system remain open.
 
 **Coding without an editor** · Use the [current workstation launcher](ga1a_os/PROJECT.md) to run `ga1a` for conversation and reviewed local file edits and `ga1a ask` for a single question. The installed [worker](ga1a_worker/README.md) accepts a separate, reviewed plan for a dedicated working copy. It can resume across restarts, request approval for each diff and check dependencies. A single conversational workflow for selecting files, reviewing a plan and managing the job remains to be built. Cline is optional.
 

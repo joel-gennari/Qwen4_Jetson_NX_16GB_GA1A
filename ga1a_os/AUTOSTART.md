@@ -1,5 +1,7 @@
 # Reference Jetson startup and recovery
 
+**19 December update.** [Resident ISTA 32K](ISTA_RESIDENT.md) now owns startup on the reference device. The original units below are retained for temporary Qwen4 sessions and rollback. Do not enable both gateways at boot.
+
 16 December 2026 · GA1A 1.4.2 · existing JetPack installation · boost72
 
 **Reference installation.** The owner requested unattended startup. The [gateway unit](ga1a-reference.service) is enabled under the owner's default target. [Lingering](https://www.freedesktop.org/software/systemd/man/256/loginctl.html) changed from no to yes. It starts the owner's user manager during boot and keeps it available after logout. This applies to the account's other enabled user units too. No new root daemon, firmware, power, SSH or kernel changes. The owner added a separate wired LAN profile.

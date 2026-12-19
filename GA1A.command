@@ -127,7 +127,7 @@ def main(args):
         args = []
     if args in (['--help'], ['help']):
         print('  ga1a         ISTA 32K Quick · chat or work on files')
-        print('  ga1a --qwen4 Keep the original gateway and Qwen4 active')
+        print('  ga1a --qwen4 Use the original Qwen4 gateway for this session')
         print('  ga1a .       Review access to the current folder')
         print('  /files       List eligible files locally    /project   Ask about this folder')
         print('  ga1a chat    Open quick chat without project access', flush=True)
@@ -143,7 +143,11 @@ def main(args):
         if args == ['ask'] and sys.stdin.isatty():
             raise SystemExit('Pipe one question into ga1a ask.')
         option = '--desktop-help' if args[0] in ('help', '--help') else args[0]
-        return subprocess.call([*SSH, '-T', 'jetson', COMMAND, option])
+        command = COMMAND
+        if option == 'ask':
+            command = ('addon="$HOME/.local/share/ga1a-ista/current/ga1a_os/ista_resident.py"; '
+                       'if [ -f "$addon" ]; then exec /usr/bin/python3 -IB "$addon" ask; fi; ' + COMMAND)
+        return subprocess.call([*SSH, '-T', 'jetson', command, option])
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         raise SystemExit('Open GA1A in an interactive terminal.')
     tag = secrets.token_hex(16)

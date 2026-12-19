@@ -106,7 +106,7 @@ class Unavailable(Exception):
 
 
 def request(info, path, body=None):
-    if info['model_port'] != 8094:
+    if info['model_port'] != 8094 and not (info['model_port'] == 18094 and info.get('profile') == 'ista32'):
         raise Unavailable('The reference model is offline.')
     with closing(HTTPConnection('127.0.0.1', info['editor_port'],
                                 timeout=480 if body else 4)) as client:

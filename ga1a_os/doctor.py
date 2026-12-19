@@ -38,6 +38,10 @@ if (root/'ga1a_os/__init__.py').is_file():
     try:
         from ga1a_os import updates
         report['version'] = updates.current()
+        import ga1a_os
+        addon = Path.home()/'.local/share/ga1a-ista/current/ga1a_os'
+        if (addon/'ista_resident.py').is_file():
+            ga1a_os.__path__.insert(0, str(addon))
         from ga1a_os import headless, terminal
     except Exception:
         pass
@@ -45,12 +49,17 @@ if (root/'ga1a_os/__init__.py').is_file():
         try:
             if (headless.STATE/'access.json').is_file():
                 info = headless.session(headless.STATE)
-                models = json.loads(b''.join(terminal.request(info, '/models')))
-                report['gateway'] = any(m['id'] == 'qwen4-off' for m in models['data'])
+                if isinstance(info, dict) and info.get('profile') == 'ista32':
+                    from ga1a_os import ista_resident
+                    model = ista_resident.attach()
+                    report.update(context=model.context, gateway=True, ista=True, sleeping=False)
+                else:
+                    models = json.loads(b''.join(terminal.request(info, '/models')))
+                    report['gateway'] = any(m['id'] == 'qwen4-off' for m in models['data'])
         except Exception:
             pass
         try:
-            if headless.get(8094, 'health', timeout=2).get('status') == 'ok':
+            if not report.get('ista') and headless.get(8094, 'health', timeout=2).get('status') == 'ok':
                 props = headless.get(8094, 'props', timeout=2)
                 report['context'] = int(props['default_generation_settings']['n_ctx'])
                 report['sleeping'] = bool(props.get('is_sleeping'))
@@ -138,6 +147,8 @@ def run(project=None, *, local=False):
     print('  Gateway      '+('Ready' if gateway else 'Unavailable'))
     context = _number(report.get('context'))
     model = 'Sleeping (wakes on send)' if report.get('sleeping') is True else 'Ready'
+    if report.get('ista') is True:
+        model = 'ISTA resident · '+model
     print('  Model        '+(f'{model}  ·  {context:,} context' if context else 'Unavailable'))
     free, total = (_number(report.get(k)) for k in ('MemAvailable','MemTotal'))
     print('  Jetson RAM   '+(f'{free:,} of {total:,} MiB available' if free and total else 'Unknown'))

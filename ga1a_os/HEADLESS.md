@@ -1,5 +1,7 @@
 # Private headless GA1A
 
+**Using the default ISTA 32K model?** See [resident ISTA and its text API](ISTA_RESIDENT.md) for status and access. The commands below target the original Qwen4 gateway.
+
 Use the [single installer](PACKAGE.md) on the qualified Orin NX 16 GB with Jetson Linux R36.5.0 and CUDA 12.6. Run as the owner, never root. Keep the package, runtime, credentials and workspaces separate. Python 3.10+, SQLite, procps, Bash, coreutils, loopback networking, NVIDIA libraries and the matching model files are prerequisites. Keep SSH available. No desktop, browser on the Jetson, public listener or Mac service is required.
 
 ## Use an existing installation

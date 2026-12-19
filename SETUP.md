@@ -2,6 +2,8 @@
 
 For a Mac or Linux PC running Magnitude use [local terminal chat](ga1a_os/LOCAL.md).
 
+**Model choice.** The reference Jetson keeps [ISTA Qwen4 32K Quick](ga1a_os/ISTA_RESIDENT.md) loaded by default. Use `ga1a doctor` to check the active owner. The base setup below provisions the original Qwen4 service. Installing the [resident add-on](ga1a_os/ISTA_RESIDENT.md#install-on-a-qualified-reference-system) requires the additional ISTA weights and optimised libraries. Only one owner should start at boot.
+
 ## Guided setup
 
 From a trusted source checkout run `python3 -IB setup_ga1a.py` as your normal user. Use `--check` first for a read-only check. The [setup script](setup_ga1a.py) detects the machine.

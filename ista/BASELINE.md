@@ -1,5 +1,7 @@
 # GA1A control and rollback
 
+**Current owner.** [Resident ISTA 32K](../ga1a_os/ISTA_RESIDENT.md) now uses the former trial port and experiment lock. The intake checks below describe the original Qwen4 fallback. Never start an isolated trial on an occupied board.
+
 Source revision `f5df44513bce6c091401337696d94e42a12b10ae` on main. This record precedes dedicated ISTA development. It is a manifest and recovery guide. It does not contain a bootable image or redistribute the weights.
 
 ## Owner service at intake

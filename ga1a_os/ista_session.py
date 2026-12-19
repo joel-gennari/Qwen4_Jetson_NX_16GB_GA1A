@@ -328,10 +328,12 @@ class Ista:
 
 
 @contextmanager
-def running_ista(work, terminal, context, options=(), *, log=subprocess.DEVNULL, batch=128, libraries=LIBS):
+def running_ista(work, terminal, context, options=(), *, log=subprocess.DEVNULL, batch=128, libraries=LIBS, guard=None):
     key = secrets.token_hex(32)
     (work/'key').write_text(key+'\n')
     cmd, env = ista_command(work, context, options, batch=batch, libraries=libraries)
+    if guard is not None:
+        cmd[2:3] = [str(guard), MONITOR]
     child = subprocess.Popen(cmd, cwd=ROOT, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
                              stdout=log, stderr=log)
     try:
@@ -370,7 +372,7 @@ def restore_owner(runtime, lock):
 
 
 @contextmanager
-def pause_owner(runtime):
+def pause_owner(runtime, *, handoff=None):
     import fcntl
     from ga1a_os import engine, smoke
     runtime.check_board()
@@ -388,6 +390,7 @@ def pause_owner(runtime):
         smoke.check(runtime.STATE)
         check_idle(runtime, pid, gateway=True)
         print('  Checks passed. Pausing the gateway and loading ISTA…', flush=True)
+        transferred = False
         try:
             service('stop')
             check_idle(runtime, pid, gateway=False)
@@ -400,8 +403,21 @@ def pause_owner(runtime):
                 verify_files(engine)
 
             yield Path(folder), check_stopped
+            if handoff:
+                check_stopped()
+                lock.close()
+                handoff()
+                transferred = True
         finally:
-            restore_owner(runtime, lock)
+            if not transferred:
+                if lock.closed:
+                    # Another owner could have claimed the board during handoff.
+                    with (ROOT/'runs/lock').open('a') as recovery:
+                        fcntl.flock(recovery, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        check_stopped()
+                        restore_owner(runtime, recovery)
+                else:
+                    restore_owner(runtime, lock)
 
 
 @contextmanager

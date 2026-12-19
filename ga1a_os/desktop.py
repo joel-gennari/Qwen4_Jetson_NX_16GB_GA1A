@@ -64,6 +64,9 @@ class Link:
                 self.events.put(('closed', None))
         Thread(target=receive, daemon=True).start()
         kind, value = self.read(15)
+        self.resident = kind == 'resident' and value is True
+        if self.resident:
+            kind, value = self.read(15)
         if kind != 'ready':
             raise ConnectionError('Expected a GA1A Jetson session.')
         self.live = value
@@ -102,7 +105,7 @@ class Link:
                 print(terminal.visible(value), end='', flush=True)
             elif kind == 'error':
                 error = value
-            elif kind == 'selected' and op == 'model':
+            elif kind == 'selected' and op in ('model', 'detach'):
                 result = value
             elif kind == 'paired' and op == 'model':
                 self.paired = value is True
@@ -306,6 +309,7 @@ class Draft:
 class Session:
     def __init__(self, workspace, link, save, capable, *, grant=None, reason=''):
         self.link, self.save, self.capable = link, save, capable
+        self.resident = getattr(link, "resident", False) is True
         self.live = self.direct = capable and link.live
         self.model = 'qwen4'
         self.harness = harness
@@ -454,7 +458,10 @@ class Session:
         print('  Multi-file Python replay at 4,096 thinking tokens · ISTA 8/9 · Qwen4 4/9')
         print('  ISTA starts on Quick. For harder tasks, try /think deep.')
         print('  Both ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
-        print('  ISTA pauses the browser and API. Returning to Qwen4 renews their keys.')
+        if self.resident:
+            print('  ISTA 32K stays loaded with its text API. Other models are temporary and renew API keys.')
+        else:
+            print('  ISTA pauses the browser and API. Returning to Qwen4 renews their keys.')
 
     def models(self, name):
         target = name.casefold()
@@ -473,6 +480,8 @@ class Session:
             raise ValueError('Resolve the pending clarification before switching models.')
         if target == 'qwen4':
             print('  Restoring Qwen4 and its gateway…', flush=True)
+        elif self.resident:
+            print('  Connecting to ISTA 32K…' if target == 'ista32' else '  Loading ISTA 8K…', flush=True)
         elif self.model == 'qwen4':
             print('  Loading ISTA. Browser and API will pause. Use ga1a --qwen4 to keep them online.', flush=True)
         else:
@@ -587,7 +596,7 @@ class Session:
             self.link.page = None
             self.link.request('repair', [prompt, self.mode])
             return
-        if self.model != 'qwen4' and cmd == '/doctor':
+        if self.model != 'qwen4' and cmd == '/doctor' and not (self.model == 'ista32' and self.resident):
             raise ValueError('Use /model qwen4 first. ISTA has exclusive use of the Jetson.')
         if q == '/untrust':
             self.untrust()
@@ -770,13 +779,18 @@ def main(save, *, chat_only=False, original=False):
     ws, grant, reason = folder_trust.choose(Path.cwd(), chat_only=chat_only)
     with connection() as link:
         app = Session(ws, link, save, capable, grant=grant, reason=reason)
+        resident = app.resident
         if original:
+            if resident:
+                print('  Loading Qwen4 and its gateway. This can take a minute…', flush=True)
+                if link.request('model', 'qwen4') != 'qwen4':
+                    raise ConnectionError('Could not confirm Qwen4.')
             app.status()
         else:
             try:
                 app.models('ista32')
             except ValueError as exc:
-                if app.model != 'qwen4':
+                if resident or app.model != 'qwen4':
                     raise
                 print('  ISTA unavailable. Keeping Qwen4. '+clean(str(exc)))
                 app.status()
@@ -796,7 +810,12 @@ def main(save, *, chat_only=False, original=False):
                 raise
             except (ValueError, OSError) as exc:
                 print('  '+clean(str(exc)))
-        if app.model != 'qwen4':
+        if resident:
+            if app.model != 'ista32':
+                print('  Restoring resident ISTA 32K…', flush=True)
+                if link.request('detach') != 'ista32':
+                    raise ConnectionError('Check ISTA recovery with ga1a doctor.')
+        elif app.model != 'qwen4':
             print('  Restoring Qwen4 and its gateway…', flush=True)
             if link.request('model', 'qwen4') != 'qwen4':
                 raise ConnectionError('Check Qwen4 recovery with ga1a doctor.')

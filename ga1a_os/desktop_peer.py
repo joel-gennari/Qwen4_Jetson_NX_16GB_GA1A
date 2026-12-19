@@ -60,7 +60,7 @@ class Stream:
         return False
 
 
-def run(events, runtime, terminal, typing_preview, notices):
+def run(events, runtime, terminal, typing_preview, notices, controller=None):
     # Resizing keeps the same ISTA conversation, never the Qwen4 history.
     histories = {'qwen4': [], **dict.fromkeys(ISTA_PROFILES, [])}
     history = histories['qwen4']
@@ -75,7 +75,7 @@ def run(events, runtime, terminal, typing_preview, notices):
                     preview.close()
                     preview = None
                 lease.close()
-                send('fatal', 'ISTA stopped. Qwen4 was restored. Reopen ga1a.')
+                send('fatal', 'ISTA stopped. Check ga1a doctor and reopen ga1a.')
                 return
             if event is None:
                 if preview:
@@ -121,7 +121,9 @@ def run(events, runtime, terminal, typing_preview, notices):
                         if preview:
                             preview.close()
                             preview = None
-                        if data == 'qwen4':
+                        if controller:
+                            ista = controller.select(data)
+                        elif data == 'qwen4':
                             lease.close()
                             ista = load = None
                         elif ista is None:
@@ -142,6 +144,9 @@ def run(events, runtime, terminal, typing_preview, notices):
                         send('selected', data)
                         send('prefix', bool(ista and ista.can_reuse))
                         send('paired', bool(ista and ista.can_pair))
+                    elif op == 'detach' and controller:
+                        controller.close()
+                        send('selected', 'ista32')
                     elif op == 'chat':
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
@@ -251,11 +256,24 @@ def run(events, runtime, terminal, typing_preview, notices):
                 preview.close()
         finally:
             lease.close()
+            if controller:
+                with redirect_stdout(StringIO()):
+                    controller.close()
 
 
 if __name__ == '__main__':
     # Let EOF or a broken pipe unwind the lease even if the SSH client disappears.
     signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    controller = None
+    addon = Path.home()/'.local/share/ga1a-ista/current/ga1a_os'
+    if (addon/'ista_resident.py').is_file() and (Path.home()/'.config/systemd/user/ga1a-ista.service').exists():
+        import ga1a_os
+        ga1a_os.__path__.insert(0, str(addon))
+        # The embedded preview and resident transport must catch the same errors.
+        sys.modules['ga1a_os.ista_session'] = sys.modules[__name__]
+        from ga1a_os import ista_resident
+        controller = ista_resident.Controller()
+        send('resident', True)
     from ga1a_os import headless, terminal, typing_preview, updates
     send('ready', (Path.home()/'.config/ga1a/live-typing').is_file())
-    run(messages(), headless, terminal, typing_preview, updates.Notices())
+    run(messages(), headless, terminal, typing_preview, updates.Notices(), controller)

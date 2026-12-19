@@ -1,0 +1,22 @@
+[Unit]
+Description=GA1A resident ISTA 32K and private text API
+StartLimitIntervalSec=900
+StartLimitBurst=2
+
+[Service]
+Type=notify
+WorkingDirectory=%h/.local/share/ga1a-ista/current
+ExecStart=/usr/bin/python3 -IB ga1a_os/ista_resident.py serve
+RuntimeDirectory=ga1a-ista
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=620
+TimeoutStopSec=60
+KillMode=mixed
+Restart=on-failure
+RestartSec=15
+RestartPreventExitStatus=75
+
+[Install]
+WantedBy=default.target

@@ -1,44 +1,48 @@
-# From stock Qwen4 to GA1A OS on 16 GB
+# GA1A OS · Qwen4 on a 16 GB Jetson
 
-**GA1A generated code at 3.35× the speed of stock Qwen4 on the same 16 GB Jetson.** Across [six long Python requests](jetson/load86/README.md) with thinking off, generation rose from **15.71 to 52.63 tokens/s**. Total wait fell from **359 to 114 seconds**. That saved just over four minutes across six requests.
+**ISTA Qwen4 32K Quick is the default.** Run `ga1a` to chat or work on code. On the reference Jetson, ISTA stays loaded between sessions. [Six warm launches](results/2026-12-19/lab-141/README.md) reached the prompt in a median **0.61 seconds** (0.53–1.65 seconds). A previous launch that loaded the model took 33.6 seconds.
+
+**Why ISTA?** It solved **8 of 9** multi-file coding projects on the first attempt with Deep thinking. Our original optimised Qwen4 solved **4 of 9**. The original still generates text faster on some tasks. Use `/think deep` for a difficult repair or `/model qwen4` for faster generation and browser access.
+
+GA1A runs Qwen4-35B-A3B locally on a headless **Jetson Orin NX 16 GB**. The Jetson handles inference. Your computer controls which files you share and which changes you save.
+
+[Get started](#get-ga1a-running) · [Compare models](#coding-performance) · [Switch models](#model-selection) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Benchmarks](RESULTS.md)
+
+## Coding performance
+
+Both optimised models use their own prompts, inference settings and editing workflow. **Model 1** is the original GA1A Qwen4 build with boost72. **Model 2** is the optimised ISTA version of Qwen4. Stock Qwen4 is the unmodified timing baseline. A dash means that configuration was not tested on that workload.
+
+| Test on the same 16 GB Jetson | Stock Qwen4 | Model 1 · Qwen4 | Model 2 · ISTA Qwen4 |
+| --- | ---: | ---: | ---: |
+| [Long Python generation](jetson/load86/README.md), thinking off | 15.71 tokens/s | **52.63 tokens/s** | — |
+| [Three targeted edits](jetson/load86/README.md), generation | 15.99 tokens/s | **58.73 tokens/s** | — |
+| [Short Python repairs](quality/ista131/README.md), 2K context | — | 11/20 | **19/20** |
+| [Two-file projects](jetson/ista135/README.md#fresh-results), 32K context | — | 3/4 | **4/4** |
+| [Eight-file projects](jetson/ista138/README.md), 512 thinking tokens | — | 2/9 | **4/9** |
+| Eight-file projects, 4,096 thinking tokens | — | 4/9 | **8/9** |
+| Hardest three of those nine, 4,096 thinking tokens | — | 0/3 | **2/3** |
+
+The coding scores count first attempts that passed independent checks on synthetic Python tasks. The nine-project study replayed known projects with the relevant paths supplied. The grader could not verify four Model 1 submissions. The 4,096-token limit per request was a lab setting for Model 1 and corresponds to Deep on ISTA. These results compare complete workflows and give us a reason to prefer ISTA for coding.
+
+### When is ISTA faster or slower?
+
+| Matched workload | Model 1 · Qwen4 | Model 2 · ISTA Qwen4 |
+| --- | ---: | ---: |
+| [First text on 12 short questions](results/2026-12-19/lab-139/README.md), median before Quick tuning | **405 ms** | 412 ms |
+| [Two-file projects](jetson/ista135/README.md#fresh-results), generation | **48.88 tokens/s** | 36.66 tokens/s |
+| Average request time per two-file project | **16.65 s** | 19.96 s |
+| [Eight-file projects](jetson/ista138/README.md), generation at 4,096 | **37.72 tokens/s** | 32.33 tokens/s |
+| Average request time per eight-file project | 111.88 s | **86.63 s** |
+
+ISTA took about three seconds longer on each small project. On the larger replay it finished **25 seconds sooner per project** on average. Its paired-edit workflow asks for both changes in one request. Model 1 made two requests per project.
+
+**Model 1 generated long Python answers 3.35× faster than stock** with the same target weights. Across six requests, total wait fell from 359 to 114 seconds. The [stock comparison](jetson/load86/README.md) used 32K context, identical sampling and no prompt reuse. The long programs passed syntax checks. That test did not assess functional correctness. See [energy and timing results](results/2026-12-16/lab-86/summary.json) for the full breakdown.
+
+### Live typing
 
 **[Real-time inference](ga1a_os/LIVE.md) lets you see a reply before you press Enter.** In Fast mode, pause while typing and the Jetson starts streaming a draft into the terminal’s blue panel. Change “ocean” to “moon” and a new poem takes shape. Press Enter without changing the prompt and GA1A can continue the reply already in progress.
 
 ![GA1A OS on a Jetson Orin NX. A typist replaces “ocean” with “moon” in a haiku request. The ocean poem clears and a new poem about the moon streams into the blue panel before Enter.](ga1a_os/live-typing.gif)
-
-GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a headless **Jetson Orin NX 16 GB**. Open a terminal in a project on your computer and run `ga1a`. Ask a question, trace a bug through several files, review a change and save it back to your project. The Jetson does the inference. Your computer controls the files.
-
-[Get GA1A running](#get-ga1a-running) · [Model selection](#model-selection) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
-
-## Coding performance
-
-**The workstation starts on ISTA 32K Quick.** On the prepared Jetson, `ga1a` uses direct replies for everyday chat and gives project work 512 thinking tokens. For difficult multi-file work, use `/think deep`. Live typing and [Moon Duel](#moon-duel) work with both models.
-
-**Need the browser or API?** Start with `ga1a --qwen4` to keep the original service online. ISTA takes exclusive use of the board until you [switch back or exit](#model-selection).
-
-In a [32K replay of nine eight-file Python projects](jetson/ista138/README.md), ISTA passed independent checks on **eight projects** on the first attempt. Qwen4 passed on **four**. ISTA generated tokens a little more slowly but finished sooner on average because its harness requested both edits together. Qwen4 made two separate requests.
-
-| 4,096 thinking tokens per request | Original Qwen4 | ISTA |
-| --- | ---: | ---: |
-| Projects passing independent checks on the first attempt | 4/9 | **8/9** |
-| Hardest three projects | 0/3 | **2/3** |
-| Generation speed | **37.72 tokens/s** | 32.33 tokens/s |
-| Average request time per project | 111.88 s | **86.63 s** |
-
-Each model used its own workflow on the same synthetic projects with paths supplied. The restricted grader could not verify four Qwen4 submissions. The 4,096-token setting for Qwen4 was a lab control. See [model selection](#model-selection) for the workstation settings.
-
-### Original Qwen4 speed against stock
-
-| Same Jetson, same target weights | Stock Qwen4 | GA1A | Gain |
-| --- | ---: | ---: | ---: |
-| Long Python generation | 15.71 tokens/s | **52.63 tokens/s** | 3.35× |
-| Long Python including prompt and request overhead | 15.42 tokens/s | **49.35 tokens/s** | 3.20× |
-| Three targeted edits | 15.99 tokens/s | **58.73 tokens/s** | 3.67× |
-| Six tracing and logic questions with Short thinking | 15.77 tokens/s | **50.00 tokens/s** | 3.17× |
-
-The [matched stock comparison](jetson/load86/README.md) used the original llama.cpp build and GA1A 1.4 with boost72, the runtime still used on the reference Jetson. Both used a 32K context, identical sampling settings and no prompt reuse. GA1A won all three long coding blocks. The fastest reached **53.98 tokens/s**. All three edits matched byte for byte. The long programs differed and passed syntax checks. Functional correctness was outside that timing test. Both engines scored 3/6 on the logic questions.
-
-The [original comparison](jetson/stock73/README.md) measured **3.34×**. The [replay above](results/2026-12-16/lab-86/summary.json) reproduced all 30 answer hashes. Estimated board energy per generated token fell from **1.103 J to 0.384 J** while mean input power rose from 17.34 W to 20.21 W. See the [latest engine experiments](jetson/speed95/README.md) for what still stands between this board and 60 sustained tokens/s.
 
 ## What made the difference
 
@@ -50,7 +54,9 @@ The [original comparison](jetson/stock73/README.md) measured **3.34×**. The [re
 
 ## Get GA1A running
 
-**Use one setup command on both machines.** Select **Code → Download ZIP** on **main** and extract it, or clone the repository. Run this from its top folder with Python 3.10+ as your normal user.
+**Use one setup command on both machines.** The reference board also has the [resident ISTA add-on](ga1a_os/ISTA_RESIDENT.md). A fresh installation starts with boost72 and needs the separately provisioned ISTA weights and libraries for Model 2.
+
+Select **Code → Download ZIP** on **main** and extract it, or clone the repository. Run this from its top folder with Python 3.10+ as your normal user.
 
 ```sh
 python3 -IB setup_ga1a.py
@@ -80,13 +86,15 @@ Both models run Qwen4-35B-A3B on the same Jetson. The original uses IQ1_M and an
 
 Run `ga1a` on your computer, then type `\model` or `/model` in the GA1A terminal. Choose a number or enter a direct command. **The coding harness switches with the model.** Type `/status` to check the active harness and context size.
 
-| Choice | Direct command | When to use it |
+| Menu key and configuration | Direct command | When to use it |
 | --- | --- | --- |
 | **1 · Qwen4 32K** | `/model qwen4` | Keep the original gateway, browser, API and checked previews available. |
 | **2 · ISTA 8K** | `/model ista` | Short coding tasks with small inputs. |
-| **3 · ISTA 32K** | `/model ista32` | **Workstation default.** Quick chat, larger files, two-file repairs and Ultra thinking. |
+| **3 · ISTA 32K (default)** | `/model ista32` | **Workstation default.** Quick chat, larger files, two-file repairs and Ultra thinking. |
 
-Both ISTA sizes share one chat. Qwen4 keeps its own history. ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection) on the Jetson and pauses browser and API access. If the installation is missing or busy, the launcher tries to stay on Qwen4. Use `/model qwen4` or exit to restore them. Browser and API credentials renew on restart.
+The menu numbers identify three configurations of two models. Both ISTA sizes share one conversation. Qwen4 keeps its own history. **On the [resident installation](ga1a_os/ISTA_RESIDENT.md), exiting a normal chat leaves ISTA 32K and its authenticated text API running.** Use `ga1a --qwen4` for a temporary Model 1 session. Switching models needs an idle board, reloads the weights and renews gateway credentials. ISTA 8K is also temporary and has no API.
+
+Without the add-on, the [older workstation workflow](ga1a_os/PROJECT.md#model-selection) loads ISTA on demand, pauses the Qwen4 gateway and restores it on exit. If ISTA is unavailable, it tries Qwen4.
 
 When Qwen4 recognises a coding request, the blue panel suggests ISTA once per session. The suggestion stays hidden on ISTA and never changes the active model.
 
@@ -145,7 +153,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | `/undo` | Review and restore the last approved project save in this session. Stops if the file has changed. |
 | `/remember Check the mobile menu` | Review and save one local note for this folder |
 | `/resume`, `/forget` | Check current files against the note with your approval, or delete the note |
-| `/doctor` | On Qwen4, check the connection, gateway, hardware and folder access. Use `/status` on ISTA. |
+| `/doctor` | Check the connection, gateway, hardware and folder access on resident ISTA or Qwen4. |
 | `/files`, `/find reset`, `/open AGENTS.md` | List, search or inspect locally |
 | `/project` followed by a question | Explicitly ask about this folder |
 | `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first (Qwen4 only) or wait for Enter |
@@ -175,9 +183,10 @@ Move with **A/D**, jump with **W** and slide with **Space**. Double-tap Space to
 | Interface | Where to start |
 | --- | --- |
 | Terminal | `ga1a` for the current folder, `ga1a .` for the same trust check or `ga1a chat` for chat alone |
-| Browser | [Connect over SSH](ga1a_os/HEADLESS.md#connect) to chat, [edit a document](chat/README.md#edit-one-document) or review a project |
-| Headless API | Use the authenticated [GA1A endpoint](chat/CLINE.md#connect-from-vs-code) at `/ga1a/v1` or the [raw model](SETUP.md#one-computer-over-ssh) at `/v1` |
-| Cline | [Connect the CLI or VS Code](chat/CLINE.md) for editor tools and persistent client tasks. Cline is optional. |
+| Browser (Model 1) | [Connect over SSH](ga1a_os/HEADLESS.md#connect) to chat, [edit a document](chat/README.md#edit-one-document) or review a project |
+| ISTA text API | [Connect over SSH](ga1a_os/ISTA_RESIDENT.md#connect) for streaming chat, token counts and request usage |
+| Qwen4 API | Use the authenticated [GA1A endpoint](chat/CLINE.md#connect-from-vs-code) at `/ga1a/v1` or the [raw model](SETUP.md#one-computer-over-ssh) at `/v1` |
+| Cline (Model 1) | [Connect the CLI or VS Code](chat/CLINE.md) for editor tools and persistent client tasks. Cline is optional. |
 
 For a single answer without conversation history or file tools, pipe a question into the terminal.
 
