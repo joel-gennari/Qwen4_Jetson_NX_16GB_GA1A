@@ -1432,3 +1432,13 @@ after 69.9 s without revisions. An independent recency check confirmed
 all counts. No adoption. After two perfect controls, freeze a harder
 caller batch for use only if window four also starts at 8/8 and has
 at least half its time left. Keep the original result separate.
+
+### 23:46 · Round 142 window four review
+
+[Caller impact](quality/ista142/README.md#window-4--caller-impact)
+improved from 7/8 to 8/8 on development after one self-written instruction.
+The first unseen comparison tied at 8/8. No lost solves, no second
+confirmation and no adoption. The five Ultra calls took 343.7 s including
+setup on resident ISTA IQ2_S 32K, MAXN, Round 129 CUDA, 130 engine and
+134 router. Next test patch selection with a separate harder set only
+if the control is perfect and at least half the hour remains.

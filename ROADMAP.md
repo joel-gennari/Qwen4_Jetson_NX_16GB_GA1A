@@ -131,9 +131,10 @@ had three invalid deliveries and no measurable gain. Keep the control.
 [Signed ranges](quality/ista142/README.md#window-2--signed-ranges)
 scored 8/8 on the control, leaving no opportunity to test a revision.
 [Cache tracking](quality/ista142/README.md#window-3--cache-tracking)
-also scored 8/8 before revisions. Keep the original solver. Next trace
-a changed helper through its caller, with a separate harder batch if the
-control is perfect and time allows. Require gains without losses on
+also scored 8/8 before revisions. [Caller impact](quality/ista142/README.md#window-4--caller-impact)
+improved from 7/8 to 8/8 on development but tied 8/8 on fresh cases.
+Keep the original solver. Next test patch selection with a harder batch
+if the control is perfect and time allows. Require gains without losses on
 two unseen batches before adoption. This tests diagnosis separately from
 the program repair comparison below.
 

@@ -32,9 +32,27 @@ CALLER_CHALLENGE = (
 
 
 def bank(goal, split, challenge=False):
+    if challenge and goal == 5:
+        # All options pass the first check. Distinct slopes and distinct
+        # input residues make the remaining examples decisive.
+        rng = random.Random(142500 + split)
+        rows, answers = [], []
+        for _ in range(8):
+            x, y, z = rng.sample(range(-22, -11), 3)
+            first = rng.randrange(3, 11)
+            options = []
+            for a in rng.sample(range(1, 11), 5):
+                c = rng.randrange(4)
+                options.append([a, (first-c-a*x) % 11, c])
+            answer = rng.randint(1, 5)
+            a, b, c = options[answer-1]
+            pairs = [[t, (a*t+b) % 11+c] for t in (x, y, z+33)]
+            rows.append(dict(pairs=pairs, options=options))
+            answers.append(answer)
+        return rows, answers
     if challenge:
         if goal != 4:
-            raise ValueError('The additional batch is only for the caller.')
+            raise ValueError('Only the caller and patch tasks have an additional batch.')
         rng = random.Random(142400 + split)
         rows = [[rng.randrange(-6, 14) for _ in range(14)] for _ in range(8)]
 
@@ -172,10 +190,10 @@ def experiment(goal, ask, log, remaining):
         return call(stage, prompt, expected)
 
     reply, baseline = solve(0, '', 'control')
-    if goal == 4 and baseline == list(range(1, 9)) and remaining() >= 1800:
-        log(primary='ceiling', next_batch='caller challenge')
+    if goal in (4, 5) and baseline == list(range(1, 9)) and remaining() >= 1800:
+        log(primary='ceiling', next_batch='caller challenge' if goal == 4 else 'patch challenge')
         challenge = True
-        rule = CALLER_CHALLENGE
+        rule = CALLER_CHALLENGE if goal == 4 else RULES[5] + ' Use Python modulo.'
         reply, baseline = solve(0, '', 'challenge_control')
     if baseline is not None and len(baseline) == 8:
         log(result='ceiling')

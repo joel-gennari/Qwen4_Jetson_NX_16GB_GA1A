@@ -24,8 +24,28 @@ class TestLoop(unittest.TestCase):
                 self.assertEqual(final([max(n-2, 0) for n in row])
                                  - final([n % 6 for n in row]), expected)
 
-    def test_challenge_only_after_perfect_caller(self):
-        for goal, seconds in [(3, 3600), (4, 1799), (5, 3600)]:
+    def test_patch_challenge(self):
+        seen = set()
+        for split in range(3):
+            rows, answers = bank(5, split, True)
+            self.assertEqual((len(rows), len(answers)), (8, 8))
+            for row, answer in zip(rows, answers):
+                self.assertNotIn(str(row), seen)
+                seen.add(str(row))
+                for index, (x, y) in enumerate(row['pairs']):
+                    matches = [i for i, (a, b, c) in enumerate(row['options'], 1)
+                               if divmod(a*x+b, 11)[1]+c == y]
+                    self.assertEqual(matches, [answer] if index else [1, 2, 3, 4, 5])
+        prompts = []
+        def ask(prompt):
+            prompts.append(prompt)
+            return json.dumps(bank(5, 0, len(prompts) == 2)[1]), 'stop'
+        experiment(5, ask, lambda **kw: None, lambda: 3600)
+        self.assertEqual(len(prompts), 2)
+        self.assertIn(json.dumps(bank(5, 0, True)[0]), prompts[1])
+
+    def test_challenge_eligibility(self):
+        for goal, seconds in [(3, 3600), (4, 1799), (5, 1799)]:
             prompts = []
             def ask(prompt):
                 prompts.append(prompt)

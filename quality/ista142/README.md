@@ -134,3 +134,42 @@ for revisions and both confirmations. Keep the same scoring and
 adoption rules. Do not pool scores across difficulties. Drop any
 unconfirmed instruction and preserve the original solver. The extension
 does not apply to other windows.
+
+## Window 4 · Caller impact
+
+The run at 22:50:31 AEDT on 19 December 2026 used the original caller
+task from `64a7ef0`. The control missed row seven. ISTA proposed
+resetting each row, checking negative remainders, doubling before adding,
+stopping at the threshold and then subtracting. Its first revision fixed
+row seven, retaining all seven previous solves. An independent prefix
+calculation verified all 16 attempted rows. On the recovered row the old
+caller finished at 38 and the new one at 39, a difference of 1.
+
+| Batch | Control | With instruction | Gains | Losses |
+| --- | --- | --- | --- | --- |
+| Development | 7/8 in 72.29 s | 8/8 in 53.53 s | 1 | 0 |
+| First unseen | 8/8 in 47.23 s | 8/8 in 48.76 s | 0 | 0 |
+
+Generating the instruction took 119.91 s. All five calls finished
+normally with no format failures or cutoffs. The run took 343.7 s,
+exit 0, empty dispatch. The unseen tie failed the gain requirement.
+No second confirmation, harder caller trial or adoption. Retire the two
+attempted batches. The advice about positive remainders also needs
+care because negative multiples of six have a zero remainder.
+
+A preflight SSH timeout cleared before launch. Event samples reached
+44.843 °C with a minimum 1,565 MiB available. Monitor rotation prevents
+full-run extremes. No speed claim.
+
+### Window 5 protocol addition before launch
+
+Keep the original five-option patch task. Only after an 8/8 initial
+control with at least 1,800 s remaining, test a separate harder set
+within the same hour. All five options fit the first example, and the
+other two distinguish the correct option. Include signed inputs with
+Python modulo. The hypothesis is that ISTA can teach itself to check
+discriminating examples. Freeze seeds 142500–142502. Report the two
+difficulty levels separately, starting the harder set with its own
+Ultra control. Use the same strict rules for revisions, both unseen
+batches and rollback. Leave the original solver unchanged unless a
+safe method qualifies for the scoped opt-in solver.
