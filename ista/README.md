@@ -1,23 +1,23 @@
 # ISTA IQ2_S speed and quality project
 
-Started 17 December 2026. ISTA is the recommended coding option on the prepared Jetson Orin NX 16 GB. Keep GA1A IQ1_M boost72 as the owner service. Record progress here without changing the main GA1A OS priorities.
+Started 17 December 2026. ISTA is the recommended coding option on the prepared Jetson Orin NX 16 GB. Keep GA1A IQ1_M boost72 as the signed fallback. Record progress here without changing the main GA1A OS priorities.
 
 **Question** — Can the same Jetson serve ISTA quickly enough to justify a separate harness, and does that combination solve more real coding problems per hour? First optimise execution while preserving the model's answers. On 17 December the owner requested quality work after the IQ2_S gate comparison, ahead of the original speed target.
 
 ## Try ISTA in the terminal
 
-The interactive workstation defaults to [ISTA 32K](../ga1a_os/PROJECT.md#model-selection) on the prepared Jetson. Use `\model` to change models or launch `ga1a --qwen4` to stay on the original service. The coding suggestion appears only on Qwen4. Switching selects the dedicated ISTA harness and temporarily pauses Qwen4 and its gateway. Use `/model qwen4` or exit to restore them.
+The workstation defaults to [resident ISTA 64K](../ga1a_os/PROJECT.md#model-selection) on the updated Jetson. Use `/model ista32` for the original FP16 profile or `/model ista64` to return. Exit a temporary session to restore 64K. Use `ga1a --qwen4` for the original Qwen4 model and browser.
 
 - **Quick** · `/think quick` is the default for direct replies, with Standard thinking for project work and recognised Python repairs. [Live typing and Moon Duel](../ga1a_os/LIVE.md) use the active model.
-- **Standard** · `/think standard` starts with 512 thinking tokens. Use `/repair` on 32K for a self-contained Python function.
+- **Standard** · `/think standard` starts with 512 thinking tokens. Use `/repair` on 32K or 64K for a self-contained Python function.
 - **Deep** · `/think deep` allows 4,096. We recommend this for difficult [paired edits](../ga1a_os/PROJECT.md#working-across-files-with-ista).
-- **Ultra** · `/think ultra` allows 8,192 on 32K only. Its effect on coding accuracy and speed is unknown.
+- **Ultra** · `/think ultra` allows 8,192 on 32K or 64K. Its effect on coding accuracy and speed is unknown.
 
-Both sizes share one ISTA chat. See [input limits](../ga1a_os/PROJECT.md#ista-thinking-modes) before choosing a larger budget. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. The [short repair treatment](../jetson/ista134/README.md) recovered 19/20 from the earlier 15/20 and solved 6/6 fresh cases.
+All ISTA sizes share one ISTA chat. See [input limits](../ga1a_os/PROJECT.md#ista-thinking-modes) before choosing a larger budget. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. The [short repair treatment](../jetson/ista134/README.md) recovered 19/20 from the earlier 15/20 and solved 6/6 fresh cases.
 
 ## Current result
 
-**[Experimental 64K Q8](../jetson/ista143/README.md).** On the prepared workstation use `python3 -B -m jetson.ista143.ask < prompt.txt` for one large question on an idle Jetson. This pauses the gateway and restores resident 32K with a new key.
+**[Resident 64K Q8](../jetson/ista144/README.md).** Use `ga1a ask < prompt.txt` for one question or `ga1a chat` for a conversation. The original 32K FP16 profile is available for short coding repairs.
 
 **[Quick chat and Moon Duel](../results/2026-12-19/lab-140/README.md).** A short format cue improved exact replies on 12 new questions from 6 to 12. A character extraction regression on an earlier question led to a separate, narrowly scoped literal check. The pilot returned 12 valid moves on fresh states and matched 11 cues.
 

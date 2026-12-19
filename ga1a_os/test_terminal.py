@@ -86,6 +86,17 @@ class TerminalTests(unittest.TestCase):
         self.assertEqual(transport.call_args.args[2],dict(model='qwen4-off',stream=True,
                          ga1a_direct=True,messages=[dict(role='user',content='One\ntwo')]))
 
+    def test_resident_64k_plain_input_cap(self):
+        stdin = Mock(buffer=BytesIO(b'a'*262144))
+        stdin.isatty.return_value = False
+        with patch.object(terminal.sys,'stdin',stdin), redirect_stdout(StringIO()), \
+                patch.object(terminal,'request',return_value=[event('ok','stop'),b'data: [DONE]']) as call:
+            terminal.ask(Mock(), max_kib=256)
+            stdin.buffer = BytesIO(b'a'*262145)
+            with self.assertRaises(SystemExit):
+                terminal.ask(Mock(), max_kib=256)
+            call.assert_called_once()
+
     def test_ask_rejects_non_text_and_incomplete_output(self):
         with patch.object(terminal.sys,'stdin') as stdin, patch.object(terminal,'request') as transport, \
                 redirect_stdout(StringIO()) as output:

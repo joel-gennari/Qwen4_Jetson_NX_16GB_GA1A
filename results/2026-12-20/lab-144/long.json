@@ -1,0 +1,22 @@
+{
+  "tokens": 45651,
+  "seconds": 259.587,
+  "sha256": "7afca65dc5bf1283d46a3642c2d76c9e31782901da410b1308d3cde17faf63ee",
+  "delivery": "applied",
+  "solved": true,
+  "first": {
+    "status": "pass",
+    "passed": 499,
+    "total": 499
+  },
+  "second": {
+    "status": "pass",
+    "passed": 1364,
+    "total": 1364
+  },
+  "caller": {
+    "status": "pass",
+    "passed": 1129,
+    "total": 1129
+  }
+}

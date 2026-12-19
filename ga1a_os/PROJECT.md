@@ -25,7 +25,7 @@ review the same proposal under a different name.
   refused. Each approved creation is checked on disk. It has no previous
   version for `/undo`. Ask for an edit to change an existing file.
 - ISTA Quick uses Standard thinking for creation. ISTA reserves 8,192 output
-  tokens at 32K or 3,072 at 8K in addition to the thinking budget. Large
+  tokens at 32K or 64K, or 3,072 at 8K in addition to the thinking budget. Large
   requests can take several minutes. Original Qwen4 reserves 8,192 output
   tokens through the owner's local 32K model endpoint for this one request.
   The SSH helper checks the active port, idle slot and rendered input size. A cut-off stream cannot be saved.
@@ -45,50 +45,51 @@ The write setting stays unchanged. Use `/tor off` to return to normal
 folder sharing. No project scripts are executed.
 The guide is read-only in this mode.
 
-Run `ga1a ready` in a shell to check resident ISTA 32K with a 1.2-second
+Run `ga1a ready` in a shell to check resident ISTA with a 1.2-second
 SSH budget. Exit zero means ready at probe time. A request can still find
 the slot busy. No folder contents or model prompt are sent.
 
 ## Model selection
 
-**ISTA 32K Quick is the default.** On the [resident Jetson](ISTA_RESIDENT.md), `ga1a` joins the loaded model and `ga1a ask` uses its text API. Five of six [warm launches](../results/2026-12-19/lab-141/README.md) reached the prompt in under a second. Type `\model` or `/model` to choose a configuration. Press Enter to keep your selection. Use `ga1a --qwen4` for the original Qwen4 model and browser.
+**ISTA 64K Quick is the default.** On the [resident Jetson](ISTA_RESIDENT.md), `ga1a` joins the loaded model and `ga1a ask` uses its text API. Five of six earlier 32K [warm launches](../results/2026-12-19/lab-141/README.md) reached the prompt in under a second. Type `\model` or `/model` to choose a configuration. Press Enter to keep your selection. Use `ga1a --qwen4` for the original Qwen4 model and browser.
 
 | Choice | Best use | Limits |
 | --- | --- | --- |
 | **1** · `/model qwen4` | Faster replies and larger projects on the original IQ1_M boost72 build | 32K context. Live typing, browser and editor API available. |
 | **2** · `/model ista` | Short coding repairs on the optimised IQ2_S build | 8K context. Up to 7,168 input tokens on Standard. |
-| **3** · `/model ista32` | **Default**, recommended for paired edits | 32K context. Up to 31,744 input tokens on Standard. |
+| **3** · `/model ista32` | Original FP16 cache, batch 512 | 32K context. Up to 31,744 input tokens on Standard. |
+| **4** · `/model ista64` | **Default** on the updated resident installation, Q8 cache, batch 256 | 64K context. Up to 64,512 input tokens on Standard. |
 
 The model selector also switches the harness after the Jetson confirms the change. Check the **Harness** line in `/status`. The [original Qwen4 harness](harness.py) keeps its live and single-edit behavior. The [ISTA harness](ista_harness.py) controls its own prompts and two-file repairs. Both use the workstation’s existing folder permissions, local diffs and backup storage.
 
-On Qwen4 the blue panel suggests `\model` and option **3** when you start coding. The workstation checks your typed request locally. The suggestion stays out of the model prompt and disappears when you change the draft to a different topic. It stops after the first submitted coding request or a switch to ISTA. Both ISTA profiles suppress it.
+On Qwen4 the blue panel suggests `\model` and option **4** on the upgraded board when you start coding. The workstation checks your typed request locally. The suggestion stays out of the model prompt and disappears when you change the draft to a different topic. It stops after the first submitted coding request or a switch to ISTA. All ISTA profiles suppress it.
 
 ### ISTA thinking modes
 
 ISTA starts on **Quick**. This gives ordinary chat a direct answer. Project requests, recognised Python function repairs, `/pair`, `/pair-fix` and `/repair` retain the Standard budget. Quick adds a brief format reminder for short answers. For unambiguous requests to copy the first or last characters of an ASCII identifier, it supplies a locally checked slice as evidence. Set the mode for this session or press **Ctrl-T** to cycle modes for one draft. Check `/status` for the active limits.
 
-| Command | Thinking limit | Total reply space including thinking | 8K input limit | 32K input limit |
-| --- | ---: | ---: | ---: | ---: |
-| `/think quick` | 0 for chat | 1,024 | 7,168 | 31,744 |
-| `/think standard` | 512 | 1,024 | 7,168 | 31,744 |
-| `/think deep` | 4,096 | 5,120 | 3,072 | 27,648 |
-| `/think ultra` | 8,192 | 9,216 | Unavailable | 23,552 |
+| Command | Thinking limit | Total reply space including thinking | 8K input limit | 32K input limit | 64K input limit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/think quick` | 0 for chat | 1,024 | 7,168 | 31,744 | 64,512 |
+| `/think standard` | 512 | 1,024 | 7,168 | 31,744 | 64,512 |
+| `/think deep` | 4,096 | 5,120 | 3,072 | 27,648 | 60,416 |
+| `/think ultra` | 8,192 | 9,216 | Unavailable | 23,552 | 56,320 |
 
-Deep is the best tested setting for hard paired edits. **Ultra has not been benchmarked** and may take several minutes. Use `/model ista32` before choosing it. Switching from Ultra to 8K resets thinking to Standard. Both sizes otherwise share the same thinking preference and chat. Qwen4 keeps its own settings.
+Deep is the best tested setting for hard paired edits. **Ultra has not been benchmarked** and may take several minutes. Use `/model ista32` or `/model ista64` before choosing it. Switching from Ultra to 8K resets thinking to Standard. All sizes otherwise share the same thinking preference and chat. Qwen4 keeps its own settings.
 
-The input includes instructions, history and supplied files. Send on Enter. If the input exceeds the limit, choose Standard, switch to 32K or clear the chat with `/new`. The earlier `/think short` command still selects Standard. Use `/think off` to explicitly disable thinking, including for project work. In Off, paired edits, corrections and `/repair` require switching to Quick or a thinking mode first.
+The input includes instructions, history and supplied files. On 64K, a plain chat message or piped `ga1a ask` question can contain up to 256 KiB of UTF-8 text. The rendered token limit still applies. Project selection remains limited to six files and 20,000 bytes. Send on Enter. If the input exceeds the limit, choose Standard, switch to a larger profile or clear the chat with `/new`. The earlier `/think short` command still selects Standard. Use `/think off` to explicitly disable thinking, including for project work. In Off, paired edits, corrections and `/repair` require switching to Quick or a thinking mode first.
 
-The [32K profile](../jetson/ista132/README.md) keeps full cache precision by mapping three layers’ expert weights to CPU memory. Placement can change answers. With the [optional long prompt router](../jetson/ista133/README.md), `/status` shows **Exact prefix reuse**. Keep large, unchanged blocks at the beginning and ask new questions at the end. The complete prompt still counts toward the limit. Changes near the start can cost a full read.
+The [64K profile](../jetson/ista144/README.md) uses Q8_0 keys, values and index keys. The [32K profile](../jetson/ista132/README.md) keeps full cache precision by mapping three layers’ expert weights to CPU memory. Placement can change answers. With the [optional long prompt router](../jetson/ista133/README.md), `/status` shows **Exact prefix reuse**. Keep large, unchanged blocks at the beginning and ask new questions at the end. The complete prompt still counts toward the limit. Changes near the start can cost a full read.
 
-Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Session-only access prompts before sharing outside Tor mode.
+Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, both long profiles place approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Session-only access prompts before sharing outside Tor mode.
 
-**Pasted Python repairs.** On the prepared device, choose `/model ista32` and `/think standard`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
+**Pasted Python repairs.** On the prepared device, choose `/model ista64` or `/model ista32` and `/think standard`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
 
 For ordinary first-turn chat, the same tuning applies automatically when the function specialist recognizes a Python signature, thinking is enabled and the rendered input fits 2,048 tokens. Follow-ups, explicit `/code` or `/plain` prompts and single-file edits keep their existing behavior. The [repair trial](../jetson/ista134/README.md) improved the earlier 32K result from **15/20 to 19/20** with no lost solves. On six new tasks, the tuned profile passed six and the earlier profile passed five.
 
 ### Working across files with ISTA
 
-Start in **Project** mode with `/model ista32` and `/think deep`. Check for `/pair` in `/status`. For example, to repair two modules in one response, type
+Start in **Project** mode with `/model ista64` and `/think deep`. Check for `/pair` in `/status`. For example, to repair two modules in one response, type
 
 ```text
 /pair src/parse.py src/fees.py Apply docs/rules.md and preserve the behavior of src/service.py. A batch with no rows must cost zero.
@@ -121,9 +122,9 @@ In the original 2K trials with identical specialist guidance and 512 thinking to
 
 ISTA uses specialist guidance when the request matches. Use `/plain` for one question without that guidance. Switching clears project context and the last page available to `/save`. Folder permissions, sharing and write settings still apply.
 
-**On the resident installation**, closing a normal session leaves ISTA 32K ready. Close other sessions before switching. Temporary Qwen4 and ISTA 8K sessions reload ISTA 32K on exit. Switching renews access details. Only Qwen4 offers browser access and checked preview. Both models support [live typing and Moon Duel](LIVE.md). See [owner recovery](ISTA_RESIDENT.md#switching-and-recovery) if a switch is interrupted.
+**On the resident installation**, closing a normal session leaves ISTA 64K ready. Close other sessions before switching. Temporary Qwen4, ISTA 8K and ISTA 32K sessions reload ISTA 64K on exit. Switching renews access details. Only Qwen4 offers browser access and checked preview. Both models support [live typing and Moon Duel](LIVE.md). See [owner recovery](ISTA_RESIDENT.md#switching-and-recovery) if a switch is interrupted.
 
-**Without the resident add-on**, the workstation checks the weights before pausing the original gateway. ISTA has exclusive use until you switch back or exit. This took [33.6 seconds to load](../results/2026-12-19/lab-140/README.md) in one test. If the installation is missing or busy, the launcher tries to stay on Qwen4. The browser and API return with fresh credentials when Qwen4 is restored.
+Older 32K resident installations and on-demand installations keep their 32K default. **Without the resident add-on**, the workstation checks the weights before pausing the original gateway. ISTA has exclusive use until you switch back or exit. This took [33.6 seconds to load](../results/2026-12-19/lab-140/README.md) in one test. If the installation is missing or busy, the launcher tries to stay on Qwen4. The browser and API return with fresh credentials when Qwen4 is restored.
 
 **Provisioning.** The workstation launcher needs the [awake reference installation](AUTOSTART.md) with the r88 router, [ISTA shards](../jetson/ista96/README.md) in `~/qwen4/ista96`, [Round 129 CUDA](../jetson/ista129/README.md) in `ista129/full` and [Round 130 engine](../jetson/ista130/README.md) in `ista130/full` below that runtime. The [session code](ista_session.py) checks the core pins before pausing the gateway. When loading 32K it prefers the verified `ista134/candidate/libllama-server-impl.so` for repair tuning and long prompts. If absent it checks `ista133/candidate/libllama-server-impl.so` for long prompts alone. Missing both gives **Full replay** on the original 32K settings. A changed or linked router fails verification. Setup does not download weights or build these optional libraries. The selector is available in the workstation launcher only. The [resident owner](ISTA_RESIDENT.md) requires the verified Round 134 router and provides a separate authenticated text API.
 

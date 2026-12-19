@@ -156,6 +156,8 @@ def run(events, runtime, terminal, typing_preview, notices, controller=None):
                             preview.close()
                             preview = None
                         if controller:
+                            if data == 'ista64' and getattr(controller, 'default', None) != 'ista64':
+                                raise SwitchError('Upgrade the resident installation for 64K.')
                             ista = controller.select(data)
                         elif data == 'qwen4':
                             lease.close()
@@ -180,7 +182,7 @@ def run(events, runtime, terminal, typing_preview, notices, controller=None):
                         send('paired', bool(ista and ista.can_pair))
                     elif op == 'detach' and controller:
                         controller.close()
-                        send('selected', 'ista32')
+                        send('selected', getattr(controller, 'default', 'ista32'))
                     elif op == 'chat':
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
@@ -215,7 +217,7 @@ def run(events, runtime, terminal, typing_preview, notices, controller=None):
                         send('result', ista_decide(ista, data))
                     elif op == 'repair':
                         if not ista or not ista.can_repair or pending:
-                            raise SwitchError('Standalone repair requires the verified ISTA 32K repair router.')
+                            raise SwitchError('Standalone repair requires the verified ISTA 32K or 64K repair router.')
                         # The original standalone client sent a plain string.
                         prompt, mode = (data, 'short') if isinstance(data, str) else data
                         if mode == 'off':
@@ -254,7 +256,7 @@ def run(events, runtime, terminal, typing_preview, notices, controller=None):
                             print(f'  Ready   /   {ista.context:,} context   /   {ista.context - reply:,} input')
                             print(f'  Thinking {thinking_label(data)}   /   {budget:,} reasoning tokens'
                                   f'   /   {reply:,} total reply tokens')
-                            if ista.context == 32768:
+                            if ista.context in (32768, 65536):
                                 print('  Long prompts   /   ' + ('Exact prefix reuse' if ista.can_reuse else 'Full replay'))
                                 if ista.can_repair:
                                     print('  /repair   Paste a standalone function and requirements · up to 2,048 input tokens')
@@ -313,7 +315,7 @@ if __name__ == '__main__':
         sys.modules['ga1a_os.ista_session'] = sys.modules[__name__]
         from ga1a_os import ista_resident
         controller = ista_resident.Controller()
-        send('resident', True)
+        send('resident', getattr(controller, 'default', True))
     from ga1a_os import headless, terminal, typing_preview, updates
     send('ready', (Path.home()/'.config/ga1a/live-typing').is_file())
     run(messages(), headless, terminal, typing_preview, updates.Notices(), controller)

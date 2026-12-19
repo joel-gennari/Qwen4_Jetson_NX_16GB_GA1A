@@ -111,7 +111,7 @@ class Controls(unittest.TestCase):
 
 class Transport(unittest.TestCase):
     def model(self, context=32768):
-        libs = (*remote.LIBS[:-1],remote.REPAIR_ROUTER) if context == 32768 else remote.LIBS
+        libs = (*remote.LIBS[:-1],remote.REPAIR_ROUTER) if context in (32768,65536) else remote.LIBS
         model = remote.Ista(Mock(), None, terminal, context, libs)
         model.child.poll.return_value = None
         self.calls = []
@@ -130,7 +130,7 @@ class Transport(unittest.TestCase):
         return model
 
     def test_creation_budget_and_input_guard(self):
-        for size, output in ((8192, 3072), (32768, 8192)):
+        for size, output in ((8192, 3072), (32768, 8192), (65536, 8192)):
             model = self.model(size)
             for mode, budget in [('off', 0), ('short', 512), ('deep', 4096)]:
                 self.count = size - budget - output
@@ -142,7 +142,7 @@ class Transport(unittest.TestCase):
                 self.assertEqual(self.calls[-1]['max_tokens'], budget + output)
 
     def test_boundaries_and_no_silent_downgrade(self):
-        for size in (8192,32768):
+        for size in (8192,32768,65536):
             model = self.model(size)
             for mode, budget, reply in [('short',512,1024), ('deep',4096,5120), ('ultra',8192,9216)]:
                 if reply > size:

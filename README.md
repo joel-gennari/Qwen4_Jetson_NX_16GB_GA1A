@@ -1,12 +1,14 @@
 # GA1A OS · Qwen4 on a 16 GB Jetson
 
-**ISTA Qwen4 32K Quick is the default.** Run `ga1a` to chat or work on code. On the reference Jetson, ISTA stays loaded between sessions. [Six warm launches](results/2026-12-19/lab-141/README.md) reached the prompt in a median **0.61 seconds** (0.53–1.65 seconds). A previous launch that loaded the model took 33.6 seconds.
+**ISTA Qwen4 64K Quick is the default on the reference Jetson.** Run `ga1a` to join the loaded model. Quick and Standard accept up to **64,512 rendered input tokens** including history, instructions and file excerpts. Use `/model ista32` for the original FP16 cache or `/model ista64` to return.
 
-**Why ISTA?** It solved **8 of 9** multi-file coding projects on the first attempt with Deep thinking. Our original optimised Qwen4 solved **4 of 9**. The original still generates text faster on some tasks. Use `/think deep` for a difficult repair or `/model qwen4` for faster generation and browser access.
+The [64K capacity test](jetson/ista143/README.md) read and answered a 64,481-token request in **5 minutes 23 seconds**. Changing just the ending took **3.88 seconds** in the same slot. Keep the unchanged material first. [Compare coding accuracy and speed](jetson/ista144/README.md) before choosing a profile for repeated repairs.
+
+**Why ISTA?** In the earlier 32K comparison it solved **8 of 9** multi-file coding projects on the first attempt with Deep thinking. Our original optimised Qwen4 solved **4 of 9**. The original still generates text faster on some tasks. Use `/think deep` for a difficult repair or `/model qwen4` for faster generation and browser access.
 
 GA1A runs Qwen4-35B-A3B locally on a headless **Jetson Orin NX 16 GB**. The Jetson handles inference. Your computer controls which files you share and which changes you save.
 
-[Get started](#get-ga1a-running) · [Compare models](#coding-performance) · [Switch models](#model-selection) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Benchmarks](RESULTS.md)
+[Get started](#get-ga1a-running) · [Compare models](#coding-performance) · [Switch models](#switch-models) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Benchmarks](RESULTS.md)
 
 ## Live typing
 
@@ -15,6 +17,17 @@ GA1A runs Qwen4-35B-A3B locally on a headless **Jetson Orin NX 16 GB**. The Jets
 ![GA1A OS on a Jetson Orin NX. A typist replaces “ocean” with “moon” in a haiku request. The ocean poem clears and a new poem about the moon streams into the blue panel before Enter.](ga1a_os/live-typing.gif)
 
 ## Coding performance
+
+**Choosing an ISTA profile.** Both profiles solved all three new two-file repairs. On 20 short repairs, 32K solved one more. The [matched comparison](jetson/ista144/README.md) used the same 23 requests with no retries. These inputs fit both sizes.
+
+| Profile | Short repairs | Fresh two-file repairs | Total request time | Minimum available RAM |
+| --- | ---: | ---: | ---: | ---: |
+| `ista64` · Q8, batch 256 | 18/20 | 3/3 | 8 min 53 s | 1,551 MiB |
+| `ista32` · FP16, batch 512 | 19/20 | 3/3 | 8 min 15 s | 1,515 MiB |
+
+In a [separate 45,651-token test](jetson/ista144/README.md#larger-input-and-installed-service), 64K repaired two files in 4 minutes 20 seconds and passed all 2,992 checks. The prompt included synthetic conversation history. The 32K input guard rejected it before generation.
+
+### Earlier Qwen4 comparisons
 
 Both optimised models use their own prompts, inference settings and editing workflow. **Model 1** is the original GA1A Qwen4 build with boost72. **Model 2** is the optimised ISTA version of Qwen4. Stock Qwen4 is the unmodified timing baseline. A dash means that configuration was not tested on that workload.
 
@@ -90,9 +103,10 @@ Run `ga1a` on your computer, then type `\model` or `/model` in the GA1A terminal
 | --- | --- | --- |
 | **1 · Qwen4 32K** | `/model qwen4` | Keep the original gateway, browser, API and checked previews available. |
 | **2 · ISTA 8K** | `/model ista` | Short coding tasks with small inputs. |
-| **3 · ISTA 32K (default)** | `/model ista32` | **Workstation default.** Quick chat, larger files, two-file repairs and Ultra thinking. |
+| **3 · ISTA 32K** | `/model ista32` | Original FP16 cache, batch 512. Best short-repair result in the matched test. |
+| **4 · ISTA 64K (default)** | `/model ista64` | Q8 cache, batch 256. Longer conversations, larger inputs and the resident text API. |
 
-The menu numbers identify three configurations of two models. Both ISTA sizes share one conversation. Qwen4 keeps its own history. **On the [resident installation](ga1a_os/ISTA_RESIDENT.md), exiting a normal chat leaves ISTA 32K and its authenticated text API running.** Use `ga1a --qwen4` for a temporary Model 1 session. Switching models needs an idle board, reloads the weights and renews gateway credentials. ISTA 8K is also temporary and has no API.
+All three ISTA sizes share one conversation. Qwen4 keeps its own history. **On the [resident installation](ga1a_os/ISTA_RESIDENT.md), exiting a normal chat leaves ISTA 64K and its authenticated text API running.** Use `ga1a --qwen4` for a temporary Model 1 session. Switching models needs an idle board, reloads the weights and renews gateway credentials. ISTA 8K and 32K are temporary and pause the API. Older 32K add-ons keep their original default until [upgraded](ga1a_os/ISTA_RESIDENT.md#upgrade-a-resident-installation).
 
 Without the add-on, the [older workstation workflow](ga1a_os/PROJECT.md#model-selection) loads ISTA on demand, pauses the Qwen4 gateway and restores it on exit. If ISTA is unavailable, it tries Qwen4.
 
@@ -105,7 +119,7 @@ When Qwen4 recognises a coding request, the blue panel suggests ISTA once per se
 | **Quick** | `/think quick` | 0 for chat | Default. Uses Standard for project work, recognised Python repairs and repair commands. |
 | Standard | `/think standard` | 512 | Short reasoning and repairs |
 | Deep | `/think deep` | 4,096 | Difficult logic and coordinated edits |
-| Ultra | `/think ultra` | 8,192 | 32K only. Coding performance at this budget is unmeasured. |
+| Ultra | `/think ultra` | 8,192 | 32K and 64K. Coding performance at this budget is unmeasured. |
 
 On [12 fresh short questions](results/2026-12-19/lab-140/README.md), Quick’s new formatting instruction improved exact replies from 6/12 to 12/12. Median time to a complete reply rose from 0.55 to 0.57 seconds.
 
@@ -115,7 +129,7 @@ On the [nine-project replay](jetson/ista138/README.md), ISTA went from **4/9 at 
 
 For [short Python repairs at 2K](quality/ista131/README.md), ISTA solved **19/20** on the first attempt against Qwen4’s **11/20**. The [tuned 32K repair mode](jetson/ista134/README.md) also scored 19/20 and solved six new tasks. With Standard, a [31,721-token prompt](jetson/ista133/README.md) took 115 seconds on first read and 2.4 seconds when only the ending changed.
 
-Use `/repair` on ISTA 32K for a pasted Python function. In a trusted folder, try [`/pair first.py second.py TASK`](ga1a_os/PROJECT.md#working-across-files-with-ista) for two edits. Review both diffs and run your checks. If a check fails, use [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) with the input, expected result and actual result for one supervised correction.
+Use `/repair` on ISTA 32K or 64K for a pasted Python function. In a trusted folder, try [`/pair first.py second.py TASK`](ga1a_os/PROJECT.md#working-across-files-with-ista) for two edits. Review both diffs and run your checks. If a check fails, use [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) with the input, expected result and actual result for one supervised correction.
 
 ## Work in a folder
 

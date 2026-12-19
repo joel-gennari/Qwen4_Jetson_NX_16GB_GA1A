@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 
-CLIENT_VERSION = '1.2.0'
+CLIENT_VERSION = '1.3.0'
 
 # Run only this fixed program over SSH. Credentials remain inside the installed
 # terminal on the Jetson. No project path or prompt goes to the probe.
@@ -49,7 +49,7 @@ if (root/'ga1a_os/__init__.py').is_file():
         try:
             if (headless.STATE/'access.json').is_file():
                 info = headless.session(headless.STATE)
-                if isinstance(info, dict) and info.get('profile') == 'ista32':
+                if isinstance(info, dict) and info.get('profile') in ('ista32', 'ista64'):
                     from ga1a_os import ista_resident
                     model = ista_resident.attach()
                     report.update(context=model.context, gateway=True, ista=True, sleeping=False)
@@ -97,7 +97,7 @@ def ready():
     try:
         report = _check(False, timeout=1.2)
         if (report.get('ista') is True and report.get('gateway') is True
-                and report.get('sleeping') is False and report.get('context') == 32768):
+                and report.get('sleeping') is False and report.get('context') in (32768, 65536)):
             print('ready')
             return 0
     except (OSError, ValueError, subprocess.SubprocessError):

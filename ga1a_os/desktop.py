@@ -64,7 +64,8 @@ class Link:
                 self.events.put(('closed', None))
         Thread(target=receive, daemon=True).start()
         kind, value = self.read(15)
-        self.resident = kind == 'resident' and value is True
+        self.resident = kind == 'resident' and (value is True or value == 'ista64')
+        self.default_profile = 'ista64' if self.resident and value == 'ista64' else 'ista32'
         if self.resident:
             kind, value = self.read(15)
         if kind != 'ready':
@@ -206,7 +207,7 @@ def coding_request(text):
 
 
 def ista_modes(profile):
-    return ('quick', *(m for m in ISTA_BUDGETS if m != 'off' and (m != 'ultra' or profile == 'ista32')))
+    return ('quick', *(m for m in ISTA_BUDGETS if m != 'off' and (m != 'ultra' or profile in ('ista32', 'ista64'))))
 
 
 class Draft:
@@ -259,9 +260,9 @@ class Draft:
                 self.frame = ('Prompt', ['Add a question after the space. One turn only.'])
             elif text.strip().casefold() in ('/model', r'\model'):
                 self.frame = ('Choose a model', ['Qwen4 · Gateway · 32K', 'ISTA · Small context · 8K',
-                                                 'ISTA · Default · 32K'])
+                                                 'ISTA · 32K / 64K' if self.app.default_profile == 'ista64' else 'ISTA · Default · 32K'])
             elif text.strip().casefold() == '/think' and self.app.model != 'qwen4':
-                self.frame = ('Thinking', ['Quick   Standard 512   Deep 4,096   Ultra 8,192 (32K only)',
+                self.frame = ('Thinking', ['Quick   Standard 512   Deep 4,096   Ultra 8,192 (32K or 64K)',
                                            'Type /think deep to set it, or Ctrl-T for one turn.'])
             elif text.strip() == '/play':
                 self.frame = ('Moon Duel', ['Enter opens the arena. Space starts play. Esc returns to chat.'])
@@ -318,7 +319,7 @@ class Draft:
                 if self.app.model != 'qwen4':
                     mode = 'ISTA · ' + mode
                 elif self.suggest and not self.app.suggested:
-                    lines = [CODING_HINT, *lines]
+                    lines = [self.app.coding_hint(), *lines]
                     self.hint_shown = True
                 return (status if status == mode else mode+' · '+status), lines
             if kind == 'frame' and self.sent and data[0] == self.app.revision:
@@ -330,6 +331,7 @@ class Session:
         self.last_reply = None
         self.link, self.save, self.capable = link, save, capable
         self.resident = getattr(link, "resident", False) is True
+        self.default_profile = 'ista64' if getattr(link, 'default_profile', None) == 'ista64' else 'ista32'
         self.live = self.direct = capable and link.live
         self.model = 'qwen4'
         self.harness = harness
@@ -408,7 +410,7 @@ class Session:
         data = [message, self.direct if self.model == 'qwen4' else False, mode]
         if prefix or message != q:
             data.append(task if prefix else q)
-            if signature and self.model == 'ista32' and mode != 'off':
+            if signature and self.model in ('ista32', 'ista64') and mode != 'off':
                 data.append('signature')
         return data
 
@@ -499,18 +501,27 @@ class Session:
             except (OSError, ValueError):
                 print('  Could not open the local project note. Use /status to check access.')
 
+    def coding_hint(self):
+        if self.default_profile == 'ista64':
+            return r'For coding, try ISTA. Type \model and choose 4.'
+        return CODING_HINT
+
     def model_menu(self):
-        active = {'ista': 'ISTA 8K', 'ista32': 'ISTA 32K', 'qwen4': 'Qwen4'}[self.model]
+        active = {'ista': 'ISTA 8K', 'ista32': 'ISTA 32K', 'ista64': 'ISTA 64K', 'qwen4': 'Qwen4'}[self.model]
         print(blue('  Model selection') + '    Active · ' + active)
         print('  1  Qwen4   32K · Faster replies            /model qwen4')
         print('  2  ISTA     8K · Small context             /model ista')
-        print('  3  ISTA    32K · Recommended for coding    /model ista32 (default)')
+        if self.default_profile == 'ista64':
+            print('  3  ISTA    32K · FP16 cache                /model ista32')
+            print('  4  ISTA    64K · Q8 cache                  /model ista64 (default)')
+        else:
+            print('  3  ISTA    32K · Recommended for coding    /model ista32 (default)')
         print('  Switching models also switches between the Qwen4 and ISTA harnesses.')
         print('  Multi-file Python replay at 4,096 thinking tokens · ISTA 8/9 · Qwen4 4/9')
         print('  ISTA starts on Quick. For harder tasks, try /think deep.')
-        print('  Both ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
+        print('  ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
         if self.resident:
-            print('  ISTA 32K stays loaded with its text API. Other models are temporary and renew API keys.')
+            print(f'  ISTA {self.default_profile[4:]}K stays loaded with its text API. Other models are temporary and renew API keys.')
         else:
             print('  ISTA pauses the browser and API. Returning to Qwen4 renews their keys.')
 
@@ -518,12 +529,14 @@ class Session:
         target = name.casefold()
         if not target:
             self.model_menu()
-            target = input('  Choose 1, 2 or 3, or Enter to keep the current model > ').strip().casefold()
+            target = input('  Choose a number, or Enter to keep the current model > ').strip().casefold()
             if not target:
                 return
-        target = {'1':'qwen4', '2':'ista', '3':'ista32'}.get(target, target)
-        if target not in ('qwen4', 'ista', 'ista32'):
-            raise ValueError('Use /model qwen4, /model ista or /model ista32.')
+        target = {'1':'qwen4', '2':'ista', '3':'ista32', '4':'ista64'}.get(target, target)
+        if target == 'ista64' and self.default_profile != 'ista64':
+            raise ValueError('Upgrade the resident installation for 64K.')
+        if target not in ('qwen4', *ISTA_PROFILES):
+            raise ValueError('Use /model to see available profiles.')
         if target == self.model:
             self.status()
             return
@@ -532,7 +545,9 @@ class Session:
         if target == 'qwen4':
             print('  Restoring Qwen4 and its gateway…', flush=True)
         elif self.resident:
-            print('  Connecting to ISTA 32K…' if target == 'ista32' else '  Loading ISTA 8K…', flush=True)
+            size = ISTA_PROFILES[target][0] // 1024
+            print(f'  Connecting to ISTA {size}K…' if target == self.default_profile else
+                  f'  Loading ISTA {size}K…', flush=True)
         elif self.model == 'qwen4':
             print('  Loading ISTA. Browser and API will pause. Use ga1a --qwen4 to keep them online.', flush=True)
         else:
@@ -549,7 +564,7 @@ class Session:
             print('  Browser and API keys renewed.')
         if self.thinking == 'ultra' and target == 'ista':
             self.thinking = 'short'
-            print('  Ultra needs 32K. Using Standard on ISTA 8K.')
+            print('  Ultra needs 32K or 64K. Using Standard on ISTA 8K.')
         self.model = target
         self.harness = harness if target == 'qwen4' else ista_harness
         self.last_reply = self.link.page = None
@@ -566,7 +581,7 @@ class Session:
         if self.model == 'qwen4':
             print(blue('  Qwen4 · Faster replies · /model for coding options'))
         else:
-            size = '32K' if self.model == 'ista32' else '8K'
+            size = f'{ISTA_PROFILES[self.model][0] // 1024}K'
             print(blue(f'  ISTA {size} · /model qwen4 to return'))
         print('  Harness   /   '+self.harness.NAME)
         if self.harness is ista_harness and self.project and self.link.paired is True:
@@ -574,7 +589,7 @@ class Session:
         self.link.request('status', self.thinking)
         if self.model != 'qwen4':
             self.thinking_options()
-        if self.model == 'ista32':
+        if self.model in ('ista32', 'ista64'):
             print('  Reading new text can take several minutes. Keep unchanged material at the start.')
         self.permissions()
         controls = '/files    /find words    ' if self.project else ''
@@ -585,7 +600,7 @@ class Session:
 
     def thinking_options(self):
         print('  /think quick     Direct chat · Standard for project work and repairs')
-        print('  /think standard  512   ·   /think deep  4,096   ·   /think ultra  8,192 (32K only)')
+        print('  /think standard  512   ·   /think deep  4,096   ·   /think ultra  8,192 (32K or 64K)')
         print('  Ultra has not been benchmarked. Use /think off to disable thinking for all tasks.')
 
     def show_mode(self):
@@ -630,7 +645,8 @@ class Session:
             draft.cancel()
         if not q:
             return
-        if len(q.encode()) > 65536:
+        limit = 256 * 1024 if self.model == 'ista64' and kind == 'chat' else 65536
+        if len(q.encode()) > limit:
             if draft:
                 draft.cancel()
             raise ValueError('Use a shorter question.')
@@ -651,14 +667,14 @@ class Session:
             return
         if self.recommend_ista(q, kind):
             if not draft or not draft.hint_shown:
-                print(blue('  '+CODING_HINT), flush=True)
+                print(blue('  '+self.coding_hint()), flush=True)
             self.suggested = True
         if self.mode == 'quick' and (kind in ('project', 'create') or cmd in ('/tor','/project','/pair','/pair-fix','/repair')):
             # Preserve the measured repair budget. Explicit Off remains an opt-out.
             self.mode = 'short'
         if cmd in ('/pair', '/pair-fix'):
             if self.harness is not ista_harness:
-                raise ValueError('Two-file proposals require /model ista or /model ista32.')
+                raise ValueError('Two-file proposals require /model ista, /model ista32 or /model ista64.')
             self.check_permission()
             if cmd == '/pair-fix':
                 self.check_pair()
@@ -671,8 +687,8 @@ class Session:
             self.pair(targets, question, explicit=True)
             return
         if cmd == '/repair':
-            if self.model != 'ista32' or self.mode == 'off':
-                raise ValueError('Use /model ista32 with thinking enabled for /repair.')
+            if self.model not in ('ista32', 'ista64') or self.mode == 'off':
+                raise ValueError('Use /model ista32 or /model ista64 with thinking enabled for /repair.')
             if self.link.pending:
                 raise ValueError('Resolve the pending question before a standalone repair.')
             prompt, signature = ista_harness.ista_turn(arg)
@@ -681,7 +697,7 @@ class Session:
             self.last_reply = self.link.page = None
             self.link.request('repair', [prompt, self.mode])
             return
-        if self.model != 'qwen4' and cmd == '/doctor' and not (self.model == 'ista32' and self.resident):
+        if self.model != 'qwen4' and cmd == '/doctor' and not (self.model == self.default_profile and self.resident):
             raise ValueError('Use /model qwen4 first. ISTA has exclusive use of the Jetson.')
         if q == '/untrust':
             self.untrust()
@@ -768,7 +784,7 @@ class Session:
             if self.model != 'qwen4':
                 value = 'short' if value == 'standard' else value
                 if value == 'ultra' and self.model == 'ista':
-                    raise ValueError('Ultra requires /model ista32. Switch to 32K first.')
+                    raise ValueError('Ultra requires /model ista32 or /model ista64.')
                 if value != 'off' and value not in ista_modes(self.model):
                     raise ValueError('Use /think quick, /think standard, /think deep, /think ultra or /think off.')
                 context = ISTA_PROFILES[self.model][0]
@@ -842,7 +858,7 @@ class Session:
                     return
             guide = self.harness.guidance(prefix, question)
             self.project.turn(question, choice=bool(replying), guidance=guide,
-                              files_first=self.model == 'ista32' and self.link.prefix is True,
+                              files_first=self.model in ('ista32', 'ista64') and self.link.prefix is True,
                               tor=self.tor)
             self.focused = self.project.focus is not None
         elif kind == 'command':
@@ -855,7 +871,7 @@ class Session:
                 if self.project and self.link.paired is True:
                     print('  /pair first.py second.py TASK   ·   Include supporting paths in the task.')
                     print('  /pair-fix FAILURE   ·   Report a failing case after saving a pair')
-                if self.model == 'ista32':
+                if self.model in ('ista32', 'ista64'):
                     print('  /repair   Paste a standalone function and requirements · no file access')
                 self.thinking_options()
                 print('  /new   Clear ISTA chat    /status    /exit')
@@ -913,7 +929,7 @@ def main(save, *, chat_only=False, original=False):
             app.status()
         else:
             try:
-                app.models('ista32')
+                app.models(app.default_profile)
             except ValueError as exc:
                 if resident or app.model != 'qwen4':
                     raise
@@ -936,9 +952,9 @@ def main(save, *, chat_only=False, original=False):
             except (ValueError, OSError) as exc:
                 print('  '+clean(str(exc)))
         if resident:
-            if app.model != 'ista32':
-                print('  Restoring resident ISTA 32K…', flush=True)
-                if link.request('detach') != 'ista32':
+            if app.model != app.default_profile:
+                print(f'  Restoring resident ISTA {app.default_profile[4:]}K…', flush=True)
+                if link.request('detach') != app.default_profile:
                     raise ConnectionError('Check ISTA recovery with ga1a doctor.')
         elif app.model != 'qwen4':
             print('  Restoring Qwen4 and its gateway…', flush=True)

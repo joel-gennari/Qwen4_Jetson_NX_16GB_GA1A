@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 19 December 2026 · Orin NX 16 GB · single user · through round 138 · round 47 paused
+Updated 20 December 2026 · Orin NX 16 GB · single user · through round 144 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -125,7 +125,9 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 
 ## Next tests
 
-**[Round 143 · ISTA 64K](jetson/ista143/README.md).** Q8 passed 32K, 40K, 48K and 64K with the same five of six repairs as FP16. The first 48K run was interrupted and the repeat passed. Keep 64K batch 256 opt-in and 32K FP16 resident. Next compare unseen long multi-file repairs and repeat memory checks across warm sessions.
+**Completed · [Round 144](jetson/ista144/README.md).** Deployed resident 64K Q8 batch 256 for capacity. Kept `/model ista32` as the FP16 fallback. Both solved three fresh paired repairs. The 64K profile solved 18/20 short repairs versus 19/20, losing `standings`. It took 7.7% longer overall. A separate 45,651-token pair passed on 64K after 32K rejected the input. Verified history, input guards, service restoration and gateway access. Next isolate cache precision from batch size on fresh short repairs before changing coding settings.
+
+**[Round 143 · ISTA 64K](jetson/ista143/README.md).** Q8 passed 32K, 40K, 48K and 64K with the same five of six repairs as FP16. The first 48K run was interrupted and the repeat passed. That screen kept 64K opt-in pending the Round 144 comparison.
 
 **Completed · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
 trials test model-written solving instructions. [Trace diagnosis](quality/ista142/README.md#window-1--trace-diagnosis)

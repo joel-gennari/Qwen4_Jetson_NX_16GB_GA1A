@@ -169,15 +169,22 @@ def ista_limits(context, mode):
         raise SwitchError('Ultra requires /model ista32. Switch to 32K first.')
     return budget, reply
 
+# Same three file-backed expert layers on both long profiles.
+LONG_PLACEMENT = ('-ot', r'^blk[.](33|38|39)[.]ffn_(up|down|gate|gate_up)_exps[.]weight$=CPU')
 ISTA_PROFILES = {
     'ista': (8192, ('--ctx-checkpoints', '1')),
-    'ista32': (32768, ('-ot', r'^blk[.](33|38|39)[.]ffn_(up|down|gate|gate_up)_exps[.]weight$=CPU',
-                       '--ctx-checkpoints', '0')),
+    'ista32': (32768, (*LONG_PLACEMENT, '--ctx-checkpoints', '0')),
+    'ista64': (65536, (*LONG_PLACEMENT, '--ctx-checkpoints', '2', '-ctk', 'q8_0', '-ctv', 'q8_0')),
 }
 
 
 def launch_settings(profile, engine):
     context, options = ISTA_PROFILES[profile]
+    if profile == 'ista64':
+        router = ROOT/REPAIR_ROUTER
+        if not router.is_file() or router.resolve(strict=True) != router or engine.digest(router) != REPAIR_SHA:
+            raise SwitchError('ISTA 64K requires the verified repair router.')
+        return context, options, 256, (*LIBS[:-1], REPAIR_ROUTER)
     if profile == 'ista32':
         for name, pin in ((REPAIR_ROUTER, REPAIR_SHA), (LONG_ROUTER, LONG_SHA)):
             router = ROOT/name
@@ -211,8 +218,8 @@ def ista_command(work, context, options=(), *, batch=128, libraries=LIBS):
 class Ista:
     def __init__(self, child, key, terminal, context=ISTA_PROFILES['ista'][0], libraries=LIBS):
         self.libraries = libraries
-        self.can_reuse = context == 32768 and libraries[-1] in (LONG_ROUTER, REPAIR_ROUTER)
-        self.can_repair = context == 32768 and libraries[-1] == REPAIR_ROUTER
+        self.can_repair = context in (32768, 65536) and libraries[-1] == REPAIR_ROUTER
+        self.can_reuse = (context == 32768 and libraries[-1] == LONG_ROUTER) or self.can_repair
         self.can_pair = self.can_repair or (context == 8192 and libraries == LIBS)
         self.last_scope = None
         self.context = context
@@ -268,7 +275,7 @@ class Ista:
         mode = body.get('ga1a_thinking', 'off')
         budget, reply = ista_limits(self.context, mode)
         if scope == 'create':
-            reply = budget + (8192 if self.context == 32768 else 3072)
+            reply = budget + (8192 if self.context in (32768, 65536) else 3072)
         payload = dict(model='qwen4', messages=body['messages'], temperature=0, seed=1,
                        presence_penalty=1.5, max_tokens=reply, cache_prompt=False, stream=True,
                        qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=bool(budget)))
@@ -293,14 +300,14 @@ class Ista:
         if repair == 'pair':
             if (scope != 'pair' or not budget or len(body['messages']) != 1
                     or not self.can_pair):
-                raise SwitchError('Pair requires the verified ISTA 8K or 32K repair build and thinking enabled.')
+                raise SwitchError('Pair requires the verified ISTA 8K, 32K or 64K repair build and thinking enabled.')
             payload['presence_penalty'] = 0.0
         elif repair in ('auto', 'standalone'):
             if (self.can_repair and scope == 'chat' and budget
                     and count <= 2048 and len(body['messages']) == 1):
                 payload['presence_penalty'] = 0.0
             elif repair == 'standalone':
-                raise SwitchError('Use /repair with thinking enabled on ISTA 32K and up to 2,048 input tokens.')
+                raise SwitchError('Use /repair with thinking enabled on ISTA 32K or 64K and up to 2,048 input tokens.')
         # Always send the complete verified request. The engine alone decides
         # which rendered tokens match. Never share a slot prefix across tools.
         eligible = self.can_reuse and count > 2048 and scope is not None

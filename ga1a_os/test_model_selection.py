@@ -217,6 +217,31 @@ class Choice(unittest.TestCase):
             self.assertNotIn('/model ista32', str(exc.exception))
             self.assertEqual(requests.count('/v1/chat/completions'), 1)
 
+    def test_q8_profile_requires_repair_router_and_preserves_fp16(self):
+        engine = Mock()
+        router = self.root/remote.REPAIR_ROUTER
+        with patch.object(remote, 'ROOT', self.root):
+            with self.assertRaises(remote.SwitchError):
+                remote.launch_settings('ista64',engine)
+            router.parent.mkdir(parents=True)
+            router.touch()
+            engine.digest.return_value = 'changed'
+            with self.assertRaises(remote.SwitchError):
+                remote.launch_settings('ista64',engine)
+            engine.digest.return_value = remote.REPAIR_SHA
+            for profile, size, batch in [('ista32',32768,512),('ista64',65536,256)]:
+                ctx,options,b,libs = remote.launch_settings(profile,engine)
+                self.assertEqual((ctx,b,libs[-1]),(size,batch,remote.REPAIR_ROUTER))
+                cmd,_ = remote.ista_command(self.root,ctx,options,batch=b,libraries=libs)
+                self.assertEqual(cmd[cmd.index('--ctx-checkpoints')+1],'2')
+                for flag in ('-ctk','-ctv'):
+                    if size==65536:
+                        self.assertEqual(cmd[cmd.index(flag)+1],'q8_0')
+                    else:
+                        self.assertNotIn(flag,cmd)
+                model = remote.Ista(Mock(),None,None,ctx,libs)
+                self.assertTrue(model.can_reuse and model.can_repair and model.can_pair)
+
     def test_verified_optional_long_router(self):
         router = self.root/remote.LONG_ROUTER
         engine = Mock()

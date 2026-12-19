@@ -110,10 +110,18 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(sent['messages'], history[:1])
             self.assertEqual(sent.get('reasoning_budget_tokens', 0), expected)
 
+    def test_64k_identity_and_limits(self):
+        self.engine.context = 65536
+        self.assertEqual([m['id'] for m in self.call('/v1/models')['data']],
+                         ['ista64','qwen4','qwen4-off'])
+        self.call(ista_gateway.CHAT, self.body, status=400)
+        self.body['model'] = 'ista64'
+        self.test_guard()
+
     def test_guard(self):
         for mode, budget in [('standard', 512), ('deep', 4096), ('ultra', 8192)]:
             body = dict(self.body, ga1a_thinking=mode)
-            self.engine.count = 32768 - (1024 if budget == 512 else budget+1024)
+            self.engine.count = self.engine.context - (1024 if budget == 512 else budget+1024)
             counts = self.call('/ga1a'+ista_gateway.COUNT, body)
             self.assertTrue(counts['fits'])
             self.assertEqual(counts['remaining_tokens'], 0)

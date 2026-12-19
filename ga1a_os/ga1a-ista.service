@@ -1,5 +1,5 @@
 [Unit]
-Description=GA1A resident ISTA 32K and private text API
+Description=GA1A resident ISTA 64K and private text API
 StartLimitIntervalSec=900
 StartLimitBurst=2
 

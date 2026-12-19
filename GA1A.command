@@ -126,14 +126,14 @@ def main(args):
         print('  Chat only  ·  No project access. Install the workstation launcher for files.', flush=True)
         args = []
     if args in (['--help'], ['help']):
-        print('  ga1a         ISTA 32K Quick · chat or work on files')
+        print('  ga1a         ISTA 64K Quick · chat or work on files')
         print('  ga1a --qwen4 Use the original Qwen4 gateway for this session')
         print('  ga1a .       Review access to the current folder')
         print('  /files       List eligible files locally    /project   Ask about this folder')
         print('  ga1a chat    Open quick chat without project access', flush=True)
         print('  /untrust     Forget this folder and switch to chat only', flush=True)
         print('  ga1a doctor  Check your connection and Jetson health')
-        print('  ga1a ready   Quickly check resident ISTA 32K availability')
+        print('  ga1a ready   Quickly check resident ISTA availability')
         print('  /model       Choose Qwen4 for faster replies or ISTA for coding repairs')
         print('  /play        Moon Duel against the active model    Esc    Return to chat')
         print('  /undo        Review the last project save')

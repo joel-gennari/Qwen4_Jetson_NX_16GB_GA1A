@@ -24,6 +24,8 @@ if __name__ == '__main__':
 from ga1a_os import engine, headless as h, ista_session as s, terminal
 
 UNIT = 'ga1a-ista.service'
+DEFAULT = 'ista64'
+CONTEXT = 65536
 SLOT = 'ista-slot'
 SWITCH = 'ista-switch'
 
@@ -63,14 +65,19 @@ def publish(info):
     os.replace(tmp.name, h.STATE/'access.json')
 
 
-def settings(work):
+def settings(work, profile='ista32'):
+    # Historical isolated studies request the verified FP16 base options here.
+    # The service names its resident profile explicitly.
+    if profile not in ('ista32', DEFAULT):
+        raise s.SwitchError('Unsupported resident profile.')
     s.verify_files(engine)
     s.checked('cmp', 'profile', 'profile.boost72')
     weights = {k:v for k,v in engine.entries().items() if k.startswith('models/')}
     s.verify_weights(h, dict(weights, **s.WEIGHTS), work)
-    context, options, batch, libraries = s.launch_settings('ista32', engine)
-    if libraries[-1] != s.REPAIR_ROUTER or batch != 512:
-        raise s.SwitchError('Resident ISTA requires the verified 32K repair router.')
+    context, options, batch, libraries = s.launch_settings(profile, engine)
+    expected = (CONTEXT, 256) if profile == DEFAULT else (32768, 512)
+    if libraries[-1] != s.REPAIR_ROUTER or (context, batch) != expected:
+        raise s.SwitchError('Resident ISTA requires the verified repair router.')
     return context, options, batch, libraries
 
 
@@ -96,14 +103,14 @@ def serve():
     with lock(s.ROOT/'runs/lock'), lock(h.STATE/'lock'):
         environment_clear()
         access.unlink(missing_ok=True)
-        context, options, batch, libraries = settings(work)
+        context, options, batch, libraries = settings(work, DEFAULT)
         environment_clear()
         with s.running_ista(work, terminal, context, options, batch=batch, libraries=libraries,
                             guard=HERE/'ista_guard.py') as model:
             pid = int(s.checked('pgrep', '-x', 'llama-server'))
             key = secrets.token_urlsafe(32)
             with gateway(model, key, slot) as port:
-                publish(dict(profile='ista32', context=context, model_port=s.PORT,
+                publish(dict(profile=DEFAULT, context=context, model_port=s.PORT,
                              model_pid=pid, owner_pid=os.getpid(), owns_model=True,
                              editor_port=port, api_key=key, api=f'http://127.0.0.1:{port}/ga1a/v1'))
                 try:
@@ -119,12 +126,12 @@ def serve():
 
 def probe():
     info = h.session(h.STATE)
-    if (info.get('profile') != 'ista32' or info['context'] != 32768
+    if (info.get('profile') != DEFAULT or info['context'] != CONTEXT
             or info['model_port'] != s.PORT or info['owns_model'] is not True
             or s.checked('pgrep', '-x', 'llama-server') != str(info['model_pid'])):
         raise s.SwitchError('Resident ISTA unavailable. Check the owner service.')
     models = json.loads(b''.join(terminal.request(info, '/models')))
-    if not any(m['id'] == 'ista32' for m in models['data']):
+    if not any(m['id'] == DEFAULT for m in models['data']):
         raise s.SwitchError('ISTA gateway identity mismatch.')
     return info
 
@@ -169,10 +176,14 @@ def attach():
     if s.checked('systemctl', '--user', 'show', '-p', 'MainPID', '--value', UNIT) != str(info['owner_pid']):
         raise s.SwitchError('Unexpected ISTA owner.')
     key = (Path('/run/user')/str(os.getuid())/'ga1a-ista/key').read_text().strip()
-    model = Resident(Process(info['model_pid']), key, terminal, 32768, (*s.LIBS[:-1], s.REPAIR_ROUTER))
+    model = Resident(Process(info['model_pid']), key, terminal, CONTEXT, (*s.LIBS[:-1], s.REPAIR_ROUTER))
     with model.http('/health') as reply:
         if json.load(reply)['status'] != 'ok':
             raise s.SwitchError('ISTA is not ready.')
+    with model.http('/slots') as reply:
+        slot_info, = json.load(reply)
+        if slot_info['n_ctx'] != CONTEXT:
+            raise s.SwitchError('Unexpected resident context.')
     return model
 
 
@@ -203,7 +214,7 @@ def stop_idle():
         info = probe()
         with model.http('/slots') as reply:
             slot_info, = json.load(reply)
-        if (slot_info['is_processing'] is not False or slot_info['n_ctx'] != 32768
+        if (slot_info['is_processing'] is not False or slot_info['n_ctx'] != CONTEXT
                 or s.other_terminal() or any(s.checked('ss', '-ntH', 'state', 'established',
                     'sport = :'+str(p)) for p in (s.PORT, info['editor_port']))):
             raise s.SwitchError('Finish other chats, games and API requests before switching.')
@@ -218,6 +229,8 @@ def original():
 
 @contextmanager
 def temporary(profile):
+    if profile not in ('qwen4', 'ista', 'ista32'):
+        raise s.SwitchError('Unknown temporary profile.')
     stop_idle()
     try:
         if profile == 'qwen4':
@@ -229,8 +242,8 @@ def temporary(profile):
         else:
             with lock(s.ROOT/'runs/lock'), tempfile.TemporaryDirectory(dir=s.ROOT/'runs') as folder:
                 environment_clear()
-                settings(Path(folder))
-                context, options, batch, libraries = s.launch_settings('ista', engine)
+                settings(Path(folder), DEFAULT)
+                context, options, batch, libraries = s.launch_settings(profile, engine)
                 with s.running_ista(Path(folder), terminal, context, options,
                                     batch=batch, libraries=libraries) as model:
                     yield model
@@ -247,13 +260,17 @@ class Controller:
         self.reader = None
         self.active = False
 
+    default = DEFAULT
+
     def select(self, profile):
+        if DEFAULT not in s.ISTA_PROFILES:
+            raise s.SwitchError('Update the workstation before switching a 64K resident.')
         if self.reader is None:
             self.reader = self.sessions.enter_context(lock(h.STATE/SWITCH, shared=True))
         # After a disconnected temporary Qwen4 session, wait for any
         # editor clients to finish before trying to reclaim the board.
         recovering = h.session(h.STATE).get('model_port') == 8094 if not self.active else False
-        if profile != 'ista32' or recovering:
+        if profile != DEFAULT or recovering:
             try:
                 fcntl.flock(self.reader, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -265,7 +282,7 @@ class Controller:
             self.active = False
             if recovering:
                 migrate()
-            if profile == 'ista32':
+            if profile == DEFAULT:
                 fcntl.flock(self.reader, fcntl.LOCK_SH)
                 return attach()
             model = self.override.enter_context(temporary(profile))
@@ -291,7 +308,7 @@ def main(action):
         serve()
     elif action == 'check':
         with tempfile.TemporaryDirectory(dir=s.ROOT/'runs') as folder:
-            settings(Path(folder))
+            settings(Path(folder), DEFAULT)
             s.check_idle(h, int((s.ROOT/'logs/server.pid').read_text()), gateway=True)
     elif action in ('migrate', 'rollback'):
         with lock(h.STATE/SWITCH):
@@ -301,14 +318,14 @@ def main(action):
                 stop_idle()
                 original()
     elif action == 'ask':
-        terminal.ask(h)
+        terminal.ask(h, max_kib=256)
     elif action == 'access' and sys.stdout.isatty():
         info = probe()
         print(info['api'], info['api_key'], sep='\n')
     elif action == 'status':
         info = probe()
         attach()
-        print('ISTA 32K ready · PID', info['model_pid'], '· authenticated loopback gateway')
+        print('ISTA 64K ready · PID', info['model_pid'], '· authenticated loopback gateway')
     else:
         raise SystemExit('Use check, migrate, status, ask, access (private TTY) or rollback.')
 

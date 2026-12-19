@@ -16,7 +16,7 @@ class ResidentTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.state = Path(temp.name)
         self.start_patch(patch.object(owner.h, 'STATE', self.state))
-        owner.publish(dict(profile='ista32', model_port=18094, context=32768, model_pid=1,
+        owner.publish(dict(profile='ista64', model_port=18094, context=65536, model_pid=1,
                            owns_model=True, owner_pid=2, editor_port=18095))
 
     def start_patch(self, mock):
@@ -50,8 +50,8 @@ class ResidentTests(unittest.TestCase):
         self.addCleanup(first.close)
         self.addCleanup(second.close)
         with patch.object(owner, 'attach', return_value='warm'), patch.object(owner, 'stop_idle') as stop:
-            self.assertEqual(first.select('ista32'), 'warm')
-            self.assertEqual(second.select('ista32'), 'warm')
+            self.assertEqual(first.select('ista64'), 'warm')
+            self.assertEqual(second.select('ista64'), 'warm')
             with self.assertRaisesRegex(s.SwitchError, 'other workstations'):
                 first.select('qwen4')
             stop.assert_not_called()
@@ -78,6 +78,22 @@ class ResidentTests(unittest.TestCase):
             with self.assertRaises(s.SwitchError):
                 owner.stop_idle()
             systemd.assert_not_called()
+
+    def test_new_resident_handshake_and_fallback(self):
+        frames = [('resident','ista64'),('ready',True)]
+        for profile in ('ista64','ista32','ista64'):
+            frames += [('selected',profile),('done',None),('done',None)]
+        wire = BytesIO()
+        link = desktop.Link(wire, BytesIO(b''.join(json.dumps(f).encode()+b'\n' for f in frames)))
+        self.assertTrue(link.resident)
+        with patch.object(terminal,'welcome'), patch.object(desktop, 'connection') as con, patch.object(
+                desktop.folder_trust,'choose',return_value=(None,None,'Chat only')), patch(
+                'builtins.input',side_effect=['/model ista32','/model ista64','/exit']), patch.dict(
+                'os.environ',TERM='dumb'), redirect_stdout(StringIO()):
+            con.return_value.__enter__.return_value = link
+            desktop.main(Mock(), chat_only=True)
+        self.assertEqual([v for op,v in map(json.loads,wire.getvalue().splitlines()) if op=='model'],
+                         ['ista64','ista32','ista64'])
 
     def test_peer_generation_and_wire_handshake(self):
         frames = [('resident',True),('ready',True),('selected','ista32'),('done',None)]

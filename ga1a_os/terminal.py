@@ -106,7 +106,7 @@ class Unavailable(Exception):
 
 
 def request(info, path, body=None):
-    if info['model_port'] != 8094 and not (info['model_port'] == 18094 and info.get('profile') == 'ista32'):
+    if info['model_port'] != 8094 and not (info['model_port'] == 18094 and info.get('profile') in ('ista32', 'ista64')):
         raise Unavailable('The reference model is offline.')
     with closing(HTTPConnection('127.0.0.1', info['editor_port'],
                                 timeout=480 if body else 4)) as client:
@@ -234,14 +234,14 @@ def save_page(page, desktop=None):
     print(f'  scp jetson:.local/state/ga1a-pages/{name} ~/Downloads/')
 
 
-def ask(runtime):
+def ask(runtime, *, max_kib=64):
     """One submitted question. No draft, history, update check or client tools."""
     if sys.stdin.isatty():
         raise SystemExit('Pipe one question into ga1a ask.')
     try:
-        data = sys.stdin.buffer.read(65537)
-        if len(data) > 65536:
-            raise SystemExit('Input exceeds 64 KiB.')
+        data = sys.stdin.buffer.read(max_kib * 1024 + 1)
+        if len(data) > max_kib * 1024:
+            raise SystemExit(f'Input exceeds {max_kib} KiB.')
         prompt = data.decode('utf-8').strip()
         if not prompt or prompt.startswith(('/', '<task>')) or '\x00' in prompt:
             raise SystemExit('Expected a plain text question.')

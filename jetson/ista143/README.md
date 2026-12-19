@@ -1,5 +1,7 @@
 # Round 143 · ISTA 64K on the Orin NX 16 GB
 
+**Historical 32K owner only.** On the [updated resident installation](../ista144/README.md) use `ga1a ask` or `ga1a chat` directly. The steps below describe the original experiment.
+
 **Use 64K for a single large question.** Keep [resident 32K FP16](../../ga1a_os/ISTA_RESIDENT.md) for everyday use. The experimental 64K slot uses Q8_0 keys, values and index keys. It leaves the IQ2_S weights, BF16 lookup table and draft unchanged.
 
 ## Try one prompt

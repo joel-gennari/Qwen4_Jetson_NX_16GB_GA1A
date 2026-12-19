@@ -1,6 +1,6 @@
 # Reference Jetson startup and recovery
 
-**19 December update.** [Resident ISTA 32K](ISTA_RESIDENT.md) now owns startup on the reference device. The original units below are retained for temporary Qwen4 sessions and rollback. Do not enable both gateways at boot.
+**20 December update.** [Resident ISTA 64K](ISTA_RESIDENT.md) now owns startup on the reference device. The original units below are retained for temporary Qwen4 sessions and rollback. Do not enable both gateways at boot.
 
 16 December 2026 · GA1A 1.4.2 · existing JetPack installation · boost72
 

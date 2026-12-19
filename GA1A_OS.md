@@ -2,7 +2,7 @@
 
 19 December 2026 · Reference installation and qualification · [Active checklist](ROADMAP.md#ga1a-os)
 
-**Running on the reference board** · [Resident ISTA Qwen4 32K](ga1a_os/ISTA_RESIDENT.md) is the default model for the workstation and its private text gateway. The Jetson loads it once and keeps it ready across terminal sessions. [Six launches](results/2026-12-19/lab-141/README.md) took a median 0.61 seconds to reach the prompt. The [coding comparison](README.md#coding-performance) shows where ISTA improved first-pass repairs and where original Qwen4 generated faster.
+**Running on the reference board** · [Resident ISTA Qwen4 64K](ga1a_os/ISTA_RESIDENT.md) is the default model for the workstation and its private text gateway. The Jetson loads it once and keeps it ready across terminal sessions. The previous 32K owner’s [six launches](results/2026-12-19/lab-141/README.md) took a median 0.61 seconds to reach the prompt. The [coding comparison](README.md#coding-performance) shows where ISTA improved first-pass repairs and where original Qwen4 generated faster.
 
 **Original Qwen4** · Use `ga1a --qwen4` for the signed [1.13.0 gateway](ga1a_os/UPDATES.md), boost72, [browser document editing](chat/README.md#edit-one-document) and editor tools. The resident add-on is installed separately. Clean installation and recovery on a separate minimal Linux system remain open.
 

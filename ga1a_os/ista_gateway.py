@@ -11,6 +11,15 @@ from ga1a_os import ista_harness, ista_session
 
 
 MODELS = ('ista32', 'qwen4', 'qwen4-off')
+
+
+def models_for(context):
+    if context == 65536:
+        return ('ista64', *MODELS[1:])
+    if context == 32768:
+        return MODELS
+    raise ValueError('Unsupported ISTA context')
+
 CHAT = '/' + request_usage.PATH
 COUNT = CHAT + '/input_tokens'
 MAX_BYTES = 1024 * 1024
@@ -32,7 +41,7 @@ def _message(item):
 
 def _payload(body, raw, context):
     """Render once for both counting and inference. Never forward private server controls."""
-    if (not isinstance(body, dict) or body.get('model') not in MODELS
+    if (not isinstance(body, dict) or body.get('model') not in models_for(context)
             or body.get('n', 1) != 1 or type(body.get('stream', False)) is not bool
             or type(body.get('ga1a_direct', False)) is not bool or not isinstance(body.get('messages'), list)
             or body.get('tools') or body.get('functions') or body.get('response_format')
@@ -146,7 +155,7 @@ class _Handler(BaseHTTPRequestHandler):
             return self._json(dict(requests=self.server.history.recent()))
         if self.path not in ('/v1/models', '/ga1a/v1/models'):
             return self._error(404, 'Unknown route.')
-        models = [dict(id=name, object='model', created=0, owned_by='local') for name in MODELS]
+        models = [dict(id=name, object='model', created=0, owned_by='local') for name in models_for(self.server.client.model.context)]
         self._json(dict(object='list', data=models))
 
     def do_POST(self):
@@ -235,8 +244,8 @@ class _Handler(BaseHTTPRequestHandler):
 @contextmanager
 def gateway(model, key, acquire):
     """Share the workstation's exclusive slot lease. Never expose the engine key."""
-    if model.context != 32768 or not isinstance(key, str) or not key.strip():
-        raise ValueError('Expected ISTA 32K and a gateway key.')
+    if model.context not in (32768, 65536) or not isinstance(key, str) or not key.strip():
+        raise ValueError('Expected ISTA 32K or 64K and a gateway key.')
     with ThreadingHTTPServer(('127.0.0.1', 0), _Handler) as server:
         server.auth = ('Bearer '+key).encode()
         server.client = _Client(model)
