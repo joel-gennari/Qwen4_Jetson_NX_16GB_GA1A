@@ -1,0 +1,192 @@
+{
+  "control_revision": "4436917",
+  "units": "seconds",
+  "guard": {
+    "ista32": {
+      "min_mib": 1776,
+      "max_c": 45.343
+    },
+    "ista": {
+      "min_mib": 1658,
+      "max_c": 46.531
+    },
+    "qwen4": {
+      "min_mib": 2171,
+      "max_c": 44.593
+    },
+    "retry_ista32": {
+      "min_mib": 1829,
+      "max_c": 44.656
+    },
+    "retry_qwen4": {
+      "min_mib": 2248,
+      "max_c": 44.062
+    }
+  },
+  "profiles": {
+    "qwen4": {
+      "short": {
+        "n": 12,
+        "median_first": 0.405,
+        "max_first": 0.8456,
+        "median_complete": 0.52595,
+        "max_complete": 0.9342,
+        "stopped": 12,
+        "exact": 11
+      },
+      "sentence": {
+        "n": 4,
+        "median_first": 0.3774,
+        "max_first": 0.3884,
+        "median_complete": 1.20905,
+        "max_complete": 2.6323,
+        "stopped": 4
+      },
+      "game": {
+        "n": 12,
+        "median_first": 0.5905,
+        "max_first": 0.7728,
+        "valid": 12,
+        "cue_match": 12,
+        "busy_checks": 15,
+        "median_after_dispatch": 0.5088,
+        "over_1_2": 0
+      },
+      "four_off": {
+        "n": 4,
+        "median_first": 0.405,
+        "max_first": 0.47,
+        "median_complete": 0.56475,
+        "max_complete": 0.8322,
+        "stopped": 4,
+        "exact": 3
+      },
+      "four_off_with_repeats": {
+        "n": 12,
+        "median_first": 0.405,
+        "max_first": 0.47,
+        "median_complete": 0.56335,
+        "max_complete": 0.8374,
+        "stopped": 12,
+        "exact": 9
+      }
+    },
+    "ista32": {
+      "short": {
+        "n": 12,
+        "median_first": 0.41235,
+        "max_first": 0.9932,
+        "median_complete": 0.56005,
+        "max_complete": 4.3912,
+        "stopped": 12,
+        "exact": 8
+      },
+      "sentence": {
+        "n": 4,
+        "median_first": 0.37335,
+        "max_first": 0.7668,
+        "median_complete": 1.68875,
+        "max_complete": 2.5842,
+        "stopped": 4
+      },
+      "game": {
+        "n": 12,
+        "median_first": 0.64625,
+        "max_first": 0.6861,
+        "valid": 1,
+        "cue_match": 0,
+        "busy_checks": 22,
+        "median_after_dispatch": 0.4853,
+        "over_1_2": 0
+      },
+      "four_off": {
+        "n": 4,
+        "median_first": 0.41235,
+        "max_first": 0.5058,
+        "median_complete": 0.6314,
+        "max_complete": 4.3912,
+        "stopped": 4,
+        "exact": 1
+      },
+      "four_off_with_repeats": {
+        "n": 12,
+        "median_first": 0.3955,
+        "max_first": 0.5058,
+        "median_complete": 0.5871,
+        "max_complete": 4.3912,
+        "stopped": 12,
+        "exact": 3
+      },
+      "four_standard": {
+        "n": 4,
+        "median_first": 1.57275,
+        "max_first": 2.2452,
+        "median_complete": 1.86465,
+        "max_complete": 2.76,
+        "stopped": 4,
+        "exact": 2
+      }
+    },
+    "ista": {
+      "short": {
+        "n": 12,
+        "median_first": 0.63155,
+        "max_first": 1.2351,
+        "median_complete": 0.79135,
+        "max_complete": 4.744,
+        "stopped": 12,
+        "exact": 7
+      },
+      "sentence": {
+        "n": 4,
+        "median_first": 0.6305,
+        "max_first": 1.027,
+        "median_complete": 2.052,
+        "max_complete": 2.6356,
+        "stopped": 4
+      },
+      "game": {
+        "n": 12,
+        "median_first": 0.91205,
+        "max_first": 0.9294,
+        "valid": 1,
+        "cue_match": 0,
+        "busy_checks": 22,
+        "median_after_dispatch": 0.75145,
+        "over_1_2": 0
+      },
+      "four_off": {
+        "n": 4,
+        "median_first": 0.6281,
+        "max_first": 0.7108,
+        "median_complete": 0.8123,
+        "max_complete": 4.744,
+        "stopped": 4,
+        "exact": 1
+      },
+      "four_off_with_repeats": {
+        "n": 12,
+        "median_first": 0.63645,
+        "max_first": 0.7108,
+        "median_complete": 0.8176,
+        "max_complete": 4.744,
+        "stopped": 12,
+        "exact": 3
+      }
+    }
+  },
+  "retry_prompt": {
+    "qwen4": {
+      "n": 12,
+      "median_first": 0.6232,
+      "valid": 12,
+      "cue_match": 12
+    },
+    "ista32": {
+      "n": 12,
+      "median_first": 0.55235,
+      "valid": 12,
+      "cue_match": 12
+    }
+  }
+}
