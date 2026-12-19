@@ -269,7 +269,7 @@ class Project(project.ReviewedProject):
             print('  Prior proposal (both edits)\n'+project.clean(reply))
         print('  Diagnostic   /   '+project.clean(issue))
         print('  Review the original inputs below. No local tests will run.')
-        if not project.review(parts, history, tor=tor):
+        if not project.review(parts, history, tor=tor, trusted=self.trusted):
             print('  Cancelled. No retry sent.')
             return None
         for item in evidence:
@@ -299,7 +299,7 @@ class Project(project.ReviewedProject):
         # Rebase the one corrected replacement onto the exact just-saved version.
         (file, body), = [(current, body) for current, (_, body) in zip(saved.current[:2], revised, strict=True)
                         if current.text != body]
-        if not project.confirm_change(file, body):
+        if not self.approve(file, body):
             print('  Correction discarded. Saved pair unchanged.')
             return False
         check_permission()
@@ -327,8 +327,8 @@ class Project(project.ReviewedProject):
         parts = inputs(self.ws, targets, question)
         evidence = [p.file for p in parts]
         prompt = pair_prompt(parts, question, self.history)
-        print(project.blue('  ISTA · Two proposed edits · Review both before saving'))
-        if not project.review(parts, self.history, tor=tor):
+        print(project.blue('  ISTA · Two proposed edits'))
+        if not project.review(parts, self.history, tor=tor, trusted=self.trusted):
             print('  Cancelled. Nothing sent.')
             return False
         for item in evidence:
@@ -346,10 +346,13 @@ class Project(project.ReviewedProject):
                 raise ValueError('No applicable pair. Nothing changed.')
             changes, reply = [], ''
         else:
-            print('  Both files parsed locally. Behavior is untested. Use f to report a failing case.')
+            print('  Both files parsed locally. Behavior is untested.')
             for file, body in changes:
                 for item in evidence:
                     self.ws.check(item)
+                if self.auto_write:
+                    project.show_diff(file, body, automatic=True)
+                    continue
                 project.show_diff(file, body)
                 answer = input('  Save this change to '+project.clean(file.name)+
                                '? [y/N/f for correction] ').strip().lower()
@@ -369,14 +372,14 @@ class Project(project.ReviewedProject):
             for file, body in changes:
                 for item in evidence:
                     self.ws.check(item)
-                if not project.confirm_change(file, body):
+                if not self.approve(file, body):
                     print('  Discarded both changes. No files changed.')
                     return False
         check_permission()
         backups = self.ws.apply_pair(changes, evidence, approved=(True, True))
         for name, backup in zip(targets, backups, strict=True):
             print(project.blue('  Saved ')+project.clean(name)+' · Backup '+project.clean(str(backup)))
-        print('  /undo reviews the second save. Use it again to review the first.')
+        print('  /undo restores the second save. Use it again to restore the first.')
         if not issue:
             self._remember(parts, question, reply, changes)
         self.focus = targets[0]

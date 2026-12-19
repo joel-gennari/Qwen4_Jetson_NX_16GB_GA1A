@@ -22,9 +22,9 @@ HELP = """Ask about a bug, name a file, or describe an edit. Try
   Change the heading in the main HTML file to Welcome.
 
   /open PATH   Read locally       /find WORDS   Search locally
-  /undo        Review and undo the last edit to an existing file
+  /undo        Undo the last edit to an existing file
   /new         Clear context      /exit         Quit
-Only approved text goes to the Jetson. Review each diff before writing.
+Check /status for sharing and automatic saves.
 No shell commands, background uploads or automatic changes."""
 
 
@@ -257,13 +257,14 @@ def prompt_for(question, parts, history, editing, *, progress=False, files_first
             +context+'User request: '+question)
 
 
-def review(parts, previous, *, tor=False):
-    print(blue('  Tor · Sharing with Jetson' if tor else '  Share with Jetson'))
+def review(parts, previous, *, tor=False, trusted=False):
+    label = 'Tor' if tor else 'Trusted' if trusted else ''
+    print(blue(f'  {label} · Sharing with Jetson' if label else '  Share with Jetson'))
     for p in parts:
         print('    '+clean(p.label()))
     if previous:
         print('    Recent project conversation')
-    if tor:
+    if tor or trusted:
         return True
     while True:
         choice = input('  Send these excerpts? [y/N/v to view] ').strip().lower()
@@ -276,8 +277,9 @@ def review(parts, previous, *, tor=False):
             print(clean(p.text))
 
 
-def show_diff(file, revised, *, undo=False):
-    print(blue('  Review before undoing' if undo else '  Review before saving'))
+def show_diff(file, revised, *, undo=False, automatic=False):
+    label = '  Restoring' if undo else '  Saving'
+    print(blue(label if automatic else '  Review before undoing' if undo else '  Review before saving'))
     for line in unified_diff(file.text.split('\n'), revised.split('\n'), file.name, file.name, lineterm=''):
         shade = {'+': 114, '-': 210, '@': 81}.get(line[:1])
         print(colour(clean(line), shade) if shade else clean(line))
@@ -291,7 +293,9 @@ def confirm_change(file, revised, *, undo=False):
 
 class ReviewedProject:
     """Local evidence review, file access and single-edit safeguards for workstation clients."""
-    def __init__(self, workspace, infer):
+    def __init__(self, workspace, infer, *, trusted=False):
+        self.trusted = trusted
+        self.auto_write = trusted
         self.ws, self.infer = workspace, infer
         self.reset()
 
@@ -300,6 +304,12 @@ class ReviewedProject:
         self.focus = None
         self.related = ()
 
+    def approve(self, file, revised, *, undo=False):
+        if self.auto_write:
+            show_diff(file, revised, undo=undo, automatic=True)
+            return True
+        return confirm_change(file, revised, undo=undo)
+
     def undo(self):
         preview = self.ws.undo_preview()
         if preview is None:
@@ -307,7 +317,7 @@ class ReviewedProject:
             return False
         current, data = preview
         original = data.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
-        if not confirm_change(current, original, undo=True):
+        if not self.approve(current, original, undo=True):
             print('  Cancelled. File unchanged.')
             return False
         backup = self.ws.undo(preview, approved=True)
@@ -329,7 +339,7 @@ class ReviewedProject:
         if not parts and editing:
             raise ValueError('No matching file. Name the file or use /find.')
         for step in range(MAX_PULLS+1):
-            if (parts or self.history) and not review(parts, self.history, tor=tor):
+            if (parts or self.history) and not review(parts, self.history, tor=tor, trusted=self.trusted):
                 print('  Cancelled. Nothing more sent.')
                 return
             for p in parts:
@@ -371,16 +381,16 @@ class ReviewedProject:
             revised = self.ws.normalized(file, revised)
             if revised == file.text:
                 raise ValueError('No change after preserving line endings.')
-            if not confirm_change(file, revised):
+            if not self.approve(file, revised):
                 print('  Discarded. File unchanged.')
                 return
             for p in parts:
                 self.ws.check(p.file)
             backup = self.ws.apply(file, revised, approved=True)
             print(blue('  Saved ')+clean(file.name)+'\n  Original backed up to '+clean(str(backup)))
-            print(blue('  /undo   Review and restore the previous version.'))
+            print(blue('  /undo   Restore the previous version.'))
             self.focus = file.name
-            reply = 'User approved a change to '+file.name+'. Read the updated file for new work.'
+            reply = 'Saved a change to '+file.name+'. Read the updated file for new work.'
         else:
             print(blue('  GA1A  ')+clean(reply))
             if editing:

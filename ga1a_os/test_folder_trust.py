@@ -82,7 +82,7 @@ class FolderTrust(unittest.TestCase):
         app = self.launch('1')
         app.status()
         self.assertIn('Trusted',self.out.getvalue())
-        self.assertIn('Ask before sharing or saving',self.out.getvalue())
+        self.assertIn('Auto-share relevant excerpts with Jetson',self.out.getvalue())
         marker = app.grant.marker()
         self.assertNotIn(self.root,marker.parents)
         self.assertEqual(marker.read_bytes(),b'')
@@ -98,13 +98,82 @@ class FolderTrust(unittest.TestCase):
         self.assertIsNone(app.project)
         self.assertIsNone(self.launch('').project)
 
-    def test_revoke_during_approval(self):
+    def test_visibility_stays_local(self):
+        for app in (self.launch('2'), self.launch('1'), self.launch(), self.launch(chat_only=True)):
+            with patch('builtins.input', side_effect=AssertionError):
+                app.turn('Can you see index.html?')
+                app.turn('Does missing.py exist?')
+        self.link.request.assert_not_called()
+        self.assertEqual(self.out.getvalue().count('index.html is readable'), 3)
+        self.assertEqual(self.out.getvalue().count('missing.py is missing'), 3)
+        self.assertNotIn('test site', self.out.getvalue())
+
+    def test_trusted_reads_and_save_review(self):
+        from ga1a_os.test_project import edit
+        self.launch('1')
+        app = self.launch()
+        (self.root/'extra.py').write_text('x = 1')
+        self.link.request.side_effect = ['READ extra.py', 'Done']
+        with patch('builtins.input', side_effect=AssertionError):
+            app.turn('Explain index.html')
+        self.assertEqual(self.link.request.call_count, 2)
+        self.link.request.side_effect = ['ista32', None, edit('index.html', 'test site', 'new')]
+        app.turn(r'\write off')
+        app.turn('/model ista32')
+        with patch('builtins.input', return_value='n') as ask:
+            app.turn('Update index.html')
+        ask.assert_called_once()
+        self.assertIn('Save this change', ask.call_args.args[0])
+        self.assertEqual((self.root/'index.html').read_text(), 'test site')
+
+    def test_automatic_writes_and_remembered_toggle(self):
+        from ga1a_os.test_project import edit
+        app = self.launch('1')
+        path = self.root/'index.html'
+        self.link.request.side_effect = ['ista32', None, 'sample', edit('index.html','test site','edited')]
+        with patch('builtins.input', side_effect=AssertionError):
+            app.turn('/model ista32')
+            app.turn('Create demo.txt')
+            self.assertEqual((self.root/'demo.txt').read_text(), 'sample\n')
+            app.turn('Update index.html')
+            self.assertEqual(path.read_text(), 'edited')
+            app.turn('/undo')
+            self.assertEqual(path.read_text(), 'test site')
+            app.turn(r'\write')
+            self.assertFalse(app.project.auto_write)
+        second = self.launch()
+        self.assertFalse(second.project.auto_write)
+        second.turn('/write on')
+        self.assertTrue(self.launch().project.auto_write)
+        self.assertEqual(app.intent(r'\w'), 'command')
+
+    def test_other_session_can_stop_automatic_save(self):
         app = self.launch('1')
         second = self.launch()
-        def approve(prompt):
+        def generate(*args):
+            second.turn('/write off')
+            return 'do not save'
+        self.link.request.side_effect = generate
+        with self.assertRaisesRegex(ValueError, 'another session'):
+            app.turn('Create sample.txt')
+        self.assertFalse((self.root/'sample.txt').exists())
+        self.assertFalse(app.project.auto_write)
+
+    def test_session_only_reviews_sharing(self):
+        app = self.launch('2')
+        with patch('builtins.input', return_value='n') as ask:
+            app.turn('Explain index.html')
+        self.assertIn('Send these excerpts?', ask.call_args.args[0])
+        self.link.request.assert_not_called()
+
+    def test_revoke_before_dispatch(self):
+        app = self.launch('1')
+        second = self.launch()
+        check = app.project.ws.check
+        def revoke(snapshot):
             second.turn('/untrust')
-            return 'y'
-        with patch('builtins.input',side_effect=approve), self.assertRaisesRegex(ValueError,'Chat only'):
+            check(snapshot)
+        with patch.object(app.project.ws,'check',side_effect=revoke), self.assertRaisesRegex(ValueError,'Chat only'):
             app.turn('Update AGENTS.md')
         self.link.request.assert_not_called()
 

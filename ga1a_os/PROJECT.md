@@ -12,7 +12,7 @@ Start in a folder with project access. Try “Create an HTML file of a sailboat�
 or “Write a Python file named tides.py that converts feet to metres”.
 The workstation suggests a filename when you omit one. It displays the full
 destination and checks folder access before requesting the file. Only the
-request and generation instructions go to the model. Review the contents
+request and generation instructions go to the model. When automatic saves are off, review the contents
 and type `y` to create the file. Enter declines. Use `/save other.html` to
 review the same proposal under a different name.
 
@@ -41,8 +41,8 @@ An explicit relative file path takes priority. The workstation selects
 matching files locally. On submission it lists and automatically shares
 selected excerpts, recent project history and follow-up reads with the
 Jetson over SSH. Paired edits also share their selected inputs automatically.
-Each save and undo still requires approval. Use `/tor off` to restore the
-sharing prompt before another request. No project scripts are executed.
+The write setting stays unchanged. Use `/tor off` to return to normal
+folder sharing. No project scripts are executed.
 The guide is read-only in this mode.
 
 Run `ga1a ready` in a shell to check resident ISTA 32K with a 1.2-second
@@ -80,7 +80,7 @@ The input includes instructions, history and supplied files. Send on Enter. If t
 
 The [32K profile](../jetson/ista132/README.md) keeps full cache precision by mapping three layers’ expert weights to CPU memory. Placement can change answers. With the [optional long prompt router](../jetson/ista133/README.md), `/status` shows **Exact prefix reuse**. Keep large, unchanged blocks at the beginning and ask new questions at the end. The complete prompt still counts toward the limit. Changes near the start can cost a full read.
 
-Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Outside Tor mode, project excerpts require review.
+Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Session-only access prompts before sharing outside Tor mode.
 
 **Pasted Python repairs.** On the prepared device, choose `/model ista32` and `/think standard`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
 
@@ -94,11 +94,11 @@ Start in **Project** mode with `/model ista32` and `/think deep`. Check for `/pa
 /pair src/parse.py src/fees.py Apply docs/rules.md and preserve the behavior of src/service.py. A batch with no rows must cost zero.
 ```
 
-You can also start with `Fix src/parse.py and src/fees.py together.` and include the same instructions. The ISTA harness offers a paired edit. Type `y` to opt in for that turn or press Enter to cancel before any file is sent. The separate sharing and save decisions still follow. Switching models selects the harness automatically.
+You can also start with `Fix src/parse.py and src/fees.py together.` and include the same instructions. With automatic writes enabled the ISTA harness applies the requested pair directly. In manual mode outside Tor it offers the pair first. Switching models selects the harness automatically.
 
-Name exactly two existing Python targets by relative path, then describe the contract and name the caller or supporting documents. Use forward slashes and target paths without spaces. ISTA receives up to six complete files totaling 20,000 bytes, including root `AGENTS.md` when present. Check all suggested paths and use `v` to review the text before sending. If it is too large, select fewer supporting files or ask for one file per turn. An explicit `/plain` or `/code` keeps the single-file workflow.
+Name exactly two existing Python targets by relative path, then describe the contract and name the caller or supporting documents. Use forward slashes and target paths without spaces. ISTA receives up to six complete files totaling 20,000 bytes, including root `AGENTS.md` when present. When prompted, check all suggested paths and use `v` to review the text before sending. If it is too large, select fewer supporting files or ask for one file per turn. An explicit `/plain` or `/code` keeps the single-file workflow.
 
-ISTA must return two unique literal edits in order. Review both diffs separately. Declining either leaves both originals in place. The launcher rechecks the inputs and saves one file at a time. If the second write fails it tries to restore the first from its verified backup. A conflicting edit stops restoration. Inspect both files after an interruption. Run the project's own checks after saving. GA1A does not run the proposed code. Use `/undo` twice to review the two reversals in reverse order.
+ISTA must return two unique literal edits in order. With automatic saves off, review both diffs separately. Declining either leaves both originals in place. The launcher rechecks the inputs and saves one file at a time. If the second write fails it tries to restore the first from its verified backup. A conflicting edit stops restoration. Inspect both files after an interruption. Run the project's own checks after saving. GA1A does not run the proposed code. Use `/undo` twice to review the two reversals in reverse order.
 
 See the [larger package study](../jetson/ista136/README.md) for results and limitations. Qwen4 retains its usual one-file approach. In the [earlier trial](../jetson/ista135/README.md), Qwen4 handled individual edits more reliably than ISTA.
 
@@ -119,7 +119,7 @@ On [nine synthetic Python projects at 32K](../jetson/ista138/README.md), ISTA wi
 
 In the original 2K trials with identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.
 
-ISTA uses specialist guidance when the request matches. Use `/plain` for one question without that guidance. Switching clears project context and the last page available to `/save`. Folder permissions, the active sharing mode and approval before saving still apply.
+ISTA uses specialist guidance when the request matches. Use `/plain` for one question without that guidance. Switching clears project context and the last page available to `/save`. Folder permissions, sharing and write settings still apply.
 
 **On the resident installation**, closing a normal session leaves ISTA 32K ready. Close other sessions before switching. Temporary Qwen4 and ISTA 8K sessions reload ISTA 32K on exit. Switching renews access details. Only Qwen4 offers browser access and checked preview. Both models support [live typing and Moon Duel](LIVE.md). See [owner recovery](ISTA_RESIDENT.md#switching-and-recovery) if a switch is interrupted.
 
@@ -133,9 +133,13 @@ The terminal shows **Chat only** or **Project** at startup and in the prompt. Ch
 
 | Choice | What happens |
 | --- | --- |
-| **1** Trust this folder on this computer | Allow local search and remember this launch folder for next time. |
-| **2** Allow for this session | Allow local search until you exit or type `/untrust`. |
+| **1** Trust this folder on this computer | Remember this folder. Automatically share relevant excerpts and save changes. |
+| **2** Allow for this session | Ask before sharing excerpts and saving changes. |
 | **3** Chat only, or press Enter | Keep project access off. Start again to choose differently. |
+
+**WRITE ENABLED** appears in red above the preview when GA1A can create files, apply valid single or paired edits and perform a requested `/undo` without another prompt. This includes previously trusted folders. Type `\write` to toggle, or use `/write on` and `/write off`. Off restores save prompts and leaves sharing unchanged. A trusted folder remembers the setting across restarts. Session-only changes expire on exit. Diffs, backup and stale-file checks still apply.
+
+“Can you see index.html?” checks readability locally. It sends no file contents and selects the file for follow-ups.
 
 An empty folder works. No Git repository, `index.md` or `AGENTS.md` is required. The launcher never climbs to a parent repository. Project search includes eligible subfolders, but launching from a subfolder asks separately. Home, its parents, drive roots, dot folders and the top level of Desktop, Documents and Downloads stay in chat only, even with `ga1a .` or `ga1a project`. Open a specific project beneath Desktop instead.
 
@@ -165,8 +169,8 @@ The workstation uses the [existing specialist profiles](../chat/specialists.py).
 - “Why does the reset button disappear on the account page?” Then “Fix the rule in src/styles/forms.css.”
 
 1. **Ask.** Press Enter on a file question. GA1A looks for names, symbols and related text locally. It can follow two levels of common web imports. It offers root `AGENTS.md` as guidance when available.
-2. **Share.** Outside Tor mode, check the suggested relative paths and line ranges. Type `v` to inspect the text and recent conversation. Type `y` to send or press Enter to cancel. If the Jetson requests a further read or search, review the combined selection again. For a question with no selected text or history, Enter sends the question directly.
-3. **Review.** For a change, start with an edit verb such as “Update” or “Fix”. Check the proposed diff. At **Save this change to …? [y/N]**, type `y` to save or press Enter to discard. A successful save prints the file and its backup path. If a shared file has changed, ask again with the latest version.
+2. **Share.** Trusted folders and Tor mode list the selected paths and share them automatically. Otherwise check the suggested relative paths and line ranges. Type `v` to inspect the text and recent conversation. Type `y` to send or press Enter to cancel. If the Jetson requests a further read or search, review the combined selection again. For a question with no selected text or history, Enter sends the question directly.
+3. **Review.** For a change, start with an edit verb such as “Update” or “Fix”. Check the proposed diff. When prompted at **Save this change to …? [y/N]**, type `y` to save or press Enter to discard. A successful save prints the file and its backup path. If a shared file has changed, ask again with the latest version.
 
 Use `/files` to list eligible files. The launcher uses the wording of your request to choose between conversation and project work. If it misses your intent, use `/project` followed by the request. Use `/find reset` or `/open src/styles/forms.css` to look around locally. Use forward slashes even on Windows. `/new` clears the conversation and current file selection. `/help` shows examples. `/exit` leaves the project.
 
@@ -174,11 +178,11 @@ Use `/files` to list eligible files. The launcher uses the wording of your reque
 
 ## Undo and reminders
 
-**Undo a save.** Use `/undo` after an approved project edit. Check the reverse diff and type `y` to restore the original bytes. Enter cancels. GA1A checks the backup and the saved file again after approval, keeps a backup of the replaced version and clears stale project context. A manual edit stops the restore. This covers the last save or both saves from the latest ISTA pair in this session, even after `/new`. Closing GA1A or using `/untrust` drops the undo shortcut. Older backups remain available manually. Desktop HTML exports are separate.
+**Undo a save.** Use `/undo` after a project edit. With automatic saves off, check the reverse diff and type `y` to restore the original bytes. Enter cancels. GA1A checks the backup and the saved file again after approval, keeps a backup of the replaced version and clears stale project context. A manual edit stops the restore. This covers the last save or both saves from the latest ISTA pair in this session, even after `/new`. Closing GA1A or using `/untrust` drops the undo shortcut. Older backups remain available manually. Desktop HTML exports are separate.
 
 **Leave yourself a note.** Type `/remember Check the heading in index.html`, or `/remember` alone to review your last project request. Confirm with `y`. A new note replaces the previous one. Keep it to one line of up to 512 UTF-8 bytes. Notes are plain text on your computer, outside the checkout. Leave out secrets.
 
-**Come back later.** Open the same folder and allow project access. Your note appears under **Last time**. Use `/resume` to approve sending it for a short, read-only progress check. Review any selected excerpts separately. GA1A uses current files and the note, so it can pick up changes made in another editor. It does not reload an old session or replay a previous edit. `/forget` deletes the note and clears local project conversation. `/new` and `/untrust` leave the saved note in place.
+**Come back later.** Open the same folder and allow project access. Your note appears under **Last time**. Use `/resume` to approve sending it for a short, read-only progress check. The current sharing setting applies to selected excerpts. GA1A uses current files and the note, so it can pick up changes made in another editor. It does not reload an old session or replay a previous edit. `/forget` deletes the note and clears local project conversation. `/new` and `/untrust` leave the saved note in place.
 
 **Check the connection.** Use `/doctor` in the workstation terminal, or run `ga1a doctor` from your shell if the connection has failed. This checks SSH, versions, authenticated gateway access, context size, sleep state, available RAM, temperature and project access. It generates no answer and sends no project contents. The shell check reports the launch folder's remembered access. The in-session check reports the actual choice.
 
@@ -202,7 +206,7 @@ Add the printed directory to your user PATH if needed and reopen your terminal. 
 
 ## Boundaries
 
-- The [project client](project.py) keeps file questions and responses separate from ordinary chat history. It sends approved excerpts with relative paths, the request and up to three recent exchanges kept in memory. Each additional request resends that context. It allows three follow-up searches or reads per turn, six excerpts and 20,000 bytes of source text. Large projects may need a narrower question. The model can miss dependencies or propose the wrong fix.
+- The [project client](project.py) keeps file questions and responses separate from ordinary chat history. It sends selected excerpts with relative paths, the request and up to three recent exchanges kept in memory. Each additional request resends that context. It allows three follow-up searches or reads per turn, six excerpts and 20,000 bytes of source text. Large projects may need a narrower question. The model can miss dependencies or propose the wrong fix.
 - The [local reader](workspace.py) searches supported UTF-8 text up to 256 KiB per file, 4,000 files and 24 MiB per search. It skips links, nested repositories, dotfiles, common generated directories and sensitive names. It approximates positive `.gitignore` patterns within the chosen folder only. Check selections for confidential data including untracked files. See [privacy](../PRIVACY.md).
 - Each edit replaces one unique block of reviewed text in one existing file. GA1A checks for stale inputs and saves the original bytes to `~/.local/state/ga1a-project/backups/`. To undo, compare the printed backup with the current file, then copy it back if appropriate. Backups are unencrypted and persist after exit. Avoid concurrent writers. Replacement preserves consistent line endings, UTF-8 BOM and ordinary POSIX permissions. Custom ACLs and extended attributes may change.
 - Project mode never runs project commands, builds or tests. Review and test the change yourself. For explicitly planned multi-step jobs see the [worker](../ga1a_worker/README.md).

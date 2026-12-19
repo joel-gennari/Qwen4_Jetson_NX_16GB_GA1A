@@ -15,7 +15,7 @@ from threading import Thread
 from chat import specialists
 from ga1a_os import creation, doctor, folder_trust, harness, ista_harness, project_memory, terminal
 from ga1a_os.ista_session import ISTA_BUDGETS, ISTA_PROFILES, ista_limits, thinking_label
-from ga1a_os.project import Project, HELP, blue, clean, wants_edit
+from ga1a_os.project import Project, HELP, blue, clean, colour, wants_edit
 from ga1a_os.typing_preview import IDEAS, THINKING
 
 
@@ -130,10 +130,21 @@ CODE = re.compile(r'\b(?:css|html|spa|component|button|page|route|stylesheet|sid
 PROJECT_COMMANDS = {'/files', '/open', '/find', '/project', '/tor', '/undo', '/remember', '/resume', '/forget'}
 
 
+def visibility_path(text):
+    match = re.fullmatch(
+        r'(?:can you (?:see|access|find)|do you see|is there|does) (?:the file )?'
+        r'[`"\']?([^\s`"\']+?)[`"\']?(?: exist| (?:in this folder|here))?[?!.]*',
+        text.strip(), re.I)
+    if match and FILE.fullmatch(match[1].split('/')[-1]):
+        return match[1]
+    return None
+
+
 def route(text, focused=False):
     """Cheap intent check on the user's words only. No directory access here."""
     q = ' '.join(text.lower().strip().split())
-    if q.startswith('/') or (q and (r'\model'.startswith(q) or q.split()[0] == r'\model')):
+    if q.startswith('/') or (q and any(cmd.startswith(q) or q.split()[0] == cmd
+                                      for cmd in (r'\write', r'\model'))):
         return 'command'
     if FILE.search(q) or re.search(r'\b(?:src|app|lib|pages|components|styles)/\w',q):
         return 'project'
@@ -202,6 +213,7 @@ class Draft:
     """Display only frames for the exact revision of the current chat draft."""
     def __init__(self, app):
         self.app = app
+        self.write_mode = app.project.auto_write if app.project else None
         self.link = app.link
         self.thinking = self.link.pending or app.thinking
         self.text = ''
@@ -260,7 +272,11 @@ class Draft:
             elif kind == 'blocked':
                 self.frame = ('Chat only', self.app.explanation())
             elif kind == 'create':
-                self.frame = ('New file', ['Enter to check this folder. Review before saving.'])
+                self.frame = ('New file', ['Enter to check this folder and generate the file.'])
+            elif kind == 'visibility':
+                self.frame = ('This folder', ['Enter to check locally.'])
+            elif kind == 'project' and self.app.grant and not self.app.tor:
+                self.frame = ('Trusted', ['Enter shares relevant excerpts with Jetson.'])
             elif kind == 'project':
                 self.frame = (('Tor', ['Enter shares relevant excerpts with Jetson. Review edits before saving.'])
                               if self.app.tor else ('Project', ['Enter to find relevant files. Review before sending.']))
@@ -323,11 +339,12 @@ class Session:
         self.suggested = False
         self.idea = self.revision = 0
         self.focused = False
-        self.project = Project(workspace, self.infer) if workspace is not None else None
+        self.project = Project(workspace, self.infer, trusted=grant is not None) if workspace is not None else None
         self.grant, self.reason = grant, reason
         self.tor = False
         if grant is not None:
             workspace.check_permission = self.check_permission
+            self.project.auto_write = grant.automatic()
 
     def disable(self, reason):
         self.tor = False
@@ -340,10 +357,15 @@ class Session:
             raise ValueError('Chat only · Local project access off.')
         if self.grant is not None:
             try:
-                if self.grant.saved():
-                    return
+                saved = self.grant.saved()
+                manual = saved and self.project.auto_write and not self.grant.automatic()
             except (OSError, ValueError):
-                pass
+                saved = False
+            if saved:
+                if manual:
+                    self.project.auto_write = False
+                    raise ValueError('Automatic saves were turned off in another session. Please retry.')
+                return
             self.disable('Saved access ended or the folder changed.')
             raise ValueError('Chat only · '+self.reason)
 
@@ -405,7 +427,7 @@ class Session:
 
     def pair(self, targets, question, *, explicit=False):
         self.check_pair()
-        if not explicit and not self.tor:
+        if not explicit and not self.tor and not self.project.auto_write:
             names = clean(' and '.join(targets))
             if input(f'  Use ISTA /pair for {names}? [y/N] ').strip().lower() not in ('y','yes'):
                 print('  Cancelled. Nothing sent. Name one target for a single edit.')
@@ -420,6 +442,8 @@ class Session:
         prefix, text = harness.split(text)
         if prefix and (not text or text.startswith('/')):
             return 'harness'
+        if visibility_path(text):
+            return 'visibility' if self.project else 'blocked'
         if self.project and creation.target(text):
             return 'create'
         kind = route(text, self.focused)
@@ -448,8 +472,24 @@ class Session:
             mode = 'Trusted' if self.grant else 'This session only'
             print(blue('  Project')+'  ·  '+mode)
             print('  Folder   '+folder_trust.display_path(self.project.ws.root))
-            policy = 'Tor auto-shares excerpts with Jetson. Ask before saving' if self.tor else 'Ask before sharing or saving'
+            policy = 'Auto-share relevant excerpts with Jetson' if self.grant or self.tor else 'Ask before sharing'
             print('  '+policy+'  ·  /remember  /undo  /untrust')
+            self.write_status()
+
+    def write_status(self):
+        enabled = self.project.auto_write
+        label = colour('WRITE ENABLED', 196) if enabled else 'ASK BEFORE SAVING'
+        print('  '+label+r'  ·  \write to turn automatic saves '+('off' if enabled else 'on'))
+
+    def toggle_write(self, arg):
+        self.check_permission()
+        if arg not in ('', 'on', 'off'):
+            raise ValueError(r'Use \write, \write on or \write off.')
+        enabled = arg == 'on' if arg else not self.project.auto_write
+        if self.grant:
+            self.grant.set_automatic(enabled)
+        self.project.auto_write = enabled
+        self.write_status()
 
     def reminder(self):
         if self.project:
@@ -517,7 +557,9 @@ class Session:
         if self.project:
             # Discard the outgoing project context. Preserve the trusted file boundary and backups.
             session = Project if self.harness is harness else ista_harness.Project
-            self.project = session(self.project.ws, self.infer)
+            enabled = self.project.auto_write
+            self.project = session(self.project.ws, self.infer, trusted=self.grant is not None)
+            self.project.auto_write = enabled
         self.status()
 
     def status(self):
@@ -567,10 +609,12 @@ class Session:
             self.last_reply = self.infer(prompt, operation='create')
             self.link.page = terminal.html_page(self.last_reply)
         content = creation.contents(name, self.last_reply or self.link.page)
-        print(blue('  Review before saving'))
+        self.check_permission()
+        print(blue('  Creating '+clean(name) if self.project.auto_write else '  Review before saving'))
         for line in content.splitlines():
             print('  + '+clean(line))
-        if input('  Create '+clean(name)+' in this folder? [y/N] ').strip().lower() not in ('y','yes'):
+        question = '  Create '+clean(name)+' in this folder? [y/N] '
+        if not self.project.auto_write and input(question).strip().lower() not in ('y','yes'):
             print('  Cancelled. No file created. Use /save NAME to review another filename.')
             return
         path = ws.create(name, content, approved=True)
@@ -599,6 +643,9 @@ class Session:
             return
         if prefix and self.link.pending:
             raise ValueError('Resolve the pending question before choosing a prompt.')
+        if cmd in ('/write', r'\write'):
+            self.toggle_write(arg.lower())
+            return
         if cmd in ('/model', r'\model'):
             self.models(arg)
             return
@@ -659,7 +706,8 @@ class Session:
                 self.project.reset()
             self.tor = True
             print(blue('  Tor · TOR.md loaded. Relevant excerpts and recent project history go to Jetson automatically.'))
-            print('  Approve each change before saving. /tor off to leave.')
+            self.write_status()
+            print('  /tor off to leave.')
             if not arg:
                 return
             cmd = '/project'
@@ -742,9 +790,20 @@ class Session:
             self.live = self.capable and arg != 'off'
             self.direct = self.live and arg != 'checked'
             self.show_mode()
+        elif kind == 'visibility':
+            name = visibility_path(task)
+            try:
+                ws.read(name)
+            except (OSError, ValueError):
+                print('  '+clean(name)+' is missing or unavailable in this folder.')
+            else:
+                print(blue('  Yes. ')+clean(name)+' is readable in this folder.')
+                self.project.focus = name
+                self.project.related = ()
+                self.focused = True
         elif kind == 'capability':
             print(blue('  Yes. ')+ 'I can search this folder, create text files and propose edits to existing text files.')
-            print('  You review what goes to the Jetson and approve each change. Try /files.')
+            self.permissions()
         elif q == '/files' or kind == 'list':
             names = ws.files()
             print(blue(f'  {len(names)} eligible files'+(' (limited search)' if ws.truncated else '')))
@@ -828,7 +887,7 @@ class Session:
             if self.link.page:
                 print(blue('  Type /save to save this page to your Desktop.'))
                 if self.project:
-                    print('  /save NAME.html   Review and create a file in this folder.')
+                    print('  /save NAME.html   Create a file in this folder.')
 
 
 def main(save, *, chat_only=False, original=False):

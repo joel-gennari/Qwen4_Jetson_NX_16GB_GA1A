@@ -35,7 +35,7 @@ class Grant:
         self.key = sha256(key).hexdigest()
 
     def marker(self, create=False, *, group='trust'):
-        if group not in ('trust', 'notes'):
+        if group not in ('trust', 'notes', 'manual'):
             raise ValueError('Invalid project storage group.')
         directory = self.home
         for name in ('.local', 'state', 'ga1a-project', group):
@@ -59,9 +59,9 @@ class Grant:
         except (OSError, RuntimeError):
             return False
 
-    def has_marker(self):
+    def has_marker(self, group="trust"):
         try:
-            info = self.marker().lstat()
+            info = self.marker(group=group).lstat()
         except FileNotFoundError:
             return False
         if (_link(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size
@@ -77,6 +77,20 @@ class Grant:
             raise ValueError('Cannot verify folder identity.')
         path = self.marker(create=True)
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+
+    def automatic(self):
+        return not self.has_marker('manual')
+
+    def set_automatic(self, enabled):
+        if not self.saved():
+            raise ValueError('Folder trust ended.')
+        if enabled == self.automatic():
+            return
+        path = self.marker(create=True, group='manual')
+        if enabled:
+            path.unlink()
+        else:
+            os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
 
     def forget(self):
         if self.has_marker():
@@ -95,14 +109,15 @@ def choose(root, *, chat_only=False):
     grant = Grant(ws)
     try:
         if grant.saved():
+            grant.automatic()  # Verify the saved write preference before opening.
             return ws, grant, ''
     except (OSError, ValueError):
         return None, None, 'Cannot verify saved trust. Check the local trust directory.'
     print(blue('\n  Allow GA1A to work in this folder?'))
     print('  '+display_path(root))
-    print('  Search locally. Review excerpts before sharing and each edit before saving.\n')
-    print('  1  Trust this folder on this computer')
-    print('  2  Allow for this session')
+    print('  Search locally. Use /write to toggle automatic saves.\n')
+    print('  1  Trust this folder · Auto-share with Jetson and save changes automatically')
+    print('  2  Allow for this session · Ask before sharing and saving')
     print('  3  Chat only  (default)')
     while True:
         choice = input(blue('  Choose 1, 2 or 3 [3]  ')).strip()

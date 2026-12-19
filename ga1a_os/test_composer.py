@@ -27,6 +27,19 @@ class Editing(unittest.TestCase):
         for key in keys:
             self.editor.key(key, self.preview, 24)
 
+    def test_write_badge(self):
+        with patch.dict(os.environ):
+            os.environ.pop('NO_COLOR', None)
+            panel = self.editor.panel
+            row = panel.rows('ISTA', [], 80, 20, True)[0]
+            self.assertIn('\x1b[38;5;196mWRITE ENABLED\x1b[0m', row)
+            self.assertIn(r'\write to turn off', row)
+            self.assertIn(r'\write to turn on', panel.rows('ISTA', [], 80, 20, False)[0])
+            self.assertNotIn('WRITE ENABLED', panel.rows('ISTA', [], 80, 20)[0])
+            os.environ['NO_COLOR'] = '1'
+            for width in (12, 24, 32, 48, 80):
+                self.assertEqual(c.cells(panel.rows('ISTA', [], width, 20, True)[0]), width)
+
     def test_one_yellow_prompt_without_cursor_drift(self):
         with patch.dict(os.environ):
             os.environ.pop('NO_COLOR',None)

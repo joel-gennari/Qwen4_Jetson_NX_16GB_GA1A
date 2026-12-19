@@ -125,9 +125,9 @@ The starting point is familiar if you use [Claude Code](https://code.claude.com/
 ga1a
 ```
 
-**Check the mode above your reply.** Starting from home gives you **Chat only**. Inside a project, choose **1** to trust that folder on this computer, **2** for this session or **3** for chat only. Enter defaults to chat only. **Project** shows the folder at startup. File sharing and each save still need approval. No special file is required. [How folder trust works](ga1a_os/PROJECT.md#folder-trust)
+**Check the mode above your reply.** Starting from home gives you **Chat only**. Inside a project, choose **1** to trust that folder on this computer, **2** for this session or **3** for chat only. Enter defaults to chat only. **Project** shows the folder at startup. Trusted folders automatically share selected excerpts with your Jetson and save changes, including in folders trusted before this update. The red **WRITE ENABLED** label shows when automatic saves are active. Type `\write` to toggle automatic saves for this folder. Session-only access starts with sharing and save prompts. No special file is required. [How folder trust works](ga1a_os/PROJECT.md#folder-trust)
 
-**Create a file.** Try “Create an HTML file of a sailboat in this folder” or “Create hello.py that prints hello”. GA1A checks the destination, shows the proposed contents and asks before saving. You can also use `/save NAME` to [save a completed reply in this folder](ga1a_os/PROJECT.md#create-a-file).
+**Create a file.** Try “Create an HTML file of a sailboat in this folder” or “Create hello.py that prints hello”. GA1A checks the destination, shows the contents and follows your write setting. You can also use `/save NAME` to [save a completed reply in this folder](ga1a_os/PROJECT.md#create-a-file).
 
 **One prompt handles conversation and files.** Ask “How are you?” or “Write me a poem” and the live reply can start during a pause. Ordinary chat skips project search. On the [reference Mac and Jetson](ga1a_os/PROJECT.md#verification), median time to the first word after Enter was **29 ms** with a 750 ms typing pause, or **349 ms** when sent immediately. Ask “Can you edit the files in this folder?” or use `/files` to list eligible files locally.
 
@@ -145,7 +145,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
    --footer-bg: #324053;
 ```
 
-**Save this change to styles/themes/coast.css? [y/N]** Press Enter to decline. Type `y` to save and see the backup path. The workstation checks that the reviewed files still match. It can trace across files and apply one reviewed replacement in an existing file per turn. Use the [worker](#run-a-headless-job) for an approved multi-step plan.
+With automatic saves off, GA1A asks **Save this change to styles/themes/coast.css? [y/N]** Press Enter to decline. Type `y` to save and see the backup path. The workstation checks that the reviewed files still match. It can trace across files and apply one reviewed replacement in an existing file per turn. Use the [worker](#run-a-headless-job) for an approved multi-step plan.
 
 | At the prompt | What it does |
 | --- | --- |
@@ -161,13 +161,13 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first (Qwen4 only) or wait for Enter |
 | **Ctrl-T** | Change thinking for one message. Qwen4 offers Off, Short and Full. See [ISTA modes](#ista-thinking-modes). |
 | **Ctrl-G** or **Fn+Ctrl-G** on Mac | Load an editable starter or cycle ideas |
-| `/save NAME` | Review and create a text file in the trusted folder |
+| `/save NAME` | Create a text file in this folder |
 | `/save` | Export a complete HTML page from chat to your Desktop |
 | `/new`, `/help`, `/exit` | Clear context, see controls or quit |
 
 **Coming back tomorrow?** Save a short reminder with `/remember`. The next time you open that project, GA1A shows the note. Use `/resume` to see what changed and what to do next. [How undo and reminders work](ga1a_os/PROJECT.md#undo-and-reminders)
 
-**Privacy.** Live typing sends unfinished messages to your Jetson. Choose `/live off` before entering sensitive text. File contents have a separate review step. Inspect the paths and line ranges, press `v` to view excerpts and approve only what you want to share. [File limits and backups](ga1a_os/PROJECT.md#boundaries) · [Privacy guide](PRIVACY.md)
+**Privacy.** Live typing sends unfinished messages to your Jetson. Choose `/live off` before entering sensitive text. For manual review of file contents use session-only access outside Tor mode. Type `v` to inspect the excerpts before sharing. [File limits and backups](ga1a_os/PROJECT.md#boundaries) · [Privacy guide](PRIVACY.md)
 
 ## Moon Duel
 

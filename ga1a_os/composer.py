@@ -153,7 +153,7 @@ class Panel:
         self.columns, self.source, self.paragraphs = columns, lines, paragraphs
         return self.content
 
-    def rows(self, status, lines, size, height):
+    def rows(self, status, lines, size, height, write_mode=None):
         if size < 12 or height < 3:
             return []
         inner = size - 4
@@ -166,6 +166,13 @@ class Panel:
         self.page = 0
         status = ' '.join(clean(status).split())
         label = ('GA1A  ·  ' if size >= 26 else '') + status
+        badge = ''
+        if write_mode is not None:
+            badge = 'WRITE ENABLED' if write_mode else 'ASK TO SAVE'
+            hint = r'  \write to turn ' + ('off' if write_mode else 'on')
+            if len(badge + hint) > inner - 2:
+                hint = r'  \write'
+            label = badge + hint + '  ·  ' + status
         position = f'{top + 1}–{top + count}/{len(content)}' if last else ''
         help_text = 'PgUp/PgDn scroll   Esc cancel' if last else 'Enter send   Esc cancel'
         if len(help_text) + len(position) + 20 <= inner:
@@ -176,7 +183,11 @@ class Panel:
 
         def border(left, text, right, shade):
             text = clip(text, inner - 2)
-            return (colour(left + '─ ', 69) + colour(text, shade)
+            if left == '╭' and write_mode:
+                rendered = colour(text[:len(badge)], 196) + colour(text[len(badge):], shade)
+            else:
+                rendered = colour(text, shade)
+            return (colour(left + '─ ', 69) + rendered
                     + colour(' ' + '─' * (size - 5 - cells(text)) + right, 69))
 
         result = [border('╭', label, '╮', 117)]
@@ -219,10 +230,10 @@ class Editor:
         x = sum(map(width, self.parts[starts[y]:self.cursor]))
         return prefix, rows, starts, y, x
 
-    def frame(self, size, snapshot, highlight=None):
+    def frame(self, size, snapshot, highlight=None, write_mode=None):
         prefix, rows, starts, y, x = self.layout(size.columns)
         indent = ' ' * min(2, len(prefix))
-        panel = self.panel.rows(*snapshot, size.columns - len(indent) - 1, size.lines - 1)
+        panel = self.panel.rows(*snapshot, size.columns - len(indent) - 1, size.lines - 1, write_mode)
         room = max(1, size.lines - len(panel))
         start = max(0, y - room + 1)
         view = rows[start:start + room]
@@ -443,7 +454,7 @@ def read_prompt(preview, *, highlight=None):
             status, lines = preview.snapshot()
             snapshot = (status, tuple(lines))
             if changed or size != screen.size or snapshot != last:
-                screen.draw(editor.frame(size, snapshot, highlight), size)
+                screen.draw(editor.frame(size, snapshot, highlight, getattr(preview, 'write_mode', None)), size)
                 changed, last = False, snapshot
             if pending or select.select([fd], [], [], 0.032)[0]:
                 key = read_key(fd, pending)

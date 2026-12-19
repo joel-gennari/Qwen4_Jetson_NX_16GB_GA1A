@@ -1383,3 +1383,13 @@ at the same path. The inline script passed a syntax check without execution.
 A separate live chat exported text with `/save NAME`. Original Qwen4 and
 ISTA 8K used scripted tests only. The disposable-home GA1A OS suite ran
 372 tests with one skip. The offline baseline passed. No owner changes.
+
+## 2026-12-19 · Trusted folder workflow
+
+[Folder trust](ga1a_os/PROJECT.md#folder-trust) now enables sharing and
+automatic project writes. The panel shows the current write mode.
+The installed launcher answered a file visibility question locally and
+showed the red write indicator. A disposable trusted folder created a
+text file and shared selected excerpts without asking. The offline suite
+covered manual mode, revocation, paired writes and undo. GA1A OS ran
+379 tests with one skip and the baseline passed. No device changes.

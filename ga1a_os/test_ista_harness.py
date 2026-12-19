@@ -49,6 +49,20 @@ class Switch(unittest.TestCase):
         self.assertIs(type(self.session.project),ista.Project)
         self.link.request.reset_mock()
 
+    def test_trusted_automatic_pair_and_undo(self):
+        from ga1a_os.folder_trust import Grant
+        grant = Grant(self.ws)
+        grant.remember()
+        self.session = desktop.Session(self.ws, self.link, Mock(), False, grant=grant)
+        original = self.contents()
+        self.choose()
+        with patch('builtins.input', side_effect=AssertionError):
+            self.session.turn(QUESTION)
+            self.assertEqual(self.contents(), [item.replace(b'0', b'1') for item in original])
+            self.session.turn('/undo')
+            self.session.turn('/undo')
+        self.assertEqual(self.contents(), original)
+
     def test_tor_pair_requires_both_save_approvals(self):
         self.choose()
         (self.root/'TOR.md').write_text('# Tor\n')
