@@ -1,0 +1,344 @@
+[
+  {
+    "name": "exchange",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "641b00fcefeaf50e6404d1ad61a25ef189f170cd8d0ecdc5cc39d89339bdb5b0",
+      "5d1c94841c738878de060dc202c9b3dc1f79209b4adbef52f914612bfd0ce591"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 161,
+      "total": 207
+    },
+    "verify_ms": 137.868,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 530,
+        "total": 530
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 778,
+        "total": 2336
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 672,
+        "total": 1976
+      }
+    },
+    "grade_ms": 133.641
+  },
+  {
+    "name": "packing",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "fe27964b5bdda868d89462c1bf74baf4ff5ceb47a12d1be4a5fe98b467f64300",
+      "26a105a177f37ef7f4bde8d3cb974dde1e275a170ee7ead6e6d87a7635761561"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 31,
+      "total": 207
+    },
+    "verify_ms": 96.475,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "wrong",
+        "passed": 323,
+        "total": 511
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1588
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1304
+      }
+    },
+    "grade_ms": 111.934
+  },
+  {
+    "name": "tollway",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "ba2c9bb14682aed17512f90ac2170d3c3f30fe3da4060e04be0062b7247491ff",
+      "ddbd1f91479b2390b71cd7976885e3d0beaa232108e4b16e107185051aa8aed5"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 45,
+      "total": 207
+    },
+    "verify_ms": 132.176,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 522,
+        "total": 522
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 2336
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 2008
+      }
+    },
+    "grade_ms": 119.964
+  },
+  {
+    "name": "orchard",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "6592470561fd81691fdf2c3e412f6a3736019649260d26e3a3796708ebf28eb4",
+      "337d4f5cd6986fb9a7ef8f4a72395c8b24c41f6b98b3c779ed16df4a5d63ef4e"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 0,
+      "total": 162
+    },
+    "verify_ms": 56.502,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 511,
+        "total": 511
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1364
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1080
+      }
+    },
+    "grade_ms": 116.602
+  },
+  {
+    "name": "dispatch",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "6eb2100f1852a82940170b441a4f50a39275af2950d2ebedb72d4f6268915b3b",
+      "f1380c4f238f8b5fea1ea0218a8f2404216d2504223c0dc89c8f65a44126666e"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 57.462,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 515,
+        "total": 515
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1064,
+        "total": 1064
+      }
+    },
+    "grade_ms": 126.887
+  },
+  {
+    "name": "antenna",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "5ff93c590f6d6e0009b5cae24628f65c42c87b7fb5b20217c1e99e7951277aec",
+      "0af5b4eda00e861f62fdfec903213655c5231f0e989e09f93ec7d68791be3450"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 154,
+      "total": 162
+    },
+    "verify_ms": 90.235,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 524,
+        "total": 524
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 1148,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 904,
+        "total": 1028
+      }
+    },
+    "grade_ms": 128.083
+  },
+  {
+    "name": "ledger",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "037cc75430221e32494deeca8c7db8fb1657b3fbedc912b4a31f6fe4be173389",
+      "b0fd33d4b1994fd0767683a0006c606c13738c10b5ea23eb640c8b59d9f84693"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 137,
+      "total": 162
+    },
+    "verify_ms": 89.749,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 528,
+        "total": 528
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 964,
+        "total": 1364
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 765,
+        "total": 1012
+      }
+    },
+    "grade_ms": 125.874
+  },
+  {
+    "name": "supplies",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "d93615b7d2a8e4874713948b760f7b4fe01bcb75561eb5bf790b765acbc229ca",
+      "a7f74e9f60b8d10ff30b30794ee995fdb1428508bf9b383ad87e5b22b1b9a930"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 191,
+      "total": 191
+    },
+    "verify_ms": 56.816,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 512,
+        "total": 512
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1705,
+        "total": 1705
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1345,
+        "total": 1345
+      }
+    },
+    "grade_ms": 126.755
+  },
+  {
+    "name": "broadcast",
+    "model": "qwen4",
+    "budget": 512,
+    "answers": [
+      "8946fe640e24872a775e74bc066d0115e1f120234123990e0b1c5254fb8e8812",
+      "403a50125f253c4e6b1ee439f05d488eb67b42765160f20faa180957bbd3e2d3"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 0,
+      "total": 162
+    },
+    "verify_ms": 55.388,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 502,
+        "total": 502
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1364
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1116
+      }
+    },
+    "grade_ms": 118.307
+  }
+]

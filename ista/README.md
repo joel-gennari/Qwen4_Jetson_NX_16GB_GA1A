@@ -10,6 +10,8 @@ On the prepared reference board, use [experimental model selection](../ga1a_os/P
 
 ## Current result
 
+**[Thinking budgets at 32K](../jetson/ista138/README.md).** On nine previously used eight-file projects, ISTA retained all four Short solves and added three at 2,048 thinking tokens and one more at 4,096. The 4,096 run averaged 86.63 s per project. Both models missed all three hard projects at 512. At 4,096 ISTA solved two and the original had no fully verified hard solves. A supervised ISTA replay starting at 2,048 solved all nine with two extra requests. Keep higher limits in the lab until new projects confirm the gain. No change to either workstation profile.
+
 **[Independent verification at 32K](../jetson/ista137/README.md).** Giving ISTA a specific failed check fixed both missed projects on a six-project replay. A generic retry fixed neither. The harder confirmation stayed at 0/3. Checking one module’s output directly later exposed an ordering error that every caller check missed. In the [workstation](../ga1a_os/PROJECT.md#correct-a-failed-pair), use `f` during review or `/pair-fix` after saving to give one concrete failure. Check the revised pair independently before relying on it.
 
 **[Larger projects at 32K](../jetson/ista136/README.md).** The dedicated ISTA harness solved 5/6 after tuning and 1/2 on fresh projects. The first request averaged 37 seconds per project across the six replays. The model selector automatically picks the ISTA harness for either size. Use an explicit `/pair` or accept the one-turn offer when naming both targets. Review both changes and check the caller before relying on a repair.

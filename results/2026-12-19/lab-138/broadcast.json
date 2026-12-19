@@ -1,0 +1,58 @@
+{
+  "qwen4512": {
+    "answers": [
+      "8946fe640e24872a775e74bc066d0115e1f120234123990e0b1c5254fb8e8812",
+      "403a50125f253c4e6b1ee439f05d488eb67b42765160f20faa180957bbd3e2d3"
+    ],
+    "visible": {
+      "passed": 122,
+      "total": 162
+    },
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 502,
+        "total": 502
+      },
+      "second": {
+        "status": "KeyError",
+        "passed": 508,
+        "total": 1364
+      },
+      "caller": {
+        "status": "KeyError",
+        "passed": 592,
+        "total": 1116
+      }
+    }
+  },
+  "qwen42048": {
+    "answers": [
+      "11a229073f6194094a02da3fbe357af7acfccc1cd727626521de45b35273742a",
+      "f3d53a8a40a19b15b9dbb6d4237da72c2ea572e8bc2ccf4e49e24d90caedb51a"
+    ],
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 502,
+        "total": 502
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1116,
+        "total": 1116
+      }
+    }
+  }
+}

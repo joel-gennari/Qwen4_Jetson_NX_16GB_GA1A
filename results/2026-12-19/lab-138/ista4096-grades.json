@@ -1,0 +1,113 @@
+[
+  {
+    "name": "exchange",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "81176b91a328417064b0a903a1a5eba7915084681f329dcc3ceee8b549764e35"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 207,
+      "total": 207
+    },
+    "verify_ms": 108.052,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 530,
+        "total": 530
+      },
+      "second": {
+        "status": "pass",
+        "passed": 2336,
+        "total": 2336
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1976,
+        "total": 1976
+      }
+    },
+    "grade_ms": 143.953,
+    "issue_sha256": ""
+  },
+  {
+    "name": "packing",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "71e06bac61168a7b590b9aedbca273f9ea29abbafd80a893a41eef79d3695306"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 193,
+      "total": 207
+    },
+    "verify_ms": 102.243,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "wrong",
+        "passed": 323,
+        "total": 511
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1588,
+        "total": 1588
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1304,
+        "total": 1304
+      }
+    },
+    "grade_ms": 146.007,
+    "issue_sha256": "10f3f0aa5ab3d9554bc0ad9abfef70161a2b69fc3a027a9e6821cde970695ce1"
+  },
+  {
+    "name": "tollway",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "d82e2a46704d21f44a6c69cb89c12ace771423374b3f13ccbb56a0645c4e2a74"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 207,
+      "total": 207
+    },
+    "verify_ms": 114.856,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 522,
+        "total": 522
+      },
+      "second": {
+        "status": "pass",
+        "passed": 2336,
+        "total": 2336
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 2008,
+        "total": 2008
+      }
+    },
+    "grade_ms": 161.855,
+    "issue_sha256": ""
+  }
+]

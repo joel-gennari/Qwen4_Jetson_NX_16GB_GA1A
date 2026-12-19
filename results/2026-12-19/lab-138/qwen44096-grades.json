@@ -1,0 +1,116 @@
+[
+  {
+    "name": "exchange",
+    "model": "qwen4",
+    "budget": 4096,
+    "answers": [
+      "c6a97631bac70ff1871aabe72c05d72dd252a771d0e90a05b22422191e46d026",
+      "2ba4530d9966c616713e61ee6d885b1a95bd732571e7dcfec9f0070491ac0e10"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 45,
+      "total": 207
+    },
+    "verify_ms": 165.611,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 530,
+        "total": 530
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 2336
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1976
+      }
+    },
+    "grade_ms": 125.276
+  },
+  {
+    "name": "packing",
+    "model": "qwen4",
+    "budget": 4096,
+    "answers": [
+      "fe27964b5bdda868d89462c1bf74baf4ff5ceb47a12d1be4a5fe98b467f64300",
+      "bea3bfa8ade3b612bf11de12e7d2c703c02ac900609d45321e78e22b4a1ce59e"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 31,
+      "total": 207
+    },
+    "verify_ms": 102.984,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "wrong",
+        "passed": 323,
+        "total": 511
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1588
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 1304
+      }
+    },
+    "grade_ms": 120.136
+  },
+  {
+    "name": "tollway",
+    "model": "qwen4",
+    "budget": 4096,
+    "answers": [
+      "19d2b966956ab413a2a1b53d607280dfb53e6effb1d53eaf788a87d5fbe16843",
+      "20b792e0d5cc7db5d28ee49af0c8eb8ae79f062c331e4486a89e26beb848252f"
+    ],
+    "edits": [
+      "applied",
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 45,
+      "total": 207
+    },
+    "verify_ms": 139.775,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 522,
+        "total": 522
+      },
+      "second": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 2336
+      },
+      "caller": {
+        "status": "unsupported",
+        "passed": 0,
+        "total": 2008
+      }
+    },
+    "grade_ms": 122.844
+  }
+]

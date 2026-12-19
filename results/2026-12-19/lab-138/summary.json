@@ -1,0 +1,763 @@
+{
+  "qwen4512": {
+    "guards": {
+      "qwen4512": {
+        "min_mib": 1736,
+        "max_c": 47.187,
+        "samples": 520
+      }
+    },
+    "combined": {
+      "solved": [
+        "dispatch",
+        "supplies"
+      ],
+      "projects": 9,
+      "requests": 18,
+      "hidden_checks_passed": 15176,
+      "visible_checks_passed": 881,
+      "unsupported": [
+        "packing",
+        "tollway",
+        "orchard",
+        "broadcast"
+      ],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 8,
+        "second": 2,
+        "caller": 2
+      },
+      "request_s": 496.953,
+      "verification_s": 1.881,
+      "seconds_per_project": 55.22,
+      "fixes_per_hour": 14.43,
+      "generation_tps": 40.43,
+      "median_reasoning_boundary": 512.0,
+      "near_limit": 14,
+      "lost": [],
+      "gained": []
+    },
+    "hard": {
+      "solved": [],
+      "projects": 3,
+      "requests": 6,
+      "hidden_checks_passed": 2825,
+      "visible_checks_passed": 237,
+      "unsupported": [
+        "packing",
+        "tollway"
+      ],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 0,
+        "caller": 0
+      },
+      "request_s": 175.989,
+      "verification_s": 0.732,
+      "seconds_per_project": 58.66,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 38.56,
+      "median_reasoning_boundary": 512.0,
+      "near_limit": 5,
+      "lost": [],
+      "gained": []
+    }
+  },
+  "qwen41024": {
+    "guards": {
+      "qwen41024": {
+        "min_mib": 1846,
+        "max_c": 47.843,
+        "samples": 267
+      }
+    },
+    "combined": {
+      "solved": [],
+      "projects": 3,
+      "requests": 6,
+      "hidden_checks_passed": 3430,
+      "visible_checks_passed": 282,
+      "unsupported": [
+        "packing",
+        "tollway"
+      ],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 0,
+        "caller": 0
+      },
+      "request_s": 243.617,
+      "verification_s": 0.718,
+      "seconds_per_project": 81.21,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 38.26,
+      "median_reasoning_boundary": 1024.0,
+      "near_limit": 4
+    },
+    "hard": {
+      "solved": [],
+      "projects": 3,
+      "requests": 6,
+      "hidden_checks_passed": 3430,
+      "visible_checks_passed": 282,
+      "unsupported": [
+        "packing",
+        "tollway"
+      ],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 0,
+        "caller": 0
+      },
+      "request_s": 243.617,
+      "verification_s": 0.718,
+      "seconds_per_project": 81.21,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 38.26,
+      "median_reasoning_boundary": 1024.0,
+      "near_limit": 4,
+      "lost": [],
+      "gained": []
+    }
+  },
+  "qwen42048": {
+    "guards": {
+      "qwen42048": {
+        "min_mib": 1768,
+        "max_c": 48.125,
+        "samples": 836
+      }
+    },
+    "combined": {
+      "solved": [
+        "orchard",
+        "dispatch",
+        "antenna",
+        "supplies"
+      ],
+      "projects": 9,
+      "requests": 18,
+      "hidden_checks_passed": 16636,
+      "visible_checks_passed": 945,
+      "unsupported": [
+        "exchange",
+        "packing",
+        "tollway",
+        "broadcast"
+      ],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 8,
+        "second": 4,
+        "caller": 4
+      },
+      "request_s": 812.501,
+      "verification_s": 1.786,
+      "seconds_per_project": 90.28,
+      "fixes_per_hour": 17.68,
+      "generation_tps": 38.59,
+      "median_reasoning_boundary": 949.5,
+      "near_limit": 5,
+      "lost": [],
+      "gained": [
+        "orchard",
+        "antenna"
+      ]
+    },
+    "hard": {
+      "solved": [],
+      "projects": 3,
+      "requests": 6,
+      "hidden_checks_passed": 1375,
+      "visible_checks_passed": 121,
+      "unsupported": [
+        "exchange",
+        "packing",
+        "tollway"
+      ],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 0,
+        "caller": 0
+      },
+      "request_s": 355.715,
+      "verification_s": 0.68,
+      "seconds_per_project": 118.57,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 37.45,
+      "median_reasoning_boundary": 2048.0,
+      "near_limit": 4,
+      "lost": [],
+      "gained": []
+    }
+  },
+  "qwen44096": {
+    "guards": {
+      "qwen44096": {
+        "min_mib": 1763,
+        "max_c": 48.25,
+        "samples": 566
+      },
+      "qwen44096more": {
+        "min_mib": 1798,
+        "max_c": 48.093,
+        "samples": 488
+      }
+    },
+    "combined": {
+      "solved": [
+        "orchard",
+        "dispatch",
+        "antenna",
+        "supplies"
+      ],
+      "projects": 9,
+      "requests": 18,
+      "hidden_checks_passed": 16636,
+      "visible_checks_passed": 945,
+      "unsupported": [
+        "exchange",
+        "packing",
+        "tollway",
+        "broadcast"
+      ],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 8,
+        "second": 4,
+        "caller": 4
+      },
+      "request_s": 1006.898,
+      "verification_s": 1.825,
+      "seconds_per_project": 111.88,
+      "fixes_per_hour": 14.28,
+      "generation_tps": 37.72,
+      "median_reasoning_boundary": 949.5,
+      "near_limit": 3,
+      "lost": [],
+      "gained": [
+        "orchard",
+        "antenna"
+      ]
+    },
+    "hard": {
+      "solved": [],
+      "projects": 3,
+      "requests": 6,
+      "hidden_checks_passed": 1375,
+      "visible_checks_passed": 121,
+      "unsupported": [
+        "exchange",
+        "packing",
+        "tollway"
+      ],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 0,
+        "caller": 0
+      },
+      "request_s": 543.07,
+      "verification_s": 0.777,
+      "seconds_per_project": 181.02,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 36.47,
+      "median_reasoning_boundary": 3285.0,
+      "near_limit": 3,
+      "lost": [],
+      "gained": []
+    }
+  },
+  "ista512": {
+    "guards": {
+      "ista512": {
+        "min_mib": 1389,
+        "max_c": 47.281,
+        "samples": 379
+      }
+    },
+    "combined": {
+      "solved": [
+        "dispatch",
+        "ledger",
+        "supplies",
+        "broadcast"
+      ],
+      "projects": 9,
+      "requests": 9,
+      "hidden_checks_passed": 22168,
+      "visible_checks_passed": 1148,
+      "unsupported": [],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 8,
+        "second": 5,
+        "caller": 5
+      },
+      "request_s": 352.619,
+      "verification_s": 10.1,
+      "seconds_per_project": 39.18,
+      "fixes_per_hour": 39.7,
+      "generation_tps": 33.27,
+      "median_reasoning_boundary": 512,
+      "near_limit": 9,
+      "lost": [],
+      "gained": []
+    },
+    "hard": {
+      "solved": [],
+      "projects": 3,
+      "requests": 3,
+      "hidden_checks_passed": 6337,
+      "visible_checks_passed": 351,
+      "unsupported": [],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 1,
+        "caller": 1
+      },
+      "request_s": 122.117,
+      "verification_s": 0.685,
+      "seconds_per_project": 40.71,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 33.13,
+      "median_reasoning_boundary": 512,
+      "near_limit": 3,
+      "lost": [],
+      "gained": []
+    }
+  },
+  "ista1024": {
+    "guards": {
+      "ista1024": {
+        "min_mib": 1392,
+        "max_c": 47.343,
+        "samples": 224
+      }
+    },
+    "combined": {
+      "solved": [],
+      "projects": 3,
+      "requests": 3,
+      "hidden_checks_passed": 5411,
+      "visible_checks_passed": 309,
+      "unsupported": [],
+      "delivery": {
+        "format": 1,
+        "applied": 2
+      },
+      "passed_by_part": {
+        "first": 1,
+        "second": 1,
+        "caller": 1
+      },
+      "request_s": 196.273,
+      "verification_s": 0.52,
+      "seconds_per_project": 65.42,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 32.92,
+      "median_reasoning_boundary": 1024,
+      "near_limit": 2
+    },
+    "hard": {
+      "solved": [],
+      "projects": 3,
+      "requests": 3,
+      "hidden_checks_passed": 5411,
+      "visible_checks_passed": 309,
+      "unsupported": [],
+      "delivery": {
+        "format": 1,
+        "applied": 2
+      },
+      "passed_by_part": {
+        "first": 1,
+        "second": 1,
+        "caller": 1
+      },
+      "request_s": 196.273,
+      "verification_s": 0.52,
+      "seconds_per_project": 65.42,
+      "fixes_per_hour": 0.0,
+      "generation_tps": 32.92,
+      "median_reasoning_boundary": 1024,
+      "near_limit": 2,
+      "lost": [],
+      "gained": []
+    }
+  },
+  "ista2048": {
+    "guards": {
+      "ista2048": {
+        "min_mib": 1391,
+        "max_c": 47.468,
+        "samples": 670
+      }
+    },
+    "combined": {
+      "solved": [
+        "exchange",
+        "orchard",
+        "dispatch",
+        "antenna",
+        "ledger",
+        "supplies",
+        "broadcast"
+      ],
+      "projects": 9,
+      "requests": 9,
+      "hidden_checks_passed": 26319,
+      "visible_checks_passed": 1401,
+      "unsupported": [],
+      "delivery": {
+        "applied": 8,
+        "format": 1
+      },
+      "passed_by_part": {
+        "first": 7,
+        "second": 8,
+        "caller": 8
+      },
+      "request_s": 644.644,
+      "verification_s": 1.601,
+      "seconds_per_project": 71.63,
+      "fixes_per_hour": 38.99,
+      "generation_tps": 32.54,
+      "median_reasoning_boundary": 1632,
+      "near_limit": 2,
+      "lost": [],
+      "gained": [
+        "exchange",
+        "orchard",
+        "antenna"
+      ]
+    },
+    "hard": {
+      "solved": [
+        "exchange"
+      ],
+      "projects": 3,
+      "requests": 3,
+      "hidden_checks_passed": 8057,
+      "visible_checks_passed": 400,
+      "unsupported": [],
+      "delivery": {
+        "applied": 2,
+        "format": 1
+      },
+      "passed_by_part": {
+        "first": 1,
+        "second": 2,
+        "caller": 2
+      },
+      "request_s": 233.897,
+      "verification_s": 0.493,
+      "seconds_per_project": 77.97,
+      "fixes_per_hour": 15.36,
+      "generation_tps": 31.32,
+      "median_reasoning_boundary": 2048,
+      "near_limit": 2,
+      "lost": [],
+      "gained": [
+        "exchange"
+      ]
+    }
+  },
+  "ista4096": {
+    "guards": {
+      "ista4096": {
+        "min_mib": 1399,
+        "max_c": 47.656,
+        "samples": 393
+      },
+      "ista4096more": {
+        "min_mib": 1410,
+        "max_c": 47.656,
+        "samples": 440
+      }
+    },
+    "combined": {
+      "solved": [
+        "exchange",
+        "tollway",
+        "orchard",
+        "dispatch",
+        "antenna",
+        "ledger",
+        "supplies",
+        "broadcast"
+      ],
+      "projects": 9,
+      "requests": 9,
+      "hidden_checks_passed": 31185,
+      "visible_checks_passed": 1608,
+      "unsupported": [],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 8,
+        "second": 9,
+        "caller": 9
+      },
+      "request_s": 779.633,
+      "verification_s": 1.753,
+      "seconds_per_project": 86.63,
+      "fixes_per_hour": 36.86,
+      "generation_tps": 32.33,
+      "median_reasoning_boundary": 1632,
+      "near_limit": 2,
+      "lost": [],
+      "gained": [
+        "exchange",
+        "tollway",
+        "orchard",
+        "antenna"
+      ]
+    },
+    "hard": {
+      "solved": [
+        "exchange",
+        "tollway"
+      ],
+      "projects": 3,
+      "requests": 3,
+      "hidden_checks_passed": 12923,
+      "visible_checks_passed": 607,
+      "unsupported": [],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 3,
+        "caller": 3
+      },
+      "request_s": 366.909,
+      "verification_s": 0.777,
+      "seconds_per_project": 122.3,
+      "fixes_per_hour": 19.58,
+      "generation_tps": 31.52,
+      "median_reasoning_boundary": 4096,
+      "near_limit": 2,
+      "lost": [],
+      "gained": [
+        "exchange",
+        "tollway"
+      ]
+    }
+  },
+  "retry_only": {
+    "guard": {
+      "min_mib": 1420,
+      "max_c": 47.093,
+      "samples": 231
+    },
+    "combined": {
+      "solved": [
+        "packing",
+        "tollway"
+      ],
+      "projects": 2,
+      "requests": 2,
+      "hidden_checks_passed": 8269,
+      "visible_checks_passed": 414,
+      "unsupported": [],
+      "delivery": {
+        "applied": 2
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 2,
+        "caller": 2
+      },
+      "request_s": 202.011,
+      "verification_s": 0.496,
+      "seconds_per_project": 101.01,
+      "fixes_per_hour": 35.55,
+      "generation_tps": 32.07,
+      "median_reasoning_boundary": 2490.5,
+      "near_limit": 1
+    },
+    "hard": {
+      "solved": [
+        "packing",
+        "tollway"
+      ],
+      "projects": 2,
+      "requests": 2,
+      "hidden_checks_passed": 8269,
+      "visible_checks_passed": 414,
+      "unsupported": [],
+      "delivery": {
+        "applied": 2
+      },
+      "passed_by_part": {
+        "first": 2,
+        "second": 2,
+        "caller": 2
+      },
+      "request_s": 202.011,
+      "verification_s": 0.496,
+      "seconds_per_project": 101.01,
+      "fixes_per_hour": 35.55,
+      "generation_tps": 32.07,
+      "median_reasoning_boundary": 2490.5,
+      "near_limit": 1
+    }
+  },
+  "supervised2048": {
+    "reused": [],
+    "combined": {
+      "solved": [
+        "exchange",
+        "packing",
+        "tollway",
+        "orchard",
+        "dispatch",
+        "antenna",
+        "ledger",
+        "supplies",
+        "broadcast"
+      ],
+      "projects": 9,
+      "requests": 11,
+      "hidden_checks_passed": 31373,
+      "visible_checks_passed": 1622,
+      "unsupported": [],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 9,
+        "second": 9,
+        "caller": 9
+      },
+      "request_s": 846.655,
+      "verification_s": 2.097,
+      "seconds_per_project": 94.07,
+      "fixes_per_hour": 38.17,
+      "generation_tps": 32.42,
+      "median_reasoning_boundary": 1632,
+      "near_limit": 3
+    },
+    "hard": {
+      "solved": [
+        "exchange",
+        "packing",
+        "tollway"
+      ],
+      "projects": 3,
+      "requests": 5,
+      "hidden_checks_passed": 13111,
+      "visible_checks_passed": 621,
+      "unsupported": [],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 3,
+        "second": 3,
+        "caller": 3
+      },
+      "request_s": 435.908,
+      "verification_s": 0.99,
+      "seconds_per_project": 145.3,
+      "fixes_per_hour": 24.72,
+      "generation_tps": 31.68,
+      "median_reasoning_boundary": 2048,
+      "near_limit": 3
+    }
+  },
+  "supervised4096": {
+    "reused": [
+      "packing"
+    ],
+    "combined": {
+      "solved": [
+        "exchange",
+        "packing",
+        "tollway",
+        "orchard",
+        "dispatch",
+        "antenna",
+        "ledger",
+        "supplies",
+        "broadcast"
+      ],
+      "projects": 9,
+      "requests": 10,
+      "hidden_checks_passed": 31373,
+      "visible_checks_passed": 1622,
+      "unsupported": [],
+      "delivery": {
+        "applied": 9
+      },
+      "passed_by_part": {
+        "first": 9,
+        "second": 9,
+        "caller": 9
+      },
+      "request_s": 828.719,
+      "verification_s": 2.004,
+      "seconds_per_project": 92.08,
+      "fixes_per_hour": 39.0,
+      "generation_tps": 32.23,
+      "median_reasoning_boundary": 1571.0,
+      "near_limit": 2
+    },
+    "hard": {
+      "solved": [
+        "exchange",
+        "packing",
+        "tollway"
+      ],
+      "projects": 3,
+      "requests": 4,
+      "hidden_checks_passed": 13111,
+      "visible_checks_passed": 621,
+      "unsupported": [],
+      "delivery": {
+        "applied": 3
+      },
+      "passed_by_part": {
+        "first": 3,
+        "second": 3,
+        "caller": 3
+      },
+      "request_s": 415.995,
+      "verification_s": 1.028,
+      "seconds_per_project": 138.66,
+      "fixes_per_hour": 25.9,
+      "generation_tps": 31.4,
+      "median_reasoning_boundary": 2501.0,
+      "near_limit": 2
+    }
+  }
+}

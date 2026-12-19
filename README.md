@@ -86,6 +86,8 @@ The [tuned 32K repair mode](jetson/ista134/README.md) also scored 19/20 and solv
 
 **Larger projects remain challenging.** On [six eight-file projects](jetson/ista137/README.md), ISTA solved 4/6 initially and 6/6 on replay when given a concrete failing case for each miss. On three harder unseen projects it solved 0/3 even with feedback. Checking an intermediate result later helped it fix one on replay.
 
+**Extra thinking helped in the lab.** On [those same nine projects](jetson/ista138/README.md), ISTA solved 4/9 with 512 thinking tokens, 7/9 with 2,048 and 8/9 with 4,096. The last setting averaged 87 seconds per project, up from 39 seconds at 512. Starting at 2,048 and allowing one supervised correction per rejected pair reached 9/9 in 11 requests. These are development results. The workstation still uses Short for paired edits.
+
 To try it in a trusted folder, use `/model ista32` and `/think short`. Use `/repair` for a short pasted Python function or [`/pair first.py second.py TASK`](ga1a_os/PROJECT.md#working-across-files-with-ista) for two edits. Review both diffs and run your checks. If a check fails, use [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) with the input, expected result and actual result for one supervised correction.
 
 ## Work in a folder

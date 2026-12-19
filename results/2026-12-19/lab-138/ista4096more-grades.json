@@ -1,0 +1,224 @@
+[
+  {
+    "name": "orchard",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "da150bec7a5b6515f47c182444fd7055d2fa1bf15e38c05eccb1a2bd1b34e559"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 57.086,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 511,
+        "total": 511
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1080,
+        "total": 1080
+      }
+    },
+    "grade_ms": 113.508,
+    "issue_sha256": ""
+  },
+  {
+    "name": "dispatch",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "72e447d873e9ca73dff843a362f58797e1aaa1c2ad1f35954c119d9f78fc40da"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 49.193,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 515,
+        "total": 515
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1064,
+        "total": 1064
+      }
+    },
+    "grade_ms": 112.944,
+    "issue_sha256": ""
+  },
+  {
+    "name": "antenna",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "fa745d2316fdc22859ba8d77fdba0014d272731a31df8be0a87cd86df4f26ec8"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 48.903,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 524,
+        "total": 524
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1028,
+        "total": 1028
+      }
+    },
+    "grade_ms": 113.006,
+    "issue_sha256": ""
+  },
+  {
+    "name": "ledger",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "ed74c6ffd3a7ab1d5e9cb8ad3f489c6baf5db1121ffe7d7118a6a34a382d6a1a"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 48.802,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 528,
+        "total": 528
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1012,
+        "total": 1012
+      }
+    },
+    "grade_ms": 112.045,
+    "issue_sha256": ""
+  },
+  {
+    "name": "supplies",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "a28f2d53c237cce14ca4a3823c64502fdd4fa79280e74689840c78f1a7025ecd"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 191,
+      "total": 191
+    },
+    "verify_ms": 49.429,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 512,
+        "total": 512
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1705,
+        "total": 1705
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1345,
+        "total": 1345
+      }
+    },
+    "grade_ms": 113.25,
+    "issue_sha256": ""
+  },
+  {
+    "name": "broadcast",
+    "model": "ista",
+    "budget": 4096,
+    "answers": [
+      "c0fdaf5aacde941ffde55861ebed82cffa832753ece51f5148944cd2ef074485"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 162,
+      "total": 162
+    },
+    "verify_ms": 49.095,
+    "result": {
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 502,
+        "total": 502
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1116,
+        "total": 1116
+      }
+    },
+    "grade_ms": 108.82,
+    "issue_sha256": ""
+  }
+]

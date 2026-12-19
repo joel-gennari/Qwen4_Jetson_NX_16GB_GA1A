@@ -1,0 +1,90 @@
+[
+  {
+    "name": "exchange",
+    "model": "ista",
+    "budget": 1024,
+    "answers": [
+      "3e028207b20842fa0f68b188b67b7cead5395013842b1c9e0a2b28befc7594db"
+    ],
+    "edits": [
+      "format"
+    ],
+    "delivery": "format",
+    "visible": null,
+    "verify_ms": 1.397,
+    "result": null,
+    "grade_ms": 0.004
+  },
+  {
+    "name": "packing",
+    "model": "ista",
+    "budget": 1024,
+    "answers": [
+      "71e06bac61168a7b590b9aedbca273f9ea29abbafd80a893a41eef79d3695306"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 193,
+      "total": 207
+    },
+    "verify_ms": 107.215,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "wrong",
+        "passed": 323,
+        "total": 511
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1588,
+        "total": 1588
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1304,
+        "total": 1304
+      }
+    },
+    "grade_ms": 140.974
+  },
+  {
+    "name": "tollway",
+    "model": "ista",
+    "budget": 1024,
+    "answers": [
+      "c0cd947e606d169562a905050f8229660cbbff512bf88e9ab59842339ff8a841"
+    ],
+    "edits": [
+      "applied"
+    ],
+    "delivery": "applied",
+    "visible": {
+      "passed": 116,
+      "total": 207
+    },
+    "verify_ms": 130.817,
+    "result": {
+      "solved": false,
+      "first": {
+        "status": "pass",
+        "passed": 522,
+        "total": 522
+      },
+      "second": {
+        "status": "wrong",
+        "passed": 974,
+        "total": 2336
+      },
+      "caller": {
+        "status": "wrong",
+        "passed": 700,
+        "total": 2008
+      }
+    },
+    "grade_ms": 139.186
+  }
+]

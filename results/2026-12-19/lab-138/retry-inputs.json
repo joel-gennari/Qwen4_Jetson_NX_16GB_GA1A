@@ -1,0 +1,28 @@
+[
+  {
+    "name": "packing",
+    "target": "both",
+    "model": "ista",
+    "budget": 4096,
+    "partial": 0,
+    "penalty": 0.0,
+    "limit": 5120,
+    "prompt_sha256": "929a2008f4e36f7e4ba7c518905a077725284dda59bc10b481c7b2130684d1ed",
+    "prior_sha256": "71e06bac61168a7b590b9aedbca273f9ea29abbafd80a893a41eef79d3695306",
+    "feedback_sha256": "10f3f0aa5ab3d9554bc0ad9abfef70161a2b69fc3a027a9e6821cde970695ce1",
+    "regenerate": false
+  },
+  {
+    "name": "tollway",
+    "target": "both",
+    "model": "ista",
+    "budget": 4096,
+    "partial": 0,
+    "penalty": 0.0,
+    "limit": 5120,
+    "prompt_sha256": "93cdf14dd5cb9f3be55e539ea310d6d1460537d8cdfc896435bb17cdc511f3fe",
+    "prior_sha256": "29b5325c202d0ca075041b26a64e323480008f221c6ac4e2a0fb5b19630ec85b",
+    "feedback_sha256": "6f5374620969ba7052fd87a82681ac15d391a982903b9bf102846037239fc00e",
+    "regenerate": true
+  }
+]
