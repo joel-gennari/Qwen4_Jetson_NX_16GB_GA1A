@@ -12,7 +12,9 @@ import subprocess
 import sys
 from threading import Thread
 
+from chat import specialists
 from ga1a_os import doctor, folder_trust, harness, ista_harness, project_memory, terminal
+from ga1a_os.ista_session import ISTA_BUDGETS, ISTA_PROFILES, ista_limits, thinking_label
 from ga1a_os.project import Project, HELP, blue, clean, wants_edit
 from ga1a_os.typing_preview import IDEAS, THINKING
 
@@ -83,8 +85,11 @@ class Link:
     def request(self, op, data=None):
         self.send(op, data)
         result = error = None
+        # Quiet edits can spend the entire reasoning and answer window without an SSH frame.
+        extended = (op in ('chat', 'project', 'pair', 'repair') and isinstance(data, list)
+                    and data[2 if op == 'chat' else 1] in ('deep', 'ultra'))
         while True:
-            kind, value = self.read()
+            kind, value = self.read(1200 if extended else 500)
             if kind == 'done':
                 self.pending = value
                 if error:
@@ -154,6 +159,39 @@ def route(text, focused=False):
     return 'chat'
 
 
+CODING_HINT = r'For coding, try ISTA. Type \model and choose 3.'
+SOURCE = re.compile(r'\.(?:[cm]?[jt]sx?|py|css|scss|html?|vue|go|rs|svelte|java|php|rb|sql|swift|cpp|h|sh|c|cs|kt)\b', re.I)
+PROGRAMMING = re.compile(
+    r'\b(?:python\d?|typescript|javascript|golang|rust|csharp|java|swift|ruby|php|shell script|bash|'
+    r'sql|html|css|react|code|coding|codebase|program|script|algorithm|api|unit tests?|functions?|methods?|'
+    r'compiler|regex|parser|app|website|web ?page|game|cli|class|component|module)\b|\bc\+\+', re.I)
+ACTION = re.compile(r'\b(?:write|build|make|create|implement|fix|debug|refactor|patch|optim[is]e|'
+                    r'generate|develop|update|change|add|edit|repair|review|compile|port|complete|test)\b', re.I)
+
+
+def coding_request(text):
+    """Match the user's own words locally. Do not consult files, history or preview output."""
+    prefix, task = harness.split(text.strip())
+    if prefix:
+        return bool(task) and prefix.casefold() in ('/code', '/coding', '/algorithm', '/frontend')
+    if task.lower().startswith('/project '):
+        task = task[9:].lstrip()
+    if not task or task.startswith(('/', '\\')):
+        return False
+    if re.search(r'\b(?:poem|haiku|story|joke|dress code|postal code|zip code|discount code|'
+                 r'verification code|access code|morse code|qr code)\b', task, re.I):
+        return False
+    return bool(specialists.SIGNATURE.search(task)
+                or re.search(r'\b(?:code|program) (?:me |us )?(?:a|an|the|this|some)\b', task, re.I)
+                or re.match(r'(?i)^(?:please )?(?:code|refactor|debug|implement) .+', task) or
+                (SOURCE.search(task) and (ACTION.search(task) or BUG.search(task))) or
+                (ACTION.search(task) and PROGRAMMING.search(task)))
+
+
+def ista_modes(profile):
+    return tuple(m for m in ISTA_BUDGETS if m != 'ultra' or profile == 'ista32')
+
+
 class Draft:
     """Display only frames for the exact revision of the current chat draft."""
     def __init__(self, app):
@@ -162,6 +200,7 @@ class Draft:
         self.thinking = self.link.pending or app.thinking
         self.text = ''
         self.sent = False
+        self.suggest = self.hint_shown = False
         self.frame = ('Live on Jetson', [terminal.IDEA_KEYS+'   Load or cycle ideas'])
         if self.link.pending:
             self.frame = ('Decision pending', ['Confirm, correct or cancel before continuing.'])
@@ -182,11 +221,12 @@ class Draft:
         if self.sent:
             self.link.send('cancel')
             self.sent = False
+        self.suggest = False
         self.frame = ('Cancelled', ['Enter sends normally.'])
 
     def cycle_thinking(self):
         if not self.link.pending:
-            modes = ('off', 'short') if self.app.model != 'qwen4' else THINKING
+            modes = ista_modes(self.app.model) if self.app.model != 'qwen4' else THINKING
             self.thinking = modes[(modes.index(self.thinking)+1) % len(modes)]
             self.update(self.text)
 
@@ -195,11 +235,15 @@ class Draft:
         kind = self.app.intent(text)
         if not self.app.live or kind != 'chat' or not text.strip() or self.link.pending or len(text) > 4096:
             self.cancel()
+            self.suggest = self.app.recommend_ista(text, kind)
             if kind == 'harness':
                 self.frame = ('Prompt', ['Add a question after the space. One turn only.'])
             elif text.strip().casefold() in ('/model', r'\model'):
                 self.frame = ('Choose a model', ['Qwen4 · Faster · 32K', 'ISTA · Coding · 8K',
                                                  'ISTA · Long context · 32K'])
+            elif text.strip().casefold() == '/think' and self.app.model != 'qwen4':
+                self.frame = ('Thinking', ['Standard 512   Deep 4,096   Ultra 8,192 (32K only)',
+                                           'Type /think deep to set it, or Ctrl-T for one turn.'])
             elif text.strip() == '/play' and self.app.model == 'qwen4':
                 self.frame = ('Moon Duel', ['Enter opens the arena. Space starts play. Esc returns to chat.'])
             elif text.casefold().split(maxsplit=1)[:1] == ['/remember']:
@@ -221,8 +265,10 @@ class Draft:
             else:
                 self.frame = ('Live on Jetson', [terminal.IDEA_KEYS if not text else 'Send on Enter.'])
             if self.thinking != 'off':
-                self.frame = (self.thinking.title()+' · '+self.frame[0], self.frame[1])
+                label = self.thinking.title() if self.app.model == 'qwen4' else thinking_label(self.thinking)
+                self.frame = (label+' · '+self.frame[0], self.frame[1])
             return
+        self.suggest = self.app.recommend_ista(text, kind)
         message = harness.message(text)
         if len(message.strip()) > 4096:
             self.cancel()
@@ -241,6 +287,9 @@ class Draft:
                 mode = 'Project' if self.app.project else 'Chat only'
                 if self.app.model != 'qwen4':
                     mode = 'ISTA · ' + mode
+                elif self.suggest and not self.app.suggested:
+                    lines = [CODING_HINT, *lines]
+                    self.hint_shown = True
                 return (status if status == mode else mode+' · '+status), lines
             if kind == 'frame' and self.sent and data[0] == self.app.revision:
                 self.frame = data[1], [terminal.visible(line) for line in data[2]]
@@ -254,6 +303,7 @@ class Session:
         self.harness = harness
         self.thinking = self.mode = 'off'
         self.ista_thinking = 'short'
+        self.suggested = False
         self.idea = self.revision = 0
         self.focused = False
         self.project = Project(workspace, self.infer) if workspace is not None else None
@@ -298,19 +348,24 @@ class Session:
             raise ValueError('No complete project reply.')
         return result
 
+    def recommend_ista(self, text, kind):
+        return (self.model == 'qwen4' and not self.suggested and not self.link.pending
+                and (kind in ('chat', 'project') or text.lower().startswith('/project '))
+                and coding_request(text))
+
     def check_pair(self):
         if self.link.paired is not True:
             raise ValueError('Paired edits need the verified ISTA build. Try /model ista or request one edit.')
         if self.link.pending:
             raise ValueError('Resolve the pending clarification before sharing project files.')
-        if self.mode != 'short':
-            raise ValueError('Use /think short for an ISTA pair or request one edit at a time.')
+        if self.mode == 'off':
+            raise ValueError('Use /think standard or /think deep for an ISTA pair.')
 
     def pair(self, targets, question, *, explicit=False):
         self.check_pair()
         if not explicit:
             names = clean(' and '.join(targets))
-            if input(f'  Use experimental ISTA /pair for {names}? [y/N] ').strip().lower() not in ('y','yes'):
+            if input(f'  Use ISTA /pair for {names}? [y/N] ').strip().lower() not in ('y','yes'):
                 print('  Cancelled. Nothing sent. Name one target for a single edit.')
                 return
             self.check_permission()
@@ -359,13 +414,13 @@ class Session:
 
     def model_menu(self):
         active = {'ista': 'ISTA 8K', 'ista32': 'ISTA 32K', 'qwen4': 'Qwen4'}[self.model]
-        print(blue('  Model selection (experimental)') + '    Active · ' + active)
+        print(blue('  Model selection') + '    Active · ' + active)
         print('  1  Qwen4   32K · Faster replies            /model qwen4')
         print('  2  ISTA     8K · Fast coding profile       /model ista')
-        print('  3  ISTA    32K · Longer inputs, slower     /model ista32')
+        print('  3  ISTA    32K · Recommended for coding    /model ista32')
         print('  Switching models also switches between the Qwen4 and ISTA harnesses.')
-        print('  Tuned ISTA 32K solved 19 of 20 short Python repairs with Short thinking.')
-        print('  Earlier 2K tests gave ISTA 19 and Qwen4 11. Use /status to check tuning.')
+        print('  Multi-file Python replay at 4,096 thinking tokens · ISTA 8/9 · Qwen4 4/9')
+        print('  ISTA starts on Standard. For harder tasks, try /think deep.')
         print('  Both ISTA sizes share one chat. Qwen4 has its own. Switching clears project context.')
         print('  ISTA pauses the browser and API. Returning to Qwen4 renews their keys.')
 
@@ -399,6 +454,11 @@ class Session:
             self.ista_thinking = self.thinking
             self.live, self.direct, self.thinking = self.original
             print('  Browser and API keys renewed.')
+        if target != 'qwen4':
+            self.suggested = True
+            if self.thinking == 'ultra' and target == 'ista':
+                self.thinking = 'short'
+                print('  Ultra needs 32K. Using Standard on ISTA 8K.')
         self.model = target
         self.harness = harness if target == 'qwen4' else ista_harness
         self.link.page = None
@@ -414,8 +474,10 @@ class Session:
                    '  Qwen4 · Faster replies · /model for coding options'))
         print('  Harness   /   '+self.harness.NAME)
         if self.harness is ista_harness and self.project and self.link.paired is True:
-            print('  /pair first.py second.py TASK   ·   Experimental   ·   Short   ·   review both edits')
+            print('  /pair first.py second.py TASK   ·   Review both edits')
         self.link.request('status', self.thinking)
+        if self.model != 'qwen4':
+            self.thinking_options()
         if self.model == 'ista32':
             print('  Reading new text can take several minutes. Keep unchanged material at the start.')
         self.permissions()
@@ -424,6 +486,10 @@ class Session:
             controls += '/play  /doctor  '
         print(blue('  /help  /model  /prompts  '+controls+'/status  /new  /exit'))
         self.show_mode()
+
+    def thinking_options(self):
+        print('  /think standard  512   ·   /think deep  4,096   ·   /think ultra  8,192 (32K only)')
+        print('  Ultra has not been benchmarked. Use /think off for direct replies.')
 
     def show_mode(self):
         if self.live:
@@ -454,6 +520,10 @@ class Session:
         if cmd in ('/model', r'\model'):
             self.models(arg)
             return
+        if self.recommend_ista(q, kind):
+            if not draft or not draft.hint_shown:
+                print(blue('  '+CODING_HINT), flush=True)
+            self.suggested = True
         if cmd in ('/pair', '/pair-fix'):
             if self.harness is not ista_harness:
                 raise ValueError('Two-file proposals require /model ista or /model ista32.')
@@ -469,15 +539,15 @@ class Session:
             self.pair(targets, question, explicit=True)
             return
         if cmd == '/repair':
-            if self.model != 'ista32' or self.mode != 'short':
-                raise ValueError('Use /model ista32 and /think short for /repair.')
+            if self.model != 'ista32' or self.mode == 'off':
+                raise ValueError('Use /model ista32 with thinking enabled for /repair.')
             if self.link.pending:
                 raise ValueError('Resolve the pending question before a standalone repair.')
             prompt, signature = ista_harness.ista_turn(arg)
             if not signature:
                 raise ValueError('Paste the function signature, its code and the requirements after /repair.')
             self.link.page = None
-            self.link.request('repair',prompt)
+            self.link.request('repair', [prompt, self.mode])
             return
         if self.model != 'qwen4' and cmd in ('/play', '/doctor'):
             raise ValueError('Use /model qwen4 first. ISTA has exclusive use of the Jetson.')
@@ -536,8 +606,19 @@ class Session:
         elif cmd == '/think':
             value = arg.lower() or ('short' if self.thinking == 'off' else 'off')
             value = 'short' if value == 'on' else value
-            if self.model != 'qwen4' and value == 'full':
-                raise ValueError('Use /think short or /think off in the ISTA session.')
+            if self.model != 'qwen4':
+                value = 'short' if value == 'standard' else value
+                if value == 'ultra' and self.model == 'ista':
+                    raise ValueError('Ultra requires /model ista32. Switch to 32K first.')
+                if value not in ista_modes(self.model):
+                    raise ValueError('Use /think standard, /think deep, /think ultra or /think off.')
+                context = ISTA_PROFILES[self.model][0]
+                budget, reply = ista_limits(context, value)
+                self.thinking = value
+                print(blue(f'  Thinking {thinking_label(value)} · {budget:,} reasoning · {context-reply:,} input'))
+                if value == 'ultra':
+                    print('  Ultra has not been benchmarked and may take several minutes.')
+                return
             if value not in THINKING:
                 raise ValueError('Use /think off, /think short or /think full.')
             self.thinking = value
@@ -603,8 +684,9 @@ class Session:
                     print('  /pair first.py second.py TASK   ·   Include supporting paths in the task.')
                     print('  /pair-fix FAILURE   ·   Report a failing case after saving a pair')
                 if self.model == 'ista32':
-                    print('  /repair   Paste a standalone function and requirements · Short · no file access')
-                print('  /new   Clear ISTA chat    /think short|off    /status    /exit')
+                    print('  /repair   Paste a standalone function and requirements · no file access')
+                self.thinking_options()
+                print('  /new   Clear ISTA chat    /status    /exit')
             else:
                 self.link.request('guide',q)
             if q in ('/help','/about'):
@@ -632,7 +714,7 @@ class Session:
             data = [message, self.direct, self.mode]
             if prefix or data[0] != q:
                 data.append(task if prefix else q)
-                if signature and self.model == 'ista32' and self.mode == 'short':
+                if signature and self.model == 'ista32' and self.mode != 'off':
                     data.append('signature')
             self.link.request('chat',data)
             self.focused = False

@@ -72,6 +72,8 @@ The page travels over the existing SSH connection. The desktop launcher chooses 
 
 ## Give one reply more time
 
+The live preview controls below apply to Qwen4. On coding requests the blue panel can suggest switching with `\model`. On ISTA, preview generation pauses and **Ctrl-T** cycles the available [ISTA thinking modes](PROJECT.md#ista-thinking-modes) for one message. The coding suggestion stays hidden.
+
 Start `ga1a` in a new terminal session. Type “Draw a boy holding a light” and wait for the answer to start. Append “ blue balloon” and press **Ctrl-T**. The preview clears and the panel shows **Short this turn**. Press Enter whenever you like. GA1A can continue the current generation while you wait. Your following message returns to the session default.
 
 | Control | Effect |

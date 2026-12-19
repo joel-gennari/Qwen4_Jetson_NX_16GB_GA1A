@@ -12,7 +12,8 @@ import sys
 
 # SSH prepends this module's source so that older installed gateways need no upgrade.
 if __name__ != '__main__':
-    from ga1a_os.ista_session import SwitchError, RecoveryError, ista_session, ISTA_PROFILES, ISTA_REPLY
+    from ga1a_os.ista_session import (SwitchError, RecoveryError, ista_session, ISTA_PROFILES,
+                                      ista_limits, thinking_label)
 
 
 def messages():
@@ -38,7 +39,14 @@ def send(kind, value):
 
 
 class Stream:
+    # Only translate the terminal's first label. Never rewrite answer content.
+    ista_mode = None
+
     def write(self, text):
+        if self.ista_mode:
+            if text == '  GA1A · Short  ':
+                text = f'  ISTA · {thinking_label(self.ista_mode)}  '
+            self.ista_mode = None
         if text:
             send('text', text)
         return len(text)
@@ -91,7 +99,7 @@ def run(events, runtime, terminal, typing_preview, notices):
                     preview = None
                 continue
             try:
-                with redirect_stdout(Stream()):
+                with redirect_stdout(Stream()) as stream:
                     if op == 'model':
                         if pending or data not in histories:
                             raise SwitchError('Resolve any pending clarification before switching.')
@@ -122,6 +130,8 @@ def run(events, runtime, terminal, typing_preview, notices):
                     elif op == 'chat':
                         text, direct, thinking = data[:3]
                         mode = pending or thinking
+                        if ista:
+                            stream.ista_mode = mode
                         local = preview.local_answer(text) if preview else None
                         if ista and len(data) == 5 and data[4] == 'signature':
                             ista.answer(history, text, mode, repair='auto')
@@ -144,11 +154,17 @@ def run(events, runtime, terminal, typing_preview, notices):
                     elif op == 'repair':
                         if not ista or not ista.can_repair or pending:
                             raise SwitchError('Standalone repair requires the verified ISTA 32K repair router.')
-                        ista.answer([], data, 'short', repair='standalone')
+                        # The original standalone client sent a plain string.
+                        prompt, mode = (data, 'short') if isinstance(data, str) else data
+                        if mode == 'off':
+                            raise SwitchError('Standalone repair requires thinking.')
+                        if not isinstance(data, str):
+                            stream.ista_mode = mode
+                        ista.answer([], prompt, mode, repair='standalone')
                     elif op == 'pair':
                         prompt, thinking = data
-                        if not ista or not ista.can_pair or pending or thinking != 'short':
-                            raise SwitchError('Paired edits require ISTA and Short thinking.')
+                        if not ista or not ista.can_pair or pending or thinking == 'off':
+                            raise SwitchError('Paired edits require ISTA with thinking enabled.')
                         with redirect_stdout(StringIO()) as output:
                             ista.answer([], prompt, thinking, quiet=True, repair='pair')
                         send('result', output.getvalue().strip())
@@ -167,12 +183,14 @@ def run(events, runtime, terminal, typing_preview, notices):
                             with ista.http('/health') as response:
                                 if json.load(response)['status'] != 'ok':
                                     raise SwitchError('ISTA is not ready.')
-                            print(f'  Ready   /   {ista.context:,} context   /   '
-                                  f'{ista.context - ISTA_REPLY:,} input   /   Thinking {data}')
+                            budget, reply = ista_limits(ista.context, data)
+                            print(f'  Ready   /   {ista.context:,} context   /   {ista.context - reply:,} input')
+                            print(f'  Thinking {thinking_label(data)}   /   {budget:,} reasoning tokens'
+                                  f'   /   {reply:,} total reply tokens')
                             if ista.context == 32768:
                                 print('  Long prompts   /   ' + ('Exact prefix reuse' if ista.can_reuse else 'Full replay'))
                                 if ista.can_repair:
-                                    print('  /repair   Paste a standalone function and requirements · Short · up to 2,048 input tokens')
+                                    print('  /repair   Paste a standalone function and requirements · up to 2,048 input tokens')
                         else:
                             terminal.status(runtime, data)
                             notices.show()

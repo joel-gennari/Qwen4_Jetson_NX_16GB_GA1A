@@ -8,9 +8,24 @@
 
 GA1A runs **Qwen4-35B-A3B IQ1_M** locally on a headless **Jetson Orin NX 16 GB**. Open a terminal in a project on your computer and run `ga1a`. Ask a question, trace a bug through several files, review a change and save it back to your project. The Jetson does the inference. Your computer controls the files.
 
-[Get GA1A running](#get-ga1a-running) · [Model selection](#model-selection-experimental) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
+[Get GA1A running](#get-ga1a-running) · [Model selection](#model-selection) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Headless jobs](#run-a-headless-job) · [Benchmarks](RESULTS.md)
 
 ## Coding performance
+
+**We recommend ISTA 32K for coding.** GA1A starts on the original Qwen4 for faster replies. In the workstation, type `\model` and choose **3** to switch to ISTA and its dedicated coding harness. For difficult multi-file work, use `/think deep`.
+
+In a [32K replay of nine eight-file Python projects](jetson/ista138/README.md), ISTA passed independent checks on **eight projects** on the first attempt. Qwen4 passed on **four**. ISTA generated tokens a little more slowly but finished sooner on average because its harness requested both edits together. Qwen4 made two separate requests.
+
+| 4,096 thinking tokens per request | Original Qwen4 | ISTA |
+| --- | ---: | ---: |
+| Projects passing independent checks on the first attempt | 4/9 | **8/9** |
+| Hardest three projects | 0/3 | **2/3** |
+| Generation speed | **37.72 tokens/s** | 32.33 tokens/s |
+| Average request time per project | 111.88 s | **86.63 s** |
+
+Each model used its own workflow on the same synthetic projects with paths supplied. The restricted grader could not verify four Qwen4 submissions. The 4,096-token setting for Qwen4 was a lab control. See [model selection](#model-selection) for the workstation settings.
+
+### Original Qwen4 speed against stock
 
 | Same Jetson, same target weights | Stock Qwen4 | GA1A | Gain |
 | --- | ---: | ---: | ---: |
@@ -55,9 +70,9 @@ Use `python3 -IB setup_ga1a.py --check` for checks alone. Once installed, run `g
 
 **Without a Jetson**, install [Magnitude](https://magnitude.dev/), load a model that fits and leave it running. In the extracted GA1A source folder run `python3 -B -m ga1a_os.local`. This [local chat option](ga1a_os/LOCAL.md) uses your computer’s model and speed and supports text chat only. It has been tested with a simulated local API.
 
-## Model selection (experimental)
+## Model selection
 
-**For faster replies, stay with Qwen4. For Python repairs, try ISTA.** Both run Qwen4-35B-A3B on the same Jetson. The original uses IQ1_M and an IQ4_NL lookup table. [ISTA](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) uses GSQ-RCO IQ2_S and a BF16 lookup table. ISTA is still experimental.
+Both run Qwen4-35B-A3B on the same Jetson. The original uses IQ1_M and an IQ4_NL lookup table. [ISTA](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) uses GSQ-RCO IQ2_S and a BF16 lookup table.
 
 ### Switch models
 
@@ -67,28 +82,27 @@ Run `ga1a` on your computer, then type `\model` or `/model` in the GA1A terminal
 | --- | --- | --- |
 | **1 · Qwen4 32K** | `/model qwen4` | Default at startup. Faster replies, live typing and single-file edits. |
 | **2 · ISTA 8K** | `/model ista` | Short coding tasks with small inputs. |
-| **3 · ISTA 32K** | `/model ista32` | Larger files, two-file repairs or a growing ISTA chat. |
+| **3 · ISTA 32K** | `/model ista32` | **Recommended for coding.** Larger files, two-file repairs and Ultra thinking. |
 
-Both ISTA sizes share one chat. Qwen4 keeps its own history. ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection-experimental) on the Jetson and pauses live typing, browser and API access. Use `/model qwen4` or exit to restore them. Browser and API credentials renew on restart.
+Both ISTA sizes share one chat. Qwen4 keeps its own history. ISTA requires the [optimised builds and weights](ga1a_os/PROJECT.md#model-selection) on the Jetson and pauses live typing, browser and API access. Use `/model qwen4` or exit to restore them. Browser and API credentials renew on restart.
 
-### How ISTA performed
+When Qwen4 recognises a coding request, the blue panel suggests ISTA once per session. Switching is always your choice. The suggestion stays hidden on both ISTA profiles.
 
-In a [matched 32K test](jetson/ista135/README.md#fresh-results) on four new Python projects, **ISTA solved one more project and took about three seconds longer per project**. Both models received the same files, two-edit prompt and thinking budget.
+### ISTA thinking modes
 
-| Synthetic benchmark | Original Qwen4 | ISTA |
-| --- | ---: | ---: |
-| [Short Python repairs, first attempt at 2K](quality/ista131/README.md) | 11/20 | **19/20** |
-| Two-file projects, first attempt at 32K | 3/4 | **4/4** |
-| Generation on those four projects | **48.88 tokens/s** | 36.66 tokens/s |
-| Average request time per project | **16.65 s** | 19.96 s |
+| Mode | Command | Thinking tokens | When to use it |
+| --- | --- | ---: | --- |
+| Standard | `/think standard` | 512 | Default for quick repairs and the most room for input |
+| Deep | `/think deep` | 4,096 | Difficult logic and coordinated edits |
+| Ultra | `/think ultra` | 8,192 | 32K only. Coding performance at this budget is unmeasured. |
 
-The [tuned 32K repair mode](jetson/ista134/README.md) also scored 19/20 and solved six new tasks. For [long prompts](jetson/ista133/README.md), a 31,721-token request took 115 seconds on the first read and 2.4 seconds when only the ending changed.
+Use **Ctrl-T** to change one draft or `/think` with a mode name to set the session preference. Larger budgets leave [less room for input](ga1a_os/PROJECT.md#ista-thinking-modes). Check `/status` before sending a long prompt.
 
-**Larger projects remain challenging.** On [six eight-file projects](jetson/ista137/README.md), ISTA solved 4/6 initially and 6/6 on replay when given a concrete failing case for each miss. On three harder unseen projects it solved 0/3 even with feedback. Checking an intermediate result later helped it fix one on replay.
+On the [nine-project replay](jetson/ista138/README.md), ISTA went from **4/9 at 512** to **8/9 at 4,096**, with average time rising from 39 to 87 seconds. A separate supervised run starting at 2,048 reached 9/9 with two extra correction requests.
 
-**Extra thinking helped in the lab.** On [those same nine projects](jetson/ista138/README.md), ISTA solved 4/9 with 512 thinking tokens, 7/9 with 2,048 and 8/9 with 4,096. The last setting averaged 87 seconds per project, up from 39 seconds at 512. Starting at 2,048 and allowing one supervised correction per rejected pair reached 9/9 in 11 requests. These are development results. The workstation still uses Short for paired edits.
+For [short Python repairs at 2K](quality/ista131/README.md), ISTA solved **19/20** on the first attempt against Qwen4’s **11/20**. The [tuned 32K repair mode](jetson/ista134/README.md) also scored 19/20 and solved six new tasks. With Standard, a [31,721-token prompt](jetson/ista133/README.md) took 115 seconds on first read and 2.4 seconds when only the ending changed.
 
-To try it in a trusted folder, use `/model ista32` and `/think short`. Use `/repair` for a short pasted Python function or [`/pair first.py second.py TASK`](ga1a_os/PROJECT.md#working-across-files-with-ista) for two edits. Review both diffs and run your checks. If a check fails, use [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) with the input, expected result and actual result for one supervised correction.
+Use `/repair` on ISTA 32K for a pasted Python function. In a trusted folder, try [`/pair first.py second.py TASK`](ga1a_os/PROJECT.md#working-across-files-with-ista) for two edits. Review both diffs and run your checks. If a check fails, use [`/pair-fix`](ga1a_os/PROJECT.md#correct-a-failed-pair) with the input, expected result and actual result for one supervised correction.
 
 ## Work in a folder
 
@@ -130,7 +144,7 @@ GA1A followed the stylesheet link in `index.html` to `styles/main.css`, then fol
 | `/files`, `/find reset`, `/open AGENTS.md` | List, search or inspect locally |
 | `/project` followed by a question | Explicitly ask about this folder |
 | `/live fast`, `/live checked`, `/live off` | Start direct replies during pauses, check the task first or wait for Enter |
-| **Ctrl-T** | Cycle Off, Short and Full thinking for one message |
+| **Ctrl-T** | Change thinking for one message. Qwen4 offers Off, Short and Full. See [ISTA modes](#ista-thinking-modes). |
 | **Ctrl-G** or **Fn+Ctrl-G** on Mac | Load an editable starter or cycle ideas |
 | `/save` | Export a complete HTML page from chat to your Desktop |
 | `/new`, `/help`, `/exit` | Clear context, see controls or quit |

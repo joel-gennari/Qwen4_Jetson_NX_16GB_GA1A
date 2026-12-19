@@ -128,7 +128,7 @@ class Switch(unittest.TestCase):
     def test_off_pending_and_read_only(self):
         self.choose()
         self.session.turn('/think off')
-        with self.assertRaisesRegex(ValueError,'short'):
+        with self.assertRaisesRegex(ValueError,'standard'):
             self.session.turn(QUESTION)
         self.link.pending = 'short'
         with self.assertRaisesRegex(ValueError,'pending'):

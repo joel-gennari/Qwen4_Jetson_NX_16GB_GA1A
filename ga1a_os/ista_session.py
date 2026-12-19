@@ -149,7 +149,24 @@ def verify_weights(runtime, weights, work):
 
 # File-backed experts on three large layers free room for the full-precision
 # cache. These original settings are also the fallback on older installations.
-ISTA_REPLY = 1024
+# Keep "short" on the wire for the original 512-token profile and old clients.
+ISTA_BUDGETS = {'off': 0, 'short': 512, 'deep': 4096, 'ultra': 8192}
+
+
+def thinking_label(mode):
+    return 'Standard' if mode == 'short' else mode.title()
+
+
+def ista_limits(context, mode):
+    if mode not in ISTA_BUDGETS:
+        raise SwitchError('Use /think standard, deep, ultra or off for ISTA.')
+    budget = ISTA_BUDGETS[mode]
+    # Standard retains its original answer cap. Deep matches the 32K study.
+    reply = 1024 if budget <= 512 else budget + 1024
+    if context <= reply:
+        raise SwitchError('Ultra requires /model ista32. Switch to 32K first.')
+    return budget, reply
+
 ISTA_PROFILES = {
     'ista': (8192, ('--ctx-checkpoints', '1')),
     'ista32': (32768, ('-ot', r'^blk[.](33|38|39)[.]ffn_(up|down|gate|gate_up)_exps[.]weight$=CPU',
@@ -244,13 +261,12 @@ class Ista:
 
     def transport(self, info, path, body, *, scope=None, repair=None):
         mode = body.get('ga1a_thinking', 'off')
-        if mode not in ('off', 'short'):
-            raise SwitchError('ISTA supports /think short or /think off.')
+        budget, reply = ista_limits(self.context, mode)
         payload = dict(model='qwen4', messages=body['messages'], temperature=0, seed=1,
-                       presence_penalty=1.5, max_tokens=ISTA_REPLY, cache_prompt=False, stream=True,
-                       qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=mode == 'short'))
-        if mode == 'short':
-            payload['reasoning_budget_tokens'] = 512
+                       presence_penalty=1.5, max_tokens=reply, cache_prompt=False, stream=True,
+                       qwen4_mode='coding', chat_template_kwargs=dict(enable_thinking=bool(budget)))
+        if budget:
+            payload['reasoning_budget_tokens'] = budget
         endpoint = '/v1/chat/completions'
         with self.http(endpoint+'/input_tokens', dict(payload, stream=False)) as response:
             count = json.load(response)['input_tokens']
@@ -259,22 +275,24 @@ class Ista:
             raise SwitchError('Could not verify the ISTA input size.')
         if count > limit:
             hint = 'Please shorten the input or use /new.'
-            if count <= ISTA_PROFILES['ista32'][0] - ISTA_REPLY:
+            if self.context == 8192 and count <= ISTA_PROFILES['ista32'][0] - reply:
                 hint = 'Use /model ista32 to keep this chat, shorten the input or use /new.'
+            elif budget > 512 and count <= self.context - 1024:
+                hint = 'Use /think standard to keep more input, or shorten the input.'
             raise SwitchError(f'ISTA input uses {count:,} tokens. Limit {limit:,} with '
-                              f'{ISTA_REPLY:,} reserved for replies. {hint}')
+                              f'{reply:,} reserved for replies. {hint}')
         # Pair and standalone requests have separate limits and cache scopes.
         if repair == 'pair':
-            if (scope != 'pair' or mode != 'short' or len(body['messages']) != 1
+            if (scope != 'pair' or not budget or len(body['messages']) != 1
                     or not self.can_pair):
-                raise SwitchError('Pair requires the verified ISTA 8K or 32K repair build and Short.')
+                raise SwitchError('Pair requires the verified ISTA 8K or 32K repair build and thinking enabled.')
             payload['presence_penalty'] = 0.0
         elif repair in ('auto', 'standalone'):
-            if (self.can_repair and scope == 'chat' and mode == 'short'
+            if (self.can_repair and scope == 'chat' and budget
                     and count <= 2048 and len(body['messages']) == 1):
                 payload['presence_penalty'] = 0.0
             elif repair == 'standalone':
-                raise SwitchError('Use /repair with Short on ISTA 32K and up to 2,048 input tokens.')
+                raise SwitchError('Use /repair with thinking enabled on ISTA 32K and up to 2,048 input tokens.')
         # Always send the complete verified request. The engine alone decides
         # which rendered tokens match. Never share a slot prefix across tools.
         eligible = self.can_reuse and count > 2048 and scope is not None
@@ -285,13 +303,19 @@ class Ista:
             yield from response
 
     def answer(self, history, prompt, thinking, *, quiet=False, repair=None):
+        budget, _ = ista_limits(self.context, thinking)
+
         def send(info, path, body):
+            # The installed terminal understands off/short/full only. Pass the
+            # selected ISTA mode to our own transport without changing Qwen4.
+            body['ga1a_thinking'] = thinking
             scope = 'project' if quiet else 'chat'
             if quiet and repair == 'pair':
                 scope = 'pair'
             return self.transport(info, path, body, scope=scope, repair=repair)
         self.pending_scope = None
-        self.terminal.answer(None, history, prompt, thinking=thinking, transport=send, plain=quiet)
+        self.terminal.answer(None, history, prompt, thinking='short' if budget else 'off',
+                             transport=send, plain=quiet)
         # terminal.answer returns on [DONE] without exhausting the generator.
         # Only a complete visible reply can become a reuse candidate.
         self.last_scope = self.pending_scope

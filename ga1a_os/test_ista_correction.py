@@ -55,6 +55,15 @@ class Corrections(unittest.TestCase):
         self.assertNotIn(CASE,str(self.session.project.history))
         self.assertNotIn(PAIR,str(self.session.project.history))
 
+    def test_deep_pair_and_ultra_correction(self):
+        self.session.turn('/think deep')
+        self.try_pair(['y','y','y'])
+        self.session.turn('/think ultra')
+        with patch('builtins.input', side_effect=['y','y']):
+            self.session.turn('/pair-fix '+CASE)
+        self.assertEqual([c.args[1][1] for c in self.link.request.call_args_list], ['deep', 'ultra'])
+        self.assertEqual(self.contents(), ('1', '2'))
+
     def test_prior_approval_does_not_survive(self):
         for answer in (['y','y','f',CASE,'n'],['y','y','f',CASE,'y','n'],
                        ['y','y','f',CASE,'y','y','n'],['y','f','']):

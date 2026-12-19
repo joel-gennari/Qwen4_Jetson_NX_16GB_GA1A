@@ -37,7 +37,8 @@ class Choice(unittest.TestCase):
             self.app.turn('/model')
             self.link.request.assert_not_called()
             self.app.turn(r'\model', draft)
-            self.assertIn('experimental', self.output.getvalue())
+            self.assertNotIn('experimental', self.output.getvalue().casefold())
+            self.assertIn('Recommended for coding', self.output.getvalue())
             self.assertEqual(self.app.model, 'ista')
             self.assertFalse(self.app.live)
             self.assertEqual(self.app.thinking, 'short')
@@ -45,6 +46,8 @@ class Choice(unittest.TestCase):
             self.assertEqual(self.app.project.history, [])
             draft = desktop.Draft(self.app)
             draft.update('A draft')
+            draft.cycle_thinking()
+            self.assertEqual(draft.thinking, 'deep')
             draft.cycle_thinking()
             self.assertEqual(draft.thinking, 'off')
             self.link.send.assert_not_called()
@@ -312,7 +315,7 @@ class Choice(unittest.TestCase):
             self.app.turn('/repair '+question)
             project.assert_not_called()
         frame = self.link.request.call_args.args
-        self.assertEqual(frame, ('repair',ista_harness.ista_message(question)))
+        self.assertEqual(frame, ('repair',[ista_harness.ista_message(question), 'short']))
         with self.assertRaises(ValueError):
             self.app.turn('/repair Explain the color blue.')
         active = Mock(context=32768, can_reuse=True, can_repair=True)
@@ -321,7 +324,7 @@ class Choice(unittest.TestCase):
             self.assertEqual(mode,'short')
             if repair:
                 self.assertFalse(history)
-                self.assertEqual(text,frame[1])
+                self.assertEqual(text,frame[1][0])
             elif text == 'next':
                 self.assertEqual([r['content'] for r in history],['first','ok'])
             history.extend([dict(content=text),dict(content='ok')])

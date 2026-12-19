@@ -13,7 +13,7 @@
 
 The higher limits retained every earlier solve in each workflow. Qwen4 had four unverified pairs due to unsupported code at each whole-bank setting. The [diagnostic below](#understanding-the-larger-budgets) shows one grader limitation. At 4,096, Qwen4 reproduced 11 of the 12 single-file answers from 2,048 on the easier six, with only orchard’s second edit changing. All six grades stayed the same. ISTA reproduced all six pairs exactly. Its extra time went mainly to exchange and tollway.
 
-**Recommendation.** Try 4,096 on difficult paired edits when first-pass correctness matters. For shorter waits, 2,048 captured three of the four additional solves. In the [supervised replay](#supervised-results), both starting budgets reached nine verified projects after corrections. Confirm on unseen work before changing the workstation. Its Short setting remains 512 thinking tokens within 1,024 total. All higher limits here are lab settings.
+**Recommendation.** Try 4,096 on difficult paired edits when first-pass correctness matters. For shorter waits, 2,048 captured three of the four additional solves. In the [supervised replay](#supervised-results), both starting budgets reached nine verified projects after corrections. The [ISTA workstation](../../ga1a_os/PROJECT.md#ista-thinking-modes) now offers Standard at 512 and Deep at 4,096. Ultra at 8,192 was outside this study. The Qwen4 settings above are lab controls.
 
 ## Frozen plan
 

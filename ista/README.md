@@ -1,16 +1,22 @@
 # ISTA IQ2_S speed and quality project
 
-Started 17 December 2026. This is a separate experiment on the Jetson Orin NX 16 GB. Keep GA1A IQ1_M boost72 as the owner service. Record progress here without changing the main GA1A OS priorities.
+Started 17 December 2026. ISTA is the recommended coding option on the prepared Jetson Orin NX 16 GB. Keep GA1A IQ1_M boost72 as the owner service. Record progress here without changing the main GA1A OS priorities.
 
 **Question** — Can the same Jetson serve ISTA quickly enough to justify a separate harness, and does that combination solve more real coding problems per hour? First optimise execution while preserving the model's answers. On 17 December the owner requested quality work after the IQ2_S gate comparison, ahead of the original speed target.
 
 ## Try ISTA in the terminal
 
-On the prepared reference board, use [experimental model selection](../ga1a_os/PROJECT.md#model-selection-experimental) in the workstation launcher. Type `\model` and choose **2** for 8K or **3** for [32K](../jetson/ista132/README.md). The profiles share one ISTA chat. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. The [short repair treatment](../jetson/ista134/README.md) recovered 19/20 from the earlier 15/20 and solved 6/6 fresh cases. Use `/repair` with Short for a self-contained pasted Python function. This temporarily replaces the running Qwen4 process with the isolated ISTA build. The installed profile and defaults stay intact.
+GA1A starts with Qwen4. Type `\model` and choose **3** for [ISTA 32K](../ga1a_os/PROJECT.md#model-selection), or use `/model ista32`. Choose **2** for 8K. The coding suggestion appears only on Qwen4. Switching selects the dedicated ISTA harness and temporarily pauses Qwen4 and its gateway. Use `/model qwen4` or exit to restore them.
+
+- **Standard** · `/think standard` starts with 512 thinking tokens. Use `/repair` on 32K for a self-contained Python function.
+- **Deep** · `/think deep` allows 4,096. We recommend this for difficult [paired edits](../ga1a_os/PROJECT.md#working-across-files-with-ista).
+- **Ultra** · `/think ultra` allows 8,192 on 32K only. Its effect on coding accuracy and speed is unknown.
+
+Both sizes share one ISTA chat. See [input limits](../ga1a_os/PROJECT.md#ista-thinking-modes) before choosing a larger budget. With [32K prefix reuse](../jetson/ista133/README.md), the 31,721-token test took 114.90 seconds to read and answer, then 2.38 seconds to pick up a changed ending. The [short repair treatment](../jetson/ista134/README.md) recovered 19/20 from the earlier 15/20 and solved 6/6 fresh cases.
 
 ## Current result
 
-**[Thinking budgets at 32K](../jetson/ista138/README.md).** On nine previously used eight-file projects, ISTA retained all four Short solves and added three at 2,048 thinking tokens and one more at 4,096. The 4,096 run averaged 86.63 s per project. Both models missed all three hard projects at 512. At 4,096 ISTA solved two and the original had no fully verified hard solves. A supervised ISTA replay starting at 2,048 solved all nine with two extra requests. Keep higher limits in the lab until new projects confirm the gain. No change to either workstation profile.
+**[Thinking budgets at 32K](../jetson/ista138/README.md).** On nine previously used eight-file Python projects, ISTA solved 4/9 at 512, 7/9 at 2,048 and 8/9 at 4,096. Qwen4 solved 2/9, 4/9 and 4/9 respectively. At 4,096, ISTA solved two of the hardest three and Qwen4 had no verified hard solves. ISTA generated 32.33 tokens/s against Qwen4’s 37.72 but took 86.63 seconds per project against 111.88. Each model used its own harness. A supervised ISTA replay starting at 2,048 solved all nine with two extra requests. These small replays informed the recommendation for Deep.
 
 **[Independent verification at 32K](../jetson/ista137/README.md).** Giving ISTA a specific failed check fixed both missed projects on a six-project replay. A generic retry fixed neither. The harder confirmation stayed at 0/3. Checking one module’s output directly later exposed an ordering error that every caller check missed. In the [workstation](../ga1a_os/PROJECT.md#correct-a-failed-pair), use `f` during review or `/pair-fix` after saving to give one concrete failure. Check the revised pair independently before relying on it.
 

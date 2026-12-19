@@ -6,37 +6,51 @@ Open a terminal **on your computer** in a project you trust. With the [workstati
 ga1a
 ```
 
-## Model selection (experimental)
+## Model selection
 
 Type `\model` or `/model` in the workstation terminal. Press Enter to keep your selection, or choose a number. The default on each launch is the original Qwen4. Direct commands also work.
 
 | Choice | Best use | Limits |
 | --- | --- | --- |
 | **1** · `/model qwen4` | Faster replies and larger projects on the original IQ1_M boost72 build | 32K context. Live typing, browser and editor API available. |
-| **2** · `/model ista` | Short coding repairs on the optimised IQ2_S build | 8K context. Up to 7,168 input tokens. |
-| **3** · `/model ista32` | Larger files or a growing ISTA conversation | 32K context. Up to 31,744 input tokens. Slower on long inputs. |
+| **2** · `/model ista` | Short coding repairs on the optimised IQ2_S build | 8K context. Up to 7,168 input tokens on Standard. |
+| **3** · `/model ista32` | **Recommended for coding**, especially paired edits | 32K context. Up to 31,744 input tokens on Standard. |
 
 The model selector also switches the harness after the Jetson confirms the change. Check the **Harness** line in `/status`. The [original Qwen4 harness](harness.py) keeps its live and single-edit behavior. The [ISTA harness](ista_harness.py) controls its own prompts and two-file repairs. Both use the workstation’s existing folder permissions, local diffs and backup storage.
 
-Both ISTA profiles reserve 1,024 tokens for output including thinking. The input count includes instructions, chat history and supplied files. Send on Enter. If the 8K profile rejects a turn, switch to `/model ista32` and resend it. Both sizes share the same in-memory chat and thinking mode. Switching down keeps that chat too. If it no longer fits, switch back or clear it with `/new`. Use `/status` to check the current limit.
+On Qwen4 the blue panel suggests `\model` and option **3** when you start coding. The workstation checks your typed request locally. The suggestion stays out of the model prompt and disappears when you change the draft to a different topic. It stops after the first submitted coding request or a switch to ISTA. Both ISTA profiles suppress it.
+
+### ISTA thinking modes
+
+ISTA starts on **Standard**. Set the mode for this session or press **Ctrl-T** to cycle modes for one draft. Check `/status` for the active limits.
+
+| Command | Thinking limit | Total reply space including thinking | 8K input limit | 32K input limit |
+| --- | ---: | ---: | ---: | ---: |
+| `/think standard` | 512 | 1,024 | 7,168 | 31,744 |
+| `/think deep` | 4,096 | 5,120 | 3,072 | 27,648 |
+| `/think ultra` | 8,192 | 9,216 | Unavailable | 23,552 |
+
+Deep is the best tested setting for hard paired edits. **Ultra has not been benchmarked** and may take several minutes. Use `/model ista32` before choosing it. Switching from Ultra to 8K resets thinking to Standard. Both sizes otherwise share the same thinking preference and chat. Qwen4 keeps its own settings.
+
+The input includes instructions, history and supplied files. Send on Enter. If the input exceeds the limit, choose Standard, switch to 32K or clear the chat with `/new`. The earlier `/think short` command still selects Standard. Use `/think off` for direct replies. Paired edits, corrections and `/repair` require thinking and use your selected budget.
 
 The [32K profile](../jetson/ista132/README.md) keeps full cache precision by mapping three layers’ expert weights to CPU memory. Placement can change answers. With the [optional long prompt router](../jetson/ista133/README.md), `/status` shows **Exact prefix reuse**. Keep large, unchanged blocks at the beginning and ask new questions at the end. The complete prompt still counts toward the limit. Changes near the start can cost a full read.
 
 Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Every project excerpt still requires review.
 
-**Pasted Python repairs.** On the prepared device, choose `/model ista32` and `/think short`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
+**Pasted Python repairs.** On the prepared device, choose `/model ista32` and `/think standard`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
 
-For ordinary first-turn chat, the same tuning applies automatically when the function specialist recognizes a Python signature, Short is enabled and the rendered input fits 2,048 tokens. Follow-ups, explicit `/code` or `/plain` prompts and single-file edits keep their existing behavior. The [repair trial](../jetson/ista134/README.md) improved the earlier 32K result from **15/20 to 19/20** with no lost solves. On six new tasks, the tuned profile passed six and the earlier profile passed five.
+For ordinary first-turn chat, the same tuning applies automatically when the function specialist recognizes a Python signature, thinking is enabled and the rendered input fits 2,048 tokens. Follow-ups, explicit `/code` or `/plain` prompts and single-file edits keep their existing behavior. The [repair trial](../jetson/ista134/README.md) improved the earlier 32K result from **15/20 to 19/20** with no lost solves. On six new tasks, the tuned profile passed six and the earlier profile passed five.
 
 ### Working across files with ISTA
 
-Start in **Project** mode with `/model ista32` and `/think short`. Check for `/pair` in `/status`. For example, to repair two modules in one response, type
+Start in **Project** mode with `/model ista32` and `/think deep`. Check for `/pair` in `/status`. For example, to repair two modules in one response, type
 
 ```text
 /pair src/parse.py src/fees.py Apply docs/rules.md and preserve the behavior of src/service.py. A batch with no rows must cost zero.
 ```
 
-You can also start with `Fix src/parse.py and src/fees.py together.` and include the same instructions. The ISTA harness offers the experimental pair. Type `y` to opt in for that turn or press Enter to cancel before any file is sent. The separate sharing and save decisions still follow. Switching models selects the harness automatically.
+You can also start with `Fix src/parse.py and src/fees.py together.` and include the same instructions. The ISTA harness offers a paired edit. Type `y` to opt in for that turn or press Enter to cancel before any file is sent. The separate sharing and save decisions still follow. Switching models selects the harness automatically.
 
 Name exactly two existing Python targets by relative path, then describe the contract and name the caller or supporting documents. Use forward slashes and target paths without spaces. ISTA receives up to six complete files totaling 20,000 bytes, including root `AGENTS.md` when present. Check all suggested paths and use `v` to review the text before sending. If it is too large, select fewer supporting files or ask for one file per turn. An explicit `/plain` or `/code` keeps the single-file workflow.
 
@@ -57,9 +71,11 @@ Each pair allows one correction request. A failed request consumes the attempt. 
 
 ### Performance and setup
 
-**ISTA is still in development.** In the original 2K trials with identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.
+On [nine synthetic Python projects at 32K](../jetson/ista138/README.md), ISTA with Deep passed 8/9 on the first attempt. Original Qwen4 with the same per-request thinking allowance passed 4/9. ISTA generated 32.33 tokens/s against 37.72 for Qwen4. Its single paired request averaged 86.63 seconds per project against 111.88 seconds across Qwen4’s two requests. These were replays with the target files specified.
 
-ISTA starts with `/think short` and uses specialist guidance when the request matches. Use `/plain` for a single question without that guidance or `/think off` to turn off thinking. Full thinking exceeds this reply budget. If the input is too long, shorten it, use `/new` or switch back. Qwen4 keeps its own history and thinking settings. Switching clears project context and the last page available to `/save`. Folder permissions, review before sharing and approval before saving still apply.
+In the original 2K trials with identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.
+
+ISTA uses specialist guidance when the request matches. Use `/plain` for one question without that guidance. Switching clears project context and the last page available to `/save`. Folder permissions, review before sharing and approval before saving still apply.
 
 **On the prepared reference Jetson**, close other active clients first. Loading can take a minute or more. The first switch verifies the weight hashes. Later switches check the private file identities and repeat hashing on change. ISTA exclusively uses the board until you switch back or exit. Browser and API access pause and their credentials rotate on restoration. Reconnect those clients with fresh access details. Moon Duel and live typing resume on Qwen4. If recovery is interrupted, run `ga1a doctor` and follow [owner recovery](../ista/BASELINE.md#recovery-checks).
 
@@ -147,7 +163,7 @@ Add the printed directory to your user PATH if needed and reopen your terminal. 
 
 ## Verification
 
-From a source checkout run `python3 -B -m unittest ga1a_os.test_ista_harness ga1a_os.test_model_selection ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
+From a source checkout run `python3 -B -m unittest ga1a_os.test_ista_modes ga1a_os.test_ista_harness ga1a_os.test_model_selection ga1a_os.test_unified ga1a_os.test_project ga1a_os.test_workspace ga1a_os.test_folder_trust ga1a_os.test_composer ga1a_os.test_undo ga1a_os.test_project_memory ga1a_os.test_doctor ga1a_os.test_setup ga1a_os.test_install_cli`. The [first file checks](../JOURNAL.md#17-december-2026--workstation-project-mode) and [unified prompt checks](../jetson/speed95/README.md) used disposable projects. The Mac ran live SSH sessions. Linux ran local tests. Windows has a wrapper and a submitted-text fallback. Native Windows launch, SSH and file handling remain unverified.
 
 Six requests in each cell below used the same three prompts in both orders. Times start at Enter, after connection. The longer poem could keep streaming after the first word.
 
