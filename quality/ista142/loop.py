@@ -23,7 +23,31 @@ RULES = {
 }
 
 
-def bank(goal, split):
+CALLER_CHALLENGE = (
+    'Run the caller twice independently on each row, starting s=0 each time. '
+    'For each n set s=(3*s+helper(n))%47, stopping immediately if s>=40 or the row ends. '
+    'Old helper returns n%6 using Python modulo. New helper returns max(0,n-2). '
+    'Return new final s minus old final s.'
+)
+
+
+def bank(goal, split, challenge=False):
+    if challenge:
+        if goal != 4:
+            raise ValueError('The additional batch is only for the caller.')
+        rng = random.Random(142400 + split)
+        rows = [[rng.randrange(-6, 14) for _ in range(14)] for _ in range(8)]
+
+        def trace(row, new):
+            state = 0
+            for n in row:
+                delta = max(0, n-2) if new else n % 6
+                state = (3*state + delta) % 47
+                if state >= 40:
+                    break
+            return state
+
+        return rows, [trace(row, True) - trace(row, False) for row in rows]
     rng = random.Random(142000 + 10*goal + split)
     rows, answers = [], []
     for i in range(8):
@@ -125,6 +149,9 @@ def connect():
 
 
 def experiment(goal, ask, log, remaining):
+    challenge = False
+    rule = RULES[goal]
+
     def call(stage, prompt, expected=None):
         start = time.monotonic()
         reply, stop = ask(prompt)
@@ -135,8 +162,8 @@ def experiment(goal, ask, log, remaining):
         return (reply if valid else ''), hits
 
     def solve(split, hint, stage):
-        rows, expected = bank(goal, split)
-        prompt = (RULES[goal] + '\nTreat rows independently. Return only a JSON array of eight '
+        rows, expected = bank(goal, split, challenge)
+        prompt = (rule + '\nTreat rows independently. Return only a JSON array of eight '
                   'integers in row order.\n' + json.dumps(rows))
         if hint:
             prompt += '\nMethod suggestion: ' + hint
@@ -145,16 +172,21 @@ def experiment(goal, ask, log, remaining):
         return call(stage, prompt, expected)
 
     reply, baseline = solve(0, '', 'control')
+    if goal == 4 and baseline == list(range(1, 9)) and remaining() >= 1800:
+        log(primary='ceiling', next_batch='caller challenge')
+        challenge = True
+        rule = CALLER_CHALLENGE
+        reply, baseline = solve(0, '', 'challenge_control')
     if baseline is not None and len(baseline) == 8:
         log(result='ceiling')
         return
-    rows, answers = bank(goal, 0)
+    rows, answers = bank(goal, 0, challenge)
     best, hint, history = baseline or [], '', []
     failures = []
     for i in range(1, 21):
         if remaining() < (1280 if hint else 560) or len(best) == 8:
             break
-        proposal, _ = call(f'revise{i}', RULES[goal] + '\nDevelopment rows: ' + json.dumps(rows)
+        proposal, _ = call(f'revise{i}', rule + '\nDevelopment rows: ' + json.dumps(rows)
                            + '\nControl output: ' + reply[:150] + '\nCorrect: ' + json.dumps(answers)
                            + '\nBest method: ' + hint + '\nRecent attempts and correct row numbers: '
                            + json.dumps(history[-4:]) + f'\nAttempt {i}. Recent rejection reasons: '

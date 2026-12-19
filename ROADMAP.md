@@ -130,7 +130,10 @@ trials test model-written solving instructions. [Trace diagnosis](quality/ista14
 had three invalid deliveries and no measurable gain. Keep the control.
 [Signed ranges](quality/ista142/README.md#window-2--signed-ranges)
 scored 8/8 on the control, leaving no opportunity to test a revision.
-Next test LRU eviction counts. Require gains without losses on
+[Cache tracking](quality/ista142/README.md#window-3--cache-tracking)
+also scored 8/8 before revisions. Keep the original solver. Next trace
+a changed helper through its caller, with a separate harder batch if the
+control is perfect and time allows. Require gains without losses on
 two unseen batches before adoption. This tests diagnosis separately from
 the program repair comparison below.
 

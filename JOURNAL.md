@@ -1422,3 +1422,13 @@ scored 8/8 in one 111.49 s Ultra control call on resident ISTA IQ2_S
 at the development ceiling after 113.3 s. No errors to revise, no
 confirmation and no promotion. Independently checked all eight counts.
 Keep the same protocol for three-entry LRU cache eviction counts.
+
+### 22:49 · Round 142 window three review
+
+[Cache tracking](quality/ista142/README.md#window-3--cache-tracking)
+scored 8/8 in a single 68.10 s Ultra request on resident ISTA IQ2_S
+32K, MAXN, Round 129 CUDA, 130 engine and 134 router. The run ended
+after 69.9 s without revisions. An independent recency check confirmed
+all counts. No adoption. After two perfect controls, freeze a harder
+caller batch for use only if window four also starts at 8/8 and has
+at least half its time left. Keep the original result separate.

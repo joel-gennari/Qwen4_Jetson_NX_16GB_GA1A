@@ -102,3 +102,35 @@ The two distinct event samples recorded 41.0 and 44.843 °C with 1,531
 and 1,607 MiB available respectively. The guard file rotated before
 review so full-run extremes are unknown. Continue with LRU eviction
 counts under the same protocol.
+
+## Window 3 · Cache tracking
+
+The resident Ultra control solved **8/8** eviction counts in one 68.10 s
+request on 19 December 2026. The run began at 21:41:57 AEDT and ended
+after 69.9 s with valid delivery, empty dispatch and exit 0. An independent
+check ranked letters by last access and counted misses beyond the first
+three. It confirmed all eight counts. Retire these development rows.
+There were no revision or confirmation calls and no measurable gain or
+loss. Keep the original solver.
+
+A preflight SSH timeout cleared on reconnect before launch. The two
+event samples showed 41.218 and 44.25 °C with 1,568 and 1,588 MiB
+available. A separate launch check saw 1,493 MiB. Guard rotation
+prevents a full-run maximum or minimum.
+
+### Window 4 protocol addition before launch
+
+Two consecutive perfect controls left no mistakes to learn from.
+Keep the original caller test and report it separately. Only if its
+control gets 8/8 with at least 1,800 s remaining, use one additional
+caller batch within the same process and one-hour alarm. The harder
+caller updates the state modulo 47 for up to 14 steps and stops at
+40 or above. The hypothesis is that a method for tracking each run's
+stopping point can help on longer traces.
+
+The [runner](loop.py) freezes seeds 142400–142402 for this extension.
+Start with a fresh Ultra control. Use only the matching harder rows
+for revisions and both confirmations. Keep the same scoring and
+adoption rules. Do not pool scores across difficulties. Drop any
+unconfirmed instruction and preserve the original solver. The extension
+does not apply to other windows.
