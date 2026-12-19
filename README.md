@@ -8,6 +8,12 @@ GA1A runs Qwen4-35B-A3B locally on a headless **Jetson Orin NX 16 GB**. The Jets
 
 [Get started](#get-ga1a-running) · [Compare models](#coding-performance) · [Switch models](#model-selection) · [Work in a folder](#work-in-a-folder) · [Browser and API](#connect-to-a-headless-jetson) · [Benchmarks](RESULTS.md)
 
+## Live typing
+
+**[Real-time inference](ga1a_os/LIVE.md) lets you see a reply before you press Enter.** In Fast mode, pause while typing and the Jetson starts streaming a draft into the terminal’s blue panel. Change “ocean” to “moon” and a new poem takes shape. Press Enter without changing the prompt and GA1A can continue the reply already in progress.
+
+![GA1A OS on a Jetson Orin NX. A typist replaces “ocean” with “moon” in a haiku request. The ocean poem clears and a new poem about the moon streams into the blue panel before Enter.](ga1a_os/live-typing.gif)
+
 ## Coding performance
 
 Both optimised models use their own prompts, inference settings and editing workflow. **Model 1** is the original GA1A Qwen4 build with boost72. **Model 2** is the optimised ISTA version of Qwen4. Stock Qwen4 is the unmodified timing baseline. A dash means that configuration was not tested on that workload.
@@ -37,12 +43,6 @@ The coding scores count first attempts that passed independent checks on synthet
 ISTA took about three seconds longer on each small project. On the larger replay it finished **25 seconds sooner per project** on average. Its paired-edit workflow asks for both changes in one request. Model 1 made two requests per project.
 
 **Model 1 generated long Python answers 3.35× faster than stock** with the same target weights. Across six requests, total wait fell from 359 to 114 seconds. The [stock comparison](jetson/load86/README.md) used 32K context, identical sampling and no prompt reuse. The long programs passed syntax checks. That test did not assess functional correctness. See [energy and timing results](results/2026-12-16/lab-86/summary.json) for the full breakdown.
-
-### Live typing
-
-**[Real-time inference](ga1a_os/LIVE.md) lets you see a reply before you press Enter.** In Fast mode, pause while typing and the Jetson starts streaming a draft into the terminal’s blue panel. Change “ocean” to “moon” and a new poem takes shape. Press Enter without changing the prompt and GA1A can continue the reply already in progress.
-
-![GA1A OS on a Jetson Orin NX. A typist replaces “ocean” with “moon” in a haiku request. The ocean poem clears and a new poem about the moon streams into the blue panel before Enter.](ga1a_os/live-typing.gif)
 
 ## What made the difference
 
