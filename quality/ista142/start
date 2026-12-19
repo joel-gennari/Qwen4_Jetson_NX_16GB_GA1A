@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+case "${1-}" in [1-5]) ;; *) exit 2 ;; esac
+cd "$(dirname "$0")"
+digest=$(shasum -a 256 loop.py | cut -d' ' -f1)
+ssh -o BatchMode=yes jetson "set -eu
+umask 077
+cd ~/.local/share/ga1a-ista/current
+sha256sum --quiet -c manifest.sha256
+python3 -IB ga1a_os/ista_resident.py status
+cd ~/qwen4/runs
+mkdir ista142-$1
+cd ista142-$1
+cat > loop.py
+echo '$digest  loop.py' | sha256sum --quiet -c -
+nohup sh -c 'python3 -IB loop.py $1 > events; echo \$? > exit' </dev/null >dispatch 2>&1 &
+echo \$! > pid" < loop.py

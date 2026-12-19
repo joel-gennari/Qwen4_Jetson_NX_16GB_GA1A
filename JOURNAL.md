@@ -1393,3 +1393,13 @@ showed the red write indicator. A disposable trusted folder created a
 text file and shared selected excerpts without asking. The offline suite
 covered manual mode, revocation, paired writes and undo. GA1A OS ran
 379 tests with one skip and the baseline passed. No device changes.
+
+## 2026-12-19 · Round 142 · ISTA Ultra self-improvement
+
+At 19:44:27 started [window one](quality/ista142/README.md) on the existing
+ISTA IQ2_S 32K owner, MAXN, Round 129 CUDA, 130 engine and 134 router.
+Verified the add-on manifest, pinned files, loaded paths and Ultra limits.
+The detached client uses the authenticated gateway and the existing guard.
+One SSH poll timed out. Two subsequent checks connected, with the client
+waiting on the first request and 1,607 MiB available at 43.75 °C. No
+performance claim or default change. Review each window before advancing.

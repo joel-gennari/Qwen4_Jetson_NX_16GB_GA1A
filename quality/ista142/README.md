@@ -1,0 +1,61 @@
+# Round 142 · Can ISTA teach itself a better solving method?
+
+Five separate one-hour windows use the resident [ISTA 32K gateway](../../ga1a_os/ISTA_RESIDENT.md).
+The hypothesis is that ISTA can use scored mistakes to write a reusable
+instruction that improves its own first answers on fresh inputs. The control
+is the guided gateway without the additional method. Both solver arms and
+all revisions use Ultra (8,192 thinking tokens, 9,216 total maximum, greedy,
+seed 1, no prompt caching). Actual thinking can finish earlier. No weight
+updates, model switches, tools or execution of model output.
+
+| Window | Objective | Measure |
+| --- | --- | --- |
+| 1 | Find the first wrong state in a modular arithmetic trace | First mismatch index or zero |
+| 2 | Count qualifying values in signed Python ranges | Exact count |
+| 3 | Simulate a three-entry LRU cache | Eviction count |
+| 4 | Trace a changed helper through an early-exit caller | Signed difference in final values |
+| 5 | Select a patch consistent with observed behaviour | Unique matching option |
+
+[The runner](loop.py) fixes three independent seeded batches per goal.
+Each batch is **one request with eight rows**, so rows need not be statistically
+independent. A strict JSON integer array is required. Count invalid deliveries
+and cutoffs separately. Development feedback includes the correct answers,
+the incumbent method and recent attempts. Only plain text can enter the next
+solver prompt. Reject a development change unless it adds correct rows and
+retains all previous ones. Stop on a perfect development score, 20 revisions,
+insufficient time, a busy service or the one-hour alarm. A ceiling on the
+control leaves no demonstrated gain. An invalid control permits diagnostics only.
+
+Freeze the best method before confirmation. Compare control first on fresh
+batch one and method first on fresh batch two. Require at least one gain
+and zero losses **on each batch**, stopping on failure. Never feed these
+scores back into tuning. An incomplete comparison is inconclusive. Reserve
+all attempted cases from future independent studies. Report call times as
+cost, not a speed comparison. The alarm bounds the client. Check for an
+in-flight server request after a timeout.
+
+Review a qualifying method for correctness, specificity, safety and answer
+leakage. Adopt a safe winner in a separate opt-in solver for that exact task
+with tests before advancing. Preserve the frozen comparison and original
+request. Omit the method to roll back. Do not generalise to ordinary chat.
+
+## Hourly review
+
+Follow the repository device checks. Use `ga1a doctor` and the resident
+status command. Confirm healthy idle ownership, unchanged libraries, the
+active guard and no other jobs. Read the current private run with
+`ssh jetson 'cd ~/qwen4/runs/ista142-1 && ls && cat events dispatch exit'`
+(substitute the window number). Missing exit can mean still running.
+Inspect the private guard's rolling monitor.csv under the resident runtime
+directory. Record only the observed interval. Never commit raw logs.
+Record wins, losses, elapsed time, decision and next step here, in the
+journal and roadmap. Verify the local tests and audit before committing.
+
+Launch once per window from the checkout with `sh quality/ista142/start 1`
+(substitute the next number). The launcher creates a fresh private directory,
+checks the staged script digest and starts a detached client. Check events,
+dispatch, process and gateway health. Never start another window while one
+is active. Stop after reviewing window five. If a check fails, investigate
+before continuing. Keep the installed service and all settings intact.
+
+Run `python3 -B -m unittest discover -s quality/ista142` offline.

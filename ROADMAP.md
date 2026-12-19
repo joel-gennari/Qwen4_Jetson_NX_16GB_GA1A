@@ -125,6 +125,12 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 
 ## Next tests
 
+**In progress · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
+trials test model-written solving instructions, starting with the first
+incorrect state in a synthetic trace. Require gains without losses on
+two unseen batches before adoption. This tests diagnosis separately from
+the program repair comparison below.
+
 Follow the [numbered priorities](#harness-priorities). Each step starts with local fixtures. Keep the working installation unchanged.
 
 For [stable releases](ga1a_os/UPDATES.md), compare the previous and candidate versions against the same published tag. Only the older version should prompt. Check opt-out, offline launch and rollback in disposable homes before any supervised device test.
