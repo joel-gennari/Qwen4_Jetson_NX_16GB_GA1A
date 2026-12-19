@@ -261,7 +261,7 @@ class Project(project.ReviewedProject):
         self.saved_pair = None
         return super().turn(*args, **kwargs)
 
-    def _retry(self, parts, question, history, reply, issue, evidence, infer):
+    def _retry(self, parts, question, history, reply, issue, evidence, infer, *, tor=False):
         prompt = correction_prompt(parts, question, history, reply, issue)
         print(project.blue('  One retry · prior approvals cleared · review what will be sent'))
         print('  Original request   /   '+project.clean(question))
@@ -269,7 +269,7 @@ class Project(project.ReviewedProject):
             print('  Prior proposal (both edits)\n'+project.clean(reply))
         print('  Diagnostic   /   '+project.clean(issue))
         print('  Review the original inputs below. No local tests will run.')
-        if not project.review(parts, history):
+        if not project.review(parts, history, tor=tor):
             print('  Cancelled. No retry sent.')
             return None
         for item in evidence:
@@ -283,7 +283,7 @@ class Project(project.ReviewedProject):
         print('  Check the correction independently. GA1A has not run your code.')
         return revised
 
-    def fix_saved_pair(self, feedback, infer, check_permission):
+    def fix_saved_pair(self, feedback, infer, check_permission, *, tor=False):
         """Use reviewed external evidence only while both saved files and context still match."""
         if self.saved_pair is None:
             raise ValueError('No uncorrected ISTA pair in this project session.')
@@ -291,7 +291,7 @@ class Project(project.ReviewedProject):
         for item in saved.current:
             self.ws.check(item)
         revised = self._retry(saved.parts, saved.question, saved.history, saved.reply,
-                              feedback, saved.current, infer)
+                              feedback, saved.current, infer, tor=tor)
         if revised is None:
             return False
         for item in saved.current:
@@ -322,13 +322,13 @@ class Project(project.ReviewedProject):
             self.saved_pair = SavedPair(parts, question, self.history, reply, current)
             print('  If your checks fail, use /pair-fix with input, expected and actual results.')
 
-    def pair(self, targets, question, infer, check_permission):
+    def pair(self, targets, question, infer, check_permission, *, tor=False):
         self.saved_pair = None
         parts = inputs(self.ws, targets, question)
         evidence = [p.file for p in parts]
         prompt = pair_prompt(parts, question, self.history)
         print(project.blue('  ISTA · Two proposed edits · Review both before saving'))
-        if not project.review(parts, self.history):
+        if not project.review(parts, self.history, tor=tor):
             print('  Cancelled. Nothing sent.')
             return False
         for item in evidence:
@@ -363,7 +363,7 @@ class Project(project.ReviewedProject):
                     print('  Discarded both changes. No files changed.')
                     return False
         if issue:
-            changes = self._retry(parts, question, self.history, reply, issue, evidence, infer)
+            changes = self._retry(parts, question, self.history, reply, issue, evidence, infer, tor=tor)
             if changes is None:
                 return False
             for file, body in changes:

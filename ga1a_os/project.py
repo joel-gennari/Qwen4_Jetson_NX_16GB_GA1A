@@ -257,12 +257,14 @@ def prompt_for(question, parts, history, editing, *, progress=False, files_first
             +context+'User request: '+question)
 
 
-def review(parts, previous):
-    print(blue('  Share with Jetson'))
+def review(parts, previous, *, tor=False):
+    print(blue('  Tor · Sharing with Jetson' if tor else '  Share with Jetson'))
     for p in parts:
         print('    '+clean(p.label()))
     if previous:
         print('    Recent project conversation')
+    if tor:
+        return True
     while True:
         choice = input('  Send these excerpts? [y/N/v to view] ').strip().lower()
         if choice != 'v':
@@ -327,7 +329,7 @@ class ReviewedProject:
         if not parts and editing:
             raise ValueError('No matching file. Name the file or use /find.')
         for step in range(MAX_PULLS+1):
-            if (parts or self.history) and not review(parts, self.history):
+            if (parts or self.history) and not review(parts, self.history, tor=tor):
                 print('  Cancelled. Nothing more sent.')
                 return
             for p in parts:

@@ -1362,3 +1362,12 @@ One supervised correction passed the owner's focused checks. A separate
 topic selected the intended source and cancellation prevented sharing.
 The offline GA1A OS suite ran 361 tests with one skip. Baseline passed.
 Keep human approval and test edge cases before accepting future changes.
+
+## 19 December 2026 · Tor sharing preference
+
+After folder consent and explicit Tor mode selection, submit the selected
+context to the authenticated Jetson without a second read prompt. List the
+excerpts and keep confirmations for edits, paired saves and undo. See the
+[mode guide](ga1a_os/PROJECT.md#tor-project-mode). A live question sent
+its two excerpts without pausing. The disposable-home GA1A OS suite ran
+363 tests with one skip. Baseline passed. No device changes.

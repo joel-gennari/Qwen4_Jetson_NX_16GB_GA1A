@@ -14,8 +14,12 @@ This mode routes ordinary questions through reviewed project work until
 `/tor off`, `/new` or revocation. The guide starts with `# Tor`, fits in
 4000 bytes and can contain lines like `- topic, synonym: src/example.cpp`.
 An explicit relative file path takes priority. The workstation selects
-matching files locally and asks before sharing or saving. No project
-scripts are executed. The guide is read-only in this mode.
+matching files locally. On submission it lists and automatically shares
+selected excerpts, recent project history and follow-up reads with the
+Jetson over SSH. Paired edits also share their selected inputs automatically.
+Each save and undo still requires approval. Use `/tor off` to restore the
+sharing prompt before another request. No project scripts are executed.
+The guide is read-only in this mode.
 
 Run `ga1a ready` in a shell to check resident ISTA 32K with a 1.2-second
 SSH budget. Exit zero means ready at probe time. A request can still find
@@ -52,7 +56,7 @@ The input includes instructions, history and supplied files. Send on Enter. If t
 
 The [32K profile](../jetson/ista132/README.md) keeps full cache precision by mapping three layers’ expert weights to CPU memory. Placement can change answers. With the [optional long prompt router](../jetson/ista133/README.md), `/status` shows **Exact prefix reuse**. Keep large, unchanged blocks at the beginning and ask new questions at the end. The complete prompt still counts toward the limit. Changes near the start can cost a full read.
 
-Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Every project excerpt still requires review.
+Reuse requires two consecutive requests over 2,048 rendered tokens in the same chat, single-file project or paired project mode. A model change, resize, `/new` or interrupted generation means a fresh read. No checkpoint is saved to disk. For large edits, this profile places approved file excerpts ahead of recent conversation so an added reply can leave more of the prompt unchanged. Outside Tor mode, project excerpts require review.
 
 **Pasted Python repairs.** On the prepared device, choose `/model ista32` and `/think standard`. Check for `/repair` in `/status`. Type `/repair` followed by a space and paste the requirements, function definition, caller and a checked example together. The command runs one standalone request. It reads no project files, makes no edits and leaves chat history unchanged. The 2,048-token limit for this command includes guidance and formatting. Use normal chat for larger inputs.
 
@@ -91,7 +95,7 @@ On [nine synthetic Python projects at 32K](../jetson/ista138/README.md), ISTA wi
 
 In the original 2K trials with identical specialist guidance and 512 thinking tokens, ISTA solved [19 of 20 synthetic Python repairs](../quality/ista131/README.md) on its first try. Qwen4 solved 11. With direct prompts and thinking off the scores were 12 and 11. These early results cover short functions with a caller and an example. On a separate long-code timing workload at 2K, [ISTA averaged 45.94](../jetson/ista130/README.md) generation tokens/s and [Qwen4 averaged 51.53](../jetson/ista96/README.md). The menu does not change the weights or default settings of the owner service.
 
-ISTA uses specialist guidance when the request matches. Use `/plain` for one question without that guidance. Switching clears project context and the last page available to `/save`. Folder permissions, review before sharing and approval before saving still apply.
+ISTA uses specialist guidance when the request matches. Use `/plain` for one question without that guidance. Switching clears project context and the last page available to `/save`. Folder permissions, the active sharing mode and approval before saving still apply.
 
 **On the resident installation**, closing a normal session leaves ISTA 32K ready. Close other sessions before switching. Temporary Qwen4 and ISTA 8K sessions reload ISTA 32K on exit. Switching renews access details. Only Qwen4 offers browser access and checked preview. Both models support [live typing and Moon Duel](LIVE.md). See [owner recovery](ISTA_RESIDENT.md#switching-and-recovery) if a switch is interrupted.
 
@@ -137,7 +141,7 @@ The workstation uses the [existing specialist profiles](../chat/specialists.py).
 - “Why does the reset button disappear on the account page?” Then “Fix the rule in src/styles/forms.css.”
 
 1. **Ask.** Press Enter on a file question. GA1A looks for names, symbols and related text locally. It can follow two levels of common web imports. It offers root `AGENTS.md` as guidance when available.
-2. **Share.** Check the suggested relative paths and line ranges. Type `v` to inspect the text and recent conversation. Type `y` to send or press Enter to cancel. If the Jetson requests a further read or search, review the combined selection again. For a question with no selected text or history, Enter sends the question directly.
+2. **Share.** Outside Tor mode, check the suggested relative paths and line ranges. Type `v` to inspect the text and recent conversation. Type `y` to send or press Enter to cancel. If the Jetson requests a further read or search, review the combined selection again. For a question with no selected text or history, Enter sends the question directly.
 3. **Review.** For a change, start with an edit verb such as “Update” or “Fix”. Check the proposed diff. At **Save this change to …? [y/N]**, type `y` to save or press Enter to discard. A successful save prints the file and its backup path. If a shared file has changed, ask again with the latest version.
 
 Use `/files` to list eligible files. The launcher uses the wording of your request to choose between conversation and project work. If it misses your intent, use `/project` followed by the request. Use `/find reset` or `/open src/styles/forms.css` to look around locally. Use forward slashes even on Windows. `/new` clears the conversation and current file selection. `/help` shows examples. `/exit` leaves the project.

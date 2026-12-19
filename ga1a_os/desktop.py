@@ -260,7 +260,8 @@ class Draft:
             elif kind == 'blocked':
                 self.frame = ('Chat only', self.app.explanation())
             elif kind == 'project':
-                self.frame = ('Project', ['Enter to find relevant files. Review before sending.'])
+                self.frame = (('Tor', ['Enter shares relevant excerpts with Jetson. Review edits before saving.'])
+                              if self.app.tor else ('Project', ['Enter to find relevant files. Review before sending.']))
             elif kind in ('command', 'list', 'capability'):
                 self.frame = ('Command' if kind == 'command' else 'This folder', ['Press Enter to continue.'])
             elif self.link.pending:
@@ -401,7 +402,7 @@ class Session:
 
     def pair(self, targets, question, *, explicit=False):
         self.check_pair()
-        if not explicit:
+        if not explicit and not self.tor:
             names = clean(' and '.join(targets))
             if input(f'  Use ISTA /pair for {names}? [y/N] ').strip().lower() not in ('y','yes'):
                 print('  Cancelled. Nothing sent. Name one target for a single edit.')
@@ -409,7 +410,7 @@ class Session:
             self.check_permission()
         self.link.page = None
         if self.project.pair(targets, question, lambda prompt: self.infer(prompt, operation='pair'),
-                             self.check_permission):
+                             self.check_permission, tor=self.tor):
             self.focused = True
 
     def intent(self, text):
@@ -442,7 +443,8 @@ class Session:
             mode = 'Trusted' if self.grant else 'This session only'
             print(blue('  Project')+'  ·  '+mode)
             print('  Folder   '+folder_trust.display_path(self.project.ws.root))
-            print('  Ask before sharing or saving  ·  /remember  /undo  /untrust')
+            policy = 'Tor auto-shares excerpts with Jetson. Ask before saving' if self.tor else 'Ask before sharing or saving'
+            print('  '+policy+'  ·  /remember  /undo  /untrust')
 
     def reminder(self):
         if self.project:
@@ -583,7 +585,7 @@ class Session:
                 self.check_pair()
                 self.link.page = None
                 if self.project.fix_saved_pair(arg, lambda p: self.infer(p, operation='pair'),
-                                               self.check_permission):
+                                               self.check_permission, tor=self.tor):
                     self.focused = True
                 return
             targets, question = ista_harness.explicit_pair(arg)
@@ -624,7 +626,8 @@ class Session:
             if not self.tor:
                 self.project.reset()
             self.tor = True
-            print(blue('  Tor · TOR.md loaded locally. Ask about a feature or name a file. /tor off to leave.'))
+            print(blue('  Tor · TOR.md loaded. Relevant excerpts and recent project history go to Jetson automatically.'))
+            print('  Approve each change before saving. /tor off to leave.')
             if not arg:
                 return
             cmd = '/project'
@@ -772,7 +775,7 @@ class Session:
                 self.permissions()
                 if self.project:
                     print(blue('  /files   /project question   /untrust to switch to chat only'))
-                    print('  /tor [task]   Use the local TOR.md project guide   /tor off   Leave')
+                    print('  /tor [task]   Auto-share relevant excerpts with Jetson   /tor off   Leave')
                     print('  /remember [note]   Save a local reminder   /resume   Review it   /forget   Delete it')
                     print(HELP)
                 else:

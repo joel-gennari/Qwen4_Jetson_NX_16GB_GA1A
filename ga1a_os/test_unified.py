@@ -285,19 +285,39 @@ class Unified(unittest.TestCase):
         self.app.turn('/tor')
         self.assertEqual(self.app.intent('Explain startup'), 'project')
         self.assertFalse(self.link.mock_calls)
-        self.link.request.return_value = 'OK'
-        with patch('builtins.input',return_value='n'):
+        (self.root/'helper.cpp').write_text('int extra = 1;')
+        self.link.request.side_effect = ['READ helper.cpp','OK','OK']
+        with patch('builtins.input',side_effect=AssertionError):
             self.app.turn('Explain startup')
-        self.assertFalse(self.link.mock_calls)
-        with patch('builtins.input',return_value='y'):
+            self.assertIn('int extra', self.link.request.call_args.args[1][0])
             self.app.turn('/tor Explain launch')
         sent = self.link.request.call_args.args[1][0]
         self.assertIn('Harbor',sent)
         self.assertIn('TOR.md',sent)
         self.app.turn('/tor off')
         self.assertFalse(self.app.tor)
+        self.link.request.reset_mock()
+        with patch('builtins.input',return_value='n') as ask:
+            self.app.turn('/project Explain index.html')
+        self.assertIn('Send these excerpts?', ask.call_args.args[0])
+        self.link.request.assert_not_called()
         self.app.untrust()
         self.assertEqual(self.app.intent('/tor'), 'blocked')
+
+    def test_tor_save_and_undo_still_require_approval(self):
+        (self.root/'TOR.md').write_text('# Tor\n- startup: index.html\n')
+        page = self.root/'index.html'
+        self.link.request.return_value = edit('index.html','Harbor','Port')
+        with patch('builtins.input',side_effect=['','y','']) as ask:
+            self.app.turn('/tor Update index.html')
+            self.assertEqual(page.read_text(),'<p>Harbor</p>')
+            self.app.turn('Update index.html')
+            self.assertEqual(page.read_text(),'<p>Port</p>')
+            self.app.turn('/undo')
+            self.assertEqual(page.read_text(),'<p>Port</p>')
+        self.assertEqual([c.args[0].strip().split()[0] for c in ask.call_args_list],['Save','Save','Undo'])
+        self.app.turn('/new')
+        self.assertFalse(self.app.tor)
 
     def test_optional_ready(self):
         import subprocess

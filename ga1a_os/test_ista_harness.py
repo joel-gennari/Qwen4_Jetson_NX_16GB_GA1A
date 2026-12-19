@@ -49,6 +49,17 @@ class Switch(unittest.TestCase):
         self.assertIs(type(self.session.project),ista.Project)
         self.link.request.reset_mock()
 
+    def test_tor_pair_requires_both_save_approvals(self):
+        self.choose()
+        (self.root/'TOR.md').write_text('# Tor\n')
+        before = self.contents()
+        with patch('builtins.input', side_effect=['y','n']) as ask:
+            self.session.turn('/tor')
+            self.session.turn(QUESTION)
+        self.assertEqual(ask.call_count,2)
+        self.assertTrue(all('Save this change' in c.args[0] for c in ask.call_args_list))
+        self.assertEqual(before,self.contents())
+
     def test_offered_pair_and_preserved_original(self):
         orig = self.contents()
         self.assertIs(self.session.harness,harness)
