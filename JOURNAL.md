@@ -1413,3 +1413,12 @@ rejection. No accuracy comparison or promotion. Guard rotation prevented
 full telemetry recovery. The same ISTA owner remained ready. For signed
 ranges, give rejection feedback, clarify output equally for both arms
 and record delivery categories and sampled guard readings. Retain Ultra.
+
+### 21:41 · Round 142 window two review
+
+[Signed ranges](quality/ista142/README.md#window-2--signed-ranges)
+scored 8/8 in one 111.49 s Ultra control call on resident ISTA IQ2_S
+32K, MAXN, Round 129 CUDA, 130 engine and 134 router. The run stopped
+at the development ceiling after 113.3 s. No errors to revise, no
+confirmation and no promotion. Independently checked all eight counts.
+Keep the same protocol for three-entry LRU cache eviction counts.

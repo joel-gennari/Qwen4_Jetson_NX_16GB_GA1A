@@ -128,8 +128,9 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 **In progress · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
 trials test model-written solving instructions. [Trace diagnosis](quality/ista142/README.md#window-1--trace-diagnosis)
 had three invalid deliveries and no measurable gain. Keep the control.
-Next test signed ranges with rejection feedback and explicit JSON
-instructions for both arms. Require gains without losses on
+[Signed ranges](quality/ista142/README.md#window-2--signed-ranges)
+scored 8/8 on the control, leaving no opportunity to test a revision.
+Next test LRU eviction counts. Require gains without losses on
 two unseen batches before adoption. This tests diagnosis separately from
 the program repair comparison below.
 

@@ -85,3 +85,20 @@ number and recent rejection reasons in revision requests so a failed
 filter changes the next prompt. Record guard point samples at events
 to retain partial coverage across hourly truncation. Do not pool these
 windows with the original trial as a matched comparison.
+
+## Window 2 · Signed ranges
+
+At 20:45:11 AEDT on 19 December 2026, the runner from `3360b18`
+started one Ultra control request. The answer passed strict delivery
+and matched **8/8** counts in 111.49 seconds. An independent check
+stepped through the signed ranges and counted residues 3 and 4 modulo
+five. All eight reference counts agreed. The perfect development score
+ended the run in 113.3 seconds with exit 0 and empty dispatch.
+
+No revision or confirmation requests ran. There is no measured gain or
+loss and no method to adopt. Retire the development rows. The different
+tasks prevent attributing valid delivery to the new format reminder.
+The two distinct event samples recorded 41.0 and 44.843 °C with 1,531
+and 1,607 MiB available respectively. The guard file rotated before
+review so full-run extremes are unknown. Continue with LRU eviction
+counts under the same protocol.
