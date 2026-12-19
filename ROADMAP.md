@@ -125,7 +125,7 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 
 ## Next tests
 
-**In progress · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
+**Completed · [Round 142](quality/ista142/README.md).** Five hourly ISTA Ultra
 trials test model-written solving instructions. [Trace diagnosis](quality/ista142/README.md#window-1--trace-diagnosis)
 had three invalid deliveries and no measurable gain. Keep the control.
 [Signed ranges](quality/ista142/README.md#window-2--signed-ranges)
@@ -133,10 +133,12 @@ scored 8/8 on the control, leaving no opportunity to test a revision.
 [Cache tracking](quality/ista142/README.md#window-3--cache-tracking)
 also scored 8/8 before revisions. [Caller impact](quality/ista142/README.md#window-4--caller-impact)
 improved from 7/8 to 8/8 on development but tied 8/8 on fresh cases.
-Keep the original solver. Next test patch selection with a harder batch
-if the control is perfect and time allows. Require gains without losses on
-two unseen batches before adoption. This tests diagnosis separately from
-the program repair comparison below.
+[Patch selection](quality/ista142/README.md#window-5--patch-selection)
+scored 8/8 on both original and harder controls. No instruction passed
+both unseen comparisons. Keep the original solver. For a future trial,
+calibrate difficulty on separate cases before freezing new batches.
+Keep attempted rows out of independent comparisons. The program repair
+comparison below remains separate.
 
 Follow the [numbered priorities](#harness-priorities). Each step starts with local fixtures. Keep the working installation unchanged.
 

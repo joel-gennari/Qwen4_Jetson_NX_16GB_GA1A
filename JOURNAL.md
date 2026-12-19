@@ -1442,3 +1442,18 @@ confirmation and no adoption. The five Ultra calls took 343.7 s including
 setup on resident ISTA IQ2_S 32K, MAXN, Round 129 CUDA, 130 engine and
 134 router. Next test patch selection with a separate harder set only
 if the control is perfect and at least half the hour remains.
+
+## 2026-12-20 · Round 142 final review
+
+[Patch selection](quality/ista142/README.md#window-5--patch-selection)
+scored 8/8 on the original control in 38.46 s and 8/8 on the separate
+harder control in 115.39 s. Both used resident ISTA IQ2_S 32K Ultra,
+MAXN, Round 129 CUDA, 130 engine and 134 router. Neither needed a
+revision. The fifth client exited normally after 155.9 s. The same
+owner was healthy and idle on review.
+
+Across [all five windows](quality/ista142/README.md) the clients ran
+for 1,702.3 s with 32 completed calls. Only the caller trial yielded
+a measurable development gain. It tied on fresh cases. No adoption
+or change to serving settings. Keep the feedback and delivery diagnostics
+in the lab. Calibrate harder cases separately before another experiment.

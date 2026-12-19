@@ -1,5 +1,33 @@
 # Round 142 · Can ISTA teach itself a better solving method?
 
+**Completed 20 December 2026.** ISTA corrected one practice error after
+seeing the expected answers. Its instruction tied the original solver
+on new cases. No instruction qualified for adoption.
+
+| Objective | First score | With proposed method | Decision |
+| --- | --- | --- | --- |
+| Trace diagnosis | Invalid format | Two invalid replies | Accuracy unknown |
+| Signed ranges | 8/8 | No revision | Perfect control |
+| Cache tracking | 8/8 | No revision | Perfect control |
+| Caller impact | 7/8 | 8/8 | Both 8/8 on the first unseen batch |
+| Patch selection | 8/8, then 8/8 on harder cases | No revision | Both controls perfect |
+
+The five hourly windows allowed up to an hour each. The clients ran
+for **28 minutes 22 seconds** in total, including setup. All 32 Ultra
+requests ended normally. Of these, 21 requested methods and 11 requested
+batch answers. The first window accounted for 20 method requests, including
+18 rejected proposals with unchanged input. From window two the runner
+fed rejection reasons back and clarified the output format. These
+changes came from the experiment harness. Only the caller trial produced a
+scorable comparison of a model-written method against its control.
+
+For a future trial, calibrate difficulty on separate disposable examples
+before freezing fresh batches. Aim for several errors on each initial
+batch so both arms have room to improve. Compare the proposed method
+with a plain retry given the same feedback and keep confirmation hidden.
+
+## Protocol
+
 Five separate one-hour windows use the resident [ISTA 32K gateway](../../ga1a_os/ISTA_RESIDENT.md).
 The hypothesis is that ISTA can use scored mistakes to write a reusable
 instruction that improves its own first answers on fresh inputs. The control
@@ -173,3 +201,18 @@ difficulty levels separately, starting the harder set with its own
 Ultra control. Use the same strict rules for revisions, both unseen
 batches and rollback. Leave the original solver unchanged unless a
 safe method qualifies for the scoped opt-in solver.
+
+## Window 5 · Patch selection
+
+The runner from `6eae573` started at 23:47:10 AEDT on 19 December
+2026. The original Ultra control scored **8/8** in 38.46 s. The harder
+control also scored **8/8** in 115.39 s. All five options matched the
+first observation in every harder row. Independent tests checked the
+unique choice against the remaining examples. Both deliveries were
+valid. There were no revisions, wins, losses or confirmation requests.
+Retire both development batches. No instruction to adopt.
+
+The client finished in 155.9 s with exit 0 and empty dispatch. Event
+samples reached 43.625 °C with at least 1,437 MiB available. The guard
+file rotated before review, so full-run extremes are unknown. The same
+resident owner and gateway were healthy and idle at final verification.
