@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 20 December 2026 · Orin NX 16 GB · single user · through round 145 · round 47 paused
+Updated 20 December 2026 · Orin NX 16 GB · single user · through round 146 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -124,6 +124,8 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 - [ ] **Every new model.** Run the four paired workflows against that model's own direct control. Compare net gains, losses and recoverable errors to the old model. Repeat tool selection, verified execution feedback and file retrieval tests separately. Use unseen confirmation tasks before changing defaults.
 
 ## Next tests
+
+**Completed · [Round 146](jetson/ista146/README.md).** Neither mixed 32K configuration reached 19/20. Extra CPU mapping allowed mixed and full FP16 at 64K batch 384. Both passed near-limit recall and memory checks but tied Q8 at 18/20 with longer request times. Keep the current profiles. Next validate Q8 batches 256 and 384 across sustained long edits and unseen repairs before changing the default.
 
 **Completed · [Round 145](jetson/ista145/README.md).** All Q8 settings reproduced the same short answers, including the lost rank repair at 32K batch 512. Batches 320 and 384 passed the 64K recall and RAM gates. Batch 384 saved 17.86 seconds across 23 requests and left 1,413 MiB minimum. Keep 256 resident. Next compare 256 and 384 on three alternating near-limit coding sessions with repeated edits and monitor RAM. Check precision on unseen repairs before changing short coding policy.
 
