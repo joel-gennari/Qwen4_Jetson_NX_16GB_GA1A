@@ -1,5 +1,7 @@
 # Results guide · 2026-12-20
 
+**[ISTA cache precision and batch size](jetson/ista145/README.md) · 20 December 2026.** At 32K batch 512, Q8 reproduced the extra short repair failure. At 64K, batch 384 cut request time from 532.92 to 515.06 seconds with the same 18/20 short and 3/3 two-file solves. Keep batch 256 resident pending sustained memory checks.
+
 **[Resident ISTA 64K and the 32K fallback](jetson/ista144/README.md) · 20 December 2026.** The updated reference defaults to 64K Q8 for capacity. The 32K FP16 profile solved 19/20 short repairs versus 18/20 and both solved 3/3 fresh two-file projects. Total request time was 495.48 s at 32K and 533.48 s at 64K. Minimum available RAM was 1,515 and 1,551 MiB respectively.
 
 **[ISTA 64K Q8](jetson/ista143/README.md) · 20 December 2026.** Both batches recalled three codes across 64,481 tokens and retained the same five of six short repairs. The one-shot launcher uses batch 256 for its larger RAM margin. At that stage 32K FP16 remained the default.

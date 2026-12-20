@@ -2,7 +2,7 @@
 
 **ISTA Qwen4 64K Quick is the default on the reference Jetson.** Run `ga1a` to join the loaded model. Quick and Standard accept up to **64,512 rendered input tokens** including history, instructions and file excerpts. Use `/model ista32` for the original FP16 cache or `/model ista64` to return.
 
-The [64K capacity test](jetson/ista143/README.md) read and answered a 64,481-token request in **5 minutes 23 seconds**. Changing just the ending took **3.88 seconds** in the same slot. Keep the unchanged material first. [Compare coding accuracy and speed](jetson/ista144/README.md) before choosing a profile for repeated repairs.
+The [64K capacity test](jetson/ista143/README.md) read and answered a 64,481-token request in **5 minutes 23 seconds**. Changing just the ending took **3.88 seconds** in the same slot. Keep the unchanged material first. [Compare coding accuracy and speed](jetson/ista144/README.md) before choosing a profile for repeated repairs. [Batch and cache tests](jetson/ista145/README.md) traced one lost repair to Q8 and found that batch 384 helped longer prompts.
 
 **Why ISTA?** In the earlier 32K comparison it solved **8 of 9** multi-file coding projects on the first attempt with Deep thinking. Our original optimised Qwen4 solved **4 of 9**. The original still generates text faster on some tasks. Use `/think deep` for a difficult repair or `/model qwen4` for faster generation and browser access.
 
