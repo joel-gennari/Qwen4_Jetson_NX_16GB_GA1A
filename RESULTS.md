@@ -1,4 +1,6 @@
-# Results guide · 2026-12-20
+# Results guide · 2026-12-22
+
+**[Glimmer IQ2_S intake](glimmer/BASELINE.md) · 22 December 2026.** Staged the 11.81 GB text model and upstream source separately on the Orin NX. Both SHA-256 checks passed. The [next project](ROADMAP.md#glimmer) starts with offline preparation. No Glimmer load, performance or quality results yet. ISTA 64K Quick remains the reference.
 
 **[ISTA mixed precision](jetson/ista146/README.md) · 20 December 2026.** At 32K, Q8 keys with FP16 values scored 17/20 and the reverse scored 14/20. At 64K batch 384, mixed and full FP16 fit with extra CPU mapping. Each solved 18/20 and 3/3. Q8 retained the fastest 64K time at 515.06 seconds versus 533.43 and 574.03 seconds.
 

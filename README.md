@@ -4,6 +4,8 @@
 
 The [64K capacity test](jetson/ista143/README.md) read and answered a 64,481-token request in **5 minutes 23 seconds**. Changing just the ending took **3.88 seconds** in the same slot. Keep the unchanged material first. [Compare coding accuracy and speed](jetson/ista144/README.md) before choosing a profile for repeated repairs. [Batch and cache tests](jetson/ista145/README.md) traced one lost repair to Q8 and found that batch 384 helped longer prompts. [Mixed precision and full FP16](jetson/ista146/README.md) also fit at 64K with more expert layers mapped to the CPU. Both tied Q8 at 18/20 and took longer.
 
+**Next project · [Muse Glimmer 1.5 IQ2_S](glimmer/README.md).** We are preparing a separate coding comparison on the Orin NX. ISTA remains the active model.
+
 **Why ISTA?** In the earlier 32K comparison it solved **8 of 9** multi-file coding projects on the first attempt with Deep thinking. Our original optimised Qwen4 solved **4 of 9**. The original still generates text faster on some tasks. Use `/think deep` for a difficult repair or `/model qwen4` for faster generation and browser access.
 
 GA1A runs Qwen4-35B-A3B locally on a headless **Jetson Orin NX 16 GB**. The Jetson handles inference. Your computer controls which files you share and which changes you save.

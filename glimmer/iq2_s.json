@@ -1,0 +1,49 @@
+{
+  "repository": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF",
+  "revision": "50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1",
+  "filename": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_S.gguf",
+  "size_bytes": 11805729024,
+  "sha256": "fe871ecf9420538c62023caaa024f77c023e8df0509a75ae6e57b7282d2281d0",
+  "header": {
+    "architecture": "muse-glimmer",
+    "block_count": 52,
+    "trained_context": 1048576,
+    "experts_used": null,
+    "parameters_sha256": "aa9b001a8bab5726f112195b9fdd15c067dca88838fdc9e19b85e196e21f3fc7",
+    "token_count": 202048,
+    "token_order_sha256": "32b209214faf5947c9161b4d312e271eaaa705d37350407e7d69d41c426c7cbf",
+    "tokenizer_sha256": "b1031d29288287c37144d9d551d93fb7f67d63108a21efb8f6320d5612c3cb26",
+    "templates_sha256": "9fe5f04f1a0ec3582fcbc09a98676a80e62ccb8e661dfe2b22567de851e721a9",
+    "tensor_layout_sha256": "5ba91b9b48e046fa5c108a50cba3e3119f1df2ce2ab4359959c54fcbdf8ef3e6",
+    "types": {
+      "21": 26,
+      "0": 313,
+      "30": 1,
+      "18": 55,
+      "Q8_0": 104,
+      "42": 16,
+      "IQ2_XS": 62,
+      "11": 24,
+      "IQ2_S": 66,
+      "10": 27,
+      "IQ1_M": 5,
+      "23": 3,
+      "IQ2_XXS": 25,
+      "19": 3,
+      "12": 1
+    },
+    "expert_shapes": {},
+    "split_count": null,
+    "split_index": null,
+    "metadata_sha256": "6841d7ee0c0e1b6589181b855cabc235065ea27f6eccb2bbf6691cb3645412aa"
+  },
+  "embedding": [
+    [
+      6656,
+      202048
+    ],
+    30
+  ],
+  "llama_cpp_revision": "cbaade73f34790b5c1df0127cb878bc1bc81e974",
+  "source_archive_sha256": "58dbd635c33fa74ecdc7adf92829f2fdd4cfabd17f687ee8e57997d17e5e9a03"
+}

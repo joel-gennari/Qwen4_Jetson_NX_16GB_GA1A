@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 20 December 2026 · Orin NX 16 GB · single user · through round 146 · round 47 paused
+Updated 22 December 2026 · Orin NX 16 GB · single user · through round 146 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -14,7 +14,16 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 
 **Completed · [Round 51](quality/loop51/README.md).** Six passes per suite. MBPP delivery improved while functional totals held. Supplied signatures, maths and strict constraints stay direct after reversals. Exact text and optimisation guidance each added one solve across six cases, provisionally enabled. Bounded tools solved 9/12 fresh and 4/5 on the [known challenges](results/2026-12-14/lab-51/calculations.json). Keep tools opt-in. Next validate on unseen operations and protect valid answers during self-correction. All device jobs finished with the original service healthy.
 
-**Continue in this order.** Resume the first unchecked [GA1A OS step](#ga1a-os) below. Follow its [test plan](#next-tests). Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
+**Continue in this order.** Start with [Glimmer](#glimmer). Defer the sustained ISTA batch comparison and [GA1A OS image qualification](#ga1a-os) while this track is active. Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
+
+### Glimmer
+
+**Next project · 22 December 2026.** [Muse Glimmer 1.5 30B GSQ-RCO IQ2_S](glimmer/README.md) has its own workspace. Keep ISTA 64K Quick running. Only staging is authorised on the reference board.
+
+- [x] **Stage IQ2_S · 22 December.** [Intake and checks](glimmer/BASELINE.md) cover the 11.81 GB GGUF and pinned llama.cpp archive. ISTA remained online. No Glimmer inference yet.
+- [ ] **Prepare the offline trial.** Freeze fresh synthetic coding tasks, budgets and scoring. Test lock refusal, guard failures and recovery on disposable fixtures. Follow the [first test plan](glimmer/README.md#first-live-test).
+- [ ] **Qualify stock IQ2_S at 8K.** Wait for explicit downtime approval. Build separately, verify actual memory use, cold and cached replies, then restore and verify the original owner.
+- [ ] **Compare and improve.** Measure [verified coding work](glimmer/README.md#coding-comparison) against ISTA. Test batch size, drafting, embedding precision, longer contexts and IQ3_XXS [individually](glimmer/README.md#improvement-order).
 
 ### GA1A OS
 
@@ -124,6 +133,8 @@ Keep strategies, deterministic tools, execution feedback, verification and conte
 - [ ] **Every new model.** Run the four paired workflows against that model's own direct control. Compare net gains, losses and recoverable errors to the old model. Repeat tool selection, verified execution feedback and file retrieval tests separately. Use unseen confirmation tasks before changing defaults.
 
 ## Next tests
+
+**Next · [Glimmer offline preparation](#glimmer).** Keep resident ISTA online. The following Round 146 follow-up stays queued.
 
 **Completed · [Round 146](jetson/ista146/README.md).** Neither mixed 32K configuration reached 19/20. Extra CPU mapping allowed mixed and full FP16 at 64K batch 384. Both passed near-limit recall and memory checks but tied Q8 at 18/20 with longer request times. Keep the current profiles. Next validate Q8 batches 256 and 384 across sustained long edits and unseen repairs before changing the default.
 
