@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 22 December 2026 · Orin NX 16 GB · single user · through round 146 · round 47 paused
+Updated 23 December 2026 · Orin NX 16 GB · single user · through round 146 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -21,6 +21,7 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 **Next project · 22 December 2026.** [Muse Glimmer 1.5 30B GSQ-RCO IQ2_S](glimmer/README.md) has its own workspace. Keep ISTA 64K Quick running. Only staging is authorised on the reference board.
 
 - [x] **Stage IQ2_S · 22 December.** [Intake and checks](glimmer/BASELINE.md) cover the 11.81 GB GGUF and pinned llama.cpp archive. ISTA remained online. No Glimmer inference yet.
+- [x] **Review [Magnitude DeepSWE results](glimmer/README.md#magnitude-coding-results) · 23 December.** Keep Glimmer next for evaluation only. After the staged IQ2_S control, try Magnitude IQ3_XXS at 8K, then 16K if safe. ISTA remains the default. No migration is planned.
 - [ ] **Prepare the offline trial.** Freeze fresh synthetic coding tasks, budgets and scoring. Test lock refusal, guard failures and recovery on disposable fixtures. Follow the [first test plan](glimmer/README.md#first-live-test).
 - [ ] **Qualify stock IQ2_S at 8K.** Wait for explicit downtime approval. Build separately, verify actual memory use, cold and cached replies, then restore and verify the original owner.
 - [ ] **Compare and improve.** Measure [verified coding work](glimmer/README.md#coding-comparison) against ISTA. Test batch size, drafting, embedding precision, longer contexts and IQ3_XXS [individually](glimmer/README.md#improvement-order).

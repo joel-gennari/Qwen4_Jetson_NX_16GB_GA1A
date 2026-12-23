@@ -6,6 +6,20 @@
 
 [Staged files and checks](BASELINE.md) · [Pinned inventory](iq2_s.json) · [Main roadmap](../ROADMAP.md#glimmer) · [Privacy](../PRIVACY.md)
 
+## Magnitude coding results
+
+On 23 December 2026 we reviewed the [OpenEvals local LLM leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) for Muse Glimmer 1.5 30B. DeepSWE counts tasks that pass hidden tests. All three runs used Pi and llama.cpp with default reasoning and four slots. The [saved leaderboard revision](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/blob/9281ede30986d7cf71292164f45debbf12a6d24f/results.json) identifies the hardware and quant provider for each run.
+
+| Quant | File | DeepSWE solved | Pass rate | GPU | Estimated unified memory at 256K |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Magnitude QAD IQ3_XXS | 11.29 GB | 70/113 | 61.9% | RTX PRO 6000 | 16.4 GB |
+| Magnitude QAD IQ2_XXS | 8.63 GB | 60/113 | 53.1% | RTX PRO 6000 | 13.7 GB |
+| Unsloth Q8_0 reference | 29.61 GB | 83/113 | 73.5% | H200 | 34.7 GB |
+
+The [memory estimates](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/blob/9281ede30986d7cf71292164f45debbf12a6d24f/methodology.html) cover one 262,144-token request. Allow additional headroom for the Jetson OS and services. Neither compact build has a verified fit on our Orin NX. The Q8_0 run used a different GPU and provider, so the comparison cannot isolate the effect of quantisation.
+
+**First Magnitude candidate.** The [11.29 GB IQ3_XXS](https://huggingface.co/magnitudedev/Muse-Glimmer-1.5-30B-GGUF) solved ten more tasks than IQ2_XXS and is about 0.52 GB smaller than the staged ISTA-DASLab Glimmer IQ2_S. Keep that staged file as the control. For a future approved comparison, pin and inspect the Magnitude file separately, test it at 8K under the same settings, then try 16K if the memory checks pass. Reserve IQ2_XXS for a tighter memory budget. These results do not compare either file with resident ISTA Qwen4. No migration is planned.
+
 ## Roadmap
 
 | Phase | Work | Evidence needed to advance |
@@ -55,6 +69,6 @@ Use [Round 144](../jetson/ista144/README.md) as historical context. ISTA 64K sol
 2. Test the separate Glimmer DFlash-2 Q4_K draft against stock decoding if memory permits. Pin the draft and verify tokenizer compatibility first. Measure acceptance, parity and end-to-end latency. Revert on regressions.
 3. If memory limits progress, try a separate Q8_0 input embedding copy against BF16. Measure actual resident memory and rare-token coding accuracy. Keep the output head and original file unchanged.
 4. Increase context to 16K and then 32K. Test cold recall, a changed suffix, stale-prefix rejection and sustained editing at each size. Test cache precision separately.
-5. Compare IQ3_XXS only after establishing the IQ2_S control. Investigate CUDA changes only with a measured bottleneck and independent parity tests. No assumed savings from pruning.
+5. After establishing the IQ2_S control, compare [Magnitude IQ3_XXS](#magnitude-coding-results) at the original 8K settings. Investigate CUDA changes only with a measured bottleneck and independent parity tests. No assumed savings from pruning.
 
 Publish only sanitised counts, settings and decisions in the repository. Keep weights, builds, prompt logs, raw replies, credentials and private projects outside Git.
