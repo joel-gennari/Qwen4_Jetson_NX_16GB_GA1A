@@ -1,5 +1,7 @@
 # Results guide · 2026-12-22
 
+**[HorizonKV on Orin NX](horizonkv/JETSON.md) · 27 December 2026.** Both real models recovered the early six-digit code. Sharing KV rows across prompt batches reduced the initial overhead. The revised CPU pager missed the 1.25× decode time limit on 4,096-token inputs. Keep the resident service and signed fallback unchanged. The trial used 8K slots and no drafting. The 64K test was synthetic.
+
 **[HorizonKV offline prototype](horizonkv/README.md) · 27 December 2026.** The synthetic Qwen4 graph matched 258/258 last-token choices at 2,057 tokens. A separate 64K tensor test passed with 0.396% relative attention error. The FP16 indexer remains resident. No Jetson execution or real-model results.
 
 **[Glimmer IQ2_S intake](glimmer/BASELINE.md) · 22 December 2026.** Staged the 11.81 GB text model and upstream source separately on the Orin NX. Both SHA-256 checks passed. The [next project](ROADMAP.md#glimmer) starts with offline preparation. No Glimmer load, performance or quality results yet. ISTA 64K Quick remains the reference.

@@ -71,17 +71,18 @@ int main() {
     if (!model) return 2;
     auto cp = llama_context_default_params();
     cp.n_ctx = 4096;
-    cp.n_batch = cp.n_ubatch = 8;
+    const bool wide = std::getenv("HKV_WIDE");
+    cp.n_batch = cp.n_ubatch = wide ? 128 : 8;
     cp.n_threads = cp.n_threads_batch = 2;
     cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
     auto * ctx = llama_init_from_model(model, cp);
     if (!ctx) return 3;
     auto * batch = llama_batch_ext_init(ctx);
     llama_pos pos = 0;
-    const int steps = std::getenv("HKV_LONG") ? 258 : 67;
+    const int steps = wide ? 19 : std::getenv("HKV_LONG") ? 258 : 67;
     for (int i = 0; i < steps; ++i) {
         llama_batch_ext_clear(batch);
-        const int count = i+1 == steps ? 1 : 8;
+        const int count = i+1 == steps ? 1 : int(cp.n_ubatch);
         for (int j = 0; j < count; ++j) {
             const int idx = llama_batch_ext_add_token(batch, 0, rng()%256);
             if (idx < 0 || !llama_batch_ext_set_pos(batch, idx, &pos) ||

@@ -1,6 +1,8 @@
 # HorizonKV for Jetson Qwen4 and ISTA
 
-This experimental llama.cpp build pages selected attention rows through temporary files. It targets Qwen4-35B-A3B IQ1_M and the ISTA IQ2_S quantisation. Neither installed model, launch script, router nor service needs changing. Only synthetic CPU runs have been attempted. Keep the resident owner and signed fallback intact.
+**Keep resident ISTA and boost72 unchanged.** The port passed exact lookup on both real models but missed the sustained decode requirement. See the [matched Jetson results](JETSON.md#sustained-decode-diagnostic).
+
+This experimental llama.cpp build pages selected attention rows through temporary files. It targets Qwen4-35B-A3B IQ1_M and the ISTA IQ2_S quantisation. Neither installed model, launch script, router nor service needs changing. The [Jetson screen](JETSON.md) uses the real weights with synthetic inputs. Keep the resident owner and signed fallback intact.
 
 ## Approach
 
@@ -10,12 +12,12 @@ The design follows [Ash Hart's HKV v0.2.0 Qwen4 implementation](https://github.c
 
 1. [prepare.py](prepare.py) checks three file hashes and writes a new source tree. With the environment variable unset the stock graph remains available in the same build. In the experiment the target K and V tensors each have one placeholder cell. Logical cells and the FP16 indexer keep their original sizes.
 2. [hkv.h](hkv.h) receives post-RoPE keys, values, append positions and llama.cpp's exact per-query list of selected cells, including the incomplete tail. Each layer stores 512 recent tokens in FP16. Each completed four-token block also goes to an unlinked file as 4,096 signed bytes and 16 FP16 scales, one per K/V head and token.
-3. A bounded least-recently-used cache holds 512 cold blocks per layer. The CPU stages only selected rows into compact FP16 K and V views with a padding mask. Each query gets its own slice, including during prefill. The indexer runs every step. There is no stale selection interval.
-4. Only one fresh sequence with contiguous positions, FP16 cache parameters, Flash Attention and microbatches of 1–8 is supported. Use a fresh process for each run. No chat server, drafting, checkpoint restore, shifting, branching, slot reuse or saved sessions. Unsupported operations and I/O errors can terminate the experimental process. Do not link it into a serving system.
+3. A least-recently-used cache holds 512 decoded FP16 blocks per layer. For prefill up to 8,192 cells the CPU gathers selected rows once per batch when that uses less space. Separate masks preserve each query’s causal selection. All queries in a shared batch use the same FP16 recent window relative to the end of the batch. Older cells may therefore reach INT8 up to one batch earlier. Longer contexts and individual decode steps use compact per-query views. The indexer runs every step. There is no stale selection interval.
+4. Only one fresh sequence with contiguous positions, FP16 cache parameters, Flash Attention and microbatches of 1–8 is supported for long contexts. Slots up to 8,192 cells support microbatches up to 128. Use a fresh process for each run. No chat server, drafting, checkpoint restore, shifting, branching, slot reuse or saved sessions. Unsupported operations and I/O errors can terminate the experimental process. Do not link it into a serving system.
 
 ### Capacity limits
 
-At 65,536 slots, ten full layers require 320 MiB for the stock FP16 indexer alone. The recent and cold row payloads together add up to about 30.2 MiB across those layers. One staging tensor takes up to 4.51 MiB per query or 36.04 MiB at eight queries. Graph scheduling, additional buffers, allocator overhead, weights, recurrent state and OS file cache are extra. These figures are payload calculations. There is no measured Jetson RAM saving yet. The original 64K Q8 target plus indexer used 850 MiB.
+At 65,536 slots, ten full layers require 320 MiB for the stock FP16 indexer alone. The recent and cold row payloads together add up to 50 MiB across those layers. One per-query staging tensor takes up to 4.51 MiB per query or 36.04 MiB at eight queries. Shared staging at 8K and 128 queries takes up to 18 MiB before backend copies. Graph scheduling, additional buffers, allocator overhead, weights, recurrent state and OS file cache are extra. These figures are payload calculations. The 64K savings have not been measured. The original 64K Q8 target plus indexer used 850 MiB.
 
 The temporary files grow by 10,320 bytes per token across ten layers, about 645 MiB at 64K. A completely cold 2,048-token selection can require 512 block reads per layer, about 20.2 MiB across ten layers per generated token. Linux cache eviction advice is best effort. Dirty pages can remain in shared memory. This port provides neither direct device I/O nor a constant total memory guarantee. The retained FP16 index alone would cost 5 GiB at 1M.
 
@@ -48,8 +50,4 @@ Hypothesis — selected rows can be staged without a full resident attention all
 
 ## Jetson gate
 
-A read-only preflight found one NVMe device mounted as the system disk, ISTA 64K online and roughly 1.45 GiB available. Follow the [storage decision](../ROADMAP.md#discussion-required) and [device procedure](../AGENTS.md#run-jetson-experiments-safely). No streaming on the system disk or owner interruption is authorised. Never run this build in the resident tree. A RAM-backed synthetic exercise tests graph placement only and cannot qualify SSD performance.
-
-In an approved isolated window, use a fresh build with GGML_CUDA enabled and CMAKE_CUDA_ARCHITECTURES=87. Use the one-second guard and an approved private temporary filesystem for TMPDIR. The checker accepts --cuda to request CUDA0 with all synthetic layers offloaded and reject missing CUDA compute buffers. Staging remains a CPU custom op. Check placement and transfers explicitly. The default checker uses CPU. Keep the stock comparison and candidate on the same backend. Stop on any mismatch, unexpected fallback, allocation failure, thermal or RAM guard event. Verify the original owner and gateway after the test.
-
-Before real models, check native block selection, total shared memory including page cache, cold page latency, repeat reads and prefill on the approved storage. Test the IQ1_M and IQ2_S models separately with one sequence and no drafter. Compare stock FP16 first, then the installed Q8 memory budget and fresh repair quality. Require measured capacity need, safe headroom and three alternating pairs before making speed claims. A tiny microbatch and synchronous reads may be too slow even if the memory fits.
+The owner approved temporary idle ISTA downtime and ordinary temporary KV files on the system SSD for this isolated HorizonKV trial. The [general storage rules](../ROADMAP.md#discussion-required) remain in force for other work. The [Jetson protocol](JETSON.md) describes the build, safety checks, limitations and measured results. Never run this code in the serving tree or pass it private prompts.

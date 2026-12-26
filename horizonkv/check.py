@@ -41,7 +41,7 @@ def run(root, build, tmp, extended, cuda):
         raise ValueError("rebuild with the current pager")
     lib = build / "bin"
     env = dict(os.environ, GGML_NO_BACKTRACE="1")
-    for key in ("GA1A_HKV_DIR", "HKV_LONG", "HKV_CUDA"):
+    for key in ("GA1A_HKV_DIR", "HKV_LONG", "HKV_CUDA", "HKV_WIDE", "GA1A_HKV_PER_QUERY"):
         env.pop(key, None)
     if cuda:
         env["HKV_CUDA"] = "1"
@@ -66,6 +66,9 @@ def run(root, build, tmp, extended, cuda):
         return list(map(float, p.stdout.splitlines()))
 
     compare(logits(env), logits(candidate), 258 if extended else 67)
+    if extended:
+        # 18 batches of 128 input tokens, followed by single-token decode.
+        compare(logits(dict(env, HKV_WIDE="1")), logits(dict(candidate, HKV_WIDE="1")), 19)
     if set(tmp.iterdir()) != {tmp / "test", tmp / "smoke"}:
         raise RuntimeError("unexpected scratch files")
 

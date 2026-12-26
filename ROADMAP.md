@@ -19,7 +19,9 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 ### HorizonKV side project
 
 - [x] **Offline port · 27 December.** [Synthetic Qwen4 tests](horizonkv/README.md) passed after fixing the hybrid graph inputs, retaining the FP16 indexer and keeping recent cells at FP16. A positive recurrent coefficient invalidated the first long control. The corrected 2,057-token fixture matched 258/258 top choices. No device performance or model accuracy claim.
-- [ ] **Jetson qualification.** Obtain a safe window for an isolated CUDA graph check and resolve the [separate storage requirement](#discussion-required) before active SSD tests. Measure actual RAM, transfer latency and recall before any full-model comparison. Preserve both installations and Glimmer staging.
+- [x] **First Jetson screen · 27 December.** The owner approved idle downtime and temporary ordinary files on the system SSD for this trial only. [Both real models](horizonkv/JETSON.md#first-jetson-screen) recalled the early code. Per-query staging and repeated decoding of cold blocks cost too much. Keep both installed profiles.
+- [x] **Decoded reuse and shared prefill · 27 December.** [Seven diagnostic arms](horizonkv/JETSON.md#revision) returned the exact code. Wider batching recovered most of the prefill gap. Qwen4 missed the short decode limit. This prompted a 96-step test beyond the LRU capacity.
+- [x] **Matched decode · 27 December.** [Alternating pairs](horizonkv/JETSON.md#sustained-decode-diagnostic) rejected synchronous CPU staging for both models. Retain the experimental code only. Revisit if a measured capacity problem and a way to avoid per-layer host transfers justify another isolated comparison. Keep the 8K tests out of independent quality comparisons.
 
 ### Glimmer
 

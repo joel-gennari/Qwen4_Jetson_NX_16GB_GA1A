@@ -1,6 +1,7 @@
 #include "hkv.h"
 #include "ggml-cpu.h"
 #include <cstdio>
+#include <chrono>
 #include <vector>
 #include <memory>
 
@@ -55,7 +56,7 @@ static void run(int previous, int batch, int width) {
         for (int j = 0; j < width; ++j) selected[b*n+j] = (j/4)*32+j%4;
         for (int j = 0; j <= p%4; ++j) selected[b*n+width+j] = p-p%4+j;
     }
-    auto * result = hkv::attention(ctx, &layer, q, k, v, ids, rows, 1.f/16);
+    auto * result = hkv::attention(ctx, &layer, q, k, v, ids, rows, 1.f/16, ((previous+batch+255)/256)*256);
     auto * graph = ggml_new_graph(ctx);
     ggml_build_forward_expand(graph, result);
     check(ggml_graph_compute_with_ctx(ctx, graph, 2) == GGML_STATUS_SUCCESS);
@@ -91,6 +92,31 @@ static void run(int previous, int batch, int width) {
         std::vector<hkv::Half> packed(n*1025);
         layer.gather(selected, n, packed.data(), packed.data()+n*512, packed.data()+n*1024);
         check(layer.reads == size_t(width/4));
+    }
+    if (previous == 65536) {
+        // Advance a sorted 512-block selection by 32 blocks each step. LRU
+        // should read only the new blocks, including after many evictions.
+        std::vector<hkv::Half> packed(n*1025);
+        for (int shift : {0, 32, 512}) {
+            const auto start = std::chrono::steady_clock::now();
+            const auto before = layer.reads;
+            for (int step = 0; step < 8; ++step) {
+                const int first = (step+1)*shift;
+                for (int j = 0; j < width; ++j) {
+                    selected[j] = shift == 512 ? 32768 + step*width + j : (first+j/4)*32+j%4;
+                }
+                layer.gather(selected, n, packed.data(), packed.data()+n*512, packed.data()+n*1024);
+                for (int j : {0, 127, 2047}) {
+                    const float x = ggml_fp16_to_fp32(packed[j*256]);
+                    check(std::abs(x - sample(selected[j], 0, 1)) < 0.005f);
+                }
+            }
+            const auto ms = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now()-start).count();
+            check(layer.reads-before == size_t(shift*8));
+            std::printf("64K changed_blocks=%d reads=%zu steps=8 gather_ms=%.3f\n",
+                        shift, layer.reads-before, ms);
+        }
     }
     ggml_free(ctx);
 }

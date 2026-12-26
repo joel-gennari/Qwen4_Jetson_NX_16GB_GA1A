@@ -7,8 +7,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 #include <fcntl.h>
 #include <map>
+#include <vector>
 #include <list>
 #include <unordered_map>
 #include <stdexcept>
@@ -57,13 +59,29 @@ struct Layer {
     // Preserve the latest 512 tokens at native precision. Keep one complete
     // sparse selection in a separate LRU so strided picks cannot evict each other.
     Half recent[512][2][512];
-    using Entry = std::pair<int64_t, Block>;
+    // Keep only the decoded version in the LRU. The file format stays int8.
+    struct Decoded {
+        Half data[2][2][4][256];
+        explicit Decoded(const Block & b) {
+            for (int kv=0; kv<2; ++kv) for (int h=0; h<2; ++h) for (int t=0; t<4; ++t) {
+                const float s = ggml_fp16_to_fp32(b.scale[kv][h][t]);
+                float tmp[256];
+                for (int d=0; d<256; ++d) tmp[d] = s * b.data[kv][h][t][d];
+                ggml_fp32_to_fp16_row(tmp, data[kv][h][t], 256);
+            }
+        }
+    };
+    using Entry = std::pair<int64_t, Decoded>;
     std::list<Entry> cold;
     std::unordered_map<int64_t, std::list<Entry>::iterator> tags;
     Layer() = default;
     Layer(const Layer &) = delete;
     Layer & operator=(const Layer &) = delete;
-    ~Layer() { reset(); }
+    ~Layer() {
+        if (next && std::getenv("GA1A_HKV_STATS"))
+            std::fprintf(stderr, "HKV cells=%lld reads=%zu pages=%zu\n", (long long) next, reads, cold.size());
+        reset();
+    }
     void reset() {
         if (fd >= 0) close(fd);
         fd = -1;
@@ -114,9 +132,8 @@ struct Layer {
         ggml_fp32_to_fp16_row(v, recent[cell%512][1], 512);
         ++next;
     }
-    const Block & lookup(int64_t id) {
-        if (id < 0 || id >= (next+3)/4) throw std::runtime_error("HKV missing block");
-        if (id == next / 4) return pending;
+    const Decoded & lookup(int64_t id) {
+        if (id < 0 || id >= next/4) throw std::runtime_error("HKV missing block");
         auto found = tags.find(id);
         if (found != tags.end()) {
             cold.splice(cold.begin(), cold, found->second);
@@ -152,15 +169,49 @@ struct Layer {
             }
             const auto & b = lookup(cell / 4);
             for (int kv = 0; kv < 2; ++kv) for (int h = 0; h < 2; ++h) {
-                const float s = ggml_fp16_to_fp32(b.scale[kv][h][cell % 4]);
-                float tmp[256];
-                for (int d = 0; d < 256; ++d) tmp[d] = s * b.data[kv][h][cell % 4][d];
-                ggml_fp32_to_fp16_row(tmp, (kv ? v : k) + (h*n + i)*256, 256);
+                std::copy_n(b.data[kv][h][cell % 4], 256, (kv ? v : k) + (h*n+i)*256);
             }
         }
         if (!valid) throw std::runtime_error("empty HKV selection");
     }
 };
+
+// For short prefill, stage each cell once across a batch. The per-query mask
+// still comes from native QSA. Reject future rows even inside a complete batch.
+inline void shared_stage(ggml_tensor * out, int ith, int, void * user) {
+    if (ith) return;
+    auto & layer = *static_cast<Layer *>(user);
+    const int width = out->ne[0];
+    const int count = out->src[3]->ne[0], batch = out->src[3]->ne[1];
+    const auto * rows = static_cast<const int32_t *>(out->src[3]->data);
+    auto * base = static_cast<Half *>(out->data);
+    auto * masks = base + width*1024;
+    std::fill(base, masks, Half{});
+    std::fill_n(masks, width*batch, ggml_fp32_to_fp16(-INFINITY));
+    try {
+        std::vector<int32_t> cells(width, -1);
+        std::vector<Half> unused(width);
+        for (int i = 0; i < batch; ++i) {
+            layer.append(static_cast<int64_t *>(out->src[2]->data)[i],
+                         static_cast<float *>(out->src[0]->data) + i*512,
+                         static_cast<float *>(out->src[1]->data) + i*512);
+            bool valid = false;
+            for (int j = 0; j < count; ++j) {
+                const int cell = rows[i*count+j];
+                if (cell == -1) continue;
+                if (cell < 0 || cell >= width || cell >= layer.next || masks[i*width+cell] == 0)
+                    throw std::runtime_error("invalid shared selection");
+                cells[cell] = cell;
+                masks[i*width+cell] = 0;
+                valid = true;
+            }
+            if (!valid) throw std::runtime_error("empty shared selection");
+        }
+        layer.gather(cells.data(), width, base, base + width*512, unused.data());
+    } catch (const std::exception & e) {
+        GGML_ABORT("HKV shared staging failed: %s", e.what());
+    }
+}
 
 inline void stage(ggml_tensor * out, int ith, int, void * user) {
     if (ith) return;
@@ -183,9 +234,9 @@ inline void stage(ggml_tensor * out, int ith, int, void * user) {
 }
 
 inline ggml_tensor * attention(ggml_context * ctx, Layer * layer, ggml_tensor * q, ggml_tensor * k,
-        ggml_tensor * v, ggml_tensor * ids, ggml_tensor * rows, float scale) {
+        ggml_tensor * v, ggml_tensor * ids, ggml_tensor * rows, float scale, int64_t width) {
     const int64_t n = rows->ne[0], batch = rows->ne[1];
-    GGML_ASSERT(batch >= 1 && batch <= 8 && n <= 2304 && n % 256 == 0);
+    GGML_ASSERT(batch >= 1 && (batch <= 8 || (width <= 8192 && batch <= 128)) && n <= 2304 && n % 256 == 0);
     GGML_ASSERT(rows->type == GGML_TYPE_I32 && ids->type == GGML_TYPE_I64);
     GGML_ASSERT(ggml_nelements(ids) == batch && ggml_nelements(rows) == n*batch);
     GGML_ASSERT(ggml_is_contiguous(rows) && ggml_is_contiguous(ids));
@@ -194,6 +245,19 @@ inline ggml_tensor * attention(ggml_context * ctx, Layer * layer, ggml_tensor * 
         GGML_ASSERT(t->type == GGML_TYPE_F32 && ggml_nelements(t) == batch*512);
     }
     ggml_tensor * args[] = {ggml_cont(ctx, k), ggml_cont(ctx, v), ids, rows};
+    if (batch > 1 && width <= 8192 && width < n*batch &&
+        (batch > 8 || !std::getenv("GA1A_HKV_PER_QUERY"))) {
+        GGML_ASSERT(width > 0 && width % 256 == 0);
+        auto * packed = ggml_custom_4d(ctx, GGML_TYPE_F16, width, 1024+batch, 1, 1,
+                                      args, 4, shared_stage, 1, layer);
+        const size_t stride = width*256*sizeof(Half);
+        auto * keys = ggml_view_3d(ctx, packed, 256, width, 2, 512, stride, 0);
+        auto * values = ggml_view_3d(ctx, packed, 256, width, 2, 512, stride, 2*stride);
+        auto * mask = ggml_view_2d(ctx, packed, width, batch, width*sizeof(Half), 4*stride);
+        auto * query = ggml_permute(ctx, q, 0, 2, 1, 3);
+        auto * result = ggml_flash_attn_ext(ctx, query, keys, values, mask, scale, 0, 0);
+        return ggml_reshape_2d(ctx, result, 4096, batch);
+    }
     auto * data = ggml_custom_4d(ctx, GGML_TYPE_F16, n*1025*batch, 1, 1, 1, args, 4, stage, 1, layer);
     const size_t stride = n*256*sizeof(Half);
     auto view = [&](size_t offset) {

@@ -62,7 +62,7 @@ public:
     # Emit one native QSA row list per query, including padded -1 cells.
     anchor = "    // flash attention requires an f16 mask"
     g = replace(g, anchor, """    if (hkv::enabled()) {
-        GGML_ASSERT(n_tokens <= 8 && cparams.n_seq_max == 1);
+        GGML_ASSERT((n_tokens <= 8 || (n_tokens <= 128 && inp_kpool->n_kv <= 8192)) && cparams.n_seq_max == 1);
         const auto count = llm_graph_input_kpool::n_sel_rows(inp_kpool->n_sel, 1);
         *sel_rows = qsa_top_k_rows(ctx0, top_k, score, inp_kpool->pool_idxs, inp_kpool->tail_idxs,
                 inp_kpool->n_kv, count, 1, GGML_TYPE_I32);
@@ -74,7 +74,7 @@ public:
     files[graph] = replace(g, anchor, """    if (auto * layer = inp->mctx->pager(il)) {
         GGML_ASSERT(sel_rows && sel_rows == sel);
         ggml_build_forward_expand(gf, inp->get_v_idxs());
-        cur = hkv::attention(ctx0, layer, Qcur, Kcur, Vcur, inp->get_k_idxs(), sel_rows, kq_scale);
+        cur = hkv::attention(ctx0, layer, Qcur, Kcur, Vcur, inp->get_k_idxs(), sel_rows, kq_scale, inp_kpool->n_kv);
     } else if (sel) {
         cur = build_attn_qsa(""")
     shutil.copytree(source, dest, symlinks=True, ignore=shutil.ignore_patterns(".git", "build", "b", "*.gguf"))
