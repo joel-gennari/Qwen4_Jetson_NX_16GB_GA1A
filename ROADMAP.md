@@ -16,6 +16,11 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 
 **Continue in this order.** Start with [Glimmer](#glimmer). Defer the sustained ISTA batch comparison and [GA1A OS image qualification](#ga1a-os) while this track is active. Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
 
+### HorizonKV side project
+
+- [x] **Offline port · 27 December.** [Synthetic Qwen4 tests](horizonkv/README.md) passed after fixing the hybrid graph inputs, retaining the FP16 indexer and keeping recent cells at FP16. A positive recurrent coefficient invalidated the first long control. The corrected 2,057-token fixture matched 258/258 top choices. No device performance or model accuracy claim.
+- [ ] **Jetson qualification.** Obtain a safe window for an isolated CUDA graph check and resolve the [separate storage requirement](#discussion-required) before active SSD tests. Measure actual RAM, transfer latency and recall before any full-model comparison. Preserve both installations and Glimmer staging.
+
 ### Glimmer
 
 **Next project · 22 December 2026.** [Muse Glimmer 1.5 30B GSQ-RCO IQ2_S](glimmer/README.md) has its own workspace. Keep ISTA 64K Quick running. Only staging is authorised on the reference board.
