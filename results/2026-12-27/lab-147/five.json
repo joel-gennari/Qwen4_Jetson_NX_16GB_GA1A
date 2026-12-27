@@ -1,0 +1,258 @@
+{
+  "rows": [
+    {
+      "batch": 256,
+      "block": 0,
+      "cache": "q8_0",
+      "k": 128,
+      "max_c": 48.187,
+      "min_mib": 1578,
+      "samples": 28
+    },
+    {
+      "accepted": 456,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 20484.847,
+      "generated": 631,
+      "k": 128,
+      "name": "page_chunks",
+      "prompt_ms": 3447.748,
+      "proposed": 696,
+      "reasoning_boundary": 512,
+      "reasoning_events": 491,
+      "seconds": 23.94,
+      "sha256": "f5867629f8bec5c17071c995aac823643c462ef61dcab37b67e2ee11f48f64c0",
+      "tokens": 390
+    },
+    {
+      "accepted": 525,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 21939.007,
+      "generated": 712,
+      "k": 128,
+      "name": "pixel_border",
+      "prompt_ms": 2879.286,
+      "proposed": 744,
+      "reasoning_boundary": 512,
+      "reasoning_events": 496,
+      "seconds": 24.833,
+      "sha256": "83361a95f2f1a02175d2ad0c48bed952507fba47728b866ba08fae7c020574bd",
+      "tokens": 353
+    },
+    {
+      "accepted": 417,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 18573.728,
+      "generated": 575,
+      "k": 128,
+      "name": "dispatch_wait",
+      "prompt_ms": 3090.208,
+      "proposed": 628,
+      "reasoning_boundary": 512,
+      "reasoning_events": 508,
+      "seconds": 21.679,
+      "sha256": "4d536d3b79f256c0c169cef5a82550bebbcdd587f05cec360f71f7674daba7b0",
+      "tokens": 384
+    },
+    {
+      "accepted": 394,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 19459.377,
+      "generated": 559,
+      "k": 128,
+      "name": "stock_batches",
+      "prompt_ms": 3484.229,
+      "proposed": 656,
+      "reasoning_boundary": 445,
+      "reasoning_events": 430,
+      "seconds": 22.957,
+      "sha256": "9f080c3ac9ed8a63854319c834b4788adc6cbc524beeffac67c5fff1aa2def7c",
+      "tokens": 429
+    },
+    {
+      "accepted": 456,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 23151.894,
+      "generated": 655,
+      "k": 128,
+      "name": "migration_order",
+      "prompt_ms": 3110.907,
+      "proposed": 792,
+      "reasoning_boundary": 497,
+      "reasoning_events": 474,
+      "seconds": 26.278,
+      "sha256": "5096239dcef9cb84479cda4144554a9885ffedce48d95d067a1dfbd33d0d00e7",
+      "tokens": 396
+    },
+    {
+      "accepted": 452,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 21836.159,
+      "generated": 640,
+      "k": 128,
+      "name": "edit_log",
+      "prompt_ms": 2986.608,
+      "proposed": 748,
+      "reasoning_boundary": 512,
+      "reasoning_events": 491,
+      "seconds": 24.835,
+      "sha256": "831bc6f4dcb47798c18a11b56a094d2ac155fee7bfb449c7e11fd5fa1cb50bd5",
+      "tokens": 393
+    },
+    {
+      "accepted": 486,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 21148.796,
+      "generated": 669,
+      "k": 128,
+      "name": "standings",
+      "prompt_ms": 2899.443,
+      "proposed": 728,
+      "reasoning_boundary": 512,
+      "reasoning_events": 488,
+      "seconds": 24.056,
+      "sha256": "59f2269e7d1d6209cb8885c72f2f33a37d6077e6616cfd89e05fa9c4a7cafaac",
+      "tokens": 397
+    },
+    {
+      "accepted": 598,
+      "block": 0,
+      "cached": 0,
+      "finish": "stop",
+      "gen_ms": 30493.704,
+      "generated": 835,
+      "k": 128,
+      "name": "alarms",
+      "prompt_ms": 20284.946,
+      "proposed": 944,
+      "reasoning_boundary": 603,
+      "reasoning_events": 575,
+      "seconds": 50.811,
+      "sha256": "684996299dd2ffab4c5a22640a9bc8667d29b6f12e7e769fa8cec7303ecdf547",
+      "tokens": 3605
+    },
+    {
+      "block": 0,
+      "coding": 9,
+      "cuda_mib": [
+        9747.55,
+        400.71
+      ],
+      "four_rows": true,
+      "graph_hits": 1464,
+      "k": 128,
+      "max_c": 50.781,
+      "min_mib": 1392,
+      "routes": 9,
+      "samples": 246
+    },
+    {
+      "rate": 29.793179318031193,
+      "stop": "speed"
+    },
+    {
+      "restored": true
+    }
+  ],
+  "buffers": [
+    "llama_context: n_batch               = 256",
+    "llama_context: n_ubatch              = 256",
+    "llama_kv_cache: size = 1360.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  680.00 MiB, V (q8_0):  680.00 MiB",
+    "llama_kv_cache: size =  340.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  340.00 MiB, V (q8_0):    0.00 MiB",
+    "llama_context: n_batch               = 256",
+    "llama_context: n_ubatch              = 256"
+  ],
+  "additional": [
+    {
+      "name": "page_chunks",
+      "sha256": "f5867629f8bec5c17071c995aac823643c462ef61dcab37b67e2ee11f48f64c0",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 288
+      },
+      "caller": {
+        "pass": 95
+      },
+      "solved": true,
+      "grading_seconds": 0.1501
+    },
+    {
+      "name": "migration_order",
+      "sha256": "5096239dcef9cb84479cda4144554a9885ffedce48d95d067a1dfbd33d0d00e7",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 887
+      },
+      "caller": {
+        "pass": 295
+      },
+      "solved": true,
+      "grading_seconds": 0.134
+    },
+    {
+      "name": "edit_log",
+      "sha256": "831bc6f4dcb47798c18a11b56a094d2ac155fee7bfb449c7e11fd5fa1cb50bd5",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 1022
+      },
+      "caller": {
+        "pass": 342
+      },
+      "solved": true,
+      "grading_seconds": 0.1404
+    },
+    {
+      "name": "standings",
+      "sha256": "59f2269e7d1d6209cb8885c72f2f33a37d6077e6616cfd89e05fa9c4a7cafaac",
+      "delivery": "fenced",
+      "example": true,
+      "unit": {
+        "pass": 1757
+      },
+      "caller": {
+        "pass": 586
+      },
+      "solved": true,
+      "grading_seconds": 0.1669
+    },
+    {
+      "name": "alarms",
+      "sha256": "684996299dd2ffab4c5a22640a9bc8667d29b6f12e7e769fa8cec7303ecdf547",
+      "delivery": "applied",
+      "solved": true,
+      "first": {
+        "status": "pass",
+        "passed": 500,
+        "total": 500
+      },
+      "second": {
+        "status": "pass",
+        "passed": 1364,
+        "total": 1364
+      },
+      "caller": {
+        "status": "pass",
+        "passed": 1125,
+        "total": 1125
+      }
+    }
+  ]
+}

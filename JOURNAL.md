@@ -1505,3 +1505,7 @@ The owner approved temporary idle ISTA downtime and ordinary temporary KV files 
 ## 2026-12-27 · HorizonKV 64K hot ring at 128K
 
 [Hybrid implementation and measurements](horizonkv/HYBRID.md) on the MAXN Orin NX with pinned llama.cpp 1f48d0c2, stock SM87 backends, Qwen4 IQ1_M and ISTA IQ2_S, Q8 cache, batch 128 and no drafting. Both scaled CUDA graphs matched resident top choices. All ten real runs reached 131,046 tokens with exact lookup. Both resident controls fit. The hybrid saved 340 MiB of cache allocation but retained only 85.8% and 87.7% of resident forced-step throughput respectively across two matched pairs. The owner requested wrap-up before the third resident repeats. Archive the two extra hybrid runs separately from paired totals. No default change. Verified r144, gateway and boost72 and removed the disposable lab.
+
+## 2026-12-27 · Round 147 native ISTA 128K
+
+[Matched runs, follow-up and evidence](jetson/ista147/README.md). MAXN, IQ2_S, BF16 table, CUDA 129, engine 130, router 134, Q8 draft depth four, two checkpoints and batch 256. Native 128K with six mapped layers passed three retrieval checks at 130,027 tokens. The reused coding bank dropped from 21/23 to 15/23 and 33.72 to 28.82 tokens/s. Mapping only five solved all eight first-block tasks at 29.79 versus 33.31 tokens/s. Stopped at the 95% speed gate. Keep 64K. Both leases restored the original service. Verified the gateway, fallback manifest and stopped Qwen4 state.

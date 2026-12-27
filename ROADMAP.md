@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 23 December 2026 · Orin NX 16 GB · single user · through round 146 · round 47 paused
+Updated 27 December 2026 · Orin NX 16 GB · single user · through round 147 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -15,6 +15,10 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 **Completed · [Round 51](quality/loop51/README.md).** Six passes per suite. MBPP delivery improved while functional totals held. Supplied signatures, maths and strict constraints stay direct after reversals. Exact text and optimisation guidance each added one solve across six cases, provisionally enabled. Bounded tools solved 9/12 fresh and 4/5 on the [known challenges](results/2026-12-14/lab-51/calculations.json). Keep tools opt-in. Next validate on unseen operations and protect valid answers during self-correction. All device jobs finished with the original service healthy.
 
 **Continue in this order.** Start with [Glimmer](#glimmer). Defer the sustained ISTA batch comparison and [GA1A OS image qualification](#ga1a-os) while this track is active. Mark a step complete with a decision and evidence, including a failed trial or a demonstrated incompatibility. If a job is still running, leave its slot alone and keep the step open.
+
+### Native ISTA 128K
+
+- [x] **[Round 147](jetson/ista147/README.md) · 27 December.** Passed near-limit retrieval and prefix reuse. Six mapped layers lost speed and six solves. Five recovered the first block but missed the 95% generation target. Retain 64K Quick. Revisit if more GPU memory becomes available or the cost of CPU expert execution drops. Preserve the existing Glimmer priority.
 
 ### HorizonKV side project
 

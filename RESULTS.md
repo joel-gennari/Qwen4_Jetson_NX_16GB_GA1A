@@ -1,5 +1,7 @@
 # Results guide · 2026-12-22
 
+**[Round 147 · native ISTA 128K](jetson/ista147/README.md) · 27 December 2026.** With drafting enabled, 128K recalled all three codes at 130,027 input tokens. Six mapped layers solved 15/23 at 28.82 tokens/s versus 21/23 at 33.72 for 64K. Five layers passed 8/8 on a smaller screen but missed the speed target. Keep 64K Quick.
+
 **[128K hybrid diagnostic](horizonkv/HYBRID.md) · 27 December 2026.** Both models recalled the early code with 64K recent rows in RAM and older history on SSD. Fully resident Q8 also fit and was faster in the two completed pairs. Archive the 340 MiB saving and keep ISTA 64K Quick.
 
 **[HorizonKV on Orin NX](horizonkv/JETSON.md) · 27 December 2026.** Both real models recovered the early six-digit code. Sharing KV rows across prompt batches reduced the initial overhead. The revised CPU pager missed the 1.25× decode time limit on 4,096-token inputs. Keep the resident service and signed fallback unchanged. The trial used 8K slots and no drafting. The 64K test was synthetic.
