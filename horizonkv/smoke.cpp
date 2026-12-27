@@ -70,6 +70,7 @@ int main() {
     auto * model = llama_model_init_from_user(m, init, &rng, mp);
     if (!model) return 2;
     auto cp = llama_context_default_params();
+    if (std::getenv("HKV_HYBRID")) cp.type_k = cp.type_v = GGML_TYPE_Q8_0;
     cp.n_ctx = 4096;
     const bool wide = std::getenv("HKV_WIDE");
     cp.n_batch = cp.n_ubatch = wide ? 128 : 8;

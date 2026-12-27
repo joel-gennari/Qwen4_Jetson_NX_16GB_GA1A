@@ -1,0 +1,30 @@
+qwen4 hybrid {"forced_s": 8.86711, "prefill_s": 802.93641, "decode_s": 0.54953, "tokens": 6, "exact": true, "wall_s": 833.97, "min_mib": 2829, "max_c": 50.093}
+reads and peak (6290661, 19364)
+passed qwen4-hybrid
+ista hybrid {"forced_s": 9.99309, "prefill_s": 798.4332, "decode_s": 0.60861, "tokens": 6, "exact": true, "wall_s": 834.88, "min_mib": 1848, "max_c": 50.343}
+reads and peak (6248171, 18320)
+passed ista-hybrid
+qwen4 resident {"forced_s": 7.60847, "prefill_s": 760.59982, "decode_s": 0.47425, "tokens": 6, "exact": true, "wall_s": 790.42, "min_mib": 2432, "max_c": 51.093}
+reads and peak (0, 0)
+passed qwen4-resident
+ista resident {"forced_s": 8.7763, "prefill_s": 760.33985, "decode_s": 0.54465, "tokens": 6, "exact": true, "wall_s": 795.4, "min_mib": 1521, "max_c": 51.343}
+reads and peak (0, 0)
+passed ista-resident
+qwen4 resident {"forced_s": 7.6064, "prefill_s": 761.8227, "decode_s": 0.47331, "tokens": 6, "exact": true, "wall_s": 791.53, "min_mib": 2422, "max_c": 50.843}
+reads and peak (0, 0)
+passed qwen4-resident
+ista resident {"forced_s": 8.7415, "prefill_s": 759.59183, "decode_s": 0.54035, "tokens": 6, "exact": true, "wall_s": 794.79, "min_mib": 1484, "max_c": 50.875}
+reads and peak (0, 0)
+passed ista-resident
+qwen4 hybrid {"forced_s": 8.86637, "prefill_s": 803.9993, "decode_s": 0.54365, "tokens": 6, "exact": true, "wall_s": 834.93, "min_mib": 2819, "max_c": 50.812}
+reads and peak (6290661, 19364)
+passed qwen4-hybrid
+ista hybrid {"forced_s": 9.98551, "prefill_s": 798.09235, "decode_s": 0.61408, "tokens": 6, "exact": true, "wall_s": 834.46, "min_mib": 1856, "max_c": 50.687}
+reads and peak (6248171, 18320)
+passed ista-hybrid
+qwen4 hybrid {"forced_s": 8.86432, "prefill_s": 805.71795, "decode_s": 0.55345, "tokens": 6, "exact": true, "wall_s": 836.66, "min_mib": 2777, "max_c": 51.031}
+reads and peak (6290661, 19364)
+passed qwen4-hybrid
+ista hybrid {"forced_s": 9.96242, "prefill_s": 800.23568, "decode_s": 0.61654, "tokens": 6, "exact": true, "wall_s": 836.24, "min_mib": 1853, "max_c": 51.312}
+reads and peak (6248171, 18320)
+passed ista-hybrid

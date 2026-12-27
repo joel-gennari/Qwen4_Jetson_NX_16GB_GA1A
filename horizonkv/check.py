@@ -41,7 +41,7 @@ def run(root, build, tmp, extended, cuda):
         raise ValueError("rebuild with the current pager")
     lib = build / "bin"
     env = dict(os.environ, GGML_NO_BACKTRACE="1")
-    for key in ("GA1A_HKV_DIR", "HKV_LONG", "HKV_CUDA", "HKV_WIDE", "GA1A_HKV_PER_QUERY"):
+    for key in ("HKV_HYBRID", "GA1A_HKV_DIR", "HKV_LONG", "HKV_CUDA", "HKV_WIDE", "GA1A_HKV_PER_QUERY"):
         env.pop(key, None)
     if cuda:
         env["HKV_CUDA"] = "1"
@@ -62,13 +62,22 @@ def run(root, build, tmp, extended, cuda):
             raise RuntimeError(p.stderr[-1500:])
         if cuda and not re.search(r"CUDA[0-9]+ compute buffer size =\s+[1-9][0-9.]* MiB", p.stderr):
             raise RuntimeError("no CUDA compute buffer observed")
-        allocations(p.stderr, "GA1A_HKV_DIR" in values)
+        if "HKV_HYBRID" in values:
+            if "GA1A_HKV_DIR" in values and not re.search(r"Hybrid end=\d+ reads=[1-9]", p.stderr):
+                raise ValueError("missing cold reads")
+        else:
+            allocations(p.stderr, "GA1A_HKV_DIR" in values)
         return list(map(float, p.stdout.splitlines()))
 
     compare(logits(env), logits(candidate), 258 if extended else 67)
     if extended:
         # 18 batches of 128 input tokens, followed by single-token decode.
         compare(logits(dict(env, HKV_WIDE="1")), logits(dict(candidate, HKV_WIDE="1")), 19)
+    if extended and cuda:
+        for extra, steps in [({}, 258), ({"HKV_WIDE":"1"}, 19)]:
+            a = logits(dict(env, HKV_HYBRID="1", **extra))
+            b = logits(dict(candidate, HKV_HYBRID="1", **extra))
+            compare(a, b, steps)
     if set(tmp.iterdir()) != {tmp / "test", tmp / "smoke"}:
         raise RuntimeError("unexpected scratch files")
 

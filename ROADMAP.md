@@ -22,6 +22,7 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 - [x] **First Jetson screen · 27 December.** The owner approved idle downtime and temporary ordinary files on the system SSD for this trial only. [Both real models](horizonkv/JETSON.md#first-jetson-screen) recalled the early code. Per-query staging and repeated decoding of cold blocks cost too much. Keep both installed profiles.
 - [x] **Decoded reuse and shared prefill · 27 December.** [Seven diagnostic arms](horizonkv/JETSON.md#revision) returned the exact code. Wider batching recovered most of the prefill gap. Qwen4 missed the short decode limit. This prompted a 96-step test beyond the LRU capacity.
 - [x] **Matched decode · 27 December.** [Alternating pairs](horizonkv/JETSON.md#sustained-decode-diagnostic) rejected synchronous CPU staging for both models. Retain the experimental code only. Revisit if a measured capacity problem and a way to avoid per-layer host transfers justify another isolated comparison. Keep the 8K tests out of independent quality comparisons.
+- [x] **128K hybrid · 27 December.** [Two complete pairs per model](horizonkv/HYBRID.md) and two extra hybrid runs all passed lookup. The fully resident controls fit. Saving 340 MiB cost throughput. End the trial without rollout. Revisit only for a demonstrated capacity need.
 
 ### Glimmer
 

@@ -35,6 +35,7 @@ int main(int argc, char ** argv) {
     auto * model = llama_model_load_from_splits(paths, 2, mp);
     if (!model) return 3;
     auto cp = llama_context_default_params();
+    if (std::getenv("HKV_HYBRID")) cp.type_k = cp.type_v = GGML_TYPE_Q8_0;
     cp.n_ctx = std::stoi(argv[4]);
     const size_t chunk = std::stoul(argv[6]);
     if (chunk != 8 && chunk != 128) return 12;
@@ -57,6 +58,9 @@ int main(int argc, char ** argv) {
     const size_t length = std::stoul(argv[5]);
     if (length + 16 > cp.n_ctx || length < tokens.size()+end.size()) return 6;
     for (size_t i=0; tokens.size()+end.size() < length; ++i) tokens.push_back(filler[i%filler.size()]);
+    if (std::getenv("HKV_LONG_RUN")) {
+        for (int i=0; i<96; ++i) tokens.push_back(filler[i%filler.size()]);
+    }
     tokens.insert(tokens.end(), end.begin(), end.end());
     auto * batch = llama_batch_ext_init(ctx);
     llama_pos pos = 0;
@@ -73,10 +77,29 @@ int main(int argc, char ** argv) {
     const auto continuation = encode(" The next shipment lists four ceramic tiles and one folded map.\n");
     if (stress && length+96 > cp.n_ctx) return 13;
     auto start = Clock::now();
-    for (size_t i=0; i<length; i+=chunk) process(tokens.data()+i, std::min(chunk, length-i));
+    for (size_t i=0; i<length; i+=chunk) {
+        process(tokens.data()+i, std::min(chunk, length-i));
+        if (pos % 8192 == 0) {
+            llama_synchronize(ctx);
+            std::fprintf(stderr, "prefill %d %.2f s\n", pos, elapsed(start));
+        }
+    }
     llama_synchronize(ctx);
     const double prefill = elapsed(start);
     start = Clock::now();
+    double forced = 0;
+    if (std::getenv("HKV_LONG_RUN")) {
+        if (length+112 > cp.n_ctx || length <= end.size()+96) return 15;
+        for (size_t i=length; i<length+96; ++i) {
+            auto * scores = llama_get_logits_ith(ctx, -1);
+            if (!scores || !std::all_of(scores, scores+llama_vocab_n_tokens(vocab),
+                                        [](float x){ return std::isfinite(x); })) return 16;
+            process(tokens.data()+i, 1);
+        }
+        llama_synchronize(ctx);
+        forced = elapsed(start);
+        start = Clock::now();
+    }
     if (stress) {
         // Feed identical tokens to both arms. Compare predictions separately.
         std::vector<llama_token> predictions;
@@ -120,7 +143,9 @@ int main(int argc, char ** argv) {
     auto first = answer.find_first_not_of(" \t\r\n");
     auto last = answer.find_last_not_of(" \t\r\n");
     bool hit = first != std::string::npos && answer.substr(first,last-first+1) == "739162";
-    std::printf("{\"prefill_s\":%.5f,\"decode_s\":%.5f,\"tokens\":%d,\"exact\":%s}\n",
+    std::printf("{");
+    if (std::getenv("HKV_LONG_RUN")) std::printf("\"forced_s\":%.5f,", forced);
+    std::printf("\"prefill_s\":%.5f,\"decode_s\":%.5f,\"tokens\":%d,\"exact\":%s}\n",
                 prefill, decode, count, hit ? "true" : "false");
     llama_batch_ext_free(batch);
     llama_free(ctx);

@@ -1,5 +1,7 @@
 # HorizonKV for Jetson Qwen4 and ISTA
 
+**[128K hybrid follow-up](HYBRID.md).** Both models passed near-full recall. The hybrid saved 340 MiB of allocated cache and cost single-token throughput. Keep it experimental.
+
 **Keep resident ISTA and boost72 unchanged.** The port passed exact lookup on both real models but missed the sustained decode requirement. See the [matched Jetson results](JETSON.md#sustained-decode-diagnostic).
 
 This experimental llama.cpp build pages selected attention rows through temporary files. It targets Qwen4-35B-A3B IQ1_M and the ISTA IQ2_S quantisation. Neither installed model, launch script, router nor service needs changing. The [Jetson screen](JETSON.md) uses the real weights with synthetic inputs. Keep the resident owner and signed fallback intact.

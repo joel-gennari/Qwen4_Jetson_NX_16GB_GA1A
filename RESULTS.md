@@ -1,5 +1,7 @@
 # Results guide · 2026-12-22
 
+**[128K hybrid diagnostic](horizonkv/HYBRID.md) · 27 December 2026.** Both models recalled the early code with 64K recent rows in RAM and older history on SSD. Fully resident Q8 also fit and was faster in the two completed pairs. Archive the 340 MiB saving and keep ISTA 64K Quick.
+
 **[HorizonKV on Orin NX](horizonkv/JETSON.md) · 27 December 2026.** Both real models recovered the early six-digit code. Sharing KV rows across prompt batches reduced the initial overhead. The revised CPU pager missed the 1.25× decode time limit on 4,096-token inputs. Keep the resident service and signed fallback unchanged. The trial used 8K slots and no drafting. The 64K test was synthetic.
 
 **[HorizonKV offline prototype](horizonkv/README.md) · 27 December 2026.** The synthetic Qwen4 graph matched 258/258 last-token choices at 2,057 tokens. A separate 64K tensor test passed with 0.396% relative attention error. The FP16 indexer remains resident. No Jetson execution or real-model results.

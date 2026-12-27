@@ -33,7 +33,12 @@ def main(action):
                 "long": ["python3", "-IB", "horizonkv/check.py", "src", "build", "--cuda", "--long"],
                 "models": ["python3", "-IB", "horizonkv/models.py"]}
     commands["stress"] = commands["models"] + ["--stress"]
+    for model in ("qwen4", "ista"):
+        for mode in ("hybrid", "resident"):
+            commands[model+"-"+mode] = ["python3", "-IB", "horizonkv/longrun.py", model, mode]
     sequence = ("smoke", "long", "models") if action == "screen" else (action,)
+    if action == "graphs":
+        sequence = ("build", "smoke", "long")
     if action == "qualify":
         sequence = ("build", "smoke", "long", "models")
     if not all(step in commands for step in sequence):
@@ -61,7 +66,7 @@ def run_idle(r, job, env, monitor, commands, sequence):
                     env["TMPDIR"] = str(folder)
                     print("running", step, flush=True)
                     subprocess.run(["python3", "-IB", monitor, folder/"guard.csv", "timeout", "-k", "10",
-                                    "1800", *commands[step]], env=env, check=True)
+                                    "5400" if "-" in step else "1800", *commands[step]], env=env, check=True)
         finally:
             r.start()
             r.main("status")
