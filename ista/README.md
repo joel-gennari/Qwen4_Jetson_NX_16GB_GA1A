@@ -2,6 +2,8 @@
 
 Started 17 December 2026. ISTA is the recommended coding option on the prepared Jetson Orin NX 16 GB. Keep GA1A IQ1_M boost72 as the signed fallback. Record progress here without changing the main GA1A OS priorities.
 
+**[Try native ISTA 128K in an isolated benchmark](../jetson/ista148/README.md#try-native-128k).** The five-layer configuration passed 23/23 coding regressions and retrieved three codes from 130,027 tokens. A separate 19K workload fell below the memory acceptance floor. Keep 64K Quick for everyday use.
+
 **Question** — Can the same Jetson serve ISTA quickly enough to justify a separate harness, and does that combination solve more real coding problems per hour? First optimise execution while preserving the model's answers. On 17 December the owner requested quality work after the IQ2_S gate comparison, ahead of the original speed target.
 
 ## Try ISTA in the terminal

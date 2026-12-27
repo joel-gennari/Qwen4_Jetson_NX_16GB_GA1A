@@ -2,6 +2,8 @@
 
 **ISTA Qwen4 64K Quick is the default on the reference Jetson.** Run `ga1a` to join the loaded model. Quick and Standard accept up to **64,512 rendered input tokens** including history, instructions and file excerpts. Use `/model ista32` for the original FP16 cache or `/model ista64` to return.
 
+**[Try native ISTA 128K in an isolated benchmark](jetson/ista148/README.md#try-native-128k).** The five-layer configuration passed 23/23 coding regressions and retrieved three codes from 130,027 tokens. A separate 19K workload fell below the memory acceptance floor. Keep 64K Quick for everyday use.
+
 The [64K capacity test](jetson/ista143/README.md) read and answered a 64,481-token request in **5 minutes 23 seconds**. Changing just the ending took **3.88 seconds** in the same slot. Keep the unchanged material first. [Compare coding accuracy and speed](jetson/ista144/README.md) before choosing a profile for repeated repairs. [Batch and cache tests](jetson/ista145/README.md) traced one lost repair to Q8 and found that batch 384 helped longer prompts. [Mixed precision and full FP16](jetson/ista146/README.md) also fit at 64K with more expert layers mapped to the CPU. Both tied Q8 at 18/20 and took longer.
 
 **Next project · [Muse Glimmer 1.5 IQ2_S](glimmer/README.md).** We are preparing a separate coding comparison on the Orin NX. ISTA remains the active model.

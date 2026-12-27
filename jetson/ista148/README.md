@@ -2,6 +2,70 @@
 
 **The five-layer configuration solved all 23 regression tasks at both batch 256 and 288 and passed all three near-limit checks.** Batch 288 averaged 30.04 generation tokens/s. Keep 64K Quick as the installed default. The 128K configuration remains a lab profile. It has a small RAM margin and did not meet the speed target.
 
+## Try native 128K
+
+This is a temporary benchmark on a prepared Jetson Orin NX 16 GB. The installed model menu still offers ISTA 32K and 64K. The trial starts its own 131,072-token process, runs synthetic requests and restores the resident service. It does not install a 128K chat profile. See the [memory checks](#memory-checks-on-28-december) before deciding whether to run it.
+
+### Verify the saved results offline
+
+From the repository root, run these checks without a Jetson or model weights.
+
+```sh
+python3 -B -m unittest discover -s jetson/ista148
+python3 -B -m jetson.ista148.report
+python3 -B -m jetson.ista148.paired
+```
+
+### Prepare the benchmark on the workstation
+
+Start with batch 256 for more memory headroom. To compare long-prompt processing, repeat in a fresh directory with 288. Both settings use five CPU-mapped expert layers, Q8 KV, two checkpoints and the current draft and router. The number passed to the bundle command selects the batch size. Both use 128K context.
+
+```sh
+work=$(mktemp -d) && python3 -B -m jetson.ista148.bundle "$work/bundle" 256
+```
+
+### Run on a verified idle reference board
+
+The remaining steps temporarily take the gateway offline. They require authorised downtime, the [resident ISTA installation](../../ga1a_os/ISTA_RESIDENT.md), the matching weights and optimised libraries, the signed boost72 fallback and key-based SSH via the `jetson` alias. A source checkout alone cannot serve the model. Follow the [device checks](../../AGENTS.md#run-jetson-experiments-safely). Stop here if the owner differs, a check fails or another job is active.
+
+```sh
+ga1a doctor
+ssh jetson 'cd ~/.local/share/ga1a-ista/current && python3 -IB ga1a_os/ista_resident.py status'
+ssh jetson 'cd ~/qwen4 && ./qwen4 status && sha256sum --quiet -c boost72.sha256'
+```
+
+Expect ISTA 64K ready, the gateway ready and Qwen4 stopped. In the same workstation shell, copy only the generated bundle and launch it detached. Keep the printed directory path for reconnecting.
+
+```sh
+lab=$(ssh jetson 'umask 077 && mktemp -d "$HOME/ista148.XXXXXXXX"') &&
+  test -n "$lab" &&
+  printf 'Trial directory %s\n' "$lab" &&
+  scp -r "$work/bundle" "jetson:$lab/" &&
+  ssh jetson "cd '$lab/bundle' && bash -se" <<'END'
+umask 077
+test ! -e events
+nohup bash run >events 2>errors </dev/null &
+echo "$!"
+END
+```
+
+### Check progress and restoration
+
+If the workstation disconnects, set `lab` to the printed path in a new shell. Check the existing job before starting another one.
+
+```sh
+ssh jetson "cd '$lab/bundle' && tail -n 5 events && if test -f exit; then cat exit; else tail -n 5 errors; fi"
+```
+
+Wait for the exit file. A completed run should end with `{"restored": true}` and exit code zero. Check the three lookup rows for `"exact": true`. The runner records coding answers for [separate local grading](#reproduction). A zero exit alone does not establish coding accuracy. Keep the private outputs outside Git.
+
+```sh
+ga1a doctor
+ssh jetson 'cd ~/.local/share/ga1a-ista/current && python3 -IB ga1a_os/ista_resident.py status'
+```
+
+Verify that the authenticated gateway is ready again with 65,536 context. If restoration fails, check the [owner recovery procedure](../../ga1a_os/ISTA_RESIDENT.md) before another run.
+
 ## Test design
 
 The [eight-task development screen](../ista147/README.md#five-layer-follow-up) stopped on speed. Here the [runner](screen.py) completes all three blocks without that speed cutoff. The accuracy target was at least the previous 64K control's 21 solves, complete answers and exact retrieval on a fresh prompt, an edited ending and a repeat. The speed target was at least 95% of 33.72 tokens/s, or 32.034 tokens/s. The memory guard stops below 1,200 MiB available or at 75 °C. Require 1,300 MiB available for acceptance. The switch and experiment locks, idle check, library and weight verification, isolated loopback key and restoration follow the [device procedure](../../AGENTS.md#run-jetson-experiments-safely).
