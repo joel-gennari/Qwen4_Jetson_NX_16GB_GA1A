@@ -1509,3 +1509,9 @@ The owner approved temporary idle ISTA downtime and ordinary temporary KV files 
 ## 2026-12-27 · Round 147 native ISTA 128K
 
 [Matched runs, follow-up and evidence](jetson/ista147/README.md). MAXN, IQ2_S, BF16 table, CUDA 129, engine 130, router 134, Q8 draft depth four, two checkpoints and batch 256. Native 128K with six mapped layers passed three retrieval checks at 130,027 tokens. The reused coding bank dropped from 21/23 to 15/23 and 33.72 to 28.82 tokens/s. Mapping only five solved all eight first-block tasks at 29.79 versus 33.31 tokens/s. Stopped at the 95% speed gate. Keep 64K. Both leases restored the original service. Verified the gateway, fallback manifest and stopped Qwen4 state.
+
+## 2026-12-27–28 · Round 148 full five-layer 128K ISTA
+
+[Procedure and aggregate evidence](jetson/ista148/README.md). MAXN Orin NX 16 GB, native 128K, IQ2_S, BF16 table, five mapped expert layers, CUDA 129, engine 130, router 134, Q8 draft depth four, Q8 attention and index KV. Both 256 and 288 solved all 23 reused coding tasks and returned all three correct lookups at 130,027 tokens. Batch 288 finished cold in 605.835 seconds versus 693.404 seconds. The detached run restored 64K during an SSH interruption. Verified the completion record on reconnect.
+
+Separate mixed-load tests with a 19,189-token lookup missed the 1,300 MiB acceptance floor at 256, 192 and 128 with two checkpoints and 288 with one. Stopped each failing window and preserved the guard. Three alternating pairs on short coding alone matched output and length at 29.02 versus 29.00 tokens/s. Keep the 64K default. Require more memory headroom and fresh quality evidence before deployment. Verified restored gateway, installed routing libraries, boost72 manifest and stopped fallback.

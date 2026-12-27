@@ -1,0 +1,109 @@
+{
+  "rows": [
+    {
+      "accepted": 456,
+      "batch": 192,
+      "block": 0,
+      "cached": 0,
+      "checkpoints": 2,
+      "finish": "stop",
+      "gen_ms": 20436.704,
+      "generated": 631,
+      "name": "page_chunks",
+      "prompt_ms": 3488.616,
+      "proposed": 696,
+      "reasoning_boundary": 512,
+      "reasoning_events": 491,
+      "seconds": 23.933,
+      "sha256": "f5867629f8bec5c17071c995aac823643c462ef61dcab37b67e2ee11f48f64c0",
+      "tokens": 390
+    },
+    {
+      "accepted": 390,
+      "batch": 192,
+      "block": 0,
+      "cached": 0,
+      "checkpoints": 2,
+      "finish": "stop",
+      "gen_ms": 20689.966,
+      "generated": 565,
+      "name": "fill_samples",
+      "prompt_ms": 2995.525,
+      "proposed": 696,
+      "reasoning_boundary": 476,
+      "reasoning_events": 471,
+      "seconds": 23.698,
+      "sha256": "89fb38a7cea0e3f78a8e5cf300b1ac1f4865254dfd370dbf58fcd0e9d2ea46d9",
+      "tokens": 395
+    },
+    {
+      "accepted": 503,
+      "batch": 192,
+      "block": 0,
+      "cached": 0,
+      "checkpoints": 2,
+      "finish": "stop",
+      "gen_ms": 24980.73,
+      "generated": 715,
+      "name": "highlight",
+      "prompt_ms": 3530.44,
+      "proposed": 844,
+      "reasoning_boundary": 512,
+      "reasoning_events": 512,
+      "seconds": 28.523,
+      "sha256": "4757b0e87932a85b5d507449bdec247e3abac80203a17e405d915a086abdb781",
+      "tokens": 429
+    },
+    {
+      "accepted": 23,
+      "batch": 192,
+      "block": 0,
+      "cached": 0,
+      "checkpoints": 2,
+      "finish": "stop",
+      "gen_ms": 1678.387,
+      "generated": 35,
+      "name": "recall",
+      "prompt_ms": 102805.877,
+      "proposed": 44,
+      "seconds": 104.508,
+      "sha256": "1a6954ff4f310ff5c9d8a8721165c19cfde5cac95c75d5c13e53a84ff54ab886",
+      "tokens": 19189
+    },
+    {
+      "batch": 192,
+      "block": 0,
+      "checkpoints": 2,
+      "coding": 5,
+      "cuda_mib": [
+        9747.55,
+        400.71
+      ],
+      "four_rows": true,
+      "graph_hits": 565,
+      "max_c": 47.718,
+      "min_mib": 1284,
+      "routes": 5,
+      "samples": 209
+    },
+    {
+      "restored": true
+    }
+  ],
+  "buffers": {
+    "0-192": [
+      "llama_context: n_batch               = 192",
+      "llama_context: n_ubatch              = 192",
+      "llama_kv_cache: size = 1360.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  680.00 MiB, V (q8_0):  680.00 MiB",
+      "llama_kv_cache: size =  340.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  340.00 MiB, V (q8_0):    0.00 MiB",
+      "llama_context: n_batch               = 192",
+      "llama_context: n_ubatch              = 192",
+      "srv    load_model: context checkpoints enabled, max = 2, min spacing = 8192"
+    ]
+  },
+  "status": 1,
+  "checkpoints": 2,
+  "batches": [
+    192
+  ]
+}

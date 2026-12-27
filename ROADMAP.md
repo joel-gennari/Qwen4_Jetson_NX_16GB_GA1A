@@ -1,6 +1,6 @@
 # Qwen4 improvement roadmap
 
-Updated 27 December 2026 · Orin NX 16 GB · single user · through round 147 · round 47 paused
+Updated 28 December 2026 · Orin NX 16 GB · single user · through round 148 · round 47 paused
 
 **Goal** · Build a portable harness that can complete very large projects on a small memory budget. Start with the Orin NX's 16 GB of shared RAM. Let the job span as many context windows as it needs while keeping each step small enough to fit.
 
@@ -19,6 +19,7 @@ The [coding samples](quality/loop51/README.md) explain why. On MBPP+ a reminder 
 ### Native ISTA 128K
 
 - [x] **[Round 147](jetson/ista147/README.md) · 27 December.** Passed near-limit retrieval and prefix reuse. Six mapped layers lost speed and six solves. Five recovered the first block but missed the 95% generation target. Retain 64K Quick. Revisit if more GPU memory becomes available or the cost of CPU expert execution drops. Preserve the existing Glimmer priority.
+- [x] **[Round 148](jetson/ista148/README.md) · 27–28 December.** Five mapped layers at 256 and 288 passed 23/23 and all near-limit checks. Both missed the 95% generation target. A 19K lookup exposed memory pressure with two checkpoints at 256, 192 and 128 and with one checkpoint at 288. Three short-task pairs showed no generation gain. Keep 64K Quick. Before promotion, recover checkpoint memory without losing prefix reuse and validate on fresh coding tasks.
 
 ### HorizonKV side project
 

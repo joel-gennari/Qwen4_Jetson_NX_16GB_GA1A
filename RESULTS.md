@@ -1,5 +1,7 @@
 # Results guide · 2026-12-22
 
+**[Round 148 · five-layer native 128K](jetson/ista148/README.md) · 28 December 2026.** Batches 256 and 288 each solved 23/23 reused coding tasks and passed fresh, edited and repeated 130,027-token lookups. Batch 288 took 605.84 seconds cold and 4.15 seconds after an edit. Generation stayed below the target. Separate 19K tests fell below the memory acceptance floor. Keep ISTA 64K Quick as the default.
+
 **[Round 147 · native ISTA 128K](jetson/ista147/README.md) · 27 December 2026.** With drafting enabled, 128K recalled all three codes at 130,027 input tokens. Six mapped layers solved 15/23 at 28.82 tokens/s versus 21/23 at 33.72 for 64K. Five layers passed 8/8 on a smaller screen but missed the speed target. Keep 64K Quick.
 
 **[128K hybrid diagnostic](horizonkv/HYBRID.md) · 27 December 2026.** Both models recalled the early code with 64K recent rows in RAM and older history on SSD. Fully resident Q8 also fit and was faster in the two completed pairs. Archive the 340 MiB saving and keep ISTA 64K Quick.
